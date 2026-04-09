@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { Instagram, Twitter, Youtube, Facebook } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
 import Logo from '@/components/Logo';
 import { PAGE_SHELL } from '@/constants/layout';
 
@@ -50,28 +51,28 @@ export default async function Footer() {
           </h4>
           <ul className="flex flex-col gap-4 text-white/90 text-sm font-medium">
             <li>
-              <a
-                href="#"
+              <Link
+                href="/browse"
                 className="hover:text-brand-blue hover:translate-x-1 inline-block transition-transform"
               >
                 {t('browseLibrary')}
-              </a>
+              </Link>
             </li>
             <li>
-              <a
-                href="#"
+              <Link
+                href="/collections"
                 className="hover:text-brand-blue hover:translate-x-1 inline-block transition-transform"
               >
                 {t('collections')}
-              </a>
+              </Link>
             </li>
             <li>
-              <a
-                href="#"
+              <Link
+                href="/editorial"
                 className="hover:text-brand-blue hover:translate-x-1 inline-block transition-transform"
               >
                 {t('editorial')}
-              </a>
+              </Link>
             </li>
             <li>
               <a

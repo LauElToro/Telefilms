@@ -1,0 +1,47 @@
+import type { Metadata } from 'next';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import BrowsePageClient from '@/components/BrowsePageClient';
+import Footer from '@/components/Footer';
+import { getSiteUrl } from '@/lib/site';
+import { hreflangAlternates } from '@/lib/localeAlternates';
+
+type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'pages.browse' });
+  const mod = await import(`../../../../messages/${locale}.json`);
+  const base = getSiteUrl();
+  const path = '/browse';
+  const pageUrl = `${base}/${locale}${path}`;
+
+  return {
+    metadataBase: new URL(base),
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+    alternates: {
+      canonical: `/${locale}${path}`,
+      languages: hreflangAlternates(path).languages,
+    },
+    openGraph: {
+      type: 'website',
+      locale: mod.default.meta.ogLocale,
+      url: pageUrl,
+      siteName: 'Telefilms',
+      title: t('metaTitle'),
+      description: t('metaDescription'),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: t('metaTitle'),
+      description: t('metaDescription'),
+    },
+  };
+}
+
+export default async function BrowsePage({ params }: Props) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
+  return <BrowsePageClient footer={<Footer />} />;
+}

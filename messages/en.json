@@ -100,6 +100,14 @@
     "faqLead": "Straight answers about the catalog, lists, and what’s new on Telefilms."
   },
   "pages": {
+    "browse": {
+      "metaTitle": "Browse",
+      "metaDescription": "Browse Telefilms’ full catalog: filter by genre and discover films to watch now or save to your list.",
+      "title": "Browse",
+      "lead": "The full catalog in a grid view. Use genre filters to narrow titles; data is demo content until the API is connected.",
+      "filterAll": "All",
+      "results": "{count, plural, one {# title} other {# titles}}"
+    },
     "collections": {
       "metaTitle": "Collections",
       "metaDescription": "Browse curated film collections on Telefilms: noir, New Wave, modern masterpieces, and more—hand-picked by our editorial team.",

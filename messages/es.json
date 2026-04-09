@@ -100,6 +100,14 @@
     "faqLead": "Respuestas directas sobre el catálogo, las listas y las novedades de Telefilms."
   },
   "pages": {
+    "browse": {
+      "metaTitle": "Explorar",
+      "metaDescription": "Explora el catálogo completo de Telefilms: filtra por género y descubre películas para ver ahora o guardar en tu lista.",
+      "title": "Explorar",
+      "lead": "Todo el catálogo en una vista de rejilla. Usa los filtros por género para acotar títulos; los datos son de demostración hasta conectar la API.",
+      "filterAll": "Todos",
+      "results": "{count, plural, one {# título} other {# títulos}}"
+    },
     "collections": {
       "metaTitle": "Colecciones",
       "metaDescription": "Explora colecciones temáticas de cine en Telefilms: noir, nueva ola, obras maestras y más, curadas por nuestro equipo editorial.",

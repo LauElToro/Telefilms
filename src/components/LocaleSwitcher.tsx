@@ -1,15 +1,27 @@
 'use client';
 
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { useTransition } from 'react';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
-import { useTranslations } from 'next-intl';
+import { useLocaleTransitionOptional } from '@/components/LocaleTransitionProvider';
 
 export default function LocaleSwitcher() {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
   const t = useTranslations('locale');
+  const localeTx = useLocaleTransitionOptional();
+  const [fallbackPending, startFallbackTransition] = useTransition();
+  const isPending = localeTx?.isPending ?? fallbackPending;
+
+  const runNav = (fn: () => void) => {
+    if (localeTx) {
+      localeTx.runWithLocaleTransition(fn);
+    } else {
+      startFallbackTransition(fn);
+    }
+  };
 
   return (
     <div className="flex items-center gap-1 rounded-full border border-white/20 bg-brand-black/40 px-1 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
@@ -18,13 +30,30 @@ export default function LocaleSwitcher() {
         <button
           key={loc}
           type="button"
-          onClick={() => router.replace(pathname, { locale: loc })}
+          disabled={isPending}
+          onMouseEnter={() => {
+            if (loc !== locale && !isPending) {
+              router.prefetch(pathname, { locale: loc });
+            }
+          }}
+          onFocus={() => {
+            if (loc !== locale && !isPending) {
+              router.prefetch(pathname, { locale: loc });
+            }
+          }}
+          onClick={() => {
+            if (loc === locale || isPending) return;
+            runNav(() => {
+              router.replace(pathname, { locale: loc, scroll: false });
+            });
+          }}
           className={`rounded-full px-2.5 py-1 uppercase tracking-wide transition-colors ${
             locale === loc
               ? 'bg-white text-brand-black'
               : 'text-white/80 hover:text-white'
-          }`}
+          } ${isPending ? 'cursor-wait opacity-80' : ''} disabled:cursor-wait`}
           aria-pressed={locale === loc}
+          aria-busy={isPending}
           aria-label={loc === 'es' ? t('switchToEs') : t('switchToEn')}
         >
           {loc}

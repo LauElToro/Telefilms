@@ -27,6 +27,7 @@ src/
     [locale]/
       layout.tsx            # next-intl: mensajes, `LocaleHtmlLang`, static params por locale
       page.tsx              # Home por idioma
+      browse/page.tsx       # Explorar (catálogo en rejilla + filtros por género)
       collections/page.tsx  # Colecciones
       editorial/page.tsx    # Índice editorial
       editorial/[id]/       # Artículo editorial (ids mock en `mockData`)
@@ -62,11 +63,12 @@ public/
 | Ruta | Descripción |
 |------|-------------|
 | `/{locale}` | Home |
+| `/{locale}/browse` | Explorar: catálogo en rejilla y filtros por género (datos mock) |
 | `/{locale}/collections` | Colecciones |
 | `/{locale}/editorial` | Listado editorial |
 | `/{locale}/editorial/{id}` | Artículo (ids definidos en `EDITORIAL_IDS` en `mockData`) |
 
-La barra de navegación enlaza también a `/browse`; en Netlify existe redirección `/browse` → `/es/browse`. Si aún no hay página `app/[locale]/browse`, esa URL puede responder 404 hasta que se implemente la ruta.
+En Netlify, `/browse` (sin prefijo de idioma) redirige a `/es/browse` (ver `netlify.toml` y `public/_redirects`).
 
 ## Estilos y marca
 
@@ -76,7 +78,7 @@ La barra de navegación enlaza también a `/browse`; en Netlify existe redirecci
 
 ## SEO y metadatos
 
-- **`src/app/sitemap.ts`:** URLs por locale para home, colecciones, editorial y cada id editorial.
+- **`src/app/sitemap.ts`:** URLs por locale para home, explorar, colecciones, editorial y cada id editorial.
 - **`src/app/robots.ts`:** generación de `robots.txt`.
 - **`getSiteUrl()`** en `src/lib/site.ts:** base para sitemap y metadatos; configurable con `NEXT_PUBLIC_SITE_URL` (ver `.env.example`).
 - Componentes como `JsonLdHome` / secciones SEO en home según la implementación actual.
