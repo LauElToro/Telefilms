@@ -31,24 +31,34 @@ const UiVersionContext = createContext<Ctx | null>(null);
 
 export function UiVersionProvider({ children }: { children: ReactNode }) {
   const [version, setVersionState] = useState<UiVersion>('v1');
-  const skipNextPersist = useRef(true);
+  const [synced, setSynced] = useState(false);
+  const skipPersist = useRef(true);
 
   useLayoutEffect(() => {
     setVersionState(readVersionFromDom());
+    setSynced(true);
   }, []);
 
+  useLayoutEffect(() => {
+    if (!synced) return;
+    document.documentElement.setAttribute('data-ui-version', version);
+    document.body.classList.remove('tf-ui-v1', 'tf-ui-v2', 'tf-ui-v3');
+    document.body.classList.add(`tf-ui-${version}`);
+    document.documentElement.style.colorScheme = version === 'v3' ? 'light' : 'dark';
+  }, [version, synced]);
+
   useEffect(() => {
-    if (skipNextPersist.current) {
-      skipNextPersist.current = false;
+    if (!synced) return;
+    if (skipPersist.current) {
+      skipPersist.current = false;
       return;
     }
-    document.documentElement.setAttribute('data-ui-version', version);
     try {
       localStorage.setItem(STORAGE_KEY, version);
     } catch {
       /* ignore */
     }
-  }, [version]);
+  }, [version, synced]);
 
   const setVersion = useCallback((v: UiVersion) => {
     setVersionState(v);

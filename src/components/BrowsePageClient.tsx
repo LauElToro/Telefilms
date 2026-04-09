@@ -7,6 +7,7 @@ import InnerLayout from '@/components/InnerLayout';
 import { FilmCard } from '@/components/FilmRow';
 import { FILMS } from '@/data/mockData';
 import { PAGE_SHELL } from '@/constants/layout';
+import { useUiVersion } from '@/components/UiVersionProvider';
 
 type Props = {
   footer: ReactNode;
@@ -14,6 +15,7 @@ type Props = {
 
 export default function BrowsePageClient({ footer }: Props) {
   const t = useTranslations('pages.browse');
+  const { version } = useUiVersion();
   const [genre, setGenre] = useState<string | null>(null);
 
   const genres = useMemo(() => {
@@ -29,24 +31,49 @@ export default function BrowsePageClient({ footer }: Props) {
     return FILMS.filter((f) => f.genres.includes(genre));
   }, [genre]);
 
+  const isV3 = version === 'v3';
+  const isV2 = version === 'v2';
+
+  const h1 = isV3
+    ? 'text-4xl md:text-5xl font-serif font-bold tracking-tight text-stone-900'
+    : isV2
+      ? 'text-4xl md:text-5xl font-black uppercase tracking-tight text-[#0096ff]'
+      : 'text-4xl md:text-5xl font-bold tracking-tight text-white';
+
+  const lead = isV3
+    ? 'mt-4 max-w-2xl text-base md:text-lg text-stone-600 leading-relaxed'
+    : isV2
+      ? 'mt-4 max-w-2xl text-base md:text-lg text-white/80 leading-relaxed border-l-4 border-[#0096ff] pl-4'
+      : 'mt-4 max-w-2xl text-base md:text-lg text-white/80 leading-relaxed';
+
+  const chipOn =
+    isV3
+      ? 'bg-amber-700 text-white'
+      : isV2
+        ? 'bg-[#0096ff] text-[#040b14] font-bold'
+        : 'bg-brand-blue text-white';
+
+  const chipOff =
+    isV3
+      ? 'bg-stone-200 text-stone-800 hover:bg-stone-300'
+      : isV2
+        ? 'bg-white/10 text-white/90 hover:bg-white/15'
+        : 'bg-white/10 text-white/90 hover:bg-white/15';
+
+  const resultsMuted = isV3 ? 'text-stone-500' : 'text-white/55';
+
   return (
     <InnerLayout footer={footer}>
       <main>
         <header className={`${PAGE_SHELL} pt-28 pb-6 md:pt-32 md:pb-8`}>
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-white">
-            {t('title')}
-          </h1>
-          <p className="mt-4 max-w-2xl text-base md:text-lg text-white/80 leading-relaxed">
-            {t('lead')}
-          </p>
+          <h1 className={h1}>{t('title')}</h1>
+          <p className={lead}>{t('lead')}</p>
           <div className="mt-8 flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => setGenre(null)}
               className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                genre === null
-                  ? 'bg-brand-blue text-white'
-                  : 'bg-white/10 text-white/90 hover:bg-white/15'
+                genre === null ? chipOn : chipOff
               }`}
             >
               {t('filterAll')}
@@ -57,16 +84,14 @@ export default function BrowsePageClient({ footer }: Props) {
                 type="button"
                 onClick={() => setGenre(g)}
                 className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                  genre === g
-                    ? 'bg-brand-blue text-white'
-                    : 'bg-white/10 text-white/90 hover:bg-white/15'
+                  genre === g ? chipOn : chipOff
                 }`}
               >
                 {g}
               </button>
             ))}
           </div>
-          <p className="mt-4 text-sm text-white/55">
+          <p className={`mt-4 text-sm ${resultsMuted}`}>
             {t('results', { count: filtered.length })}
           </p>
         </header>
@@ -75,7 +100,7 @@ export default function BrowsePageClient({ footer }: Props) {
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 md:gap-6">
             {filtered.map((film, index) => (
               <div key={film.id} className="flex justify-center">
-                <FilmCard film={film} index={index} />
+                <FilmCard film={film} index={index} uiVersion={version} />
               </div>
             ))}
           </div>

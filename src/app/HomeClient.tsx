@@ -6,6 +6,7 @@ import Hero from '@/components/Hero';
 import { FilmRow } from '@/components/FilmRow';
 import { EditorialSection, CollectionGrid } from '@/components/Editorial';
 import { FILMS, COLLECTIONS, EDITORIALS } from '@/data/mockData';
+import { useUiVersion } from '@/components/UiVersionProvider';
 
 type Props = {
   footer: ReactNode;
@@ -13,14 +14,31 @@ type Props = {
 };
 
 export default function HomeClient({ footer, seoEnd }: Props) {
+  const { version } = useUiVersion();
+  const isV3 = version === 'v3';
+  const isV2 = version === 'v2';
+
+  const shell =
+    isV3
+      ? 'min-h-screen bg-stone-100 text-stone-900 selection:bg-amber-200 selection:text-stone-900 transition-colors duration-500'
+      : isV2
+        ? 'min-h-screen bg-[#040b14] text-white selection:bg-[#0096ff] selection:text-[#040b14] transition-colors duration-500'
+        : 'min-h-screen bg-[#050505] text-white selection:bg-[#0072ce] selection:text-white transition-colors duration-500';
+
   return (
-    <div className="min-h-screen bg-brand-black selection:bg-brand-blue selection:text-white transition-colors duration-500">
+    <div className={shell}>
       <Navbar />
 
       <main>
         <Hero film={FILMS[0]} />
 
-        <div className="relative z-10 -mt-24 md:-mt-32">
+        <div
+          className={
+            isV3
+              ? 'relative z-10 pt-8 md:pt-12'
+              : 'relative z-10 -mt-24 md:-mt-32'
+          }
+        >
           <FilmRow rowKey="trending" films={FILMS} />
           <FilmRow rowKey="newReleases" films={[...FILMS].reverse()} />
         </div>

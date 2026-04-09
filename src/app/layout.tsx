@@ -4,7 +4,7 @@ import { Outfit, Playfair_Display } from 'next/font/google';
 import { UiVersionProvider } from '@/components/UiVersionProvider';
 import './globals.css';
 
-const UI_VERSION_INIT = `(function(){try{var k='telefilms-ui-version';var v=localStorage.getItem(k);if(v!=='v2'&&v!=='v3'&&v!=='v1')v='v1';document.documentElement.setAttribute('data-ui-version',v);}catch(e){document.documentElement.setAttribute('data-ui-version','v1');}})();`;
+const UI_VERSION_INIT = `(function(){try{var k='telefilms-ui-version';var v=localStorage.getItem(k);if(v!=='v2'&&v!=='v3'&&v!=='v1')v='v1';document.documentElement.setAttribute('data-ui-version',v);var b=document.body;if(b){b.classList.remove('tf-ui-v1','tf-ui-v2','tf-ui-v3');b.classList.add('tf-ui-'+v);}document.documentElement.style.colorScheme=v==='v3'?'light':'dark';}catch(e){document.documentElement.setAttribute('data-ui-version','v1');document.documentElement.style.colorScheme='dark';}})();`;
 
 const outfit = Outfit({
   subsets: ['latin'],

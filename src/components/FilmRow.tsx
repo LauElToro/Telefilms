@@ -13,6 +13,7 @@ import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import type { Film } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
+import { useUiVersion, type UiVersion } from '@/components/UiVersionProvider';
 
 export type FilmRowKey =
   | 'trending'
@@ -23,13 +24,41 @@ export type FilmRowKey =
 interface FilmCardProps {
   film: Film;
   index: number;
+  uiVersion: UiVersion;
 }
 
-export function FilmCard({ film, index }: FilmCardProps) {
+export function FilmCard({ film, index, uiVersion }: FilmCardProps) {
   const t = useTranslations('film');
   const genresShort = film.genres.slice(0, 2).join(
     film.genres.length > 1 ? ' · ' : '',
   );
+
+  const cardShell =
+    uiVersion === 'v3'
+      ? 'relative shrink-0 w-48 md:w-64 aspect-[2/3] rounded-lg overflow-hidden group cursor-pointer ring-1 ring-stone-200 bg-white shadow-md shadow-stone-900/10 transition-all duration-300 hover:shadow-xl hover:ring-amber-700/30 hover:-translate-y-1'
+      : uiVersion === 'v2'
+        ? 'relative shrink-0 w-48 md:w-64 aspect-[2/3] rounded-3xl overflow-hidden group cursor-pointer ring-2 ring-[#0096ff]/45 shadow-xl shadow-[0_20px_50px_-20px_rgba(0,150,255,0.45)] transition-all duration-300 hover:ring-[#0096ff] hover:shadow-[0_28px_60px_-18px_rgba(0,150,255,0.55)]'
+        : 'relative shrink-0 w-48 md:w-64 aspect-[2/3] rounded-xl overflow-hidden group cursor-pointer ring-1 ring-white/10 shadow-xl shadow-black/50 transition-shadow duration-500 hover:ring-brand-blue/40 hover:shadow-brand-card-hover';
+
+  const overlay =
+    uiVersion === 'v3'
+      ? 'absolute inset-0 bg-linear-to-t from-stone-900/90 via-stone-900/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4'
+      : 'absolute inset-0 bg-linear-to-t from-brand-black via-brand-black/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4';
+
+  const badgeClass =
+    uiVersion === 'v3'
+      ? 'text-[10px] font-bold px-1.5 py-0.5 bg-amber-700 text-white rounded-sm'
+      : uiVersion === 'v2'
+        ? 'text-[10px] font-black px-2 py-0.5 bg-[#0096ff] text-[#040b14] rounded-sm uppercase tracking-wide'
+        : 'text-[10px] font-bold px-1.5 py-0.5 bg-brand-blue rounded';
+
+  const metaMuted =
+    uiVersion === 'v3' ? 'text-white/90' : 'text-white/85';
+
+  const titleClass =
+    uiVersion === 'v3'
+      ? 'text-sm md:text-base font-bold mb-1 line-clamp-1 text-white'
+      : 'text-sm md:text-base font-bold mb-1 line-clamp-1 text-white';
 
   return (
     <motion.div
@@ -37,8 +66,8 @@ export function FilmCard({ film, index }: FilmCardProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-32px' }}
       transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3) }}
-      whileHover={{ scale: 1.045, y: -6 }}
-      className="relative shrink-0 w-48 md:w-64 aspect-[2/3] rounded-xl overflow-hidden group cursor-pointer ring-1 ring-white/10 shadow-xl shadow-black/50 transition-shadow duration-500 hover:ring-brand-blue/40 hover:shadow-brand-card-hover"
+      whileHover={{ scale: uiVersion === 'v3' ? 1.02 : 1.045, y: uiVersion === 'v3' ? -4 : -6 }}
+      className={cardShell}
     >
       <Image
         src={film.thumbnail}
@@ -53,20 +82,16 @@ export function FilmCard({ film, index }: FilmCardProps) {
         referrerPolicy="no-referrer"
       />
 
-      <div className="absolute inset-0 bg-linear-to-t from-brand-black via-brand-black/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+      <div className={overlay}>
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-[10px] font-bold px-1.5 py-0.5 bg-brand-blue rounded">
-            {film.rating}
-          </span>
+          <span className={badgeClass}>{film.rating}</span>
           <div className="flex items-center gap-1 text-[10px] text-white/90">
-            <Star size={10} fill="currentColor" className="text-yellow-500" />
+            <Star size={10} fill="currentColor" className="text-yellow-400" />
             <span>4.8</span>
           </div>
         </div>
-        <h3 className="text-sm md:text-base font-bold mb-1 line-clamp-1">
-          {film.title}
-        </h3>
-        <p className="text-[10px] text-white/85 mb-3">
+        <h3 className={titleClass}>{film.title}</h3>
+        <p className={`text-[10px] ${metaMuted} mb-3`}>
           {film.year} • {film.genres[0]}
         </p>
 
@@ -75,7 +100,13 @@ export function FilmCard({ film, index }: FilmCardProps) {
             type="button"
             whileHover={{ scale: 1.08 }}
             whileTap={{ scale: 0.95 }}
-            className="w-8 h-8 bg-white text-brand-black rounded-full flex items-center justify-center hover:bg-brand-blue hover:text-white transition-colors duration-200"
+            className={
+              uiVersion === 'v3'
+                ? 'w-8 h-8 bg-amber-600 text-white rounded-full flex items-center justify-center hover:bg-amber-700 transition-colors duration-200'
+                : uiVersion === 'v2'
+                  ? 'w-8 h-8 bg-[#0096ff] text-[#040b14] rounded-full flex items-center justify-center hover:bg-white hover:text-[#040b14] transition-colors duration-200'
+                  : 'w-8 h-8 bg-white text-brand-black rounded-full flex items-center justify-center hover:bg-brand-blue hover:text-white transition-colors duration-200'
+            }
           >
             <Play size={14} fill="currentColor" />
           </motion.button>
@@ -143,6 +174,7 @@ function useCarouselMetrics(
 export function FilmRow({ rowKey, films, catalogTitle }: FilmRowProps) {
   const tRows = useTranslations('rows');
   const tRow = useTranslations('filmRow');
+  const { version: uiVersion } = useUiVersion();
   const title =
     rowKey === 'becauseYouWatched' && catalogTitle
       ? tRows('becauseYouWatched', { title: catalogTitle })
@@ -173,14 +205,53 @@ export function FilmRow({ rowKey, films, catalogTitle }: FilmRowProps) {
   const goNext = () =>
     setIndex((i) => (i >= maxIndex ? 0 : i + 1));
 
+  const headingClass =
+    uiVersion === 'v3'
+      ? 'text-xl md:text-2xl font-serif font-bold tracking-tight text-stone-900'
+      : uiVersion === 'v2'
+        ? 'text-xl md:text-2xl font-black uppercase tracking-[0.12em] text-[#0096ff]'
+        : 'text-xl md:text-2xl font-bold tracking-tight text-white';
+
+  const viewAllClass =
+    uiVersion === 'v3'
+      ? 'text-xs font-bold uppercase tracking-widest text-amber-800 hover:text-amber-950 transition-colors shrink-0'
+      : uiVersion === 'v2'
+        ? 'text-xs font-black uppercase tracking-widest text-white/80 hover:text-[#0096ff] transition-colors shrink-0'
+        : 'text-xs font-bold uppercase tracking-widest text-white hover:text-brand-blue transition-colors shrink-0';
+
+  const arrowBtnClassLeft =
+    uiVersion === 'v3'
+      ? 'absolute left-0 sm:left-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-800 shadow-md transition-colors hover:bg-stone-100 md:h-12 md:w-12'
+      : uiVersion === 'v2'
+        ? 'absolute left-0 sm:left-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#0096ff]/60 bg-[#040b14] text-[#0096ff] shadow-lg shadow-[0_0_24px_-4px_rgba(0,150,255,0.5)] transition-colors hover:bg-[#0096ff]/15 md:h-12 md:w-12'
+        : 'absolute left-0 sm:left-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12';
+
+  const arrowBtnClassRight =
+    uiVersion === 'v3'
+      ? 'absolute right-0 sm:right-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-800 shadow-md transition-colors hover:bg-stone-100 md:h-12 md:w-12'
+      : uiVersion === 'v2'
+        ? 'absolute right-0 sm:right-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#0096ff]/60 bg-[#040b14] text-[#0096ff] shadow-lg shadow-[0_0_24px_-4px_rgba(0,150,255,0.5)] transition-colors hover:bg-[#0096ff]/15 md:h-12 md:w-12'
+        : 'absolute right-0 sm:right-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12';
+
+  const arrowIconClass =
+    uiVersion === 'v3' ? 'h-6 w-6 shrink-0 text-stone-800' : 'h-6 w-6 shrink-0 text-white';
+
   return (
-    <section className="py-8 md:py-12">
+    <section
+      className={
+        uiVersion === 'v3'
+          ? 'py-10 md:py-14 bg-stone-100/80'
+          : uiVersion === 'v2'
+            ? 'py-8 md:py-12 bg-[#040b14]'
+            : 'py-8 md:py-12'
+      }
+    >
       <div className={`${PAGE_SHELL} mb-6 flex items-center justify-between gap-4`}>
         <motion.h2
           initial={{ opacity: 0, x: -12 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
-          className="text-xl md:text-2xl font-bold tracking-tight"
+          className={headingClass}
         >
           {title}
         </motion.h2>
@@ -190,7 +261,7 @@ export function FilmRow({ rowKey, films, catalogTitle }: FilmRowProps) {
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
           whileHover={{ scale: 1.03 }}
-          className="text-xs font-bold uppercase tracking-widest text-white hover:text-brand-blue transition-colors shrink-0"
+          className={viewAllClass}
         >
           {tRow('viewAll')}
         </motion.a>
@@ -209,9 +280,9 @@ export function FilmRow({ rowKey, films, catalogTitle }: FilmRowProps) {
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.94 }}
               onClick={goPrev}
-              className="absolute left-0 sm:left-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12"
+              className={arrowBtnClassLeft}
             >
-              <ChevronLeft className="h-6 w-6 shrink-0 text-white" strokeWidth={2.25} />
+              <ChevronLeft className={arrowIconClass} strokeWidth={2.25} />
             </motion.button>
             <motion.button
               type="button"
@@ -219,9 +290,9 @@ export function FilmRow({ rowKey, films, catalogTitle }: FilmRowProps) {
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.94 }}
               onClick={goNext}
-              className="absolute right-0 sm:right-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12"
+              className={arrowBtnClassRight}
             >
-              <ChevronRight className="h-6 w-6 shrink-0 text-white" strokeWidth={2.25} />
+              <ChevronRight className={arrowIconClass} strokeWidth={2.25} />
             </motion.button>
           </>
         )}
@@ -236,7 +307,7 @@ export function FilmRow({ rowKey, films, catalogTitle }: FilmRowProps) {
             transition={{ type: 'spring', stiffness: 380, damping: 38 }}
           >
             {films.map((film, i) => (
-              <FilmCard key={film.id} film={film} index={i} />
+              <FilmCard key={film.id} film={film} index={i} uiVersion={uiVersion} />
             ))}
           </motion.div>
         </div>
