@@ -120,3 +120,9 @@ export const EDITORIALS: Editorial[] = [
     category: 'History'
   }
 ];
+
+export function getEditorialById(id: string): Editorial | undefined {
+  return EDITORIALS.find((e) => e.id === id);
+}
+
+export const EDITORIAL_IDS = EDITORIALS.map((e) => e.id);

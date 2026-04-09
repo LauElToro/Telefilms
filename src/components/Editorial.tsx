@@ -16,25 +16,28 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
   const t = useTranslations('editorial');
 
   return (
-    <section className="py-20 md:py-32 bg-white text-brand-black overflow-hidden">
-      <div className={`${PAGE_SHELL} grid md:grid-cols-2 gap-12 md:gap-24 items-center`}>
+    <section className="py-12 md:py-16 lg:py-20 bg-white text-brand-black overflow-hidden">
+      <div
+        className={`${PAGE_SHELL} grid md:grid-cols-2 gap-8 md:gap-10 lg:gap-14 items-center`}
+      >
         <motion.div
           initial={{ opacity: 0, x: -50 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
+          className="max-w-xl md:max-w-none"
         >
-          <span className="text-xs font-bold uppercase tracking-[0.3em] text-brand-blue mb-4 block">
+          <span className="text-xs font-bold uppercase tracking-[0.3em] text-brand-blue mb-3 block">
             {editorial.category}
           </span>
-          <h2 className="text-5xl md:text-7xl font-serif font-bold tracking-tighter mb-6 leading-tight">
+          <h2 className="text-3xl sm:text-4xl md:text-[2.75rem] lg:text-5xl font-serif font-bold tracking-tighter mb-4 leading-[1.1]">
             {editorial.title}
           </h2>
-          <p className="text-xl md:text-2xl font-serif italic text-gray-600 mb-8">
+          <p className="text-base sm:text-lg md:text-xl font-serif italic text-gray-600 mb-5 leading-snug">
             &ldquo;{editorial.subtitle}&rdquo;
           </p>
-          <div className="flex items-center gap-4 mb-10">
-            <div className="w-12 h-12 rounded-full bg-gray-200" />
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-gray-200" />
             <div>
               <p className="font-bold text-sm">{editorial.author}</p>
               <p className="text-xs text-gray-500">{editorial.date}</p>
@@ -44,7 +47,7 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
             type="button"
             whileHover={{ x: 4 }}
             whileTap={{ scale: 0.98 }}
-            className="group flex items-center gap-3 font-bold text-lg border-b-2 border-brand-black pb-1 hover:border-brand-blue transition-colors"
+            className="group flex items-center gap-3 font-bold text-base border-b-2 border-brand-black pb-1 hover:border-brand-blue transition-colors"
           >
             <span>{t('readEssay')}</span>
             <ArrowRight className="group-hover:translate-x-2 transition-transform duration-300" />
@@ -60,7 +63,7 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
             scale: 1.02,
             transition: { type: 'spring', stiffness: 260, damping: 22 },
           }}
-          className="group relative aspect-square md:aspect-[4/5] rounded-2xl overflow-hidden shadow-2xl ring-1 ring-black/5"
+          className="group relative mx-auto w-full max-w-lg md:max-w-none h-52 sm:h-60 md:h-64 lg:h-72 rounded-2xl overflow-hidden shadow-xl ring-1 ring-black/5"
         >
           <Image
             src={editorial.image}
@@ -81,19 +84,23 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
 
 interface CollectionGridProps {
   collections: Collection[];
+  /** Oculta el bloque de título (p. ej. en la página dedicada de colecciones). */
+  hideIntro?: boolean;
 }
 
-export function CollectionGrid({ collections }: CollectionGridProps) {
+export function CollectionGrid({ collections, hideIntro = false }: CollectionGridProps) {
   const t = useTranslations('editorial');
 
   return (
-    <section className="py-20 md:py-32">
-      <div className={`${PAGE_SHELL} mb-12`}>
-        <h2 className="text-3xl md:text-5xl font-bold tracking-tighter mb-4">
-          {t('collectionsTitle')}
-        </h2>
-        <p className="text-white/85 text-lg max-w-xl">{t('collectionsSubtitle')}</p>
-      </div>
+    <section className={hideIntro ? 'pb-16 md:pb-24' : 'py-20 md:py-32'}>
+      {!hideIntro && (
+        <div className={`${PAGE_SHELL} mb-12`}>
+          <h2 className="text-3xl md:text-5xl font-bold tracking-tighter mb-4">
+            {t('collectionsTitle')}
+          </h2>
+          <p className="text-white/85 text-lg max-w-xl">{t('collectionsSubtitle')}</p>
+        </div>
+      )}
 
       <div className={`${PAGE_SHELL} grid md:grid-cols-3 gap-8`}>
         {collections.map((collection, index) => (

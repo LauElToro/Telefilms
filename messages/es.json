@@ -98,5 +98,22 @@
     "updated": "Contenido actualizado: {date}",
     "faqTitle": "Preguntas frecuentes",
     "faqLead": "Respuestas directas sobre el catálogo, las listas y las novedades de Telefilms."
+  },
+  "pages": {
+    "collections": {
+      "metaTitle": "Colecciones",
+      "metaDescription": "Explora colecciones temáticas de cine en Telefilms: noir, nueva ola, obras maestras y más, curadas por nuestro equipo editorial.",
+      "title": "Colecciones",
+      "lead": "Paquetes temáticos para descubrir películas por estilo, época o movimiento. Cada colección reúne títulos seleccionados por nuestro equipo editorial."
+    },
+    "editorial": {
+      "metaTitle": "Editorial",
+      "metaDescription": "Ensayos y análisis sobre cine en Telefilms: contexto, directores, géneros y lecturas para acompañar el catálogo.",
+      "title": "Editorial",
+      "lead": "Textos de fondo, análisis y recomendaciones para profundizar en el cine que ves en la plataforma."
+    },
+    "article": {
+      "backToEditorial": "Volver a editorial"
+    }
   }
 }

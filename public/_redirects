@@ -1,0 +1,4 @@
+/collections     /es/collections     302
+/editorial       /es/editorial       302
+/editorial/*     /es/editorial/:splat 302
+/browse          /es/browse          302

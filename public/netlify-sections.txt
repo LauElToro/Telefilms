@@ -1,0 +1,32 @@
+Telefilms — mapa de secciones y redirecciones (Netlify)
+=======================================================
+
+Rutas con idioma (recomendado)
+------------------------------
+  Español (por defecto):
+    /es
+    /es/collections
+    /es/editorial
+    /es/editorial/e1
+    /es/editorial/e2
+    /es/browse
+
+  English:
+    /en
+    /en/collections
+    /en/editorial
+    /en/editorial/e1
+    /en/editorial/e2
+    /en/browse
+
+Atajos sin prefijo (redirigen a /es/…)
+--------------------------------------
+  /collections   →  /es/collections
+  /editorial     →  /es/editorial
+  /editorial/*   →  /es/editorial/*
+  /browse        →  /es/browse
+
+Notas
+-----
+  - Las reglas activas para Netlify están en: public/_redirects y netlify.toml
+  - El middleware de Next.js (next-intl) también envía / a la locale por defecto.

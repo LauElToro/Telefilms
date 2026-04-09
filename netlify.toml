@@ -3,3 +3,26 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# Ir entre secciones sin prefijo de idioma → español por defecto (/es/…)
+# Duplicado en public/_redirects (mismo contenido en formato archivo de texto).
+
+[[redirects]]
+  from = "/collections"
+  to = "/es/collections"
+  status = 302
+
+[[redirects]]
+  from = "/editorial"
+  to = "/es/editorial"
+  status = 302
+
+[[redirects]]
+  from = "/editorial/*"
+  to = "/es/editorial/:splat"
+  status = 302
+
+[[redirects]]
+  from = "/browse"
+  to = "/es/browse"
+  status = 302
