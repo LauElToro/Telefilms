@@ -34,7 +34,7 @@ export default function Navbar() {
         ? 'bg-stone-50/95 backdrop-blur-xl py-3 border-b border-stone-200 shadow-sm'
         : 'bg-stone-100/90 backdrop-blur-md py-5 border-b border-transparent'
       : isV2
-        ? 'bg-[#040b14]/95 backdrop-blur-md py-3.5 border-b-4 border-[#0096ff] shadow-[0_8px_40px_-12px_rgba(0,150,255,0.35)]'
+        ? 'bg-[#0096ff]/95 backdrop-blur-md py-3.5 border-b-4 border-[#040b14] shadow-[0_8px_40px_-12px_rgba(4,11,20,0.35)]'
         : isScrolled
           ? 'bg-brand-black/80 backdrop-blur-xl py-4 border-b border-white/5'
           : 'bg-transparent py-6';
@@ -42,25 +42,25 @@ export default function Navbar() {
   const linkClass = isV3
     ? 'relative py-1 text-stone-800 hover:text-amber-900 transition-colors after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-amber-700 after:transition-all hover:after:w-full'
     : isV2
-      ? 'py-1 text-[#0096ff] hover:text-white font-bold uppercase tracking-[0.18em] text-[11px] transition-colors'
+      ? 'py-1 text-white hover:text-[#040b14] font-bold uppercase tracking-[0.18em] text-[11px] transition-colors drop-shadow-sm'
       : 'nav-link-underline py-1 text-white hover:text-brand-blue transition-colors';
 
   const iconBtn = isV3
     ? 'rounded-full p-2 text-stone-700 hover:text-amber-800 transition-colors'
     : isV2
-      ? 'rounded-full p-2 text-[#0096ff] hover:text-white transition-colors'
+      ? 'rounded-full p-2 text-white hover:text-[#040b14] transition-colors drop-shadow-sm'
       : 'rounded-full p-2 text-white hover:text-brand-blue transition-colors';
 
   const mobilePanel = isV3
     ? 'fixed inset-0 z-50 bg-stone-50 p-8 flex flex-col gap-8 text-stone-900 border-l-4 border-amber-700'
     : isV2
-      ? 'fixed inset-0 z-50 bg-[#040b14] p-8 flex flex-col gap-8 text-white border-l-4 border-[#0096ff]'
+      ? 'fixed inset-0 z-50 bg-[#0096ff] p-8 flex flex-col gap-8 text-white border-l-4 border-[#040b14]'
       : 'fixed inset-0 z-50 bg-brand-black p-8 flex flex-col gap-8 text-white';
 
   const mobileLinks = isV3
     ? 'flex flex-col gap-6 text-2xl font-serif font-semibold text-stone-900'
     : isV2
-      ? 'flex flex-col gap-6 text-2xl font-black uppercase tracking-wide text-[#0096ff]'
+      ? 'flex flex-col gap-6 text-2xl font-black uppercase tracking-wide text-[#040b14] drop-shadow-sm'
       : 'flex flex-col gap-6 text-2xl font-medium text-white';
 
   return (

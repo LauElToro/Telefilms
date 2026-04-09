@@ -37,27 +37,27 @@ export default function BrowsePageClient({ footer }: Props) {
   const h1 = isV3
     ? 'text-4xl md:text-5xl font-serif font-bold tracking-tight text-stone-900'
     : isV2
-      ? 'text-4xl md:text-5xl font-black uppercase tracking-tight text-[#0096ff]'
+      ? 'text-4xl md:text-5xl font-black uppercase tracking-tight text-[#040b14] drop-shadow-sm'
       : 'text-4xl md:text-5xl font-bold tracking-tight text-white';
 
   const lead = isV3
     ? 'mt-4 max-w-2xl text-base md:text-lg text-stone-600 leading-relaxed'
     : isV2
-      ? 'mt-4 max-w-2xl text-base md:text-lg text-white/80 leading-relaxed border-l-4 border-[#0096ff] pl-4'
+      ? 'mt-4 max-w-2xl text-base md:text-lg text-white/95 leading-relaxed border-l-4 border-[#040b14] pl-4'
       : 'mt-4 max-w-2xl text-base md:text-lg text-white/80 leading-relaxed';
 
   const chipOn =
     isV3
       ? 'bg-amber-700 text-white'
       : isV2
-        ? 'bg-[#0096ff] text-[#040b14] font-bold'
+        ? 'bg-[#040b14] text-white font-bold'
         : 'bg-brand-blue text-white';
 
   const chipOff =
     isV3
       ? 'bg-stone-200 text-stone-800 hover:bg-stone-300'
       : isV2
-        ? 'bg-white/10 text-white/90 hover:bg-white/15'
+        ? 'bg-[#040b14]/25 text-white hover:bg-[#040b14]/40'
         : 'bg-white/10 text-white/90 hover:bg-white/15';
 
   const resultsMuted = isV3 ? 'text-stone-500' : 'text-white/55';

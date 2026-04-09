@@ -30,11 +30,12 @@
 
 /* V2 — azul eléctrico “chillón” (referencia ~#0080FF–#0096FF), base casi negra para que el acento cante */
 [data-ui-version='v2'] {
-  --tf-brand-blue: #0096ff;
-  --tf-brand-silver: #b5d2f2;
-  --tf-brand-black: #040b14;
-  --tf-glow-rgb: 0 150 255;
-  --tf-cinematic-glow: rgb(0 150 255 / 0.44);
+  /* Invertidos respecto al kit anterior: campo azul, acento negro/azul noche */
+  --tf-brand-blue: #040b14;
+  --tf-brand-silver: #93c5fd;
+  --tf-brand-black: #0096ff;
+  --tf-glow-rgb: 4 11 20;
+  --tf-cinematic-glow: rgb(4 11 20 / 0.4);
 }
 
 /*
@@ -118,7 +119,7 @@
 
   /* V2: resplandor un poco más fuerte en cards (acento muy vivo) */
   [data-ui-version='v2'] .shadow-brand-card-hover {
-    box-shadow: 0 22px 52px -12px rgb(var(--tf-glow-rgb) / 0.48);
+    box-shadow: 0 22px 52px -12px rgb(var(--tf-glow-rgb) / 0.42);
   }
 
   /* V3: hover más suave y “premium”, menos neón */

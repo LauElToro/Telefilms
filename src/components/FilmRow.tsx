@@ -37,7 +37,7 @@ export function FilmCard({ film, index, uiVersion }: FilmCardProps) {
     uiVersion === 'v3'
       ? 'relative shrink-0 w-48 md:w-64 aspect-[2/3] rounded-lg overflow-hidden group cursor-pointer ring-1 ring-stone-200 bg-white shadow-md shadow-stone-900/10 transition-all duration-300 hover:shadow-xl hover:ring-amber-700/30 hover:-translate-y-1'
       : uiVersion === 'v2'
-        ? 'relative shrink-0 w-48 md:w-64 aspect-[2/3] rounded-3xl overflow-hidden group cursor-pointer ring-2 ring-[#0096ff]/45 shadow-xl shadow-[0_20px_50px_-20px_rgba(0,150,255,0.45)] transition-all duration-300 hover:ring-[#0096ff] hover:shadow-[0_28px_60px_-18px_rgba(0,150,255,0.55)]'
+        ? 'relative shrink-0 w-48 md:w-64 aspect-[2/3] rounded-3xl overflow-hidden group cursor-pointer ring-2 ring-[#040b14]/50 shadow-xl shadow-[0_20px_50px_-20px_rgba(4,11,20,0.4)] transition-all duration-300 hover:ring-[#040b14] hover:shadow-[0_28px_60px_-18px_rgba(4,11,20,0.5)]'
         : 'relative shrink-0 w-48 md:w-64 aspect-[2/3] rounded-xl overflow-hidden group cursor-pointer ring-1 ring-white/10 shadow-xl shadow-black/50 transition-shadow duration-500 hover:ring-brand-blue/40 hover:shadow-brand-card-hover';
 
   const overlay =
@@ -49,7 +49,7 @@ export function FilmCard({ film, index, uiVersion }: FilmCardProps) {
     uiVersion === 'v3'
       ? 'text-[10px] font-bold px-1.5 py-0.5 bg-amber-700 text-white rounded-sm'
       : uiVersion === 'v2'
-        ? 'text-[10px] font-black px-2 py-0.5 bg-[#0096ff] text-[#040b14] rounded-sm uppercase tracking-wide'
+        ? 'text-[10px] font-black px-2 py-0.5 bg-[#040b14] text-white rounded-sm uppercase tracking-wide'
         : 'text-[10px] font-bold px-1.5 py-0.5 bg-brand-blue rounded';
 
   const metaMuted =
@@ -104,7 +104,7 @@ export function FilmCard({ film, index, uiVersion }: FilmCardProps) {
               uiVersion === 'v3'
                 ? 'w-8 h-8 bg-amber-600 text-white rounded-full flex items-center justify-center hover:bg-amber-700 transition-colors duration-200'
                 : uiVersion === 'v2'
-                  ? 'w-8 h-8 bg-[#0096ff] text-[#040b14] rounded-full flex items-center justify-center hover:bg-white hover:text-[#040b14] transition-colors duration-200'
+                  ? 'w-8 h-8 bg-[#040b14] text-white rounded-full flex items-center justify-center hover:bg-white hover:text-[#040b14] transition-colors duration-200'
                   : 'w-8 h-8 bg-white text-brand-black rounded-full flex items-center justify-center hover:bg-brand-blue hover:text-white transition-colors duration-200'
             }
           >
@@ -209,32 +209,36 @@ export function FilmRow({ rowKey, films, catalogTitle }: FilmRowProps) {
     uiVersion === 'v3'
       ? 'text-xl md:text-2xl font-serif font-bold tracking-tight text-stone-900'
       : uiVersion === 'v2'
-        ? 'text-xl md:text-2xl font-black uppercase tracking-[0.12em] text-[#0096ff]'
+        ? 'text-xl md:text-2xl font-black uppercase tracking-[0.12em] text-[#040b14] drop-shadow-sm'
         : 'text-xl md:text-2xl font-bold tracking-tight text-white';
 
   const viewAllClass =
     uiVersion === 'v3'
       ? 'text-xs font-bold uppercase tracking-widest text-amber-800 hover:text-amber-950 transition-colors shrink-0'
       : uiVersion === 'v2'
-        ? 'text-xs font-black uppercase tracking-widest text-white/80 hover:text-[#0096ff] transition-colors shrink-0'
+        ? 'text-xs font-black uppercase tracking-widest text-white/90 hover:text-[#040b14] transition-colors shrink-0'
         : 'text-xs font-bold uppercase tracking-widest text-white hover:text-brand-blue transition-colors shrink-0';
 
   const arrowBtnClassLeft =
     uiVersion === 'v3'
       ? 'absolute left-0 sm:left-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-800 shadow-md transition-colors hover:bg-stone-100 md:h-12 md:w-12'
       : uiVersion === 'v2'
-        ? 'absolute left-0 sm:left-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#0096ff]/60 bg-[#040b14] text-[#0096ff] shadow-lg shadow-[0_0_24px_-4px_rgba(0,150,255,0.5)] transition-colors hover:bg-[#0096ff]/15 md:h-12 md:w-12'
+        ? 'group absolute left-0 sm:left-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#040b14]/70 bg-white/95 text-[#040b14] shadow-lg shadow-[0_0_24px_-4px_rgba(4,11,20,0.35)] transition-colors hover:bg-[#040b14] hover:text-white md:h-12 md:w-12'
         : 'absolute left-0 sm:left-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12';
 
   const arrowBtnClassRight =
     uiVersion === 'v3'
       ? 'absolute right-0 sm:right-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-800 shadow-md transition-colors hover:bg-stone-100 md:h-12 md:w-12'
       : uiVersion === 'v2'
-        ? 'absolute right-0 sm:right-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#0096ff]/60 bg-[#040b14] text-[#0096ff] shadow-lg shadow-[0_0_24px_-4px_rgba(0,150,255,0.5)] transition-colors hover:bg-[#0096ff]/15 md:h-12 md:w-12'
+        ? 'group absolute right-0 sm:right-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#040b14]/70 bg-white/95 text-[#040b14] shadow-lg shadow-[0_0_24px_-4px_rgba(4,11,20,0.35)] transition-colors hover:bg-[#040b14] hover:text-white md:h-12 md:w-12'
         : 'absolute right-0 sm:right-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12';
 
   const arrowIconClass =
-    uiVersion === 'v3' ? 'h-6 w-6 shrink-0 text-stone-800' : 'h-6 w-6 shrink-0 text-white';
+    uiVersion === 'v3'
+      ? 'h-6 w-6 shrink-0 text-stone-800'
+      : uiVersion === 'v2'
+        ? 'h-6 w-6 shrink-0 text-current'
+        : 'h-6 w-6 shrink-0 text-white';
 
   return (
     <section
@@ -242,7 +246,7 @@ export function FilmRow({ rowKey, films, catalogTitle }: FilmRowProps) {
         uiVersion === 'v3'
           ? 'py-10 md:py-14 bg-stone-100/80'
           : uiVersion === 'v2'
-            ? 'py-8 md:py-12 bg-[#040b14]'
+            ? 'py-8 md:py-12 bg-[#0096ff]'
             : 'py-8 md:py-12'
       }
     >
