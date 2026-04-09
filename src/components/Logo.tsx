@@ -27,7 +27,7 @@ export default function Logo({
         width={320}
         height={140}
         priority={priority}
-        className="h-full w-auto max-w-[min(100vw-3rem,320px)] object-contain object-left"
+        className="h-full w-auto max-w-[min(100%,320px)] object-contain object-left"
       />
     </Link>
   );

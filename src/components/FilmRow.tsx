@@ -61,7 +61,13 @@ export function FilmRow({ title, films }: FilmRowProps) {
         <a href="#" className="text-xs font-bold uppercase tracking-widest text-brand-silver hover:text-brand-blue transition-colors">View All</a>
       </div>
       
-      <div className="flex gap-4 md:gap-6 overflow-x-auto px-6 md:px-[calc((100vw-80rem)/2+1.5rem)] scrollbar-hide pb-8">
+      <div
+        className="flex gap-4 md:gap-6 overflow-x-auto pb-8 scrollbar-hide"
+        style={{
+          paddingLeft: 'max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem))',
+          paddingRight: 'max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem))',
+        }}
+      >
         {films.map((film) => (
           <FilmCard key={film.id} film={film} />
         ))}

@@ -23,7 +23,13 @@ export default function Hero({ film }: HeroProps) {
           referrerPolicy="no-referrer"
         />
         <div className="absolute inset-0 bg-linear-to-t from-brand-black via-brand-black/40 to-transparent" />
-        <div className="absolute inset-0 bg-linear-to-r from-brand-black via-brand-black/20 to-transparent" />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(5,5,5,0.55) 0%, rgba(5,5,5,0.2) 32%, transparent 58%)',
+          }}
+        />
       </div>
 
       {/* Content */}

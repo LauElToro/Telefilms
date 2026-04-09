@@ -33,8 +33,13 @@
 }
 
 @layer base {
+  html {
+    overflow-x: clip;
+  }
+
   body {
     @apply bg-brand-black text-white font-sans antialiased;
+    overflow-x: clip;
   }
 }
 
