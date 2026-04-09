@@ -1,6 +1,7 @@
 import React from 'react';
+import Image from 'next/image';
 import { motion } from 'motion/react';
-import { Editorial, Collection } from '../types';
+import type { Editorial, Collection } from '@/types';
 import { ArrowRight } from 'lucide-react';
 
 interface EditorialSectionProps {
@@ -44,10 +45,12 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
           transition={{ duration: 1 }}
           className="relative aspect-square md:aspect-[4/5] rounded-2xl overflow-hidden shadow-2xl"
         >
-          <img 
-            src={editorial.image} 
+          <Image
+            src={editorial.image}
             alt={editorial.title}
-            className="w-full h-full object-cover"
+            fill
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover"
             referrerPolicy="no-referrer"
           />
         </motion.div>
@@ -78,10 +81,12 @@ export function CollectionGrid({ collections }: CollectionGridProps) {
             transition={{ delay: index * 0.1 }}
             className="group relative aspect-[16/10] rounded-xl overflow-hidden cursor-pointer"
           >
-            <img 
-              src={collection.image} 
+            <Image
+              src={collection.image}
               alt={collection.title}
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+              fill
+              sizes="(max-width: 768px) 100vw, 33vw"
+              className="object-cover transition-transform duration-700 group-hover:scale-110"
               referrerPolicy="no-referrer"
             />
             <div className="absolute inset-0 bg-brand-black/40 group-hover:bg-brand-black/20 transition-colors duration-300" />

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, User, Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import Logo from '@/components/Logo';
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -22,10 +23,7 @@ export default function Navbar() {
     >
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
         <div className="flex items-center gap-12">
-          <a href="/" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 bg-brand-blue rounded-sm rotate-12 group-hover:rotate-0 transition-transform duration-300 flex items-center justify-center font-bold text-white italic">T</div>
-            <span className="text-2xl font-bold tracking-tighter text-white">Telefilms</span>
-          </a>
+          <Logo size="md" priority className="hover:opacity-90 transition-opacity" />
           
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-brand-silver">
             <a href="/browse" className="hover:text-white transition-colors">Browse</a>
@@ -60,7 +58,7 @@ export default function Navbar() {
             className="fixed inset-0 z-50 bg-brand-black p-8 flex flex-col gap-8"
           >
             <div className="flex justify-between items-center">
-              <span className="text-2xl font-bold tracking-tighter">Telefilms</span>
+              <Logo size="sm" />
               <button onClick={() => setIsMobileMenuOpen(false)}>
                 <X size={32} />
               </button>

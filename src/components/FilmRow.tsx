@@ -1,23 +1,25 @@
 import React from 'react';
+import Image from 'next/image';
 import { Play, Plus, Star } from 'lucide-react';
 import { motion } from 'motion/react';
-import { Film } from '../types';
+import type { Film } from '@/types';
 
 interface FilmCardProps {
   film: Film;
-  key?: string;
 }
 
 export function FilmCard({ film }: FilmCardProps) {
   return (
     <motion.div 
       whileHover={{ scale: 1.05, y: -10 }}
-      className="relative flex-shrink-0 w-48 md:w-64 aspect-[2/3] rounded-lg overflow-hidden group cursor-pointer"
+      className="relative shrink-0 w-48 md:w-64 aspect-[2/3] rounded-lg overflow-hidden group cursor-pointer"
     >
-      <img 
-        src={film.thumbnail} 
+      <Image
+        src={film.thumbnail}
         alt={film.title}
-        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+        fill
+        sizes="(max-width: 768px) 192px, 256px"
+        className="object-cover transition-transform duration-700 group-hover:scale-110"
         referrerPolicy="no-referrer"
       />
       

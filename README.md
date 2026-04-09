@@ -1,20 +1,32 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Telefilm
 
-# Run and deploy your AI Studio app
+Front-end de la plataforma **Telefilm** (colecciones, estrenos y editorial), construido con [Next.js](https://nextjs.org/) y preparado para desplegar en [Netlify](https://www.netlify.com/).
 
-This contains everything you need to run your app locally.
+## Requisitos
 
-View your app in AI Studio: https://ai.studio/apps/331ee26b-42b1-4c6e-ab95-fa0663b2220e
+- Node.js 20 o superior
 
-## Run Locally
+## Desarrollo local
 
-**Prerequisites:**  Node.js
+```bash
+npm install
+npm run dev
+```
 
+Abre [http://localhost:3000](http://localhost:3000).
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Build
+
+```bash
+npm run build
+npm start
+```
+
+## Despliegue en Netlify
+
+1. Conecta el repositorio en Netlify.
+2. Netlify detectará `netlify.toml` y usará el plugin oficial de Next.js.
+3. Comando de build: `npm run build` (ya definido en `netlify.toml`).
+4. Variables de entorno: copia `.env.example` si necesitas `NEXT_PUBLIC_*`.
+
+No hace falta configurar `publish` manualmente: `@netlify/plugin-nextjs` gestiona el output de Next.js.

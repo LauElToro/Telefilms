@@ -1,7 +1,8 @@
 import React from 'react';
+import Image from 'next/image';
 import { Play, Info, Plus } from 'lucide-react';
 import { motion } from 'motion/react';
-import { Film } from '../types';
+import type { Film } from '@/types';
 
 interface HeroProps {
   film: Film;
@@ -12,10 +13,13 @@ export default function Hero({ film }: HeroProps) {
     <section className="relative h-screen w-full overflow-hidden">
       {/* Background with Gradient Overlay */}
       <div className="absolute inset-0">
-        <img 
-          src={film.backdrop} 
+        <Image
+          src={film.backdrop}
           alt={film.title}
-          className="w-full h-full object-cover scale-105 animate-pulse-slow"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover scale-105 animate-pulse-slow"
           referrerPolicy="no-referrer"
         />
         <div className="absolute inset-0 bg-linear-to-t from-brand-black via-brand-black/40 to-transparent" />

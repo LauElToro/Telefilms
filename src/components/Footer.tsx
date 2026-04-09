@@ -1,14 +1,14 @@
 import React from 'react';
 import { Instagram, Twitter, Youtube, Facebook } from 'lucide-react';
+import Logo from '@/components/Logo';
 
 export default function Footer() {
   return (
     <footer className="bg-brand-black pt-20 pb-10 border-t border-white/5">
       <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-4 gap-12 mb-20">
         <div className="col-span-1 md:col-span-2">
-          <div className="flex items-center gap-2 mb-6">
-            <div className="w-8 h-8 bg-brand-blue rounded-sm rotate-12 flex items-center justify-center font-bold text-white italic">T</div>
-            <span className="text-2xl font-bold tracking-tighter text-white">Telefilms</span>
+          <div className="mb-6">
+            <Logo size="lg" />
           </div>
           <p className="text-brand-silver max-w-sm mb-8 leading-relaxed">
             The world's most curated cinematic experience. From silent masterpieces to modern avant-garde, we bring the history of film to your screen.
@@ -43,7 +43,7 @@ export default function Footer() {
       </div>
       
       <div className="max-w-7xl mx-auto px-6 pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-[10px] font-bold uppercase tracking-widest text-brand-silver">
-        <p>© 2024 Telefilms International. All Rights Reserved.</p>
+        <p>© 2026 Telefilms®. Todos los derechos reservados.</p>
         <div className="flex items-center gap-8">
           <span>Made for Cinema</span>
           <span>4K Ultra HD</span>

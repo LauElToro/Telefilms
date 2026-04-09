@@ -1,4 +1,4 @@
-import { Film, Collection, Editorial } from '../types';
+import type { Film, Collection, Editorial } from '@/types';
 
 export const FILMS: Film[] = [
   {
@@ -35,7 +35,8 @@ export const FILMS: Film[] = [
     rating: 'G',
     duration: '1h 42m',
     genres: ['Romance', 'Art'],
-    description: 'A visual poem exploring the relationship between a reclusive painter and the light that filters through her studio.'
+    description:
+      'A visual poem exploring the relationship between a reclusive painter and the light that filters through her workshop.'
   },
   {
     id: '4',
