@@ -142,4 +142,37 @@
   .nav-link-underline:hover::after {
     @apply w-full;
   }
+
+  /* Bloques SEO/FAQ al pie del home: V3 usa shell claro → texto oscuro */
+  [data-ui-version='v3'] .home-seo-root .home-seo-border {
+    @apply border-stone-200;
+  }
+
+  [data-ui-version='v3'] .home-seo-root .home-seo-intro-body {
+    @apply text-stone-800;
+  }
+
+  [data-ui-version='v3'] .home-seo-root .home-seo-intro-strong {
+    @apply text-stone-900;
+  }
+
+  [data-ui-version='v3'] .home-seo-root .home-seo-updated {
+    @apply text-stone-500;
+  }
+
+  [data-ui-version='v3'] .home-seo-root .home-seo-faq-h2 {
+    @apply text-stone-900;
+  }
+
+  [data-ui-version='v3'] .home-seo-root .home-seo-faq-lead {
+    @apply text-stone-600;
+  }
+
+  [data-ui-version='v3'] .home-seo-root .home-seo-dt {
+    @apply text-stone-900;
+  }
+
+  [data-ui-version='v3'] .home-seo-root .home-seo-dd {
+    @apply text-stone-700;
+  }
 }
