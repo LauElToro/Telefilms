@@ -1,37 +1,57 @@
-'use client';
+import type { Metadata } from 'next';
+import HomeClient from './HomeClient';
+import JsonLdHome from '@/components/JsonLdHome';
+import {
+  getSiteUrl,
+  SITE_DESCRIPTION,
+  SITE_TITLE,
+  SITE_NAME,
+} from '@/lib/site';
 
-import Navbar from '@/components/Navbar';
-import Hero from '@/components/Hero';
-import { FilmRow } from '@/components/FilmRow';
-import { EditorialSection, CollectionGrid } from '@/components/Editorial';
-import Footer from '@/components/Footer';
-import { FILMS, COLLECTIONS, EDITORIALS } from '@/data/mockData';
+const siteUrl = getSiteUrl();
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'es',
+    url: siteUrl,
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [{ url: '/telefilms-logo.webp', alt: `${SITE_NAME} — logo` }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  keywords: [
+    'Telefilms',
+    'streaming cine',
+    'películas online',
+    'colecciones cine',
+    'catálogo películas',
+    'editorial cine',
+  ],
+};
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-brand-black selection:bg-brand-blue selection:text-white">
-      <Navbar />
-
-      <main>
-        <Hero film={FILMS[0]} />
-
-        <div className="relative z-10 -mt-24 md:-mt-32">
-          <FilmRow title="Trending Now" films={FILMS} />
-          <FilmRow title="New Releases" films={[...FILMS].reverse()} />
-        </div>
-
-        <EditorialSection editorial={EDITORIALS[0]} />
-
-        <FilmRow title="Award Winning" films={FILMS.slice(2, 6)} />
-
-        <CollectionGrid collections={COLLECTIONS} />
-
-        <EditorialSection editorial={EDITORIALS[1]} />
-
-        <FilmRow title="Because you watched Neon Noir" films={FILMS.slice(0, 4)} />
-      </main>
-
-      <Footer />
-    </div>
+    <>
+      <JsonLdHome />
+      <HomeClient />
+    </>
   );
 }

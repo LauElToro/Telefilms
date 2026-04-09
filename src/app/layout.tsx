@@ -1,6 +1,7 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Outfit, Playfair_Display } from 'next/font/google';
 import './globals.css';
+import { SITE_NAME, SITE_DESCRIPTION, SITE_TITLE, getSiteUrl } from '@/lib/site';
 
 const outfit = Outfit({
   subsets: ['latin'],
@@ -16,12 +17,18 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
-    default: 'Telefilms',
-    template: '%s | Telefilms',
+    default: SITE_TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    'Plataforma cinematográfica con colecciones curadas, estrenos y contenido editorial.',
+  description: SITE_DESCRIPTION,
+};
+
+export const viewport: Viewport = {
+  themeColor: '#050505',
+  width: 'device-width',
+  initialScale: 1,
 };
 
 export default function RootLayout({

@@ -55,4 +55,17 @@
   .cinematic-shadow {
     box-shadow: 0 0 40px -10px rgba(0, 114, 206, 0.3);
   }
+
+  .nav-link-underline {
+    @apply relative inline-block;
+  }
+
+  .nav-link-underline::after {
+    content: '';
+    @apply absolute bottom-0 left-0 h-0.5 w-0 bg-brand-blue transition-all duration-300 ease-out;
+  }
+
+  .nav-link-underline:hover::after {
+    @apply w-full;
+  }
 }

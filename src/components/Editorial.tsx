@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { motion } from 'motion/react';
 import type { Editorial, Collection } from '@/types';
 import { ArrowRight } from 'lucide-react';
+import { PAGE_SHELL } from '@/constants/layout';
 
 interface EditorialSectionProps {
   editorial: Editorial;
@@ -11,7 +12,7 @@ interface EditorialSectionProps {
 export function EditorialSection({ editorial }: EditorialSectionProps) {
   return (
     <section className="py-20 md:py-32 bg-white text-brand-black overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 md:gap-24 items-center">
+      <div className={`${PAGE_SHELL} grid md:grid-cols-2 gap-12 md:gap-24 items-center`}>
         <motion.div 
           initial={{ opacity: 0, x: -50 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -32,10 +33,15 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
               <p className="text-xs text-gray-500">{editorial.date}</p>
             </div>
           </div>
-          <button className="group flex items-center gap-3 font-bold text-lg border-b-2 border-brand-black pb-1 hover:border-brand-blue transition-colors">
+          <motion.button
+            type="button"
+            whileHover={{ x: 4 }}
+            whileTap={{ scale: 0.98 }}
+            className="group flex items-center gap-3 font-bold text-lg border-b-2 border-brand-black pb-1 hover:border-brand-blue transition-colors"
+          >
             <span>Read the Essay</span>
-            <ArrowRight className="group-hover:translate-x-2 transition-transform" />
-          </button>
+            <ArrowRight className="group-hover:translate-x-2 transition-transform duration-300" />
+          </motion.button>
         </motion.div>
         
         <motion.div 
@@ -43,14 +49,15 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 1 }}
-          className="relative aspect-square md:aspect-[4/5] rounded-2xl overflow-hidden shadow-2xl"
+          whileHover={{ scale: 1.02, transition: { type: 'spring', stiffness: 260, damping: 22 } }}
+          className="group relative aspect-square md:aspect-[4/5] rounded-2xl overflow-hidden shadow-2xl ring-1 ring-black/5"
         >
           <Image
             src={editorial.image}
-            alt={editorial.title}
+            alt={`Ilustración del artículo editorial «${editorial.title}» en Telefilms, categoría ${editorial.category}`}
             fill
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover"
+            className="object-cover transition-transform duration-700 group-hover:scale-105"
             referrerPolicy="no-referrer"
           />
         </motion.div>
@@ -66,12 +73,12 @@ interface CollectionGridProps {
 export function CollectionGrid({ collections }: CollectionGridProps) {
   return (
     <section className="py-20 md:py-32">
-      <div className="max-w-7xl mx-auto px-6 mb-12">
+      <div className={`${PAGE_SHELL} mb-12`}>
         <h2 className="text-3xl md:text-5xl font-bold tracking-tighter mb-4">Curated Collections</h2>
-        <p className="text-brand-silver text-lg max-w-xl">Thematic bundles curated by our world-class editorial team.</p>
+        <p className="text-white/85 text-lg max-w-xl">Thematic bundles curated by our world-class editorial team.</p>
       </div>
       
-      <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-8">
+      <div className={`${PAGE_SHELL} grid md:grid-cols-3 gap-8`}>
         {collections.map((collection, index) => (
           <motion.div 
             key={collection.id}
@@ -79,11 +86,12 @@ export function CollectionGrid({ collections }: CollectionGridProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: index * 0.1 }}
-            className="group relative aspect-[16/10] rounded-xl overflow-hidden cursor-pointer"
+            whileHover={{ y: -6, transition: { duration: 0.25 } }}
+            className="group relative aspect-[16/10] rounded-xl overflow-hidden cursor-pointer ring-1 ring-white/10 shadow-lg shadow-black/40 hover:ring-brand-blue/30"
           >
             <Image
               src={collection.image}
-              alt={collection.title}
+              alt={`Colección «${collection.title}»: ${collection.description} — Telefilms`}
               fill
               sizes="(max-width: 768px) 100vw, 33vw"
               className="object-cover transition-transform duration-700 group-hover:scale-110"
@@ -93,7 +101,7 @@ export function CollectionGrid({ collections }: CollectionGridProps) {
             <div className="absolute inset-0 p-8 flex flex-col justify-end">
               <span className="text-[10px] font-bold uppercase tracking-widest text-brand-blue mb-2">{collection.filmCount} Films</span>
               <h3 className="text-2xl font-bold mb-2">{collection.title}</h3>
-              <p className="text-sm text-brand-silver line-clamp-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">{collection.description}</p>
+              <p className="text-sm text-white/90 line-clamp-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">{collection.description}</p>
             </div>
           </motion.div>
         ))}
