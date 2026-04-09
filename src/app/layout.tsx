@@ -1,6 +1,10 @@
 import type { Viewport } from 'next';
+import Script from 'next/script';
 import { Outfit, Playfair_Display } from 'next/font/google';
+import { UiVersionProvider } from '@/components/UiVersionProvider';
 import './globals.css';
+
+const UI_VERSION_INIT = `(function(){try{var k='telefilms-ui-version';var v=localStorage.getItem(k);if(v!=='v2'&&v!=='v3'&&v!=='v1')v='v1';document.documentElement.setAttribute('data-ui-version',v);}catch(e){document.documentElement.setAttribute('data-ui-version','v1');}})();`;
 
 const outfit = Outfit({
   subsets: ['latin'],
@@ -32,7 +36,12 @@ export default function RootLayout({
       className={`${outfit.variable} ${playfair.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        <Script id="telefilms-ui-version" strategy="beforeInteractive">
+          {UI_VERSION_INIT}
+        </Script>
+        <UiVersionProvider>{children}</UiVersionProvider>
+      </body>
     </html>
   );
 }

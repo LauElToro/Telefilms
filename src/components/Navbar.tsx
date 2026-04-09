@@ -8,6 +8,7 @@ import Logo from '@/components/Logo';
 import { Link } from '@/i18n/navigation';
 import { PAGE_SHELL } from '@/constants/layout';
 import LocaleSwitcher from '@/components/LocaleSwitcher';
+import UiVersionSwitcher from '@/components/UiVersionSwitcher';
 
 export default function Navbar() {
   const t = useTranslations('nav');
@@ -24,7 +25,7 @@ export default function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${
         isScrolled
           ? 'bg-brand-black/80 backdrop-blur-xl py-4 border-b border-white/5'
           : 'bg-transparent py-6'
@@ -56,7 +57,8 @@ export default function Navbar() {
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-3">
+          <UiVersionSwitcher />
           <LocaleSwitcher />
           <motion.button
             type="button"
@@ -100,7 +102,8 @@ export default function Navbar() {
           >
             <div className="flex justify-between items-center gap-4">
               <Logo size="sm" />
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <UiVersionSwitcher />
                 <LocaleSwitcher />
                 <button
                   type="button"

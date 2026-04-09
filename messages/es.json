@@ -45,6 +45,15 @@
     "switchToEn": "English",
     "language": "Idioma"
   },
+  "uiVersion": {
+    "aria": "Versión de interfaz",
+    "v1": "V1",
+    "v2": "V2",
+    "v3": "V3",
+    "v1Aria": "Versión 1: diseño actual de Telefilms",
+    "v2Aria": "Versión 2: paleta inspirada en el logotipo y el cine en pantalla",
+    "v3Aria": "Versión 3: paleta creativa aurora violeta"
+  },
   "rows": {
     "trending": "Tendencias",
     "newReleases": "Nuevos estrenos",

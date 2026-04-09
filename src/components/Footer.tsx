@@ -8,7 +8,7 @@ export default async function Footer() {
   const t = await getTranslations('footer');
 
   return (
-    <footer className="bg-brand-black pt-20 pb-10 border-t border-white/5">
+    <footer className="bg-brand-black pt-20 pb-10 border-t border-white/5 transition-colors duration-500">
       <div className={`${PAGE_SHELL} grid md:grid-cols-4 gap-12 mb-20`}>
         <div className="col-span-1 md:col-span-2">
           <div className="mb-6">

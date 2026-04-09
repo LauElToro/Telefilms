@@ -14,7 +14,7 @@ type Props = {
 
 export default function HomeClient({ footer, seoEnd }: Props) {
   return (
-    <div className="min-h-screen bg-brand-black selection:bg-brand-blue selection:text-white">
+    <div className="min-h-screen bg-brand-black selection:bg-brand-blue selection:text-white transition-colors duration-500">
       <Navbar />
 
       <main>

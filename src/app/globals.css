@@ -1,15 +1,49 @@
 @import 'tailwindcss';
 
+/*
+  Theme tokens per UI version (data-ui-version on <html>).
+  Design variants follow multi-theme guidance similar to nextlevelbuilder/ui-ux-pro-max-skill
+  (consistent tokens, clear hierarchy, purposeful palette shifts).
+*/
+
 @theme {
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
 
-  --color-brand-blue: #0072ce;
-  --color-brand-silver: #a7a9ac;
-  --color-brand-black: #050505;
+  --color-brand-blue: var(--tf-brand-blue);
+  --color-brand-silver: var(--tf-brand-silver);
+  --color-brand-black: var(--tf-brand-black);
 
   --animate-fade-in: fade-in 0.5s ease-out;
   --animate-slide-up: slide-up 0.5s ease-out;
+}
+
+/* V1 — actual (Telefilms clásico) */
+:root,
+[data-ui-version='v1'] {
+  --tf-brand-blue: #0072ce;
+  --tf-brand-silver: #a7a9ac;
+  --tf-brand-black: #050505;
+  --tf-glow-rgb: 0 114 206;
+  --tf-cinematic-glow: rgb(0 114 206 / 0.3);
+}
+
+/* V2 — logo / pantalla: azul profundo, cian eléctrico, plata fría */
+[data-ui-version='v2'] {
+  --tf-brand-blue: #00c8ff;
+  --tf-brand-silver: #a8bfd4;
+  --tf-brand-black: #0b1526;
+  --tf-glow-rgb: 0 200 255;
+  --tf-cinematic-glow: rgb(0 200 255 / 0.32);
+}
+
+/* V3 — creativa: noche violeta, acento magenta–violeta, plata lavanda */
+[data-ui-version='v3'] {
+  --tf-brand-blue: #c084fc;
+  --tf-brand-silver: #e9d5ff;
+  --tf-brand-black: #100818;
+  --tf-glow-rgb: 192 132 252;
+  --tf-cinematic-glow: rgb(192 132 252 / 0.35);
 }
 
 @keyframes fade-in {
@@ -46,6 +80,9 @@
   body {
     @apply bg-brand-black text-white font-sans antialiased;
     overflow-x: clip;
+    transition:
+      background-color 0.55s ease,
+      color 0.45s ease;
   }
 }
 
@@ -59,7 +96,11 @@
   }
 
   .cinematic-shadow {
-    box-shadow: 0 0 40px -10px rgba(0, 114, 206, 0.3);
+    box-shadow: 0 0 40px -10px var(--tf-cinematic-glow);
+  }
+
+  .shadow-brand-card-hover {
+    box-shadow: 0 20px 50px -12px rgb(var(--tf-glow-rgb) / 0.35);
   }
 
   .nav-link-underline {

@@ -38,7 +38,7 @@ export function FilmCard({ film, index }: FilmCardProps) {
       viewport={{ once: true, margin: '-32px' }}
       transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3) }}
       whileHover={{ scale: 1.045, y: -6 }}
-      className="relative shrink-0 w-48 md:w-64 aspect-[2/3] rounded-xl overflow-hidden group cursor-pointer ring-1 ring-white/10 shadow-xl shadow-black/50 transition-shadow duration-300 hover:ring-brand-blue/40 hover:shadow-[0_20px_50px_-12px_rgba(0,114,206,0.35)]"
+      className="relative shrink-0 w-48 md:w-64 aspect-[2/3] rounded-xl overflow-hidden group cursor-pointer ring-1 ring-white/10 shadow-xl shadow-black/50 transition-shadow duration-500 hover:ring-brand-blue/40 hover:shadow-brand-card-hover"
     >
       <Image
         src={film.thumbnail}
