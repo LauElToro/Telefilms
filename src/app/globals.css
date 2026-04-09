@@ -28,22 +28,25 @@
   --tf-cinematic-glow: rgb(0 114 206 / 0.3);
 }
 
-/* V2 — logo / pantalla: azul profundo, cian eléctrico, plata fría */
+/* V2 — azul eléctrico “chillón” (referencia ~#0080FF–#0096FF), base casi negra para que el acento cante */
 [data-ui-version='v2'] {
-  --tf-brand-blue: #00c8ff;
-  --tf-brand-silver: #a8bfd4;
-  --tf-brand-black: #0b1526;
-  --tf-glow-rgb: 0 200 255;
-  --tf-cinematic-glow: rgb(0 200 255 / 0.32);
+  --tf-brand-blue: #0096ff;
+  --tf-brand-silver: #b5d2f2;
+  --tf-brand-black: #040b14;
+  --tf-glow-rgb: 0 150 255;
+  --tf-cinematic-glow: rgb(0 150 255 / 0.44);
 }
 
-/* V3 — creativa: noche violeta, acento magenta–violeta, plata lavanda */
+/*
+  V3 — “Noir oro editorial” (ui-ux-pro-max: jerarquía clara, sombras suaves, transiciones 200–300ms,
+  acento tipo oro para CTA de lujo, fondo cálido profundo, contraste WCAG-friendly sobre oscuro).
+*/
 [data-ui-version='v3'] {
-  --tf-brand-blue: #c084fc;
-  --tf-brand-silver: #e9d5ff;
-  --tf-brand-black: #100818;
-  --tf-glow-rgb: 192 132 252;
-  --tf-cinematic-glow: rgb(192 132 252 / 0.35);
+  --tf-brand-blue: #d4a853;
+  --tf-brand-silver: #c9bfb0;
+  --tf-brand-black: #0f0e0b;
+  --tf-glow-rgb: 212 168 83;
+  --tf-cinematic-glow: rgb(212 168 83 / 0.26);
 }
 
 @keyframes fade-in {
@@ -91,8 +94,18 @@
     @apply bg-white/5 backdrop-blur-md border border-white/10;
   }
 
+  /* V3: superficies un poco más cálidas y borde más suave (soft depth) */
+  [data-ui-version='v3'] .glass {
+    @apply bg-amber-50/[0.06] border-amber-100/15;
+  }
+
   .text-gradient {
     @apply bg-clip-text text-transparent bg-linear-to-r from-white via-white to-brand-blue;
+  }
+
+  /* V3: degradado de titular más editorial (blanco → marfil → oro) */
+  [data-ui-version='v3'] .text-gradient {
+    @apply from-stone-100 via-stone-200 to-brand-blue;
   }
 
   .cinematic-shadow {
@@ -101,6 +114,16 @@
 
   .shadow-brand-card-hover {
     box-shadow: 0 20px 50px -12px rgb(var(--tf-glow-rgb) / 0.35);
+  }
+
+  /* V2: resplandor un poco más fuerte en cards (acento muy vivo) */
+  [data-ui-version='v2'] .shadow-brand-card-hover {
+    box-shadow: 0 22px 52px -12px rgb(var(--tf-glow-rgb) / 0.48);
+  }
+
+  /* V3: hover más suave y “premium”, menos neón */
+  [data-ui-version='v3'] .shadow-brand-card-hover {
+    box-shadow: 0 24px 56px -16px rgb(var(--tf-glow-rgb) / 0.22);
   }
 
   .nav-link-underline {
