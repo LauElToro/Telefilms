@@ -37,6 +37,12 @@
     overflow-x: clip;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
     @apply bg-brand-black text-white font-sans antialiased;
     overflow-x: clip;

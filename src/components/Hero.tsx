@@ -2,8 +2,8 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { Play, Info, Plus } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Play, Info, Plus, ChevronDown } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import type { Film } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
@@ -14,6 +14,15 @@ interface HeroProps {
 
 export default function Hero({ film }: HeroProps) {
   const t = useTranslations('hero');
+  const reduceMotion = useReducedMotion();
+
+  const scrollPastHero = () => {
+    const target = Math.min(
+      window.innerHeight * 0.88,
+      document.documentElement.scrollHeight - window.innerHeight,
+    );
+    window.scrollTo({ top: target, behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
 
   return (
     <section className="relative h-screen w-full overflow-hidden">
@@ -116,19 +125,48 @@ export default function Hero({ film }: HeroProps) {
       </div>
 
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5, duration: 1 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          delay: 1.2,
+          duration: 0.85,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 md:block"
       >
-        <span className="text-[10px] uppercase tracking-[0.3em] text-white font-medium">
-          {t('scroll')}
-        </span>
-        <motion.div
-          animate={{ scaleY: [1, 0.55, 1], opacity: [1, 0.5, 1] }}
-          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-          className="w-px h-12 bg-linear-to-b from-brand-blue to-transparent origin-top"
-        />
+        <button
+          type="button"
+          onClick={scrollPastHero}
+          aria-label={t('scroll')}
+          className="group flex flex-col items-center gap-1 rounded-full p-2 text-white/75 outline-none transition-colors duration-300 hover:text-white focus-visible:ring-2 focus-visible:ring-brand-blue/60 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-black"
+        >
+          {reduceMotion ? (
+            <span aria-hidden className="inline-flex">
+              <ChevronDown
+                size={30}
+                strokeWidth={1.35}
+                className="drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]"
+              />
+            </span>
+          ) : (
+            <motion.span
+              aria-hidden
+              animate={{ y: [0, 9, 0], opacity: [0.65, 1, 0.65] }}
+              transition={{
+                duration: 2.4,
+                repeat: Infinity,
+                ease: [0.45, 0, 0.55, 1],
+              }}
+              className="inline-flex will-change-transform"
+            >
+              <ChevronDown
+                size={30}
+                strokeWidth={1.35}
+                className="drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out group-hover:translate-y-0.5"
+              />
+            </motion.span>
+          )}
+        </button>
       </motion.div>
     </section>
   );
