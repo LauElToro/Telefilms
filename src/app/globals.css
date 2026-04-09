@@ -116,9 +116,13 @@
     box-shadow: 0 20px 50px -12px rgb(var(--tf-glow-rgb) / 0.35);
   }
 
-  /* V2: resplandor un poco más fuerte en cards (acento muy vivo) */
+  /* V2: sombra más suave (menos “neón”, más profundidad editorial) */
   [data-ui-version='v2'] .shadow-brand-card-hover {
-    box-shadow: 0 22px 52px -12px rgb(var(--tf-glow-rgb) / 0.48);
+    box-shadow: 0 20px 48px -18px rgb(var(--tf-glow-rgb) / 0.26);
+  }
+
+  [data-ui-version='v2'] .glass {
+    @apply bg-white/10 border-white/20;
   }
 
   /* V3: hover más suave y “premium”, menos neón */

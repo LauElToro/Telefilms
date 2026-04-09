@@ -21,13 +21,13 @@ export default function EditorialIndexClient({ footer }: Props) {
   const h1 = isV3
     ? 'text-4xl md:text-5xl font-serif font-bold tracking-tight text-stone-900'
     : isV2
-      ? 'text-4xl md:text-5xl font-black uppercase tracking-tight text-[#040b14]'
+      ? 'text-4xl font-bold tracking-tight text-white drop-shadow-sm md:text-5xl'
       : 'text-4xl md:text-5xl font-bold tracking-tight text-white';
 
   const lead = isV3
     ? 'mt-4 max-w-2xl text-base md:text-lg text-stone-600 leading-relaxed'
     : isV2
-      ? 'mt-4 max-w-2xl text-base md:text-lg text-white/80 border-l-4 border-[#040b14] pl-4'
+      ? 'mt-4 max-w-2xl border-l-2 border-cyan-200/40 pl-4 text-base leading-relaxed text-white/88 md:text-lg'
       : 'mt-4 max-w-2xl text-base md:text-lg text-white/80 leading-relaxed';
 
   return (

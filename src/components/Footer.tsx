@@ -16,7 +16,7 @@ export default function Footer() {
   const shell = isV3
     ? 'bg-stone-200/80 pt-20 pb-10 border-t border-stone-300 transition-colors duration-500'
     : isV2
-      ? 'bg-[#0096ff] pt-20 pb-10 border-t border-[#040b14]/30 transition-colors duration-500'
+      ? 'border-t border-white/12 bg-[linear-gradient(180deg,rgba(255,255,255,0.08)_0%,transparent_50%),#0078c8] pt-20 pb-10 transition-colors duration-500'
       : 'bg-[#050505] pt-20 pb-10 border-t border-white/5 transition-colors duration-500';
 
   const muted = isV3 ? 'text-stone-600' : 'text-white/85';
@@ -24,13 +24,13 @@ export default function Footer() {
   const linkHover = isV3
     ? 'hover:text-amber-800'
     : isV2
-      ? 'hover:text-[#040b14]'
+      ? 'hover:text-cyan-100'
       : 'hover:text-brand-blue';
   const socialIcon = isV3 ? `text-stone-700 ${linkHover}` : `text-white ${linkHover}`;
   const bottomBar = isV3
     ? 'border-stone-300 text-stone-500'
     : isV2
-      ? 'border-[#040b14]/20 text-white/70'
+      ? 'border-white/12 text-cyan-100/75'
       : 'border-white/5 text-white/80';
 
   return (

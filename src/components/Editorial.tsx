@@ -19,7 +19,7 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
 
   if (version === 'v2') {
     return (
-      <section className="py-14 md:py-20 bg-[#0096ff] text-white overflow-hidden border-y border-[#040b14]/35">
+      <section className="overflow-hidden border-y border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.06)_0%,transparent_35%)] py-16 text-white md:py-24">
         <div
           className={`${PAGE_SHELL} grid md:grid-cols-2 gap-10 md:gap-14 items-center`}
         >
@@ -29,37 +29,37 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
           >
-            <span className="text-[11px] font-black uppercase tracking-[0.35em] text-[#040b14] mb-4 block">
+            <span className="mb-4 inline-block rounded-full border border-white/15 bg-[#040b14]/35 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-100 backdrop-blur-sm">
               {editorial.category}
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight mb-4 leading-[1.05]">
+            <h2 className="mb-4 text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl md:text-5xl">
               {editorial.title}
             </h2>
-            <p className="text-base md:text-lg text-white/75 mb-6 border-l-4 border-[#040b14] pl-4">
+            <p className="mb-6 border-l-2 border-cyan-200/45 pl-4 text-base leading-relaxed text-white/88 md:text-lg">
               {editorial.subtitle}
             </p>
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 shrink-0 rounded-full bg-[#040b14]/25 ring-2 ring-[#040b14]/50" />
+            <div className="mb-8 flex items-center gap-3">
+              <div className="h-10 w-10 shrink-0 rounded-full border border-white/15 bg-white/10 ring-1 ring-white/10 backdrop-blur-sm" />
               <div>
-                <p className="font-bold text-sm">{editorial.author}</p>
-                <p className="text-xs text-white/50">{editorial.date}</p>
+                <p className="text-sm font-semibold">{editorial.author}</p>
+                <p className="text-xs text-cyan-100/70">{editorial.date}</p>
               </div>
             </div>
             <motion.button
               type="button"
               whileHover={{ x: 4 }}
               whileTap={{ scale: 0.98 }}
-              className="group inline-flex items-center gap-3 font-black uppercase tracking-widest text-xs text-[#040b14] border-b-2 border-[#040b14] pb-1 hover:text-white hover:border-white transition-colors"
+              className="group inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-md transition-colors hover:border-white/35 hover:bg-white/18"
             >
               <span>{t('readEssay')}</span>
-              <ArrowRight className="group-hover:translate-x-2 transition-transform duration-300" />
+              <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" size={18} />
             </motion.button>
           </motion.div>
           <motion.div
             initial={{ opacity: 0, scale: 0.94 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="relative mx-auto w-full max-w-lg md:max-w-none h-52 sm:h-60 md:h-72 rounded-2xl overflow-hidden ring-2 ring-[#040b14]/40 shadow-[0_0_60px_-20px_rgba(4,11,20,0.5)]"
+            className="relative mx-auto h-52 w-full max-w-lg overflow-hidden rounded-2xl shadow-[0_24px_64px_-24px_rgba(0,25,55,0.55)] ring-1 ring-white/20 sm:h-60 md:h-72 md:max-w-none"
           >
             <Image
               src={editorial.image}
@@ -218,15 +218,15 @@ export function CollectionGrid({ collections, hideIntro = false }: CollectionGri
       <section className={hideIntro ? 'pb-16 md:pb-24' : 'py-20 md:py-28'}>
         {!hideIntro && (
           <div className={`${PAGE_SHELL} mb-14`}>
-            <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-[#040b14] mb-4">
+            <h2 className="mb-4 text-3xl font-bold tracking-tight text-white md:text-5xl">
               {t('collectionsTitle')}
             </h2>
-            <p className="text-white/80 text-lg max-w-xl border-l-4 border-[#040b14] pl-4">
+            <p className="max-w-xl border-l-2 border-cyan-200/40 pl-4 text-lg leading-relaxed text-cyan-50/85">
               {t('collectionsSubtitle')}
             </p>
           </div>
         )}
-        <div className={`${PAGE_SHELL} grid md:grid-cols-3 gap-8`}>
+        <div className={`${PAGE_SHELL} grid gap-8 md:grid-cols-3`}>
           {collections.map((collection, index) => (
             <motion.div
               key={collection.id}
@@ -234,26 +234,26 @@ export function CollectionGrid({ collections, hideIntro = false }: CollectionGri
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.08 }}
-              whileHover={{ y: -8 }}
-              className="group relative aspect-[16/10] rounded-2xl overflow-hidden cursor-pointer ring-2 ring-[#040b14]/40 shadow-[0_0_40px_-12px_rgba(4,11,20,0.4)] hover:ring-[#040b14]"
+              whileHover={{ y: -6 }}
+              className="group relative aspect-[16/10] cursor-pointer overflow-hidden rounded-2xl shadow-[0_20px_50px_-20px_rgba(0,30,60,0.45)] ring-1 ring-white/20 transition-shadow duration-300 hover:ring-white/35"
             >
               <Image
                 src={collection.image}
                 alt={`${collection.title}: ${collection.description}`}
                 fill
                 sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-110"
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
                 referrerPolicy="no-referrer"
               />
-              <div className="absolute inset-0 bg-[#0096ff]/55 group-hover:bg-[#0096ff]/35 transition-colors duration-300" />
-              <div className="absolute inset-0 p-8 flex flex-col justify-end">
-                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#040b14] mb-2">
+              <div className="absolute inset-0 bg-linear-to-t from-[#040b14]/88 via-[#040b14]/15 to-transparent transition-opacity duration-300 group-hover:from-[#040b14]/80" />
+              <div className="absolute inset-0 flex flex-col justify-end p-7 md:p-8">
+                <span className="mb-2 inline-flex w-fit rounded-full border border-white/12 bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-100 backdrop-blur-sm">
                   {t('filmsCount', { count: collection.filmCount })}
                 </span>
-                <h3 className="text-2xl font-black uppercase tracking-wide mb-2">
+                <h3 className="mb-2 text-xl font-bold tracking-tight text-white md:text-2xl">
                   {collection.title}
                 </h3>
-                <p className="text-sm text-white/85 line-clamp-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <p className="line-clamp-2 text-sm text-cyan-50/90 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                   {collection.description}
                 </p>
               </div>

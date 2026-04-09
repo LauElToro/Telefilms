@@ -22,7 +22,7 @@ export default function HomeClient({ footer, seoEnd }: Props) {
     isV3
       ? 'min-h-screen bg-stone-100 text-stone-900 selection:bg-amber-200 selection:text-stone-900 transition-colors duration-500'
       : isV2
-        ? 'min-h-screen bg-[#0096ff] text-white selection:bg-[#040b14] selection:text-[#0096ff] transition-colors duration-500'
+        ? 'min-h-screen bg-[radial-gradient(ellipse_90%_55%_at_50%_-18%,rgba(255,255,255,0.14)_0%,transparent_52%),linear-gradient(180deg,#0a8fdc_0%,#0096ff_45%,#0078c8_100%)] text-white selection:bg-[#040b14]/90 selection:text-cyan-100 transition-colors duration-500'
         : 'min-h-screen bg-[#050505] text-white selection:bg-[#0072ce] selection:text-white transition-colors duration-500';
 
   return (

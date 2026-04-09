@@ -37,27 +37,27 @@ export default function BrowsePageClient({ footer }: Props) {
   const h1 = isV3
     ? 'text-4xl md:text-5xl font-serif font-bold tracking-tight text-stone-900'
     : isV2
-      ? 'text-4xl md:text-5xl font-black uppercase tracking-tight text-[#040b14]'
+      ? 'text-4xl font-bold tracking-tight text-white drop-shadow-sm md:text-5xl'
       : 'text-4xl md:text-5xl font-bold tracking-tight text-white';
 
   const lead = isV3
     ? 'mt-4 max-w-2xl text-base md:text-lg text-stone-600 leading-relaxed'
     : isV2
-      ? 'mt-4 max-w-2xl text-base md:text-lg text-white/80 leading-relaxed border-l-4 border-[#040b14] pl-4'
+      ? 'mt-4 max-w-2xl border-l-2 border-cyan-200/40 pl-4 text-base leading-relaxed text-white/88 md:text-lg'
       : 'mt-4 max-w-2xl text-base md:text-lg text-white/80 leading-relaxed';
 
   const chipOn =
     isV3
       ? 'bg-amber-700 text-white'
       : isV2
-        ? 'bg-[#040b14] text-[#0096ff] font-bold'
+        ? 'bg-[#040b14] font-semibold text-cyan-50 shadow-md ring-1 ring-white/15'
         : 'bg-brand-blue text-white';
 
   const chipOff =
     isV3
       ? 'bg-stone-200 text-stone-800 hover:bg-stone-300'
       : isV2
-        ? 'bg-white/10 text-white/90 hover:bg-white/15'
+        ? 'border border-white/15 bg-white/10 text-white/90 backdrop-blur-sm hover:border-white/25 hover:bg-white/16'
         : 'bg-white/10 text-white/90 hover:bg-white/15';
 
   const resultsMuted = isV3 ? 'text-stone-500' : 'text-white/55';

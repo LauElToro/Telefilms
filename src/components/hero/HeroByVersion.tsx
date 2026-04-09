@@ -8,8 +8,6 @@ import type { Film } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
 import { useUiVersion } from '@/components/UiVersionProvider';
 
-const ELECTRIC = '#040b14';
-
 /** V1 — cine full-bleed oscuro (actual). */
 function HeroCinematic({ film }: { film: Film }) {
   const t = useTranslations('hero');
@@ -163,7 +161,7 @@ function HeroCinematic({ film }: { film: Film }) {
   );
 }
 
-/** V2 — mismo impacto full-bleed pero cromado azul eléctrico, viñeta y tipografía “broadcast”. */
+/** V2 — broadcast azul: degradados suaves, vidrio y tipografía sin gritar. */
 function HeroElectric({ film }: { film: Film }) {
   const t = useTranslations('hero');
   const reduceMotion = useReducedMotion();
@@ -177,7 +175,7 @@ function HeroElectric({ film }: { film: Film }) {
   };
 
   return (
-    <section className="relative h-screen w-full overflow-hidden rounded-b-[2.5rem] md:rounded-b-[3.5rem] shadow-[0_24px_80px_-20px_rgba(4,11,20,0.45)]">
+    <section className="relative h-screen w-full overflow-hidden rounded-b-[2rem] md:rounded-b-[3rem] shadow-[0_32px_80px_-24px_rgba(6,20,40,0.5)]">
       <div className="absolute inset-0">
         <Image
           src={film.backdrop}
@@ -185,49 +183,43 @@ function HeroElectric({ film }: { film: Film }) {
           fill
           priority
           sizes="100vw"
-          className="object-cover scale-105"
+          className="object-cover scale-[1.03]"
           referrerPolicy="no-referrer"
         />
-        <div
-          className="absolute inset-0 bg-linear-to-t from-[#0096ff] via-[#0096ff]/50 to-transparent"
-          style={{ opacity: 0.95 }}
-        />
-        <div
-          className="absolute inset-0 pointer-events-none bg-linear-to-br from-[#040b14]/35 via-transparent to-[#0096ff]/90"
-        />
-        <div
-          className="absolute inset-0 pointer-events-none ring-2 ring-inset ring-[#040b14]/40"
-        />
+        {/* Capas: imagen visible arriba, transición suave a azul abajo */}
+        <div className="absolute inset-0 bg-linear-to-t from-[#0096ff] from-20% via-[#0096ff]/45 via-45% to-transparent to-75%" />
+        <div className="absolute inset-0 bg-linear-to-br from-[#040b14]/25 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-[#0060a8]/40 to-transparent mix-blend-multiply opacity-80" />
+        <div className="absolute inset-0 pointer-events-none ring-1 ring-inset ring-white/10" />
       </div>
 
       <div
         className={`relative h-full ${PAGE_SHELL} flex flex-col justify-end pb-28 md:pb-36`}
       >
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.15 }}
+          transition={{ duration: 0.8, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-3xl"
         >
           <h1 className="sr-only">{t('h1Sr')}</h1>
           <div className="flex flex-wrap items-center gap-3 mb-5">
-            <span
-              className="px-3 py-1 text-[10px] font-black tracking-[0.35em] uppercase text-[#0096ff] bg-[#040b14] rounded-sm"
-            >
+            <span className="inline-flex items-center rounded-full border border-white/15 bg-[#040b14]/85 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-cyan-100 shadow-lg backdrop-blur-md">
               {t('featuredBadge')}
             </span>
-            <span className="text-sm font-semibold text-white/90 tracking-wide">
+            <span className="text-sm font-medium text-cyan-50/90">
               {film.year} · {film.duration}
             </span>
           </div>
 
           <motion.h2
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35, duration: 0.6 }}
-            className="text-5xl sm:text-6xl md:text-8xl font-black tracking-tighter mb-6 leading-[0.95] uppercase"
+            transition={{ delay: 0.32, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight mb-6 leading-[1.02] text-white drop-shadow-[0_6px_32px_rgba(0,0,0,0.35)]"
             style={{
-              background: `linear-gradient(105deg, #fff 0%, #fff 35%, ${ELECTRIC} 100%)`,
+              background:
+                'linear-gradient(115deg, #ffffff 0%, #f0f9ff 45%, #bae6fd 100%)',
               WebkitBackgroundClip: 'text',
               backgroundClip: 'text',
               color: 'transparent',
@@ -236,51 +228,50 @@ function HeroElectric({ film }: { film: Film }) {
             {film.title}
           </motion.h2>
 
-          <p className="text-base md:text-lg text-white/85 mb-10 max-w-xl leading-relaxed border-l-4 border-[#040b14] pl-5">
+          <p className="mb-10 max-w-xl border-l-2 border-cyan-200/50 pl-5 text-base leading-relaxed text-white/90 md:text-lg">
             {film.description}
           </p>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 md:gap-4">
             <motion.button
               type="button"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              className="px-10 py-4 rounded-none font-black uppercase tracking-widest text-sm bg-[#040b14] text-[#0096ff] shadow-[0_0_40px_-8px_rgba(4,11,20,0.8)] flex items-center gap-2"
+              whileHover={{ scale: 1.02, y: -1 }}
+              whileTap={{ scale: 0.98 }}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#040b14] px-8 py-3.5 text-sm font-semibold text-cyan-50 shadow-xl shadow-black/25 ring-1 ring-white/10 transition-colors hover:bg-[#0a1f35]"
             >
-              <Play size={18} fill="currentColor" />
+              <Play size={18} fill="currentColor" className="opacity-95" />
               {t('watchNow')}
             </motion.button>
             <motion.button
               type="button"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="px-10 py-4 rounded-none font-bold uppercase tracking-widest text-sm border-2 border-[#040b14] text-[#040b14] bg-transparent hover:bg-[#040b14]/10 transition-colors"
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/45 bg-white/10 px-8 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
             >
-              <span className="inline-flex items-center gap-2">
-                <Plus size={18} /> {t('addToList')}
-              </span>
+              <Plus size={18} strokeWidth={2.25} />
+              {t('addToList')}
             </motion.button>
             <motion.button
               type="button"
-              whileHover={{ scale: 1.06 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.96 }}
               aria-label={t('infoAria')}
-              className="w-14 h-14 border-2 border-white/40 text-white rounded-full flex items-center justify-center hover:border-[#040b14] hover:text-[#040b14] transition-colors"
+              className="flex h-14 w-14 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md transition-colors hover:border-white/50 hover:bg-white/15"
             >
-              <Info size={22} />
+              <Info size={22} strokeWidth={2} />
             </motion.button>
           </div>
         </motion.div>
       </div>
 
-      <div className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 md:block">
+      <div className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 md:block">
         <button
           type="button"
           onClick={scrollPastHero}
           aria-label={t('scroll')}
-          className="text-[#040b14] hover:text-white transition-colors"
+          className="rounded-full p-2 text-white/85 transition-colors hover:bg-white/10 hover:text-white"
         >
-          <ChevronDown size={36} strokeWidth={2} />
+          <ChevronDown size={32} strokeWidth={2} className="drop-shadow-md" />
         </button>
       </div>
     </section>
