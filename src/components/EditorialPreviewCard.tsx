@@ -24,11 +24,11 @@ export default function EditorialPreviewCard({ editorial, index }: Props) {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ delay: index * 0.08 }}
-        className="group grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-10 items-center rounded-2xl border-2 border-[#040b14]/45 bg-[#0096ff]/90 p-5 md:p-8 hover:border-[#040b14] transition-colors"
+        className="group grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-10 items-center rounded-2xl border-2 border-[#040b14]/40 bg-[#0096ff]/80 p-5 md:p-8 hover:border-[#040b14] transition-colors"
       >
         <Link
           href={`/editorial/${editorial.id}`}
-          className="relative block aspect-[16/10] md:aspect-[5/3] w-full overflow-hidden rounded-xl ring-2 ring-[#040b14]/40"
+          className="relative block aspect-[16/10] md:aspect-[5/3] w-full overflow-hidden rounded-xl ring-2 ring-[#040b14]/30"
         >
           <Image
             src={editorial.image}
@@ -43,24 +43,24 @@ export default function EditorialPreviewCard({ editorial, index }: Props) {
           />
         </Link>
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#040b14] mb-2 block drop-shadow-sm">
+          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#040b14] mb-2 block">
             {editorial.category}
           </span>
-          <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-white drop-shadow-sm mb-3 leading-tight">
+          <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-white mb-3 leading-tight">
             <Link href={`/editorial/${editorial.id}`} className="hover:text-[#040b14] transition-colors">
               {editorial.title}
             </Link>
           </h2>
-          <p className="text-white/95 text-base md:text-lg mb-5 line-clamp-3 border-l-4 border-[#040b14] pl-3">
+          <p className="text-white/70 text-base md:text-lg mb-5 line-clamp-3 border-l-4 border-[#040b14] pl-3">
             {editorial.subtitle}
           </p>
-          <div className="flex flex-wrap items-center gap-4 text-sm text-white/80 mb-5">
+          <div className="flex flex-wrap items-center gap-4 text-sm text-white/50 mb-5">
             <span className="font-bold text-white">{editorial.author}</span>
             <span>{editorial.date}</span>
           </div>
           <Link
             href={`/editorial/${editorial.id}`}
-            className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#040b14] hover:text-white drop-shadow-sm transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#040b14] hover:text-white transition-colors"
           >
             {t('readEssay')}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

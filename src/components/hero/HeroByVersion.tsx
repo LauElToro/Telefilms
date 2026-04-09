@@ -8,8 +8,7 @@ import type { Film } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
 import { useUiVersion } from '@/components/UiVersionProvider';
 
-/** V2 acento oscuro (intercambiado con el azul de campo). */
-const V2_ACCENT = '#040b14';
+const ELECTRIC = '#040b14';
 
 /** V1 — cine full-bleed oscuro (actual). */
 function HeroCinematic({ film }: { film: Film }) {
@@ -164,7 +163,7 @@ function HeroCinematic({ film }: { film: Film }) {
   );
 }
 
-/** V2 — campo azul eléctrico + acentos negros (intercambiado respecto a la propuesta anterior). */
+/** V2 — mismo impacto full-bleed pero cromado azul eléctrico, viñeta y tipografía “broadcast”. */
 function HeroElectric({ film }: { film: Film }) {
   const t = useTranslations('hero');
   const reduceMotion = useReducedMotion();
@@ -178,7 +177,7 @@ function HeroElectric({ film }: { film: Film }) {
   };
 
   return (
-    <section className="relative h-screen w-full overflow-hidden rounded-b-[2.5rem] md:rounded-b-[3.5rem] shadow-[0_24px_80px_-20px_rgba(4,11,20,0.4)]">
+    <section className="relative h-screen w-full overflow-hidden rounded-b-[2.5rem] md:rounded-b-[3.5rem] shadow-[0_24px_80px_-20px_rgba(4,11,20,0.45)]">
       <div className="absolute inset-0">
         <Image
           src={film.backdrop}
@@ -190,11 +189,15 @@ function HeroElectric({ film }: { film: Film }) {
           referrerPolicy="no-referrer"
         />
         <div
-          className="absolute inset-0 bg-linear-to-t from-[#0096ff] via-[#0096ff]/55 to-transparent"
-          style={{ opacity: 0.92 }}
+          className="absolute inset-0 bg-linear-to-t from-[#0096ff] via-[#0096ff]/50 to-transparent"
+          style={{ opacity: 0.95 }}
         />
-        <div className="absolute inset-0 pointer-events-none bg-linear-to-br from-[#040b14]/30 via-transparent to-[#0096ff]/88" />
-        <div className="absolute inset-0 pointer-events-none ring-2 ring-inset ring-[#040b14]/45" />
+        <div
+          className="absolute inset-0 pointer-events-none bg-linear-to-br from-[#040b14]/35 via-transparent to-[#0096ff]/90"
+        />
+        <div
+          className="absolute inset-0 pointer-events-none ring-2 ring-inset ring-[#040b14]/40"
+        />
       </div>
 
       <div
@@ -208,10 +211,12 @@ function HeroElectric({ film }: { film: Film }) {
         >
           <h1 className="sr-only">{t('h1Sr')}</h1>
           <div className="flex flex-wrap items-center gap-3 mb-5">
-            <span className="px-3 py-1 text-[10px] font-black tracking-[0.35em] uppercase text-[#0096ff] bg-[#040b14] rounded-sm">
+            <span
+              className="px-3 py-1 text-[10px] font-black tracking-[0.35em] uppercase text-[#0096ff] bg-[#040b14] rounded-sm"
+            >
               {t('featuredBadge')}
             </span>
-            <span className="text-sm font-semibold text-white drop-shadow-sm tracking-wide">
+            <span className="text-sm font-semibold text-white/90 tracking-wide">
               {film.year} · {film.duration}
             </span>
           </div>
@@ -222,7 +227,7 @@ function HeroElectric({ film }: { film: Film }) {
             transition={{ delay: 0.35, duration: 0.6 }}
             className="text-5xl sm:text-6xl md:text-8xl font-black tracking-tighter mb-6 leading-[0.95] uppercase"
             style={{
-              background: `linear-gradient(105deg, #fff 0%, #fff 35%, ${V2_ACCENT} 100%)`,
+              background: `linear-gradient(105deg, #fff 0%, #fff 35%, ${ELECTRIC} 100%)`,
               WebkitBackgroundClip: 'text',
               backgroundClip: 'text',
               color: 'transparent',
@@ -231,7 +236,7 @@ function HeroElectric({ film }: { film: Film }) {
             {film.title}
           </motion.h2>
 
-          <p className="text-base md:text-lg text-white/95 mb-10 max-w-xl leading-relaxed border-l-4 border-[#040b14] pl-5 drop-shadow-sm">
+          <p className="text-base md:text-lg text-white/85 mb-10 max-w-xl leading-relaxed border-l-4 border-[#040b14] pl-5">
             {film.description}
           </p>
 
@@ -240,7 +245,7 @@ function HeroElectric({ film }: { film: Film }) {
               type="button"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              className="px-10 py-4 rounded-none font-black uppercase tracking-widest text-sm bg-[#040b14] text-white shadow-[0_0_40px_-8px_rgba(4,11,20,0.75)] flex items-center gap-2"
+              className="px-10 py-4 rounded-none font-black uppercase tracking-widest text-sm bg-[#040b14] text-[#0096ff] shadow-[0_0_40px_-8px_rgba(4,11,20,0.8)] flex items-center gap-2"
             >
               <Play size={18} fill="currentColor" />
               {t('watchNow')}
@@ -249,7 +254,7 @@ function HeroElectric({ film }: { film: Film }) {
               type="button"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className="px-10 py-4 rounded-none font-bold uppercase tracking-widest text-sm border-2 border-[#040b14] text-white bg-[#040b14]/10 hover:bg-[#040b14]/25 backdrop-blur-sm transition-colors"
+              className="px-10 py-4 rounded-none font-bold uppercase tracking-widest text-sm border-2 border-[#040b14] text-[#040b14] bg-transparent hover:bg-[#040b14]/10 transition-colors"
             >
               <span className="inline-flex items-center gap-2">
                 <Plus size={18} /> {t('addToList')}
@@ -260,7 +265,7 @@ function HeroElectric({ film }: { film: Film }) {
               whileHover={{ scale: 1.06 }}
               whileTap={{ scale: 0.95 }}
               aria-label={t('infoAria')}
-              className="w-14 h-14 border-2 border-white/50 text-white rounded-full flex items-center justify-center hover:border-[#040b14] hover:bg-[#040b14]/20 transition-colors"
+              className="w-14 h-14 border-2 border-white/40 text-white rounded-full flex items-center justify-center hover:border-[#040b14] hover:text-[#040b14] transition-colors"
             >
               <Info size={22} />
             </motion.button>
@@ -273,7 +278,7 @@ function HeroElectric({ film }: { film: Film }) {
           type="button"
           onClick={scrollPastHero}
           aria-label={t('scroll')}
-          className="text-white drop-shadow-md hover:text-[#040b14] transition-colors"
+          className="text-[#040b14] hover:text-white transition-colors"
         >
           <ChevronDown size={36} strokeWidth={2} />
         </button>

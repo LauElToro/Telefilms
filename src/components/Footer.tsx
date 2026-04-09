@@ -16,25 +16,21 @@ export default function Footer() {
   const shell = isV3
     ? 'bg-stone-200/80 pt-20 pb-10 border-t border-stone-300 transition-colors duration-500'
     : isV2
-      ? 'bg-[#0096ff] pt-20 pb-10 border-t border-[#040b14]/35 transition-colors duration-500'
+      ? 'bg-[#0096ff] pt-20 pb-10 border-t border-[#040b14]/30 transition-colors duration-500'
       : 'bg-[#050505] pt-20 pb-10 border-t border-white/5 transition-colors duration-500';
 
-  const muted = isV3 ? 'text-stone-600' : isV2 ? 'text-white/90 drop-shadow-sm' : 'text-white/85';
-  const heading = isV3 ? 'text-stone-500' : isV2 ? 'text-[#040b14]' : 'text-white/90';
+  const muted = isV3 ? 'text-stone-600' : 'text-white/85';
+  const heading = isV3 ? 'text-stone-500' : 'text-white/90';
   const linkHover = isV3
     ? 'hover:text-amber-800'
     : isV2
       ? 'hover:text-[#040b14]'
       : 'hover:text-brand-blue';
-  const socialIcon = isV3
-    ? `text-stone-700 ${linkHover}`
-    : isV2
-      ? `text-white drop-shadow-sm ${linkHover}`
-      : `text-white ${linkHover}`;
+  const socialIcon = isV3 ? `text-stone-700 ${linkHover}` : `text-white ${linkHover}`;
   const bottomBar = isV3
     ? 'border-stone-300 text-stone-500'
     : isV2
-      ? 'border-[#040b14]/25 text-white/90'
+      ? 'border-[#040b14]/20 text-white/70'
       : 'border-white/5 text-white/80';
 
   return (
@@ -45,9 +41,7 @@ export default function Footer() {
             <Logo size="lg" />
           </div>
           <p className={`${muted} max-w-sm mb-8 leading-relaxed`}>{t('tagline')}</p>
-          <div
-            className={`flex items-center gap-6 ${isV3 ? 'text-stone-700' : isV2 ? 'text-white' : 'text-white'}`}
-          >
+          <div className={`flex items-center gap-6 ${isV3 ? 'text-stone-700' : 'text-white'}`}>
             <a href="#" className={`inline-block transition-transform hover:scale-110 ${socialIcon}`}>
               <Instagram size={20} />
             </a>
@@ -67,9 +61,7 @@ export default function Footer() {
           <h4 className={`font-bold mb-6 uppercase tracking-widest text-xs ${heading}`}>
             {t('platform')}
           </h4>
-          <ul
-            className={`flex flex-col gap-4 text-sm font-medium ${isV3 ? 'text-stone-800' : isV2 ? 'text-white drop-shadow-sm' : 'text-white/90'}`}
-          >
+          <ul className={`flex flex-col gap-4 text-sm font-medium ${isV3 ? 'text-stone-800' : 'text-white/90'}`}>
             <li>
               <Link
                 href="/browse"
@@ -106,9 +98,7 @@ export default function Footer() {
           <h4 className={`font-bold mb-6 uppercase tracking-widest text-xs ${heading}`}>
             {t('support')}
           </h4>
-          <ul
-            className={`flex flex-col gap-4 text-sm font-medium ${isV3 ? 'text-stone-800' : isV2 ? 'text-white drop-shadow-sm' : 'text-white/90'}`}
-          >
+          <ul className={`flex flex-col gap-4 text-sm font-medium ${isV3 ? 'text-stone-800' : 'text-white/90'}`}>
             <li>
               <a href="#" className={`hover:translate-x-1 inline-block transition-transform ${linkHover}`}>
                 {t('help')}

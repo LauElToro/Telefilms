@@ -38,7 +38,7 @@ export function LocaleTransitionProvider({ children }: { children: ReactNode }) 
         : 'pointer-events-none opacity-0 backdrop-blur-none'
       : version === 'v2'
         ? isPending
-          ? 'bg-[#040b14]/25 opacity-100 backdrop-blur-[2px] pointer-events-auto cursor-wait'
+          ? 'bg-[#040b14]/20 opacity-100 backdrop-blur-[2px] pointer-events-auto cursor-wait'
           : 'pointer-events-none opacity-0 backdrop-blur-none'
         : isPending
           ? 'bg-brand-black/25 opacity-100 backdrop-blur-[2px] pointer-events-auto cursor-wait'

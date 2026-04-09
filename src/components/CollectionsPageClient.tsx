@@ -21,13 +21,13 @@ export default function CollectionsPageClient({ footer }: Props) {
   const h1 = isV3
     ? 'text-4xl md:text-5xl font-serif font-bold tracking-tight text-stone-900'
     : isV2
-      ? 'text-4xl md:text-5xl font-black uppercase tracking-tight text-[#040b14] drop-shadow-sm'
+      ? 'text-4xl md:text-5xl font-black uppercase tracking-tight text-[#040b14]'
       : 'text-4xl md:text-5xl font-bold tracking-tight text-white';
 
   const lead = isV3
     ? 'mt-4 max-w-2xl text-base md:text-lg text-stone-600 leading-relaxed'
     : isV2
-      ? 'mt-4 max-w-2xl text-base md:text-lg text-white/95 border-l-4 border-[#040b14] pl-4'
+      ? 'mt-4 max-w-2xl text-base md:text-lg text-white/80 border-l-4 border-[#040b14] pl-4'
       : 'mt-4 max-w-2xl text-base md:text-lg text-white/80 leading-relaxed';
 
   return (

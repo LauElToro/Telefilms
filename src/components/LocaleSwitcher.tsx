@@ -22,19 +22,19 @@ export default function LocaleSwitcher() {
   const shell = isV3
     ? 'flex items-center gap-1 rounded-full border border-stone-300 bg-white/90 px-1 py-0.5 text-xs font-medium text-stone-800 shadow-sm backdrop-blur-sm'
     : isV2
-      ? 'flex items-center gap-1 rounded-sm border-2 border-[#040b14]/70 bg-white/95 px-1 py-0.5 text-xs font-bold text-[#040b14] shadow-sm backdrop-blur-sm'
+      ? 'flex items-center gap-1 rounded-sm border-2 border-[#040b14]/60 bg-[#0096ff]/90 px-1 py-0.5 text-xs font-bold text-white backdrop-blur-sm'
       : 'flex items-center gap-1 rounded-full border border-white/20 bg-brand-black/40 px-1 py-0.5 text-xs font-medium text-white backdrop-blur-sm';
 
   const activeChip = isV3
     ? 'bg-amber-800 text-white'
     : isV2
-      ? 'bg-[#040b14] text-white'
+      ? 'bg-[#040b14] text-[#0096ff]'
       : 'bg-white text-brand-black';
 
   const idleChip = isV3
     ? 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
     : isV2
-      ? 'text-[#040b14]/75 hover:text-[#040b14] hover:bg-[#040b14]/10'
+      ? 'text-[#040b14]/90 hover:text-white hover:bg-[#040b14]/15'
       : 'text-white/80 hover:text-white';
 
   const runNav = (fn: () => void) => {
