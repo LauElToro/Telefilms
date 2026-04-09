@@ -10,8 +10,15 @@ import React, {
 import Image from 'next/image';
 import { Play, Plus, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import type { Film } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
+
+export type FilmRowKey =
+  | 'trending'
+  | 'newReleases'
+  | 'awardWinning'
+  | 'becauseYouWatched';
 
 interface FilmCardProps {
   film: Film;
@@ -19,6 +26,11 @@ interface FilmCardProps {
 }
 
 export function FilmCard({ film, index }: FilmCardProps) {
+  const t = useTranslations('film');
+  const genresShort = film.genres.slice(0, 2).join(
+    film.genres.length > 1 ? ' · ' : '',
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -30,7 +42,11 @@ export function FilmCard({ film, index }: FilmCardProps) {
     >
       <Image
         src={film.thumbnail}
-        alt={`Cartel de ${film.title} (${film.year}), ${film.genres.slice(0, 2).join(' y ')} — catálogo Telefilms`}
+        alt={t('posterAlt', {
+          title: film.title,
+          year: film.year,
+          genres: genresShort,
+        })}
         fill
         sizes="(max-width: 768px) 192px, 256px"
         className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
@@ -78,8 +94,10 @@ export function FilmCard({ film, index }: FilmCardProps) {
 }
 
 interface FilmRowProps {
-  title: string;
+  rowKey: FilmRowKey;
   films: Film[];
+  /** Título de obra del catálogo; no se traduce (ej. nombre de película). */
+  catalogTitle?: string;
 }
 
 function useCarouselMetrics(
@@ -122,7 +140,14 @@ function useCarouselMetrics(
   return { step, maxIndex, contentFits };
 }
 
-export function FilmRow({ title, films }: FilmRowProps) {
+export function FilmRow({ rowKey, films, catalogTitle }: FilmRowProps) {
+  const tRows = useTranslations('rows');
+  const tRow = useTranslations('filmRow');
+  const title =
+    rowKey === 'becauseYouWatched' && catalogTitle
+      ? tRows('becauseYouWatched', { title: catalogTitle })
+      : tRows(rowKey);
+
   const viewportRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -167,7 +192,7 @@ export function FilmRow({ title, films }: FilmRowProps) {
           whileHover={{ scale: 1.03 }}
           className="text-xs font-bold uppercase tracking-widest text-white hover:text-brand-blue transition-colors shrink-0"
         >
-          View All
+          {tRow('viewAll')}
         </motion.a>
       </div>
 
@@ -180,7 +205,7 @@ export function FilmRow({ title, films }: FilmRowProps) {
           <>
             <motion.button
               type="button"
-              aria-label="Anterior"
+              aria-label={tRow('prevAria')}
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.94 }}
               onClick={goPrev}
@@ -190,7 +215,7 @@ export function FilmRow({ title, films }: FilmRowProps) {
             </motion.button>
             <motion.button
               type="button"
-              aria-label="Siguiente"
+              aria-label={tRow('nextAria')}
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.94 }}
               onClick={goNext}

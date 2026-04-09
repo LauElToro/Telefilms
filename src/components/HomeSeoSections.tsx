@@ -1,14 +1,23 @@
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { PAGE_SHELL } from '@/constants/layout';
-import { FAQ_ITEMS } from '@/lib/faq-seo';
 
-/** Contenido visible alineado con GEO/AEO: respuesta directa + FAQ que coincide con JSON-LD. */
-export default function HomeSeoSections() {
-  const items = FAQ_ITEMS;
-  const updated = new Date().toLocaleDateString('es', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
+type HomeMessages = {
+  faqItems: { question: string; answer: string }[];
+};
+
+export default async function HomeSeoSections() {
+  const t = await getTranslations('seo');
+  const locale = await getLocale();
+  const messages = (await getMessages()) as unknown as HomeMessages;
+  const items = messages.faqItems;
+  const updated = new Date().toLocaleDateString(
+    locale === 'es' ? 'es' : 'en-US',
+    {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    },
+  );
 
   return (
     <>
@@ -17,21 +26,13 @@ export default function HomeSeoSections() {
         aria-labelledby="intro-telefilms"
       >
         <h2 id="intro-telefilms" className="sr-only">
-          Qué es Telefilms
+          {t('introTitleSr')}
         </h2>
         <p className="text-base md:text-lg text-white/90 max-w-3xl leading-relaxed">
-          <strong className="text-white font-semibold">Telefilms</strong> es una
-          plataforma de{' '}
-          <strong className="text-white font-semibold">
-            streaming de cine
-          </strong>{' '}
-          con películas en tendencia, estrenos, colecciones curadas y texto
-          editorial: aquí ves el catálogo, descubres contexto y organizas lo que
-          quieres ver.
+          <strong className="text-white font-semibold">Telefilms</strong>{' '}
+          {t('introAfterBrand')}
         </p>
-        <p className="mt-3 text-xs text-white/50">
-          Contenido actualizado: {updated}
-        </p>
+        <p className="mt-3 text-xs text-white/50">{t('updated', { date: updated })}</p>
       </section>
 
       <section
@@ -43,12 +44,9 @@ export default function HomeSeoSections() {
           id="faq-heading"
           className="text-2xl md:text-3xl font-bold tracking-tight text-white mb-2"
         >
-          Preguntas frecuentes
+          {t('faqTitle')}
         </h2>
-        <p className="text-white/70 text-sm mb-10 max-w-2xl">
-          Respuestas directas sobre el catálogo, las listas y las novedades de
-          Telefilms.
-        </p>
+        <p className="text-white/70 text-sm mb-10 max-w-2xl">{t('faqLead')}</p>
         <dl className="space-y-8 max-w-3xl">
           {items.map((item) => (
             <div key={item.question}>

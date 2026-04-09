@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "title": "Telefilms — Curated movie streaming & collections",
+    "description": "Telefilms is your streaming platform for trending films, new releases, themed collections, and film editorial. Explore the catalog and save your favorites.",
+    "keywords": [
+      "Telefilms",
+      "movie streaming",
+      "films online",
+      "curated collections",
+      "film catalog",
+      "film editorial"
+    ],
+    "ogLocale": "en_US"
+  },
+  "faqItems": [
+    {
+      "question": "What is Telefilms?",
+      "answer": "Telefilms is a streaming platform focused on cinema: it offers trending movies, new releases, curated thematic collections, and editorial articles to help you discover films and context."
+    },
+    {
+      "question": "What can I watch on Telefilms?",
+      "answer": "You’ll find carousels such as Trending and New Releases, award-winning picks, thematic collections (e.g. noir or film movements), and editorial essays with analysis and recommendations."
+    },
+    {
+      "question": "How do the catalog and lists work?",
+      "answer": "The catalog is organized in themed rows and collections. You can browse titles, see genre and runtime, and use “Add to list” to save films you want to watch later."
+    },
+    {
+      "question": "Does Telefilms update content often?",
+      "answer": "Yes. Trending and new-release sections are refreshed regularly, and the editorial team publishes new pieces to support the catalog and go deeper on directors, eras, and genres."
+    }
+  ],
+  "nav": {
+    "browse": "Browse",
+    "collections": "Collections",
+    "editorial": "Editorial",
+    "profile": "My profile",
+    "searchAria": "Search",
+    "accountAria": "Account",
+    "menuAria": "Open menu",
+    "closeMenuAria": "Close menu"
+  },
+  "locale": {
+    "switchToEs": "Español",
+    "switchToEn": "English",
+    "language": "Language"
+  },
+  "rows": {
+    "trending": "Trending Now",
+    "newReleases": "New Releases",
+    "awardWinning": "Award Winning",
+    "becauseYouWatched": "Because you watched {title}"
+  },
+  "filmRow": {
+    "viewAll": "View All",
+    "prevAria": "Previous",
+    "nextAria": "Next"
+  },
+  "film": {
+    "posterAlt": "Poster for {title} ({year}), {genres} — Telefilms catalog"
+  },
+  "hero": {
+    "h1Sr": "Telefilms: movie streaming platform with trending films, new releases, curated collections, and editorial.",
+    "featuredBadge": "Featured Film",
+    "watchNow": "Watch Now",
+    "addToList": "Add to List",
+    "infoAria": "More information",
+    "scroll": "Scroll",
+    "backdropAlt": "Background still from {title} ({year}), featured on Telefilms — movie streaming"
+  },
+  "editorial": {
+    "readEssay": "Read the Essay",
+    "imageAlt": "Editorial illustration for «{title}» on Telefilms, {category} category",
+    "collectionsTitle": "Curated Collections",
+    "collectionsSubtitle": "Thematic bundles curated by our editorial team.",
+    "filmsCount": "{count} Films"
+  },
+  "footer": {
+    "tagline": "The world’s most curated cinematic experience. From silent masterpieces to modern avant-garde, we bring the history of film to your screen.",
+    "platform": "Platform",
+    "browseLibrary": "Browse Library",
+    "collections": "Collections",
+    "editorial": "Editorial",
+    "giftCards": "Gift Cards",
+    "support": "Support",
+    "help": "Help Center",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "cookies": "Cookie Settings",
+    "copyright": "© 2026 Telefilms®. All rights reserved.",
+    "madeForCinema": "Made for Cinema",
+    "uhd": "4K Ultra HD",
+    "atmos": "Dolby Atmos"
+  },
+  "seo": {
+    "introTitleSr": "What is Telefilms",
+    "introAfterBrand": "is a movie streaming platform with trending films, new releases, curated collections, and editorial: explore the catalog, get context, and organize what you want to watch.",
+    "updated": "Content updated: {date}",
+    "faqTitle": "Frequently asked questions",
+    "faqLead": "Straight answers about the catalog, lists, and what’s new on Telefilms."
+  }
+}

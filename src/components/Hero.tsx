@@ -1,7 +1,10 @@
+'use client';
+
 import React from 'react';
 import Image from 'next/image';
 import { Play, Info, Plus } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import type { Film } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
 
@@ -10,13 +13,14 @@ interface HeroProps {
 }
 
 export default function Hero({ film }: HeroProps) {
+  const t = useTranslations('hero');
+
   return (
     <section className="relative h-screen w-full overflow-hidden">
-      {/* Background with Gradient Overlay */}
       <div className="absolute inset-0">
         <Image
           src={film.backdrop}
-          alt={`Imagen de fondo de la película ${film.title} (${film.year}), destacada en Telefilms — streaming de cine`}
+          alt={t('backdropAlt', { title: film.title, year: film.year })}
           fill
           priority
           sizes="100vw"
@@ -33,7 +37,6 @@ export default function Hero({ film }: HeroProps) {
         />
       </div>
 
-      {/* Content */}
       <div
         className={`relative h-full ${PAGE_SHELL} flex flex-col justify-end pb-24 md:pb-32`}
       >
@@ -43,10 +46,7 @@ export default function Hero({ film }: HeroProps) {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="max-w-2xl"
         >
-          <h1 className="sr-only">
-            Telefilms: plataforma de streaming de cine con películas en tendencia,
-            estrenos, colecciones curadas y editorial.
-          </h1>
+          <h1 className="sr-only">{t('h1Sr')}</h1>
           <div className="flex items-center gap-3 mb-4">
             <motion.span
               initial={{ opacity: 0, scale: 0.92 }}
@@ -54,11 +54,13 @@ export default function Hero({ film }: HeroProps) {
               transition={{ delay: 0.35, duration: 0.4 }}
               className="px-2 py-0.5 bg-white/10 backdrop-blur-md border border-white/20 rounded text-[10px] font-bold tracking-widest uppercase"
             >
-              Featured Film
+              {t('featuredBadge')}
             </motion.span>
-            <span className="text-white/90 text-sm font-medium">{film.year} • {film.duration}</span>
+            <span className="text-white/90 text-sm font-medium">
+              {film.year} • {film.duration}
+            </span>
           </div>
-          
+
           <motion.h2
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -67,7 +69,7 @@ export default function Hero({ film }: HeroProps) {
           >
             {film.title}
           </motion.h2>
-          
+
           <p className="text-lg md:text-xl text-white/90 mb-8 leading-relaxed line-clamp-3">
             {film.description}
           </p>
@@ -84,8 +86,12 @@ export default function Hero({ film }: HeroProps) {
               whileTap={{ scale: 0.97 }}
               className="px-8 py-4 bg-white text-brand-black rounded-full font-bold flex items-center gap-2 shadow-lg shadow-black/30 hover:bg-brand-blue hover:text-white transition-colors duration-300 group"
             >
-              <Play size={20} fill="currentColor" className="transition-transform group-hover:scale-110" />
-              <span>Watch Now</span>
+              <Play
+                size={20}
+                fill="currentColor"
+                className="transition-transform group-hover:scale-110"
+              />
+              <span>{t('watchNow')}</span>
             </motion.button>
             <motion.button
               type="button"
@@ -94,12 +100,13 @@ export default function Hero({ film }: HeroProps) {
               className="px-8 py-4 bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-full font-bold flex items-center gap-2 transition-colors duration-300"
             >
               <Plus size={20} />
-              <span>Add to List</span>
+              <span>{t('addToList')}</span>
             </motion.button>
             <motion.button
               type="button"
               whileHover={{ scale: 1.08, rotate: 8 }}
               whileTap={{ scale: 0.95 }}
+              aria-label={t('infoAria')}
               className="w-14 h-14 bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-full flex items-center justify-center hover:bg-white/20 transition-colors duration-300"
             >
               <Info size={24} />
@@ -108,7 +115,6 @@ export default function Hero({ film }: HeroProps) {
         </motion.div>
       </div>
 
-      {/* Scroll Indicator */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -116,7 +122,7 @@ export default function Hero({ film }: HeroProps) {
         className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
       >
         <span className="text-[10px] uppercase tracking-[0.3em] text-white font-medium">
-          Scroll
+          {t('scroll')}
         </span>
         <motion.div
           animate={{ scaleY: [1, 0.55, 1], opacity: [1, 0.5, 1] }}

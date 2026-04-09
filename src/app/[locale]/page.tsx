@@ -1,0 +1,69 @@
+import type { Metadata } from 'next';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import HomeClient from '../HomeClient';
+import JsonLdHome from '@/components/JsonLdHome';
+import HomeSeoSections from '@/components/HomeSeoSections';
+import Footer from '@/components/Footer';
+import { getSiteUrl } from '@/lib/site';
+import { routing } from '@/i18n/routing';
+
+type Props = { params: Promise<{ locale: string }> };
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'meta' });
+  const mod = await import(`../../../messages/${locale}.json`);
+  const base = getSiteUrl();
+  const pageUrl = `${base}/${locale}`;
+
+  return {
+    metadataBase: new URL(base),
+    title: t('title'),
+    description: t('description'),
+    applicationName: 'Telefilms',
+    alternates: {
+      canonical: `/${locale}`,
+      languages: {
+        es: `${base}/es`,
+        en: `${base}/en`,
+        'x-default': `${base}/es`,
+      },
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true },
+    },
+    openGraph: {
+      type: 'website',
+      locale: mod.default.meta.ogLocale,
+      url: pageUrl,
+      siteName: 'Telefilms',
+      title: t('title'),
+      description: t('description'),
+      images: [{ url: '/telefilms-logo.webp', alt: 'Telefilms — logo' }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: t('title'),
+      description: t('description'),
+    },
+    keywords: mod.default.meta.keywords,
+  };
+}
+
+export default async function HomePage({ params }: Props) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
+  return (
+    <>
+      <JsonLdHome />
+      <HomeClient footer={<Footer />} seoEnd={<HomeSeoSections />} />
+    </>
+  );
+}

@@ -1,9 +1,19 @@
-import { getSiteUrl, SITE_NAME, SITE_DESCRIPTION, SITE_TITLE } from '@/lib/site';
-import { FAQ_ITEMS } from '@/lib/faq-seo';
+import { getLocale, getMessages } from 'next-intl/server';
+import { getSiteUrl, SITE_NAME } from '@/lib/site';
 
-export default function JsonLdHome() {
+type HomeMessages = {
+  meta: { title: string; description: string };
+  faqItems: { question: string; answer: string }[];
+};
+
+export default async function JsonLdHome() {
+  const locale = await getLocale();
+  const messages = (await getMessages()) as unknown as HomeMessages;
   const base = getSiteUrl();
+  const pageUrl = `${base}/${locale}`;
   const logoUrl = `${base}/telefilms-logo.webp`;
+  const { title, description } = messages.meta;
+  const faqItems = messages.faqItems;
 
   const graph = [
     {
@@ -12,7 +22,7 @@ export default function JsonLdHome() {
       '@id': `${base}/#organization`,
       name: SITE_NAME,
       url: base,
-      description: SITE_DESCRIPTION,
+      description,
       logo: {
         '@type': 'ImageObject',
         url: logoUrl,
@@ -24,27 +34,27 @@ export default function JsonLdHome() {
       '@id': `${base}/#website`,
       name: SITE_NAME,
       url: base,
-      description: SITE_DESCRIPTION,
-      inLanguage: 'es',
+      description,
+      inLanguage: locale,
       publisher: { '@id': `${base}/#organization` },
     },
     {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
-      '@id': `${base}/#webpage`,
-      url: base,
-      name: SITE_TITLE,
-      description: SITE_DESCRIPTION,
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: title,
+      description,
       isPartOf: { '@id': `${base}/#website` },
       about: { '@id': `${base}/#organization` },
-      inLanguage: 'es',
+      inLanguage: locale,
       dateModified: new Date().toISOString().slice(0, 10),
     },
     {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      '@id': `${base}/#faq`,
-      mainEntity: FAQ_ITEMS.map((item) => ({
+      '@id': `${pageUrl}#faq`,
+      mainEntity: faqItems.map((item) => ({
         '@type': 'Question',
         name: item.question,
         acceptedAnswer: {

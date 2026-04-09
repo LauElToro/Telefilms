@@ -1,7 +1,6 @@
-import type { Metadata, Viewport } from 'next';
+import type { Viewport } from 'next';
 import { Outfit, Playfair_Display } from 'next/font/google';
 import './globals.css';
-import { SITE_NAME, SITE_DESCRIPTION, SITE_TITLE, getSiteUrl } from '@/lib/site';
 
 const outfit = Outfit({
   subsets: ['latin'],
@@ -16,15 +15,6 @@ const playfair = Playfair_Display({
   style: ['normal', 'italic'],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  title: {
-    default: SITE_TITLE,
-    template: `%s | ${SITE_NAME}`,
-  },
-  description: SITE_DESCRIPTION,
-};
-
 export const viewport: Viewport = {
   themeColor: '#050505',
   width: 'device-width',
@@ -37,8 +27,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${outfit.variable} ${playfair.variable}`}>
-      <body>{children}</body>
+    <html
+      lang="es"
+      className={`${outfit.variable} ${playfair.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-screen antialiased">{children}</body>
     </html>
   );
 }

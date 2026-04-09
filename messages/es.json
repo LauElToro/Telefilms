@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "title": "Telefilms — Streaming de cine y colecciones curadas",
+    "description": "Telefilms es tu plataforma de streaming con películas en tendencia, estrenos, colecciones temáticas y editorial de cine. Explora el catálogo y guarda tus favoritos.",
+    "keywords": [
+      "Telefilms",
+      "streaming cine",
+      "películas online",
+      "colecciones cine",
+      "catálogo películas",
+      "editorial cine"
+    ],
+    "ogLocale": "es"
+  },
+  "faqItems": [
+    {
+      "question": "¿Qué es Telefilms?",
+      "answer": "Telefilms es una plataforma de streaming especializada en cine: ofrece películas en tendencia, estrenos, colecciones curadas por temática y artículos editoriales para descubrir obras y contexto."
+    },
+    {
+      "question": "¿Qué puedo ver en Telefilms?",
+      "answer": "Encontrarás carruseles como Tendencias y Nuevos estrenos, secciones premiadas, colecciones temáticas (por ejemplo cine noir o movimientos históricos) y ensayos editoriales con análisis y recomendaciones."
+    },
+    {
+      "question": "¿Cómo funciona el catálogo y las listas?",
+      "answer": "El catálogo se organiza por filas temáticas y colecciones. Puedes explorar títulos, ver fichas con género y duración, y usar «Añadir a lista» para guardar películas que quieras ver después."
+    },
+    {
+      "question": "¿Telefilms actualiza el contenido con frecuencia?",
+      "answer": "Sí. Las secciones de tendencias y estrenos se renuevan periódicamente y la editorial publica piezas nuevas para acompañar el catálogo y profundizar en directores, épocas y géneros."
+    }
+  ],
+  "nav": {
+    "browse": "Explorar",
+    "collections": "Colecciones",
+    "editorial": "Editorial",
+    "profile": "Mi perfil",
+    "searchAria": "Buscar",
+    "accountAria": "Cuenta",
+    "menuAria": "Abrir menú",
+    "closeMenuAria": "Cerrar menú"
+  },
+  "locale": {
+    "switchToEs": "Español",
+    "switchToEn": "English",
+    "language": "Idioma"
+  },
+  "rows": {
+    "trending": "Tendencias",
+    "newReleases": "Nuevos estrenos",
+    "awardWinning": "Premiadas",
+    "becauseYouWatched": "Porque viste {title}"
+  },
+  "filmRow": {
+    "viewAll": "Ver todo",
+    "prevAria": "Anterior",
+    "nextAria": "Siguiente"
+  },
+  "film": {
+    "posterAlt": "Cartel de {title} ({year}), {genres} — catálogo Telefilms"
+  },
+  "hero": {
+    "h1Sr": "Telefilms: plataforma de streaming de cine con películas en tendencia, estrenos, colecciones curadas y editorial.",
+    "featuredBadge": "Película destacada",
+    "watchNow": "Ver ahora",
+    "addToList": "Añadir a la lista",
+    "infoAria": "Más información",
+    "scroll": "Desplazar",
+    "backdropAlt": "Imagen de fondo de la película {title} ({year}), destacada en Telefilms — streaming de cine"
+  },
+  "editorial": {
+    "readEssay": "Leer el ensayo",
+    "imageAlt": "Ilustración del artículo editorial «{title}» en Telefilms, categoría {category}",
+    "collectionsTitle": "Colecciones curadas",
+    "collectionsSubtitle": "Paquetes temáticos seleccionados por nuestro equipo editorial.",
+    "filmsCount": "{count} películas"
+  },
+  "footer": {
+    "tagline": "La experiencia cinematográfica más curada. Desde obras maestras del cine mudo hasta el vanguardismo actual, llevamos la historia del cine a tu pantalla.",
+    "platform": "Plataforma",
+    "browseLibrary": "Explorar catálogo",
+    "collections": "Colecciones",
+    "editorial": "Editorial",
+    "giftCards": "Tarjetas regalo",
+    "support": "Soporte",
+    "help": "Centro de ayuda",
+    "terms": "Términos del servicio",
+    "privacy": "Política de privacidad",
+    "cookies": "Configuración de cookies",
+    "copyright": "© 2026 Telefilms®. Todos los derechos reservados.",
+    "madeForCinema": "Hecho para el cine",
+    "uhd": "4K Ultra HD",
+    "atmos": "Dolby Atmos"
+  },
+  "seo": {
+    "introTitleSr": "Qué es Telefilms",
+    "introAfterBrand": "es una plataforma de streaming de cine con películas en tendencia, estrenos, colecciones curadas y texto editorial: aquí ves el catálogo, descubres contexto y organizas lo que quieres ver.",
+    "updated": "Contenido actualizado: {date}",
+    "faqTitle": "Preguntas frecuentes",
+    "faqLead": "Respuestas directas sobre el catálogo, las listas y las novedades de Telefilms."
+  }
+}
