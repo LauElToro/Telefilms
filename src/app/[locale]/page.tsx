@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: 'Telefilms',
       title: t('title'),
       description: t('description'),
-      images: [{ url: '/telefilms-logo.webp', alt: 'Telefilms — logo' }],
+      images: [{ url: '/telefilms-logo.webp', alt: t('ogImageAlt') }],
     },
     twitter: {
       card: 'summary_large_image',

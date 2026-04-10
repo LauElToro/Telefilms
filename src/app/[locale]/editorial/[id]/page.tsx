@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import EditorialArticleClient from '@/components/EditorialArticleClient';
 import Footer from '@/components/Footer';
@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params;
   const editorial = getEditorialById(id);
   if (!editorial) {
-    return { title: 'Not found' };
+    const t = await getTranslations({ locale, namespace: 'pages.article' });
+    return { title: t('notFoundMetaTitle') };
   }
 
   const mod = await import(`../../../../../messages/${locale}.json`);

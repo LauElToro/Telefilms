@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Telefilms — Curated movie streaming & collections",
+    "ogImageAlt": "Telefilms logo",
     "description": "Telefilms is your streaming platform for trending films, new releases, themed collections, and film editorial. Explore the catalog and save your favorites.",
     "keywords": [
       "Telefilms",
@@ -81,7 +82,7 @@
     "imageAlt": "Editorial illustration for «{title}» on Telefilms, {category} category",
     "collectionsTitle": "Curated Collections",
     "collectionsSubtitle": "Thematic bundles curated by our editorial team.",
-    "filmsCount": "{count} Films"
+    "filmsCount": "{count, plural, one {# film} other {# films}}"
   },
   "footer": {
     "tagline": "The world’s most curated cinematic experience. From silent masterpieces to modern avant-garde, we bring the history of film to your screen.",
@@ -129,15 +130,38 @@
       "lead": "Background pieces, analysis, and recommendations to go deeper into the films on the platform."
     },
     "article": {
-      "backToEditorial": "Back to editorial"
+      "backToEditorial": "Back to Editorial",
+      "notFoundMetaTitle": "Not found"
     },
     "contact": {
       "metaTitle": "Contact us",
       "metaDescription": "Contact Telefilms for business, press, and partnerships.",
       "title": "Contact us",
-      "lead": "Reach out for commercial inquiries, press, or collaborations. We will get back to you as soon as we can.",
-      "emailIntro": "General email",
-      "ctaMail": "Send email"
+      "lead": "Fill out the form like an email: name, subject, message, and an optional attachment. We will get back to you soon.",
+      "fieldName": "Name",
+      "fieldSubject": "Subject",
+      "fieldMessage": "Message",
+      "fieldAttachment": "Attachment (optional)",
+      "placeholderName": "Your name or company",
+      "placeholderSubject": "E.g. press, licensing, partnerships…",
+      "placeholderMessage": "Write your message here…",
+      "attachmentHint": "PNG, JPG, JPEG, WebP, or PDF. Max 5 MB.",
+      "attachmentSelected": "Selected file: {name}",
+      "submit": "Send message",
+      "submitting": "Sending…",
+      "successMessage": "Message sent. Thank you — we will reply soon.",
+      "errorGeneric": "Could not send. Please try again in a few minutes.",
+      "errorMissing": "Name, subject, and message are required.",
+      "errorTooLong": "A field exceeds the allowed length.",
+      "errorFileTooLarge": "The file is too large (max 5 MB).",
+      "errorFileType": "File type not allowed. Use PNG, JPG, WebP, or PDF.",
+      "errorNotConfigured": "Web submissions are not configured on the server yet.",
+      "errorSendFailed": "The email service rejected the send. Try again later or email us directly.",
+      "openMailto": "Open your mail app with the form text",
+      "mailtoNoAttachment": "(Attachments are not included in the automatic email; send the file in a follow-up if needed.)",
+      "directEmail": "Or email {email}",
+      "mailtoNameLine": "Name: {name}",
+      "mailtoFooter": "— Sent from the Telefilms website contact form"
     }
   }
 }

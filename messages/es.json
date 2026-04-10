@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Telefilms — Streaming de cine y colecciones curadas",
+    "ogImageAlt": "Logotipo de Telefilms",
     "description": "Telefilms es tu plataforma de streaming con películas en tendencia, estrenos, colecciones temáticas y editorial de cine. Explora el catálogo y guarda tus favoritos.",
     "keywords": [
       "Telefilms",
@@ -31,7 +32,7 @@
     }
   ],
   "nav": {
-    "home": "Home",
+    "home": "Inicio",
     "content": "Contenido",
     "press": "Prensa",
     "contact": "Contáctanos",
@@ -81,7 +82,7 @@
     "imageAlt": "Ilustración del artículo editorial «{title}» en Telefilms, categoría {category}",
     "collectionsTitle": "Colecciones curadas",
     "collectionsSubtitle": "Paquetes temáticos seleccionados por nuestro equipo editorial.",
-    "filmsCount": "{count} películas"
+    "filmsCount": "{count, plural, one {# película} other {# películas}}"
   },
   "footer": {
     "tagline": "La experiencia cinematográfica más curada. Desde obras maestras del cine mudo hasta el vanguardismo actual, llevamos la historia del cine a tu pantalla.",
@@ -129,15 +130,38 @@
       "lead": "Textos de fondo, análisis y recomendaciones para profundizar en el cine que ves en la plataforma."
     },
     "article": {
-      "backToEditorial": "Volver a editorial"
+      "backToEditorial": "Volver a editorial",
+      "notFoundMetaTitle": "No encontrado"
     },
     "contact": {
       "metaTitle": "Contáctanos",
       "metaDescription": "Contacto Telefilms: consultas, prensa y alianzas.",
       "title": "Contáctanos",
-      "lead": "Escríbenos para consultas comerciales, prensa o colaboraciones. Te responderemos lo antes posible.",
-      "emailIntro": "Correo general",
-      "ctaMail": "Escribir por correo"
+      "lead": "Completa el formulario como un correo: nombre, asunto, mensaje y, si quieres, un archivo. Te responderemos lo antes posible.",
+      "fieldName": "Nombre",
+      "fieldSubject": "Asunto",
+      "fieldMessage": "Mensaje",
+      "fieldAttachment": "Adjuntar (opcional)",
+      "placeholderName": "Tu nombre o empresa",
+      "placeholderSubject": "Ej. prensa, licencias, alianzas…",
+      "placeholderMessage": "Escribe tu mensaje aquí…",
+      "attachmentHint": "PNG, JPG, JPEG, WebP o PDF. Máximo 5 MB.",
+      "attachmentSelected": "Archivo seleccionado: {name}",
+      "submit": "Enviar mensaje",
+      "submitting": "Enviando…",
+      "successMessage": "Mensaje enviado. Gracias; te responderemos pronto.",
+      "errorGeneric": "No se pudo enviar. Inténtalo de nuevo en unos minutos.",
+      "errorMissing": "Nombre, asunto y mensaje son obligatorios.",
+      "errorTooLong": "Algún campo supera la longitud permitida.",
+      "errorFileTooLarge": "El archivo es demasiado grande (máx. 5 MB).",
+      "errorFileType": "Formato no permitido. Usa PNG, JPG, WebP o PDF.",
+      "errorNotConfigured": "El envío desde la web no está configurado en el servidor todavía.",
+      "errorSendFailed": "El servicio de correo rechazó el envío. Prueba más tarde o escríbenos directamente.",
+      "openMailto": "Abrir tu cliente de correo con el texto del formulario",
+      "mailtoNoAttachment": "(Los adjuntos no se incluyen en el correo automático; envía el archivo en un segundo mensaje si hace falta.)",
+      "directEmail": "O escribir a {email}",
+      "mailtoNameLine": "Nombre: {name}",
+      "mailtoFooter": "— Enviado desde el formulario web de Telefilms"
     }
   }
 }

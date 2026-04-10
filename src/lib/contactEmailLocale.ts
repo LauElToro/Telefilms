@@ -1,0 +1,25 @@
+/** Etiquetas del correo generado por /api/contact (no confundir con títulos de películas). */
+export type ContactFormLocale = 'es' | 'en';
+
+export function parseContactLocale(raw: string | null): ContactFormLocale {
+  return raw === 'en' ? 'en' : 'es';
+}
+
+export function getContactEmailLabels(locale: ContactFormLocale) {
+  return locale === 'en' ? LABELS.en : LABELS.es;
+}
+
+const LABELS = {
+  es: {
+    htmlName: 'Nombre',
+    htmlSubject: 'Asunto (formulario)',
+    emailSubjectPrefix: '[Telefilms — contacto web]',
+    defaultAttachmentName: 'adjunto',
+  },
+  en: {
+    htmlName: 'Name',
+    htmlSubject: 'Subject (form)',
+    emailSubjectPrefix: '[Telefilms — website contact]',
+    defaultAttachmentName: 'attachment',
+  },
+} as const;
