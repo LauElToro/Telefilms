@@ -19,7 +19,7 @@ export default function UiVersionSwitcher() {
       : 'flex items-center gap-0.5 rounded-full border border-white/20 bg-brand-black/40 px-0.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm sm:gap-1 sm:px-1 sm:text-xs';
 
   const active = isV3
-    ? 'bg-amber-800 text-white'
+    ? 'bg-brand-blue text-white'
     : isV2
       ? 'bg-[#040b14] text-[#0096ff]'
       : 'bg-white text-brand-black';

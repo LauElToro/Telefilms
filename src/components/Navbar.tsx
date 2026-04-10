@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Search, User, Menu, X } from 'lucide-react';
+import { Search, Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import Logo from '@/components/Logo';
@@ -40,19 +40,19 @@ export default function Navbar() {
           : 'bg-transparent py-6';
 
   const linkClass = isV3
-    ? 'relative py-1 text-stone-800 hover:text-amber-900 transition-colors after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-amber-700 after:transition-all hover:after:w-full'
+    ? 'relative py-1 text-stone-800 hover:text-blue-900 transition-colors after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-brand-blue after:transition-all hover:after:w-full'
     : isV2
       ? 'nav-link-underline py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/90 hover:text-cyan-50 transition-colors'
       : 'nav-link-underline py-1 text-white hover:text-brand-blue transition-colors';
 
   const iconBtn = isV3
-    ? 'rounded-full p-2 text-stone-700 hover:text-amber-800 transition-colors'
+    ? 'rounded-full p-2 text-stone-700 hover:text-blue-800 transition-colors'
     : isV2
       ? 'rounded-full p-2 text-white/90 transition-colors hover:bg-white/10 hover:text-white'
       : 'rounded-full p-2 text-white hover:text-brand-blue transition-colors';
 
   const mobilePanel = isV3
-    ? 'fixed inset-0 z-50 bg-stone-50 p-8 flex flex-col gap-8 text-stone-900 border-l-4 border-amber-700'
+    ? 'fixed inset-0 z-50 bg-stone-50 p-8 flex flex-col gap-8 text-stone-900 border-l-4 border-brand-blue'
     : isV2
       ? 'fixed inset-0 z-50 flex flex-col gap-8 border-l border-white/15 bg-[#0070b8]/92 p-8 text-white backdrop-blur-2xl'
       : 'fixed inset-0 z-50 bg-brand-black p-8 flex flex-col gap-8 text-white';
@@ -70,14 +70,17 @@ export default function Navbar() {
           <Logo size="md" priority className="hover:opacity-90 transition-opacity" />
 
           <div className={`hidden md:flex items-center gap-8 text-sm font-medium ${isV3 ? '' : ''}`}>
-            <Link href="/browse" className={linkClass}>
-              {t('browse')}
+            <Link href="/" className={linkClass}>
+              {t('home')}
             </Link>
-            <Link href="/collections" className={linkClass}>
-              {t('collections')}
+            <Link href="/browse" className={linkClass}>
+              {t('content')}
             </Link>
             <Link href="/editorial" className={linkClass}>
-              {t('editorial')}
+              {t('press')}
+            </Link>
+            <Link href="/contact" className={linkClass}>
+              {t('contact')}
             </Link>
           </div>
         </div>
@@ -93,15 +96,6 @@ export default function Navbar() {
             className={iconBtn}
           >
             <Search size={20} strokeWidth={2} />
-          </motion.button>
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.92 }}
-            aria-label={t('accountAria')}
-            className={`hidden md:block ${iconBtn}`}
-          >
-            <User size={20} strokeWidth={2} />
           </motion.button>
           <motion.button
             type="button"
@@ -141,17 +135,17 @@ export default function Navbar() {
               </div>
             </div>
             <div className={mobileLinks}>
-              <Link href="/browse" onClick={() => setIsMobileMenuOpen(false)}>
-                {t('browse')}
+              <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>
+                {t('home')}
               </Link>
-              <Link href="/collections" onClick={() => setIsMobileMenuOpen(false)}>
-                {t('collections')}
+              <Link href="/browse" onClick={() => setIsMobileMenuOpen(false)}>
+                {t('content')}
               </Link>
               <Link href="/editorial" onClick={() => setIsMobileMenuOpen(false)}>
-                {t('editorial')}
+                {t('press')}
               </Link>
-              <Link href="/profile" onClick={() => setIsMobileMenuOpen(false)}>
-                {t('profile')}
+              <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)}>
+                {t('contact')}
               </Link>
             </div>
           </motion.div>

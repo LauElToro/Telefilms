@@ -22,7 +22,7 @@ export default function Footer() {
   const muted = isV3 ? 'text-stone-600' : 'text-white/85';
   const heading = isV3 ? 'text-stone-500' : 'text-white/90';
   const linkHover = isV3
-    ? 'hover:text-amber-800'
+    ? 'hover:text-blue-800'
     : isV2
       ? 'hover:text-cyan-100'
       : 'hover:text-brand-blue';

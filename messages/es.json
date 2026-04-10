@@ -31,12 +31,11 @@
     }
   ],
   "nav": {
-    "browse": "Explorar",
-    "collections": "Colecciones",
-    "editorial": "Editorial",
-    "profile": "Mi perfil",
+    "home": "Home",
+    "content": "Contenido",
+    "press": "Prensa",
+    "contact": "Contáctanos",
     "searchAria": "Buscar",
-    "accountAria": "Cuenta",
     "menuAria": "Abrir menú",
     "closeMenuAria": "Cerrar menú"
   },
@@ -52,7 +51,7 @@
     "v3": "V3",
     "v1Aria": "Versión 1: diseño actual de Telefilms",
     "v2Aria": "Versión 2: paleta inspirada en el logotipo y el cine en pantalla",
-    "v3Aria": "Versión 3: noir oro editorial, sombras suaves y jerarquía premium"
+    "v3Aria": "Versión 3: editorial claro, acentos azules y jerarquía clara"
   },
   "rows": {
     "trending": "Tendencias",
@@ -131,6 +130,14 @@
     },
     "article": {
       "backToEditorial": "Volver a editorial"
+    },
+    "contact": {
+      "metaTitle": "Contáctanos",
+      "metaDescription": "Contacto Telefilms: consultas, prensa y alianzas.",
+      "title": "Contáctanos",
+      "lead": "Escríbenos para consultas comerciales, prensa o colaboraciones. Te responderemos lo antes posible.",
+      "emailIntro": "Correo general",
+      "ctaMail": "Escribir por correo"
     }
   }
 }

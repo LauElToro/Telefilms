@@ -31,12 +31,11 @@
     }
   ],
   "nav": {
-    "browse": "Browse",
-    "collections": "Collections",
-    "editorial": "Editorial",
-    "profile": "My profile",
+    "home": "Home",
+    "content": "Content",
+    "press": "Press",
+    "contact": "Contact us",
     "searchAria": "Search",
-    "accountAria": "Account",
     "menuAria": "Open menu",
     "closeMenuAria": "Close menu"
   },
@@ -52,7 +51,7 @@
     "v3": "V3",
     "v1Aria": "Version 1: current Telefilms design",
     "v2Aria": "Version 2: palette aligned with the logo and broadcast blues",
-    "v3Aria": "Version 3: noir gold editorial — soft shadows and premium hierarchy"
+    "v3Aria": "Version 3: light editorial layout with blue accents"
   },
   "rows": {
     "trending": "Trending Now",
@@ -131,6 +130,14 @@
     },
     "article": {
       "backToEditorial": "Back to editorial"
+    },
+    "contact": {
+      "metaTitle": "Contact us",
+      "metaDescription": "Contact Telefilms for business, press, and partnerships.",
+      "title": "Contact us",
+      "lead": "Reach out for commercial inquiries, press, or collaborations. We will get back to you as soon as we can.",
+      "emailIntro": "General email",
+      "ctaMail": "Send email"
     }
   }
 }

@@ -89,17 +89,17 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-800 mb-3 block">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-900 mb-3 block">
               {editorial.category}
             </span>
-            <h2 className="font-serif text-3xl sm:text-4xl md:text-[2.6rem] font-bold text-stone-900 tracking-tight mb-4 leading-tight">
+            <h2 className="text-3xl sm:text-4xl md:text-[2.6rem] font-bold text-stone-900 tracking-tight mb-4 leading-tight">
               {editorial.title}
             </h2>
             <p className="text-stone-600 text-lg leading-relaxed mb-6">
               {editorial.subtitle}
             </p>
             <div className="flex items-center gap-3 mb-8">
-              <div className="w-11 h-11 shrink-0 rounded-full bg-amber-100 ring-1 ring-amber-200" />
+              <div className="w-11 h-11 shrink-0 rounded-full bg-blue-100 ring-1 ring-blue-200" />
               <div>
                 <p className="font-semibold text-stone-900 text-sm">{editorial.author}</p>
                 <p className="text-xs text-stone-500">{editorial.date}</p>
@@ -108,7 +108,7 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
             <motion.button
               type="button"
               whileHover={{ x: 3 }}
-              className="group inline-flex items-center gap-2 text-amber-800 font-semibold border-b-2 border-amber-700 pb-0.5 hover:text-amber-950"
+              className="group inline-flex items-center gap-2 text-blue-900 font-semibold border-b-2 border-brand-blue pb-0.5 hover:text-blue-950"
             >
               {t('readEssay')}
               <ArrowRight className="group-hover:translate-x-1 transition-transform" size={18} />
@@ -269,7 +269,7 @@ export function CollectionGrid({ collections, hideIntro = false }: CollectionGri
       <section className={hideIntro ? 'pb-20 md:pb-28 bg-stone-100' : 'py-24 md:py-32 bg-stone-100'}>
         {!hideIntro && (
           <div className={`${PAGE_SHELL} mb-14`}>
-            <h2 className="font-serif text-3xl md:text-5xl font-bold text-stone-900 tracking-tight mb-4">
+            <h2 className="text-3xl md:text-5xl font-bold text-stone-900 tracking-tight mb-4">
               {t('collectionsTitle')}
             </h2>
             <p className="text-stone-600 text-lg max-w-xl leading-relaxed">
@@ -298,10 +298,10 @@ export function CollectionGrid({ collections, hideIntro = false }: CollectionGri
                 />
               </div>
               <div className="p-6">
-                <p className="text-xs font-semibold uppercase tracking-wider text-amber-800 mb-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-blue-900 mb-2">
                   {t('filmsCount', { count: collection.filmCount })}
                 </p>
-                <h3 className="font-serif text-xl font-bold text-stone-900 mb-2">
+                <h3 className="text-xl font-bold text-stone-900 mb-2">
                   {collection.title}
                 </h3>
                 <p className="text-sm text-stone-600 leading-relaxed line-clamp-3">

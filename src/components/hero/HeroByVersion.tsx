@@ -293,11 +293,11 @@ function HeroJournal({ film }: { film: Film }) {
           transition={{ duration: 0.6 }}
           className="order-2 lg:order-1"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-800 mb-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-blue-900 mb-4">
             {t('featuredBadge')}
           </p>
           <h1 className="sr-only">{t('h1Sr')}</h1>
-          <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-stone-900 tracking-tight leading-[1.08] mb-6">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold text-stone-900 tracking-tight leading-[1.08] mb-6">
             {film.title}
           </h2>
           <p className="text-stone-500 text-sm font-medium mb-3">
@@ -311,7 +311,7 @@ function HeroJournal({ film }: { film: Film }) {
               type="button"
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.98 }}
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-amber-700 text-white font-semibold rounded-sm shadow-md hover:bg-amber-800 transition-colors"
+              className="inline-flex items-center gap-2 px-8 py-3.5 bg-brand-blue text-white font-semibold rounded-sm shadow-md hover:bg-blue-700 transition-colors"
             >
               <Play size={18} fill="currentColor" />
               {t('watchNow')}

@@ -48,7 +48,7 @@ export default function BrowsePageClient({ footer }: Props) {
 
   const chipOn =
     isV3
-      ? 'bg-amber-700 text-white'
+      ? 'bg-brand-blue text-white'
       : isV2
         ? 'bg-[#040b14] font-semibold text-cyan-50 shadow-md ring-1 ring-white/15'
         : 'bg-brand-blue text-white';

@@ -26,7 +26,7 @@ export default function LocaleSwitcher() {
       : 'flex items-center gap-1 rounded-full border border-white/20 bg-brand-black/40 px-1 py-0.5 text-xs font-medium text-white backdrop-blur-sm';
 
   const activeChip = isV3
-    ? 'bg-amber-800 text-white'
+    ? 'bg-brand-blue text-white'
     : isV2
       ? 'bg-[#040b14] text-[#0096ff]'
       : 'bg-white text-brand-black';

@@ -99,15 +99,15 @@ export default function EditorialPreviewCard({ editorial, index }: Props) {
           />
         </Link>
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-amber-800 mb-2 block">
+          <span className="text-xs font-semibold uppercase tracking-wider text-blue-900 mb-2 block">
             {editorial.category}
           </span>
-          <h2 className="font-serif text-2xl md:text-3xl font-bold text-stone-900 tracking-tight mb-3 leading-tight">
-            <Link href={`/editorial/${editorial.id}`} className="hover:text-amber-900 transition-colors">
+          <h2 className="text-2xl md:text-3xl font-bold text-stone-900 tracking-tight mb-3 leading-tight">
+            <Link href={`/editorial/${editorial.id}`} className="hover:text-blue-900 transition-colors">
               {editorial.title}
             </Link>
           </h2>
-          <p className="text-stone-600 font-serif italic text-base md:text-lg mb-5 line-clamp-3">
+          <p className="text-stone-600 italic text-base md:text-lg mb-5 line-clamp-3">
             &ldquo;{editorial.subtitle}&rdquo;
           </p>
           <div className="flex flex-wrap items-center gap-4 text-sm text-stone-500 mb-5">
@@ -116,7 +116,7 @@ export default function EditorialPreviewCard({ editorial, index }: Props) {
           </div>
           <Link
             href={`/editorial/${editorial.id}`}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-amber-800 hover:text-amber-950 transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-blue-900 hover:text-blue-950 transition-colors"
           >
             {t('readEssay')}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
