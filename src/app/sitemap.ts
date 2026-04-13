@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/site';
 import { routing } from '@/i18n/routing';
-import { EDITORIAL_IDS } from '@/data/mockData';
+import { EDITORIAL_IDS, FILM_IDS } from '@/data/mockData';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = getSiteUrl();
@@ -25,6 +25,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
         lastModified,
         changeFrequency: 'monthly',
         priority: 0.7,
+      });
+    }
+    for (const id of FILM_IDS) {
+      entries.push({
+        url: `${base}/${locale}/film/${id}`,
+        lastModified,
+        changeFrequency: 'monthly',
+        priority: 0.75,
       });
     }
   }

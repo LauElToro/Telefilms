@@ -11,7 +11,9 @@ export const FILMS: Film[] = [
     rating: 'PG-13',
     duration: '2h 15m',
     genres: ['Sci-Fi', 'Drama'],
-    description: 'A lonely radio operator in a remote arctic station begins receiving signals from a future that no longer exists.'
+    description: 'A lonely radio operator in a remote arctic station begins receiving signals from a future that no longer exists.',
+    youtubeTrailerId: 'M7lc1UVf-VE',
+    avgRating: 4.7,
   },
   {
     id: '2',
@@ -23,7 +25,9 @@ export const FILMS: Film[] = [
     rating: 'R',
     duration: '1h 58m',
     genres: ['Thriller', 'Crime'],
-    description: 'In a city where memories are a currency, a private investigator hunts for a stolen childhood.'
+    description: 'In a city where memories are a currency, a private investigator hunts for a stolen childhood.',
+    youtubeTrailerId: 'M7lc1UVf-VE',
+    avgRating: 4.5,
   },
   {
     id: '3',
@@ -36,7 +40,9 @@ export const FILMS: Film[] = [
     duration: '1h 42m',
     genres: ['Romance', 'Art'],
     description:
-      'A visual poem exploring the relationship between a reclusive painter and the light that filters through her workshop.'
+      'A visual poem exploring the relationship between a reclusive painter and the light that filters through her workshop.',
+    youtubeTrailerId: 'M7lc1UVf-VE',
+    avgRating: 4.2,
   },
   {
     id: '4',
@@ -48,7 +54,9 @@ export const FILMS: Film[] = [
     rating: 'PG-13',
     duration: '2h 05m',
     genres: ['Action', 'Biography'],
-    description: 'The untold story of the 1964 underground racing circuit that redefined automotive engineering.'
+    description: 'The untold story of the 1964 underground racing circuit that redefined automotive engineering.',
+    youtubeTrailerId: 'M7lc1UVf-VE',
+    avgRating: 4.6,
   },
   {
     id: '5',
@@ -60,7 +68,9 @@ export const FILMS: Film[] = [
     rating: 'PG',
     duration: '1h 35m',
     genres: ['Comedy', 'Drama'],
-    description: 'A filmmaker reflects on his life and loves during a retrospective of his work at a seaside resort.'
+    description: 'A filmmaker reflects on his life and loves during a retrospective of his work at a seaside resort.',
+    youtubeTrailerId: 'M7lc1UVf-VE',
+    avgRating: 4.1,
   },
   {
     id: '6',
@@ -72,9 +82,29 @@ export const FILMS: Film[] = [
     rating: 'PG-13',
     duration: '2h 45m',
     genres: ['Sci-Fi', 'Adventure'],
-    description: 'A team of explorers travel through a newly discovered wormhole to ensure humanity\'s survival.'
-  }
+    description: 'A team of explorers travel through a newly discovered wormhole to ensure humanity\'s survival.',
+    youtubeTrailerId: 'M7lc1UVf-VE',
+    avgRating: 4.9,
+  },
 ];
+
+export function getFilmById(id: string): Film | undefined {
+  return FILMS.find((f) => f.id === id);
+}
+
+/**
+ * Banner principal (home): orden de IDs tal como los define el equipo / CMS.
+ * Solo estos títulos rotan en el hero; deben existir en {@link FILMS}.
+ */
+export const PRINCIPAL_BANNER_FILM_IDS: string[] = ['1', '2', '4'];
+
+export function getPrincipalBannerFilms(): Film[] {
+  return PRINCIPAL_BANNER_FILM_IDS.map((id) => getFilmById(id)).filter(
+    (f): f is Film => f != null,
+  );
+}
+
+export const FILM_IDS = FILMS.map((f) => f.id);
 
 export const COLLECTIONS: Collection[] = [
   {

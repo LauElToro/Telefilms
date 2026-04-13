@@ -8,9 +8,10 @@ import React, {
   useCallback,
 } from 'react';
 import Image from 'next/image';
-import { Play, Plus, Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Clapperboard, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import type { Film } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
 import { useUiVersion, type UiVersion } from '@/components/UiVersionProvider';
@@ -32,35 +33,42 @@ export function FilmCard({ film, index, uiVersion }: FilmCardProps) {
   const genresShort = film.genres.slice(0, 2).join(
     film.genres.length > 1 ? ' · ' : '',
   );
+  const avgRating = film.avgRating ?? 4.8;
 
   const cardShell =
     uiVersion === 'v3'
-      ? 'relative shrink-0 w-48 md:w-64 aspect-[2/3] rounded-lg overflow-hidden group cursor-pointer ring-1 ring-stone-200 bg-white shadow-md shadow-stone-900/10 transition-all duration-300 hover:shadow-xl hover:ring-brand-blue/35 hover:-translate-y-1'
+      ? 'group relative shrink-0 w-48 md:w-64 aspect-[2/3] cursor-pointer overflow-hidden rounded-lg bg-white shadow-md shadow-stone-900/10 ring-1 ring-stone-200 transition-all duration-300 ease-out will-change-transform group-hover:shadow-2xl'
       : uiVersion === 'v2'
-        ? 'group relative shrink-0 w-48 md:w-64 aspect-[2/3] cursor-pointer overflow-hidden rounded-2xl shadow-[0_18px_44px_-18px_rgba(0,35,70,0.42)] ring-1 ring-white/20 transition-all duration-300 hover:ring-white/40 hover:shadow-[0_26px_52px_-14px_rgba(0,28,58,0.48)]'
-        : 'relative shrink-0 w-48 md:w-64 aspect-[2/3] rounded-xl overflow-hidden group cursor-pointer ring-1 ring-white/10 shadow-xl shadow-black/50 transition-shadow duration-500 hover:ring-brand-blue/40 hover:shadow-brand-card-hover';
+        ? 'group relative shrink-0 w-48 md:w-64 aspect-[2/3] cursor-pointer overflow-hidden rounded-2xl shadow-[0_18px_44px_-18px_rgba(0,35,70,0.42)] ring-1 ring-white/20 transition-all duration-300 ease-out will-change-transform'
+        : 'group relative shrink-0 w-48 md:w-64 aspect-[2/3] cursor-pointer overflow-hidden rounded-xl bg-brand-black shadow-xl shadow-black/50 ring-1 ring-white/10 transition-all duration-300 ease-out will-change-transform';
 
   const overlay =
     uiVersion === 'v3'
-      ? 'absolute inset-0 bg-linear-to-t from-stone-900/90 via-stone-900/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4'
+      ? 'pointer-events-none absolute inset-0 z-[4] flex flex-col justify-end bg-linear-to-t from-stone-950/96 via-stone-900/55 to-stone-900/15 p-4'
       : uiVersion === 'v2'
-        ? 'absolute inset-0 bg-linear-to-t from-[#040b14]/92 via-[#040b14]/28 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4'
-        : 'absolute inset-0 bg-linear-to-t from-brand-black via-brand-black/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4';
+        ? 'pointer-events-none absolute inset-0 z-[4] flex flex-col justify-end bg-linear-to-t from-[#040b14]/96 via-[#040b14]/52 to-transparent p-4'
+        : 'pointer-events-none absolute inset-0 z-[4] flex flex-col justify-end bg-linear-to-t from-brand-black via-brand-black/48 to-transparent p-4';
 
   const badgeClass =
     uiVersion === 'v3'
       ? 'text-[10px] font-bold px-1.5 py-0.5 bg-brand-blue text-white rounded-sm'
       : uiVersion === 'v2'
         ? 'rounded-full border border-white/12 bg-[#040b14]/88 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-cyan-100'
-        : 'text-[10px] font-bold px-1.5 py-0.5 bg-brand-blue rounded';
+        : 'rounded px-1.5 py-0.5 text-[10px] font-bold text-white bg-brand-blue';
 
-  const metaMuted =
-    uiVersion === 'v3' ? 'text-white/90' : 'text-white/85';
-
-  const titleClass =
+  const clapperPill =
     uiVersion === 'v3'
-      ? 'text-sm md:text-base font-bold mb-1 line-clamp-1 text-white'
-      : 'text-sm md:text-base font-bold mb-1 line-clamp-1 text-white';
+      ? 'mt-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/30 bg-white/12 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-sm'
+      : uiVersion === 'v2'
+        ? 'mt-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-cyan-200/30 bg-[#040b14]/80 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-50 backdrop-blur-sm'
+        : 'mt-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-sm';
+
+  const hoverRim =
+    uiVersion === 'v3'
+      ? 'pointer-events-none absolute inset-0 z-[6] rounded-[inherit] opacity-0 shadow-none ring-0 transition-all duration-300 group-hover:opacity-100 group-hover:shadow-[0_0_0_2px_rgba(0,114,206,0.65),0_0_36px_-6px_rgba(0,114,206,0.35)]'
+      : uiVersion === 'v2'
+        ? 'pointer-events-none absolute inset-0 z-[6] rounded-[inherit] opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:shadow-[0_0_0_2px_rgba(186,230,253,0.55),0_0_40px_-8px_rgba(255,255,255,0.2)]'
+        : 'pointer-events-none absolute inset-0 z-[6] rounded-[inherit] opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:shadow-[0_0_0_2px_rgba(0,114,206,0.75),0_0_42px_-8px_rgba(0,114,206,0.45)]';
 
   return (
     <motion.div
@@ -68,11 +76,7 @@ export function FilmCard({ film, index, uiVersion }: FilmCardProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-32px' }}
       transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3) }}
-      whileHover={{
-        scale: uiVersion === 'v3' || uiVersion === 'v2' ? 1.02 : 1.045,
-        y: uiVersion === 'v3' || uiVersion === 'v2' ? -4 : -6,
-      }}
-      className={cardShell}
+      className={`${cardShell} group-hover:-translate-y-2`}
     >
       <Image
         src={film.thumbnail}
@@ -83,47 +87,42 @@ export function FilmCard({ film, index, uiVersion }: FilmCardProps) {
         })}
         fill
         sizes="(max-width: 768px) 192px, 256px"
-        className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+        className="z-0 object-cover transition-[transform,filter] duration-500 ease-out will-change-transform group-hover:scale-[1.09] group-hover:brightness-110"
         referrerPolicy="no-referrer"
       />
 
       <div className={overlay}>
-        <div className="flex items-center gap-2 mb-2">
+        <div className="mb-2 flex items-center gap-2">
           <span className={badgeClass}>{film.rating}</span>
           <div className="flex items-center gap-1 text-[10px] text-white/90">
             <Star size={10} fill="currentColor" className="text-yellow-400" />
-            <span>4.8</span>
+            <span>{avgRating.toFixed(1)}</span>
           </div>
         </div>
-        <h3 className={titleClass}>{film.title}</h3>
-        <p className={`text-[10px] ${metaMuted} mb-3`}>
+        <h3 className="mb-1 line-clamp-1 text-sm font-bold text-white md:text-base">
+          {film.title}
+        </h3>
+        <p className="mb-1 text-[10px] text-white/85">
           {film.year} • {film.genres[0]}
         </p>
-
-        <div className="flex items-center gap-2">
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.95 }}
-            className={
-              uiVersion === 'v3'
-                ? 'w-8 h-8 bg-brand-blue text-white rounded-full flex items-center justify-center hover:bg-blue-700 transition-colors duration-200'
-                : uiVersion === 'v2'
-                  ? 'w-8 h-8 bg-[#040b14] text-[#0096ff] rounded-full flex items-center justify-center hover:bg-white hover:text-[#040b14] transition-colors duration-200'
-                  : 'w-8 h-8 bg-white text-brand-black rounded-full flex items-center justify-center hover:bg-brand-blue hover:text-white transition-colors duration-200'
-            }
-          >
-            <Play size={14} fill="currentColor" />
-          </motion.button>
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.95 }}
-            className="w-8 h-8 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center hover:bg-white/40 transition-colors duration-200"
-          >
-            <Plus size={14} />
-          </motion.button>
+        <div className={clapperPill}>
+          <Clapperboard className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
+          <span>{t('viewSheet')}</span>
         </div>
+      </div>
+
+      <Link
+        href={`/film/${film.id}`}
+        className="absolute inset-0 z-[5] rounded-[inherit]"
+        aria-label={t('enterDetailAria', { title: film.title })}
+      />
+
+      <div className={hoverRim} aria-hidden />
+      <div
+        className="pointer-events-none absolute inset-0 z-[6] overflow-hidden rounded-[inherit]"
+        aria-hidden
+      >
+        <div className="absolute inset-y-0 left-0 w-[55%] -translate-x-full skew-x-[-16deg] bg-linear-to-r from-transparent via-white/40 to-transparent opacity-0 transition-all duration-700 ease-out group-hover:translate-x-[220%] group-hover:opacity-100" />
       </div>
     </motion.div>
   );

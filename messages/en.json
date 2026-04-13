@@ -66,14 +66,19 @@
     "nextAria": "Next"
   },
   "film": {
-    "posterAlt": "Poster for {title} ({year}), {genres} — Telefilms catalog"
+    "posterAlt": "Poster for {title} ({year}), {genres} — Telefilms catalog",
+    "viewSheet": "View details",
+    "enterDetailAria": "Open details for {title}: ratings, genre, and video preview"
   },
   "hero": {
     "h1Sr": "Telefilms: movie streaming platform with trending films, new releases, curated collections, and editorial.",
-    "featuredBadge": "Featured Film",
-    "watchNow": "Watch Now",
-    "addToList": "Add to List",
-    "infoAria": "More information",
+    "principalBadge": "Featured",
+    "browseCatalogCta": "Browse catalog",
+    "principalNavAria": "Hero: featured titles carousel",
+    "carouselPrevAria": "Previous featured title",
+    "carouselNextAria": "Next featured title",
+    "principalSegmentAria": "Go to featured item {n}",
+    "carouselStatus": "Featured {current} of {total}",
     "scroll": "Scroll",
     "backdropAlt": "Background still from {title} ({year}), featured on Telefilms — movie streaming"
   },
@@ -132,6 +137,18 @@
     "article": {
       "backToEditorial": "Back to Editorial",
       "notFoundMetaTitle": "Not found"
+    },
+    "film": {
+      "metaDescription": "Title details on Telefilms: rating, genre, facts, and embedded video preview.",
+      "back": "Back to catalog",
+      "synopsisTitle": "Synopsis",
+      "ratingLabel": "Rating",
+      "genreLabel": "Genre",
+      "durationLabel": "Runtime",
+      "directorLabel": "Director",
+      "trailerTitle": "Preview",
+      "trailerLead": "Play the embedded clip (YouTube).",
+      "noTrailer": "No preview is available for this title yet."
     },
     "contact": {
       "metaTitle": "Contact us",

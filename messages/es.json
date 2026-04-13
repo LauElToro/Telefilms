@@ -66,14 +66,19 @@
     "nextAria": "Siguiente"
   },
   "film": {
-    "posterAlt": "Cartel de {title} ({year}), {genres} — catálogo Telefilms"
+    "posterAlt": "Cartel de {title} ({year}), {genres} — catálogo Telefilms",
+    "viewSheet": "Ver ficha",
+    "enterDetailAria": "Abrir ficha de {title}: valoraciones, género y avance en vídeo"
   },
   "hero": {
     "h1Sr": "Telefilms: plataforma de streaming de cine con películas en tendencia, estrenos, colecciones curadas y editorial.",
-    "featuredBadge": "Película destacada",
-    "watchNow": "Ver ahora",
-    "addToList": "Añadir a la lista",
-    "infoAria": "Más información",
+    "principalBadge": "Principal",
+    "browseCatalogCta": "Explorar catálogo",
+    "principalNavAria": "Carrusel de títulos principales",
+    "carouselPrevAria": "Título principal anterior",
+    "carouselNextAria": "Siguiente título principal",
+    "principalSegmentAria": "Ir al principal {n}",
+    "carouselStatus": "Principal {current} de {total}",
     "scroll": "Desplazar",
     "backdropAlt": "Imagen de fondo de la película {title} ({year}), destacada en Telefilms — streaming de cine"
   },
@@ -132,6 +137,18 @@
     "article": {
       "backToEditorial": "Volver a editorial",
       "notFoundMetaTitle": "No encontrado"
+    },
+    "film": {
+      "metaDescription": "Ficha de título en Telefilms: valoración, género, datos y avance en vídeo.",
+      "back": "Volver al catálogo",
+      "synopsisTitle": "Sinopsis",
+      "ratingLabel": "Valoración",
+      "genreLabel": "Género",
+      "durationLabel": "Duración",
+      "directorLabel": "Dirección",
+      "trailerTitle": "Avance",
+      "trailerLead": "Reproduce el clip embebido (YouTube).",
+      "noTrailer": "Aún no hay avance para este título."
     },
     "contact": {
       "metaTitle": "Contáctanos",

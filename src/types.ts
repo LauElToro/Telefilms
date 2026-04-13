@@ -9,6 +9,10 @@ export interface Film {
   duration: string;
   genres: string[];
   description: string;
+  /** Id del vídeo de YouTube para embed en la ficha (solo el id, ej. dQw4w9WgXcQ). */
+  youtubeTrailerId?: string;
+  /** Valoración media 0–5 para la ficha (demo). */
+  avgRating?: number;
 }
 
 export interface Collection {

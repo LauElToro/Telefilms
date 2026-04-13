@@ -5,7 +5,12 @@ import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import { FilmRow } from '@/components/FilmRow';
 import { EditorialSection, CollectionGrid } from '@/components/Editorial';
-import { FILMS, COLLECTIONS, EDITORIALS } from '@/data/mockData';
+import {
+  FILMS,
+  COLLECTIONS,
+  EDITORIALS,
+  getPrincipalBannerFilms,
+} from '@/data/mockData';
 import { useUiVersion } from '@/components/UiVersionProvider';
 
 type Props = {
@@ -30,7 +35,7 @@ export default function HomeClient({ footer, seoEnd }: Props) {
       <Navbar />
 
       <main>
-        <Hero film={FILMS[0]} />
+        <Hero films={getPrincipalBannerFilms()} />
 
         <div
           className={
