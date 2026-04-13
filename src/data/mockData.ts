@@ -3,7 +3,7 @@ import type { Film, Collection, Editorial } from '@/types';
 export const FILMS: Film[] = [
   {
     id: '1',
-    title: 'The Midnight Echo',
+    title: 'Midnight',
     year: 2024,
     director: 'Elena Vance',
     thumbnail: 'https://picsum.photos/seed/midnight/600/900',
