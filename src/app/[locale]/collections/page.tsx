@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import CollectionsPageClient from '@/components/CollectionsPageClient';
 import Footer from '@/components/Footer';
+import { COLLECTIONS } from '@/data/mockData';
 import { getSiteUrl } from '@/lib/site';
 import { hreflangAlternates } from '@/lib/localeAlternates';
 type Props = { params: Promise<{ locale: string }> };
@@ -42,5 +43,5 @@ export default async function CollectionsPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <CollectionsPageClient footer={<Footer />} />;
+  return <CollectionsPageClient footer={<Footer />} collections={COLLECTIONS} />;
 }

@@ -1,0 +1,357 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+
+type FilmRow = {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  year: number;
+  director: string;
+  thumbnailUrl: string;
+  backdropUrl: string;
+  rating: string;
+  duration: string;
+  genresJson: string;
+  description: string;
+  youtubeTrailerId: string | null;
+  videoUrl: string | null;
+  avgRating: number;
+  published: boolean;
+  bannerOrder: number | null;
+};
+
+type Props = { secret: string; filmId?: string };
+
+export default function FilmEditorClient({ secret, filmId }: Props) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(!!filmId);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const [title, setTitle] = useState('');
+  const [subtitle, setSubtitle] = useState('');
+  const [year, setYear] = useState(String(new Date().getFullYear()));
+  const [director, setDirector] = useState('');
+  const [thumbnailUrl, setThumbnailUrl] = useState('');
+  const [backdropUrl, setBackdropUrl] = useState('');
+  const [rating, setRating] = useState('PG-13');
+  const [duration, setDuration] = useState('');
+  const [genres, setGenres] = useState('Drama');
+  const [description, setDescription] = useState('');
+  const [youtubeTrailerId, setYoutubeTrailerId] = useState('');
+  const [videoUrl, setVideoUrl] = useState('');
+  const [avgRating, setAvgRating] = useState('4.5');
+  const [published, setPublished] = useState(true);
+  const [bannerOrder, setBannerOrder] = useState('');
+
+  useEffect(() => {
+    if (!filmId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/admin/${secret}/films/${filmId}`, {
+          credentials: 'include',
+        });
+        if (!res.ok) {
+          router.replace(`/admin/${secret}/films`);
+          return;
+        }
+        const { item } = (await res.json()) as { item: FilmRow };
+        if (cancelled) return;
+        setTitle(item.title);
+        setSubtitle(item.subtitle ?? '');
+        setYear(String(item.year));
+        setDirector(item.director);
+        setThumbnailUrl(item.thumbnailUrl);
+        setBackdropUrl(item.backdropUrl);
+        setRating(item.rating);
+        setDuration(item.duration);
+        try {
+          const g = JSON.parse(item.genresJson) as string[];
+          setGenres(Array.isArray(g) ? g.join(', ') : '');
+        } catch {
+          setGenres('');
+        }
+        setDescription(item.description);
+        setYoutubeTrailerId(item.youtubeTrailerId ?? '');
+        setVideoUrl(item.videoUrl ?? '');
+        setAvgRating(String(item.avgRating));
+        setPublished(item.published);
+        setBannerOrder(item.bannerOrder != null ? String(item.bannerOrder) : '');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [filmId, secret, router]);
+
+  async function upload(kind: 'image' | 'video', file: File | null, setter: (u: string) => void) {
+    if (!file) return;
+    setMsg(null);
+    const fd = new FormData();
+    fd.set('file', file);
+    fd.set('kind', kind);
+    fd.set('prefix', kind === 'video' ? 'films/video' : 'films/img');
+    const res = await fetch(`/api/admin/${secret}/upload`, {
+      method: 'POST',
+      credentials: 'include',
+      body: fd,
+    });
+    const j = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+    if (!res.ok) {
+      setMsg(j.error ?? 'Error al subir');
+      return;
+    }
+    if (j.url) setter(j.url);
+  }
+
+  async function remove() {
+    if (!filmId || !window.confirm('¿Eliminar esta película de forma permanente?')) return;
+    setSaving(true);
+    setMsg(null);
+    try {
+      const res = await fetch(`/api/admin/${secret}/films/${filmId}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      if (!res.ok) {
+        setMsg('No se pudo eliminar');
+        setSaving(false);
+        return;
+      }
+      router.push(`/admin/${secret}/films`);
+      router.refresh();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function save() {
+    setSaving(true);
+    setMsg(null);
+    const genreList = genres
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const payload = {
+      title,
+      subtitle: subtitle || undefined,
+      year: Number(year),
+      director,
+      thumbnailUrl,
+      backdropUrl,
+      rating,
+      duration,
+      genres: genreList,
+      description,
+      youtubeTrailerId: youtubeTrailerId || undefined,
+      videoUrl: videoUrl || undefined,
+      avgRating: Number(avgRating),
+      published,
+      bannerOrder: bannerOrder === '' ? null : Number(bannerOrder),
+    };
+
+    const url = filmId
+      ? `/api/admin/${secret}/films/${filmId}`
+      : `/api/admin/${secret}/films`;
+    const res = await fetch(url, {
+      method: filmId ? 'PATCH' : 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const j = (await res.json().catch(() => ({}))) as { error?: string };
+      setMsg(j.error ?? 'Error al guardar');
+      setSaving(false);
+      return;
+    }
+    router.push(`/admin/${secret}/films`);
+    router.refresh();
+    setSaving(false);
+  }
+
+  if (loading) return <p className="text-zinc-500">Cargando ficha…</p>;
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <h1 className="text-xl font-semibold text-white">{filmId ? 'Editar película' : 'Nueva película'}</h1>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block text-sm">
+          <span className="text-zinc-400">Título</span>
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-zinc-400">Subtítulo</span>
+          <input
+            value={subtitle}
+            onChange={(e) => setSubtitle(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-zinc-400">Año</span>
+          <input
+            value={year}
+            onChange={(e) => setYear(e.target.value)}
+            type="number"
+            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-zinc-400">Director</span>
+          <input
+            value={director}
+            onChange={(e) => setDirector(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
+          />
+        </label>
+        <label className="block text-sm sm:col-span-2">
+          <span className="text-zinc-400">URL portada (poster)</span>
+          <input
+            value={thumbnailUrl}
+            onChange={(e) => setThumbnailUrl(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white"
+          />
+          <input
+            type="file"
+            accept="image/*"
+            className="mt-2 text-xs text-zinc-500"
+            onChange={(e) => void upload('image', e.target.files?.[0] ?? null, setThumbnailUrl)}
+          />
+        </label>
+        <label className="block text-sm sm:col-span-2">
+          <span className="text-zinc-400">URL fondo (backdrop)</span>
+          <input
+            value={backdropUrl}
+            onChange={(e) => setBackdropUrl(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white"
+          />
+          <input
+            type="file"
+            accept="image/*"
+            className="mt-2 text-xs text-zinc-500"
+            onChange={(e) => void upload('image', e.target.files?.[0] ?? null, setBackdropUrl)}
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-zinc-400">Clasificación</span>
+          <input
+            value={rating}
+            onChange={(e) => setRating(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-zinc-400">Duración</span>
+          <input
+            value={duration}
+            onChange={(e) => setDuration(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
+          />
+        </label>
+        <label className="block text-sm sm:col-span-2">
+          <span className="text-zinc-400">Géneros (coma)</span>
+          <input
+            value={genres}
+            onChange={(e) => setGenres(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
+          />
+        </label>
+        <label className="block text-sm sm:col-span-2">
+          <span className="text-zinc-400">Descripción</span>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={5}
+            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-zinc-400">YouTube (id, opcional si usás URL abajo)</span>
+          <input
+            value={youtubeTrailerId}
+            onChange={(e) => setYoutubeTrailerId(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white"
+          />
+        </label>
+        <label className="block text-sm sm:col-span-2">
+          <span className="text-zinc-400">URL de vídeo (Blob) o enlace completo de YouTube (watch / youtu.be)</span>
+          <input
+            value={videoUrl}
+            onChange={(e) => setVideoUrl(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white"
+          />
+          <input
+            type="file"
+            accept="video/*"
+            className="mt-2 text-xs text-zinc-500"
+            onChange={(e) => void upload('video', e.target.files?.[0] ?? null, setVideoUrl)}
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-zinc-400">Valoración media (0–5)</span>
+          <input
+            value={avgRating}
+            onChange={(e) => setAvgRating(e.target.value)}
+            type="number"
+            step="0.1"
+            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
+          />
+        </label>
+        <label className="block text-sm">
+          <span className="text-zinc-400">Orden en banner (vacío = no)</span>
+          <input
+            value={bannerOrder}
+            onChange={(e) => setBannerOrder(e.target.value)}
+            type="number"
+            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
+          />
+        </label>
+        <label className="flex items-center gap-2 text-sm sm:col-span-2">
+          <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} />
+          <span className="text-zinc-300">Publicada (visible en la web)</span>
+        </label>
+      </div>
+
+      {msg ? <p className="text-sm text-red-400">{msg}</p> : null}
+
+      <div className="flex flex-wrap gap-3">
+        <button
+          type="button"
+          onClick={() => void save()}
+          disabled={saving}
+          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+        >
+          {saving ? 'Guardando…' : 'Guardar'}
+        </button>
+        {filmId ? (
+          <button
+            type="button"
+            onClick={() => void remove()}
+            disabled={saving}
+            className="rounded-lg border border-red-900/60 bg-red-950/40 px-4 py-2 text-sm text-red-200 hover:bg-red-950/70 disabled:opacity-50"
+          >
+            Eliminar
+          </button>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => router.push(`/admin/${secret}/films`)}
+          className="rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
+        >
+          Cancelar
+        </button>
+      </div>
+    </div>
+  );
+}

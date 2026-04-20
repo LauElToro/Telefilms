@@ -1,0 +1,64 @@
+import { put } from '@vercel/blob';
+import sharp from 'sharp';
+
+const IMAGE_MAX_W = 1920;
+const WEBP_QUALITY = 82;
+
+export async function uploadPublicBlob(
+  pathname: string,
+  data: Buffer | Uint8Array,
+  contentType: string,
+): Promise<{ url: string }> {
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!token) {
+    throw new Error('BLOB_READ_WRITE_TOKEN no configurado');
+  }
+  const body = Buffer.isBuffer(data) ? data : Buffer.from(data);
+  const blob = await put(pathname, body, {
+    access: 'public',
+    token,
+    contentType,
+    addRandomSuffix: true,
+  });
+  return { url: blob.url };
+}
+
+export async function optimizeAndUploadImage(
+  pathnamePrefix: string,
+  input: Buffer,
+  originalName: string,
+): Promise<{ url: string; mime: string }> {
+  const meta = await sharp(input).metadata();
+  const pipeline = sharp(input).rotate();
+  const resized =
+    meta.width && meta.width > IMAGE_MAX_W
+      ? pipeline.resize(IMAGE_MAX_W, null, { withoutEnlargement: true })
+      : pipeline;
+  const out = await resized.webp({ quality: WEBP_QUALITY, effort: 4 }).toBuffer();
+  const safeBase = originalName.replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 80);
+  const { url } = await uploadPublicBlob(
+    `${pathnamePrefix}/${safeBase}.webp`,
+    out,
+    'image/webp',
+  );
+  return { url, mime: 'image/webp' };
+}
+
+export async function uploadVideoRaw(
+  pathnamePrefix: string,
+  file: File,
+): Promise<{ url: string }> {
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!token) {
+    throw new Error('BLOB_READ_WRITE_TOKEN no configurado');
+  }
+  const safeBase = file.name.replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 80);
+  const pathname = `${pathnamePrefix}/${safeBase}`;
+  const blob = await put(pathname, file, {
+    access: 'public',
+    token,
+    contentType: file.type || 'application/octet-stream',
+    multipart: true,
+  });
+  return { url: blob.url };
+}

@@ -1,0 +1,28 @@
+# Levantar: `docker compose up --build`  →  http://localhost:3000/es
+# Admin: http://localhost:3000/admin/<ADMIN_PATH_SECRET>/login
+# (por defecto ADMIN_PATH_SECRET es el UUID de abajo; cámbialo con variables en un archivo `.env` en la raíz).
+#
+# Docker Compose lee el archivo `.env` de la raíz solo para sustituir ${VAR} en este YAML.
+# Si no existe `.env`, se usan los valores por defecto indicados con :-
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '3000:3000'
+    environment:
+      DATABASE_URL: file:/app/data/dev.db
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      ADMIN_PATH_SECRET: ${ADMIN_PATH_SECRET:-00000000-0000-4000-8000-000000000001}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-docker}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-docker-local-session-secret-min-32-chars}
+      BLOB_READ_WRITE_TOKEN: ${BLOB_READ_WRITE_TOKEN:-}
+      NEXT_IMAGE_HOSTS: ${NEXT_IMAGE_HOSTS:-}
+    volumes:
+      - telefilms_data:/app/data
+
+volumes:
+  telefilms_data:

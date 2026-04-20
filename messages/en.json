@@ -45,15 +45,6 @@
     "switchToEn": "English",
     "language": "Language"
   },
-  "uiVersion": {
-    "aria": "Interface version",
-    "v1": "V1",
-    "v2": "V2",
-    "v3": "V3",
-    "v1Aria": "Version 1: current Telefilms design",
-    "v2Aria": "Version 2: palette aligned with the logo and broadcast blues",
-    "v3Aria": "Version 3: light editorial layout with blue accents"
-  },
   "rows": {
     "trending": "Trending Now",
     "newReleases": "New Releases",
@@ -126,7 +117,8 @@
       "metaTitle": "Collections",
       "metaDescription": "Browse curated film collections on Telefilms: noir, New Wave, modern masterpieces, and more—hand-picked by our editorial team.",
       "title": "Collections",
-      "lead": "Thematic bundles to discover films by style, era, or movement. Each collection brings together titles selected by our editors."
+      "lead": "Thematic bundles to discover films by style, era, or movement. Each collection brings together titles selected by our editors.",
+      "empty": "No collections are published yet. You can add them from the admin panel when they are ready."
     },
     "editorial": {
       "metaTitle": "Editorial",
@@ -148,6 +140,7 @@
       "directorLabel": "Director",
       "trailerTitle": "Preview",
       "trailerLead": "Play the embedded clip (YouTube).",
+      "trailerYoutubeLink": "Open the trailer link on YouTube",
       "noTrailer": "No preview is available for this title yet."
     },
     "contact": {

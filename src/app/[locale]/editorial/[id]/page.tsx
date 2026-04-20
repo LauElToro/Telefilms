@@ -3,22 +3,22 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import EditorialArticleClient from '@/components/EditorialArticleClient';
 import Footer from '@/components/Footer';
-import {
-  getEditorialById,
-  EDITORIAL_IDS,
-} from '@/data/mockData';
+import { cmsGetAllEditorialIds, cmsGetEditorialById } from '@/lib/cms/press';
 import { getSiteUrl } from '@/lib/site';
 import { hreflangAlternates } from '@/lib/localeAlternates';
 import { routing } from '@/i18n/routing';
+
+export const dynamicParams = true;
 
 type Props = {
   params: Promise<{ locale: string; id: string }>;
 };
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const ids = await cmsGetAllEditorialIds();
   const out: { locale: string; id: string }[] = [];
   for (const locale of routing.locales) {
-    for (const id of EDITORIAL_IDS) {
+    for (const id of ids) {
       out.push({ locale, id });
     }
   }
@@ -27,7 +27,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params;
-  const editorial = getEditorialById(id);
+  const editorial = await cmsGetEditorialById(id, locale);
   if (!editorial) {
     const t = await getTranslations({ locale, namespace: 'pages.article' });
     return { title: t('notFoundMetaTitle') };
@@ -68,7 +68,7 @@ export default async function EditorialArticlePage({ params }: Props) {
   const { locale, id } = await params;
   setRequestLocale(locale);
 
-  const editorial = getEditorialById(id);
+  const editorial = await cmsGetEditorialById(id, locale);
   if (!editorial) {
     notFound();
   }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import BrowsePageClient from '@/components/BrowsePageClient';
 import Footer from '@/components/Footer';
+import { cmsGetPublishedFilms } from '@/lib/cms/films';
 import { getSiteUrl } from '@/lib/site';
 import { hreflangAlternates } from '@/lib/localeAlternates';
 
@@ -43,5 +44,7 @@ export default async function BrowsePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <BrowsePageClient footer={<Footer />} />;
+  const films = await cmsGetPublishedFilms(locale);
+
+  return <BrowsePageClient footer={<Footer />} films={films} />;
 }

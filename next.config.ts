@@ -3,8 +3,13 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
+const extraImageHosts =
+  process.env.NEXT_IMAGE_HOSTS?.split(',')
+    .map((h) => h.trim())
+    .filter(Boolean) ?? [];
+
 const nextConfig: NextConfig = {
-  // Evita rutas rotas a vendor-chunks de motion-dom en SSR / prerender (p. ej. /film/[id]).
+  output: 'standalone',
   transpilePackages: ['motion'],
   images: {
     remotePatterns: [
@@ -13,7 +18,17 @@ const nextConfig: NextConfig = {
         hostname: 'picsum.photos',
         pathname: '/**',
       },
+      ...extraImageHosts.map((hostname) => ({
+        protocol: 'https' as const,
+        hostname,
+        pathname: '/**' as const,
+      })),
     ],
+  },
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '120mb',
+    },
   },
 };
 

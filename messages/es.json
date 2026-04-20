@@ -45,15 +45,6 @@
     "switchToEn": "English",
     "language": "Idioma"
   },
-  "uiVersion": {
-    "aria": "Versión de interfaz",
-    "v1": "V1",
-    "v2": "V2",
-    "v3": "V3",
-    "v1Aria": "Versión 1: diseño actual de Telefilms",
-    "v2Aria": "Versión 2: paleta inspirada en el logotipo y el cine en pantalla",
-    "v3Aria": "Versión 3: editorial claro, acentos azules y jerarquía clara"
-  },
   "rows": {
     "trending": "Tendencias",
     "newReleases": "Nuevos estrenos",
@@ -126,7 +117,8 @@
       "metaTitle": "Colecciones",
       "metaDescription": "Explora colecciones temáticas de cine en Telefilms: noir, nueva ola, obras maestras y más, curadas por nuestro equipo editorial.",
       "title": "Colecciones",
-      "lead": "Paquetes temáticos para descubrir películas por estilo, época o movimiento. Cada colección reúne títulos seleccionados por nuestro equipo editorial."
+      "lead": "Paquetes temáticos para descubrir películas por estilo, época o movimiento. Cada colección reúne títulos seleccionados por nuestro equipo editorial.",
+      "empty": "Todavía no hay colecciones publicadas. Podés crearlas desde el panel de administración cuando estén disponibles."
     },
     "editorial": {
       "metaTitle": "Editorial",
@@ -148,6 +140,7 @@
       "directorLabel": "Dirección",
       "trailerTitle": "Avance",
       "trailerLead": "Reproduce el clip embebido (YouTube).",
+      "trailerYoutubeLink": "Abrir el enlace del tráiler en YouTube",
       "noTrailer": "Aún no hay avance para este título."
     },
     "contact": {

@@ -5,7 +5,6 @@ import { useState, useRef } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import InnerLayout from '@/components/InnerLayout';
 import { PAGE_SHELL } from '@/constants/layout';
-import { useUiVersion } from '@/components/UiVersionProvider';
 
 const CONTACT_EMAIL = 'contacto@telefilms.com';
 
@@ -25,9 +24,6 @@ type ApiErrorCode =
 export default function ContactPageClient({ footer }: Props) {
   const t = useTranslations('pages.contact');
   const locale = useLocale();
-  const { version } = useUiVersion();
-  const isV3 = version === 'v3';
-  const isV2 = version === 'v2';
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -37,57 +33,35 @@ export default function ContactPageClient({ footer }: Props) {
   );
   const [errorCode, setErrorCode] = useState<ApiErrorCode | null>(null);
 
-  const h1 = isV3
-    ? 'text-4xl md:text-5xl font-bold tracking-tight text-stone-900'
-    : isV2
-      ? 'text-4xl font-bold tracking-tight text-white drop-shadow-sm md:text-5xl'
-      : 'text-4xl md:text-5xl font-bold tracking-tight text-white';
+  const h1 = 'text-4xl md:text-5xl font-bold tracking-tight text-white';
 
-  const lead = isV3
-    ? 'mt-4 max-w-2xl text-base md:text-lg text-stone-600 leading-relaxed'
-    : isV2
-      ? 'mt-4 max-w-2xl border-l-2 border-cyan-200/40 pl-4 text-base leading-relaxed text-white/88 md:text-lg'
-      : 'mt-4 max-w-2xl text-base md:text-lg text-white/80 leading-relaxed';
+  const lead = 'mt-4 max-w-2xl text-base md:text-lg text-white/80 leading-relaxed';
 
-  const card = isV3
-    ? 'mt-10 max-w-2xl rounded-sm border border-stone-200 bg-white p-6 shadow-sm md:p-10'
-    : isV2
-      ? 'mt-10 max-w-2xl rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-md md:p-10'
-      : 'mt-10 max-w-2xl rounded-xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm md:p-10';
+  const card =
+    'mt-10 max-w-2xl rounded-xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm md:p-10';
 
-  const label = isV3
-    ? 'mb-1.5 block text-xs font-semibold uppercase tracking-wider text-blue-900'
-    : 'mb-1.5 block text-xs font-semibold uppercase tracking-wider text-brand-blue';
+  const label =
+    'mb-1.5 block text-xs font-semibold uppercase tracking-wider text-brand-blue';
 
-  const input = isV3
-    ? 'w-full rounded-sm border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-900 shadow-sm outline-none transition-colors placeholder:text-stone-400 focus:border-brand-blue focus:ring-1 focus:ring-brand-blue'
-    : isV2
-      ? 'w-full rounded-xl border border-white/20 bg-[#040b14]/40 px-3 py-2.5 text-sm text-white shadow-inner outline-none transition-colors placeholder:text-cyan-100/45 focus:border-cyan-200/50 focus:ring-1 focus:ring-cyan-200/30'
-      : 'w-full rounded-lg border border-white/15 bg-brand-black/50 px-3 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-white/40 focus:border-brand-blue focus:ring-1 focus:ring-brand-blue';
+  const input =
+    'w-full rounded-lg border border-white/15 bg-brand-black/50 px-3 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-white/40 focus:border-brand-blue focus:ring-1 focus:ring-brand-blue';
 
-  const btnPrimary = isV3
-    ? 'inline-flex min-h-[44px] w-full items-center justify-center rounded-sm bg-brand-blue px-6 py-3 text-sm font-semibold text-white shadow-md transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto'
-    : isV2
-      ? 'inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#040b14] px-6 py-3 text-sm font-semibold text-cyan-50 shadow-lg ring-1 ring-white/10 transition-colors hover:bg-[#0a1f35] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto'
-      : 'inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-brand-blue px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white hover:text-brand-black disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto';
+  const btnPrimary =
+    'inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-brand-blue px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white hover:text-brand-black disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto';
 
-  const btnGhost = isV3
-    ? 'text-sm font-medium text-stone-600 underline-offset-2 hover:text-brand-blue hover:underline'
-    : 'text-sm font-medium text-white/80 underline-offset-2 hover:text-brand-blue hover:underline';
+  const btnGhost =
+    'text-sm font-medium text-white/80 underline-offset-2 hover:text-brand-blue hover:underline';
 
-  const hint = isV3 ? 'text-xs text-stone-500' : 'text-xs text-white/55';
+  const hint = 'text-xs text-white/55';
 
-  const alertOk = isV3
-    ? 'rounded-sm border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900'
-    : isV2
-      ? 'rounded-xl border border-cyan-200/30 bg-[#040b14]/50 px-4 py-3 text-sm text-cyan-50'
-      : 'rounded-lg border border-white/15 bg-white/10 px-4 py-3 text-sm text-white';
+  const alertOk =
+    'rounded-lg border border-white/15 bg-white/10 px-4 py-3 text-sm text-white';
 
-  const alertErr = isV3
-    ? 'rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900'
-    : isV2
-      ? 'rounded-xl border border-red-300/40 bg-red-950/40 px-4 py-3 text-sm text-red-100'
-      : 'rounded-lg border border-red-400/30 bg-red-950/50 px-4 py-3 text-sm text-red-100';
+  const alertErr =
+    'rounded-lg border border-red-400/30 bg-red-950/50 px-4 py-3 text-sm text-red-100';
+
+  const fileInputClass =
+    'w-full text-sm text-white/90 file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-sm file:text-white';
 
   const errorMessage = (code: ApiErrorCode | null) => {
     if (!code) return t('errorGeneric');
@@ -214,7 +188,7 @@ export default function ContactPageClient({ footer }: Props) {
                   name="attachment"
                   type="file"
                   accept=".png,.jpg,.jpeg,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf"
-                  className={`${isV3 ? 'text-stone-700 file:mr-3 file:rounded-sm file:border-0 file:bg-stone-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-stone-800' : isV2 ? 'text-cyan-50/90 file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-sm file:text-cyan-50' : 'text-white/90 file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-sm file:text-white'} w-full text-sm`}
+                  className={fileInputClass}
                   onChange={(ev) => {
                     const f = ev.target.files?.[0];
                     setFileName(f ? f.name : null);

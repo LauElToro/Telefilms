@@ -4,6 +4,10 @@ import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import LocaleHtmlLang from '@/components/LocaleHtmlLang';
 import { LocaleTransitionProvider } from '@/components/LocaleTransitionProvider';
+import PublicAnalytics from '@/components/PublicAnalytics';
+
+/** Catálogo y CMS viven en SQLite; el seed corre al arrancar Docker, no en `next build`. Sin esto, el HTML queda vacío (SSG con BD de build). */
+export const dynamic = 'force-dynamic';
 
 type Props = {
   children: React.ReactNode;
@@ -26,7 +30,10 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <NextIntlClientProvider messages={messages}>
       <LocaleHtmlLang locale={locale} />
-      <LocaleTransitionProvider>{children}</LocaleTransitionProvider>
+      <LocaleTransitionProvider>
+        <PublicAnalytics />
+        {children}
+      </LocaleTransitionProvider>
     </NextIntlClientProvider>
   );
 }

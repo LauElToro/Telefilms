@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import HomeClient from '../HomeClient';
+import { cmsGetPrincipalBannerFilms, cmsGetPublishedFilms } from '@/lib/cms/films';
+import { cmsGetPublishedEditorials } from '@/lib/cms/press';
 import JsonLdHome from '@/components/JsonLdHome';
 import HomeSeoSections from '@/components/HomeSeoSections';
 import Footer from '@/components/Footer';
+import { COLLECTIONS } from '@/data/mockData';
 import { getSiteUrl } from '@/lib/site';
 import { routing } from '@/i18n/routing';
 
@@ -56,10 +59,23 @@ export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
+  const [catalogFilms, bannerFilms, editorials] = await Promise.all([
+    cmsGetPublishedFilms(locale),
+    cmsGetPrincipalBannerFilms(locale),
+    cmsGetPublishedEditorials(locale),
+  ]);
+
   return (
     <>
       <JsonLdHome />
-      <HomeClient footer={<Footer />} seoEnd={<HomeSeoSections />} />
+      <HomeClient
+        footer={<Footer />}
+        seoEnd={<HomeSeoSections />}
+        catalogFilms={catalogFilms}
+        bannerFilms={bannerFilms}
+        editorials={editorials}
+        collections={COLLECTIONS}
+      />
     </>
   );
 }

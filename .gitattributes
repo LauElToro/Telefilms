@@ -1,0 +1,3 @@
+# Scripts de shell: siempre LF (evita "exec ... no such file" en Linux/Docker por CRLF en Windows).
+*.sh text eol=lf
+docker/** text eol=lf

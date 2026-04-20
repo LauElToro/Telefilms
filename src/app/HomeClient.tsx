@@ -5,61 +5,58 @@ import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import { FilmRow } from '@/components/FilmRow';
 import { EditorialSection, CollectionGrid } from '@/components/Editorial';
-import {
-  FILMS,
-  COLLECTIONS,
-  EDITORIALS,
-  getPrincipalBannerFilms,
-} from '@/data/mockData';
-import { useUiVersion } from '@/components/UiVersionProvider';
+import type { Collection, Editorial, Film } from '@/types';
 
 type Props = {
   footer: ReactNode;
   seoEnd: ReactNode;
+  bannerFilms: Film[];
+  catalogFilms: Film[];
+  editorials: Editorial[];
+  collections: Collection[];
 };
 
-export default function HomeClient({ footer, seoEnd }: Props) {
-  const { version } = useUiVersion();
-  const isV3 = version === 'v3';
-  const isV2 = version === 'v2';
-
+export default function HomeClient({
+  footer,
+  seoEnd,
+  bannerFilms,
+  catalogFilms,
+  editorials,
+  collections,
+}: Props) {
   const shell =
-    isV3
-      ? 'min-h-screen bg-stone-100 text-stone-900 selection:bg-blue-200 selection:text-stone-900 transition-colors duration-500'
-      : isV2
-        ? 'min-h-screen bg-[radial-gradient(ellipse_90%_55%_at_50%_-18%,rgba(255,255,255,0.14)_0%,transparent_52%),linear-gradient(180deg,#0a8fdc_0%,#0096ff_45%,#0078c8_100%)] text-white selection:bg-[#040b14]/90 selection:text-cyan-100 transition-colors duration-500'
-        : 'min-h-screen bg-[#050505] text-white selection:bg-[#0072ce] selection:text-white transition-colors duration-500';
+    'min-h-screen bg-[#050505] text-white selection:bg-[#0072ce] selection:text-white transition-colors duration-500';
+
+  const trending = catalogFilms.slice(0, 8);
+  const newReleases = [...catalogFilms].reverse();
+  const award = catalogFilms.slice(2, 6);
+  const becauseTitle = catalogFilms[1]?.title ?? catalogFilms[0]?.title ?? '—';
+  const because = catalogFilms.slice(0, 4);
 
   return (
     <div className={shell}>
       <Navbar />
 
       <main>
-        <Hero films={getPrincipalBannerFilms()} />
+        <Hero films={bannerFilms} />
 
-        <div
-          className={
-            isV3
-              ? 'relative z-10 pt-8 md:pt-12'
-              : 'relative z-10 -mt-24 md:-mt-32'
-          }
-        >
-          <FilmRow rowKey="trending" films={FILMS} />
-          <FilmRow rowKey="newReleases" films={[...FILMS].reverse()} />
+        <div className="relative z-10 -mt-24 md:-mt-32">
+          <FilmRow rowKey="trending" films={trending} />
+          <FilmRow rowKey="newReleases" films={newReleases} />
         </div>
 
-        <EditorialSection editorial={EDITORIALS[0]} />
+        {editorials[0] ? <EditorialSection editorial={editorials[0]} /> : null}
 
-        <FilmRow rowKey="awardWinning" films={FILMS.slice(2, 6)} />
+        <FilmRow rowKey="awardWinning" films={award.length ? award : catalogFilms.slice(0, 4)} />
 
-        <CollectionGrid collections={COLLECTIONS} />
+        {collections.length > 0 ? <CollectionGrid collections={collections} /> : null}
 
-        <EditorialSection editorial={EDITORIALS[1]} />
+        {editorials[1] ? <EditorialSection editorial={editorials[1]} /> : null}
 
         <FilmRow
           rowKey="becauseYouWatched"
-          catalogTitle={FILMS[1].title}
-          films={FILMS.slice(0, 4)}
+          catalogTitle={becauseTitle}
+          films={because.length ? because : catalogFilms}
         />
 
         {seoEnd}

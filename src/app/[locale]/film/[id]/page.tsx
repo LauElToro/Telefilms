@@ -3,17 +3,20 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import FilmDetailClient from '@/components/FilmDetailClient';
 import Footer from '@/components/Footer';
-import { FILM_IDS, getFilmById } from '@/data/mockData';
+import { cmsGetAllFilmIds, cmsGetFilmById } from '@/lib/cms/films';
 import { getSiteUrl } from '@/lib/site';
 import { hreflangAlternates } from '@/lib/localeAlternates';
 import { routing } from '@/i18n/routing';
 
+export const dynamicParams = true;
+
 type Props = { params: Promise<{ locale: string; id: string }> };
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const ids = await cmsGetAllFilmIds();
   const out: { locale: string; id: string }[] = [];
   for (const locale of routing.locales) {
-    for (const id of FILM_IDS) {
+    for (const id of ids) {
       out.push({ locale, id });
     }
   }
@@ -22,7 +25,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params;
-  const film = getFilmById(id);
+  const film = await cmsGetFilmById(id, locale);
   if (!film) {
     const t = await getTranslations({ locale, namespace: 'pages.article' });
     return { title: t('notFoundMetaTitle') };
@@ -64,7 +67,7 @@ export default async function FilmPage({ params }: Props) {
   const { locale, id } = await params;
   setRequestLocale(locale);
 
-  const film = getFilmById(id);
+  const film = await cmsGetFilmById(id, locale);
   if (!film) {
     notFound();
   }

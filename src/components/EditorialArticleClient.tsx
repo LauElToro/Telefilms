@@ -8,7 +8,6 @@ import InnerLayout from '@/components/InnerLayout';
 import { EditorialSection } from '@/components/Editorial';
 import { PAGE_SHELL } from '@/constants/layout';
 import type { Editorial } from '@/types';
-import { useUiVersion } from '@/components/UiVersionProvider';
 
 type Props = {
   editorial: Editorial;
@@ -17,15 +16,9 @@ type Props = {
 
 export default function EditorialArticleClient({ editorial, footer }: Props) {
   const t = useTranslations('pages.article');
-  const { version } = useUiVersion();
-  const isV3 = version === 'v3';
-  const isV2 = version === 'v2';
 
-  const back = isV3
-    ? 'inline-flex items-center gap-2 text-sm font-medium text-stone-600 hover:text-blue-900 transition-colors'
-    : isV2
-      ? 'inline-flex items-center gap-2 text-sm font-medium text-white/85 transition-colors hover:text-cyan-100'
-      : 'inline-flex items-center gap-2 text-sm font-medium text-white/70 hover:text-white transition-colors';
+  const back =
+    'inline-flex items-center gap-2 text-sm font-medium text-white/70 hover:text-white transition-colors';
 
   return (
     <InnerLayout footer={footer}>

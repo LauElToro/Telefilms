@@ -1,12 +1,18 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/site';
 import { routing } from '@/i18n/routing';
-import { EDITORIAL_IDS, FILM_IDS } from '@/data/mockData';
+import { cmsGetAllFilmIds } from '@/lib/cms/films';
+import { cmsGetAllEditorialIds } from '@/lib/cms/press';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl();
   const lastModified = new Date();
   const entries: MetadataRoute.Sitemap = [];
+
+  const [filmIds, editorialIds] = await Promise.all([
+    cmsGetAllFilmIds(),
+    cmsGetAllEditorialIds(),
+  ]);
 
   const staticPaths = ['', '/browse', '/collections', '/editorial', '/contact'];
 
@@ -19,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: suffix === '' && locale === routing.defaultLocale ? 1 : 0.85,
       });
     }
-    for (const id of EDITORIAL_IDS) {
+    for (const id of editorialIds) {
       entries.push({
         url: `${base}/${locale}/editorial/${id}`,
         lastModified,
@@ -27,7 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.7,
       });
     }
-    for (const id of FILM_IDS) {
+    for (const id of filmIds) {
       entries.push({
         url: `${base}/${locale}/film/${id}`,
         lastModified,

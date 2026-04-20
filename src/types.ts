@@ -1,6 +1,8 @@
 export interface Film {
   id: string;
   title: string;
+  /** Chapo / línea secundaria (CMS). */
+  subtitle?: string;
   year: number;
   director: string;
   thumbnail: string;
@@ -9,8 +11,10 @@ export interface Film {
   duration: string;
   genres: string[];
   description: string;
-  /** Id del vídeo de YouTube para embed en la ficha (solo el id, ej. dQw4w9WgXcQ). */
+  /** Id de YouTube para embed (legacy/CMS); si hay `videoUrl` con enlace de YouTube, basta con ese. */
   youtubeTrailerId?: string;
+  /** Vídeo propio (Blob/CDN) o **URL completa del tráiler** en YouTube (watch / youtu.be). */
+  videoUrl?: string;
   /** Valoración media 0–5 para la ficha (demo). */
   avgRating?: number;
 }
@@ -31,4 +35,8 @@ export interface Editorial {
   date: string;
   image: string;
   category: string;
+  /** Cuerpo largo (CMS). */
+  body?: string;
+  videoUrl?: string;
+  youtubeId?: string;
 }

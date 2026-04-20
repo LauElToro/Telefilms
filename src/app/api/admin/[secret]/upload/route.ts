@@ -1,0 +1,46 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { assertAdminApi } from '@/lib/adminApiGuard';
+import { optimizeAndUploadImage, uploadVideoRaw } from '@/lib/blobUpload';
+
+export const runtime = 'nodejs';
+export const maxDuration = 300;
+
+/** Subida de medios a Vercel Blob (imagen optimizada WebP; vídeo multipart sin límite artificial en código). */
+export async function POST(req: NextRequest, ctx: { params: Promise<{ secret: string }> }) {
+  const { secret } = await ctx.params;
+  const denied = await assertAdminApi(secret);
+  if (denied) return denied;
+
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    return NextResponse.json({ error: 'invalid_form' }, { status: 400 });
+  }
+
+  const file = form.get('file');
+  if (!(file instanceof File)) {
+    return NextResponse.json({ error: 'missing_file' }, { status: 400 });
+  }
+
+  const kind = String(form.get('kind') ?? 'image');
+  const prefix = String(form.get('prefix') ?? 'uploads').replace(/[^a-zA-Z0-9/_-]/g, '').slice(0, 64);
+
+  try {
+    if (kind === 'video') {
+      const { url } = await uploadVideoRaw(prefix || 'videos', file);
+      return NextResponse.json({ url, kind: 'video' });
+    }
+
+    const buf = Buffer.from(await file.arrayBuffer());
+    const { url, mime } = await optimizeAndUploadImage(
+      prefix || 'images',
+      buf,
+      file.name || 'image',
+    );
+    return NextResponse.json({ url, kind: 'image', mime });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'upload_failed';
+    return NextResponse.json({ error: msg }, { status: 500 });
+  }
+}

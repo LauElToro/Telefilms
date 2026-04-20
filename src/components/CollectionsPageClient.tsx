@@ -4,31 +4,20 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import InnerLayout from '@/components/InnerLayout';
 import { CollectionGrid } from '@/components/Editorial';
-import { COLLECTIONS } from '@/data/mockData';
 import { PAGE_SHELL } from '@/constants/layout';
-import { useUiVersion } from '@/components/UiVersionProvider';
+import type { Collection } from '@/types';
 
 type Props = {
   footer: ReactNode;
+  collections: Collection[];
 };
 
-export default function CollectionsPageClient({ footer }: Props) {
+export default function CollectionsPageClient({ footer, collections }: Props) {
   const t = useTranslations('pages.collections');
-  const { version } = useUiVersion();
-  const isV3 = version === 'v3';
-  const isV2 = version === 'v2';
 
-  const h1 = isV3
-    ? 'text-4xl md:text-5xl font-serif font-bold tracking-tight text-stone-900'
-    : isV2
-      ? 'text-4xl font-bold tracking-tight text-white drop-shadow-sm md:text-5xl'
-      : 'text-4xl md:text-5xl font-bold tracking-tight text-white';
+  const h1 = 'text-4xl md:text-5xl font-bold tracking-tight text-white';
 
-  const lead = isV3
-    ? 'mt-4 max-w-2xl text-base md:text-lg text-stone-600 leading-relaxed'
-    : isV2
-      ? 'mt-4 max-w-2xl border-l-2 border-cyan-200/40 pl-4 text-base leading-relaxed text-white/88 md:text-lg'
-      : 'mt-4 max-w-2xl text-base md:text-lg text-white/80 leading-relaxed';
+  const lead = 'mt-4 max-w-2xl text-base md:text-lg text-white/80 leading-relaxed';
 
   return (
     <InnerLayout footer={footer}>
@@ -37,7 +26,11 @@ export default function CollectionsPageClient({ footer }: Props) {
           <h1 className={h1}>{t('title')}</h1>
           <p className={lead}>{t('lead')}</p>
         </header>
-        <CollectionGrid collections={COLLECTIONS} hideIntro />
+        {collections.length > 0 ? (
+          <CollectionGrid collections={collections} hideIntro />
+        ) : (
+          <p className={`${PAGE_SHELL} pb-24 text-white/70 md:text-lg`}>{t('empty')}</p>
+        )}
       </main>
     </InnerLayout>
   );

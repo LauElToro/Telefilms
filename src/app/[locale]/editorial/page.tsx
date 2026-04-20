@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import EditorialIndexClient from '@/components/EditorialIndexClient';
 import Footer from '@/components/Footer';
+import { cmsGetPublishedEditorials } from '@/lib/cms/press';
 import { getSiteUrl } from '@/lib/site';
 import { hreflangAlternates } from '@/lib/localeAlternates';
 type Props = { params: Promise<{ locale: string }> };
@@ -42,5 +43,7 @@ export default async function EditorialPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <EditorialIndexClient footer={<Footer />} />;
+  const editorials = await cmsGetPublishedEditorials(locale);
+
+  return <EditorialIndexClient footer={<Footer />} editorials={editorials} />;
 }
