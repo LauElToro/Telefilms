@@ -55,6 +55,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     data.genresJson = JSON.stringify(genres.length ? genres : ['General']);
   }
   if (body.description != null) data.description = String(body.description).trim();
+  if (body.castText !== undefined) data.castText = String(body.castText ?? '').trim();
   if (body.youtubeTrailerId !== undefined) data.youtubeTrailerId = strOrNull(body.youtubeTrailerId);
   if (body.videoUrl !== undefined) data.videoUrl = strOrNull(body.videoUrl);
   if (body.avgRating != null) data.avgRating = Number(body.avgRating);

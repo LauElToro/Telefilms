@@ -1,12 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import {
-  ChevronRight,
-  Clapperboard,
-  LayoutGrid,
-  Star,
-} from 'lucide-react';
+import { ChevronRight, Clapperboard, LayoutGrid } from 'lucide-react';
 import {
   motion,
   AnimatePresence,
@@ -17,6 +12,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import type { Film } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
+import { formatFilmYear } from '@/lib/filmYear';
 
 const CAROUSEL_MS = 7500;
 
@@ -112,7 +108,6 @@ function HeroPrincipalNav({
 function HeroCtas({ film }: { film: Film }) {
   const tHero = useTranslations('hero');
   const tFilm = useTranslations('film');
-  const avg = film.avgRating ?? 4.8;
 
   const primary =
     'inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-sm font-bold text-neutral-900 shadow-lg shadow-black/30 transition-colors duration-300 hover:bg-[#0072ce] hover:text-white';
@@ -120,16 +115,8 @@ function HeroCtas({ film }: { film: Film }) {
   const secondary =
     'inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-8 py-4 text-sm font-bold text-white backdrop-blur-md transition-colors hover:border-white/40 hover:bg-white/18';
 
-  const ratingChip =
-    'inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm text-white backdrop-blur-sm';
-
   return (
     <div className="flex flex-wrap items-center gap-3 md:gap-4">
-      <span className={ratingChip}>
-        <Star size={16} className="fill-yellow-400 text-yellow-400" aria-hidden />
-        <span className="font-semibold tabular-nums">{avg.toFixed(1)}</span>
-        <span className="text-white/70">{film.rating}</span>
-      </span>
       <Link href={`/film/${film.id}`} className={primary}>
         <Clapperboard size={18} strokeWidth={2} aria-hidden />
         {tFilm('viewSheet')}
@@ -161,7 +148,7 @@ function HeroCinematic({ films }: { films: Film[] }) {
           >
             <Image
               src={film.backdrop}
-              alt={t('backdropAlt', { title: film.title, year: film.year })}
+              alt={t('backdropAlt', { title: film.title, year: formatFilmYear(film.year) })}
               fill
               priority
               sizes="100vw"
@@ -198,7 +185,7 @@ function HeroCinematic({ films }: { films: Film[] }) {
                 {t('principalBadge')}
               </span>
               <span className="text-sm font-medium text-white/90">
-                {film.year} • {film.duration}
+                {formatFilmYear(film.year)} • {film.duration}
               </span>
             </div>
 

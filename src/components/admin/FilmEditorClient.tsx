@@ -16,9 +16,9 @@ type FilmRow = {
   duration: string;
   genresJson: string;
   description: string;
+  castText: string;
   youtubeTrailerId: string | null;
   videoUrl: string | null;
-  avgRating: number;
   published: boolean;
   bannerOrder: number | null;
   homeSectionsJson: string;
@@ -42,9 +42,9 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
   const [duration, setDuration] = useState('');
   const [genres, setGenres] = useState('Drama');
   const [description, setDescription] = useState('');
+  const [castText, setCastText] = useState('');
   const [youtubeTrailerId, setYoutubeTrailerId] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
-  const [avgRating, setAvgRating] = useState('4.5');
   const [published, setPublished] = useState(true);
   const [bannerOrder, setBannerOrder] = useState('');
   const [homeSections, setHomeSections] = useState<string[]>([]);
@@ -78,9 +78,9 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
           setGenres('');
         }
         setDescription(item.description);
+        setCastText(item.castText ?? '');
         setYoutubeTrailerId(item.youtubeTrailerId ?? '');
         setVideoUrl(item.videoUrl ?? '');
-        setAvgRating(String(item.avgRating));
         setPublished(item.published);
         setBannerOrder(item.bannerOrder != null ? String(item.bannerOrder) : '');
         try {
@@ -148,10 +148,12 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
+    const y = Math.round(Number(year));
+    const yearNorm = Number.isFinite(y) ? Math.min(2100, Math.max(1000, y)) : new Date().getFullYear();
     const payload = {
       title,
       subtitle: subtitle || undefined,
-      year: Number(year),
+      year: yearNorm,
       director,
       thumbnailUrl,
       backdropUrl,
@@ -159,9 +161,9 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
       duration,
       genres: genreList,
       description,
+      castText,
       youtubeTrailerId: youtubeTrailerId || undefined,
       videoUrl: videoUrl || undefined,
-      avgRating: Number(avgRating),
       published,
       bannerOrder: bannerOrder === '' ? null : Number(bannerOrder),
       homeSections,
@@ -211,11 +213,14 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
           />
         </label>
         <label className="block text-sm">
-          <span className="text-zinc-400">Año</span>
+          <span className="text-zinc-400">Año (solo año)</span>
           <input
             value={year}
-            onChange={(e) => setYear(e.target.value)}
-            type="number"
+            onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))}
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]{4}"
+            placeholder="2024"
             className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
           />
         </label>
@@ -280,11 +285,21 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
           />
         </label>
         <label className="block text-sm sm:col-span-2">
-          <span className="text-zinc-400">Descripción</span>
+          <span className="text-zinc-400">Sinopsis</span>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={5}
+            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
+          />
+        </label>
+        <label className="block text-sm sm:col-span-2">
+          <span className="text-zinc-400">Reparto</span>
+          <textarea
+            value={castText}
+            onChange={(e) => setCastText(e.target.value)}
+            rows={3}
+            placeholder="Ej.: Actor A, Actor B, Actor C"
             className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
           />
         </label>
@@ -308,16 +323,6 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
             accept="video/*"
             className="mt-2 text-xs text-zinc-500"
             onChange={(e) => void upload('video', e.target.files?.[0] ?? null, setVideoUrl)}
-          />
-        </label>
-        <label className="block text-sm">
-          <span className="text-zinc-400">Valoración media (0–5)</span>
-          <input
-            value={avgRating}
-            onChange={(e) => setAvgRating(e.target.value)}
-            type="number"
-            step="0.1"
-            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
           />
         </label>
         <label className="block text-sm">

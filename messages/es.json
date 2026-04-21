@@ -13,24 +13,6 @@
     ],
     "ogLocale": "es"
   },
-  "faqItems": [
-    {
-      "question": "¿Qué es Telefilms?",
-      "answer": "Telefilms es una plataforma de streaming especializada en cine: ofrece películas en tendencia, estrenos, colecciones curadas por temática y artículos editoriales para descubrir obras y contexto."
-    },
-    {
-      "question": "¿Qué puedo ver en Telefilms?",
-      "answer": "Encontrarás carruseles como Tendencias y Nuevos estrenos, secciones premiadas, colecciones temáticas (por ejemplo cine noir o movimientos históricos) y ensayos editoriales con análisis y recomendaciones."
-    },
-    {
-      "question": "¿Cómo funciona el catálogo y las listas?",
-      "answer": "El catálogo se organiza por filas temáticas y colecciones. Puedes explorar títulos, ver fichas con género y duración, y usar «Añadir a lista» para guardar películas que quieras ver después."
-    },
-    {
-      "question": "¿Telefilms actualiza el contenido con frecuencia?",
-      "answer": "Sí. Las secciones de tendencias y estrenos se renuevan periódicamente y la editorial publica piezas nuevas para acompañar el catálogo y profundizar en directores, épocas y géneros."
-    }
-  ],
   "nav": {
     "home": "Inicio",
     "content": "Contenido",
@@ -59,7 +41,7 @@
   "film": {
     "posterAlt": "Cartel de {title} ({year}), {genres} — catálogo Telefilms",
     "viewSheet": "Ver ficha",
-    "enterDetailAria": "Abrir ficha de {title}: valoraciones, género y avance en vídeo"
+    "enterDetailAria": "Abrir ficha de {title}: género, duración y avance en vídeo"
   },
   "hero": {
     "h1Sr": "Telefilms: plataforma de streaming de cine con películas en tendencia, estrenos, colecciones curadas y editorial.",
@@ -81,28 +63,7 @@
     "filmsCount": "{count, plural, one {# película} other {# películas}}"
   },
   "footer": {
-    "tagline": "La experiencia cinematográfica más curada. Desde obras maestras del cine mudo hasta el vanguardismo actual, llevamos la historia del cine a tu pantalla.",
-    "platform": "Plataforma",
-    "browseLibrary": "Explorar catálogo",
-    "collections": "Colecciones",
-    "editorial": "Editorial",
-    "giftCards": "Tarjetas regalo",
-    "support": "Soporte",
-    "help": "Centro de ayuda",
-    "terms": "Términos del servicio",
-    "privacy": "Política de privacidad",
-    "cookies": "Configuración de cookies",
-    "copyright": "© 2026 Telefilms®. Todos los derechos reservados.",
-    "madeForCinema": "Hecho para el cine",
-    "uhd": "4K Ultra HD",
-    "atmos": "Dolby Atmos"
-  },
-  "seo": {
-    "introTitleSr": "Qué es Telefilms",
-    "introAfterBrand": "es una plataforma de streaming de cine con películas en tendencia, estrenos, colecciones curadas y texto editorial: aquí ves el catálogo, descubres contexto y organizas lo que quieres ver.",
-    "updated": "Contenido actualizado: {date}",
-    "faqTitle": "Preguntas frecuentes",
-    "faqLead": "Respuestas directas sobre el catálogo, las listas y las novedades de Telefilms."
+    "copyright": "© 2026 Telefilms®. Todos los derechos reservados."
   },
   "pages": {
     "browse": {
@@ -131,10 +92,10 @@
       "notFoundMetaTitle": "No encontrado"
     },
     "film": {
-      "metaDescription": "Ficha de título en Telefilms: valoración, género, datos y avance en vídeo.",
+      "metaDescription": "Ficha de título en Telefilms: género, datos y avance en vídeo.",
       "back": "Volver al catálogo",
       "synopsisTitle": "Sinopsis",
-      "ratingLabel": "Valoración",
+      "castTitle": "Reparto",
       "genreLabel": "Género",
       "durationLabel": "Duración",
       "directorLabel": "Dirección",
@@ -145,33 +106,14 @@
     },
     "contact": {
       "metaTitle": "Contáctanos",
-      "metaDescription": "Contacto Telefilms: consultas, prensa y alianzas.",
-      "title": "Contáctanos",
-      "lead": "Completa el formulario como un correo: nombre, asunto, mensaje y, si quieres, un archivo. Te responderemos lo antes posible.",
-      "fieldName": "Nombre",
-      "fieldSubject": "Asunto",
-      "fieldMessage": "Mensaje",
-      "fieldAttachment": "Adjuntar (opcional)",
-      "placeholderName": "Tu nombre o empresa",
-      "placeholderSubject": "Ej. prensa, licencias, alianzas…",
-      "placeholderMessage": "Escribe tu mensaje aquí…",
-      "attachmentHint": "PNG, JPG, JPEG, WebP o PDF. Máximo 5 MB.",
-      "attachmentSelected": "Archivo seleccionado: {name}",
-      "submit": "Enviar mensaje",
-      "submitting": "Enviando…",
-      "successMessage": "Mensaje enviado. Gracias; te responderemos pronto.",
-      "errorGeneric": "No se pudo enviar. Inténtalo de nuevo en unos minutos.",
-      "errorMissing": "Nombre, asunto y mensaje son obligatorios.",
-      "errorTooLong": "Algún campo supera la longitud permitida.",
-      "errorFileTooLarge": "El archivo es demasiado grande (máx. 5 MB).",
-      "errorFileType": "Formato no permitido. Usa PNG, JPG, WebP o PDF.",
-      "errorNotConfigured": "El envío desde la web no está configurado en el servidor todavía.",
-      "errorSendFailed": "El servicio de correo rechazó el envío. Prueba más tarde o escríbenos directamente.",
-      "openMailto": "Abrir tu cliente de correo con el texto del formulario",
-      "mailtoNoAttachment": "(Los adjuntos no se incluyen en el correo automático; envía el archivo en un segundo mensaje si hace falta.)",
-      "directEmail": "O escribir a {email}",
-      "mailtoNameLine": "Nombre: {name}",
-      "mailtoFooter": "— Enviado desde el formulario web de Telefilms"
+      "metaDescription": "Correo y dirección para contactar con Telefilms.",
+      "title": "Hablemos",
+      "eyebrow": "Contacto",
+      "lead": "Escribinos por correo o visitanos. Leemos todos los mensajes y respondemos cuando antes podamos.",
+      "emailLabel": "Correo electrónico",
+      "emailHint": "Tocá para abrir tu aplicación de correo.",
+      "addressLabel": "Dirección",
+      "addressBody": "Calle y número\nCiudad · Código postal\nArgentina"
     }
   }
 }

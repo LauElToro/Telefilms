@@ -2,13 +2,13 @@
 
 import type { ReactNode } from 'react';
 import Image from 'next/image';
-import { Star } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Film } from '@/types';
 import { extractYoutubeVideoId, isLikelyYoutubeUrl } from '@/lib/youtube';
 import InnerLayout from '@/components/InnerLayout';
 import { PAGE_SHELL } from '@/constants/layout';
+import { formatFilmYear } from '@/lib/filmYear';
 
 type Props = {
   film: Film;
@@ -27,9 +27,6 @@ export default function FilmDetailClient({ film, footer }: Props) {
   const chip =
     'rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white';
 
-  const stars = film.avgRating ?? 4.8;
-  const filledStars = Math.min(5, Math.round(stars));
-
   const heroOverlay = 'bg-linear-to-b from-black/80 via-black/45 to-[#050505]';
   const heroSideFade = 'bg-linear-to-r from-black/75 via-black/35 to-transparent';
 
@@ -45,32 +42,6 @@ export default function FilmDetailClient({ film, footer }: Props) {
 
   const trailerFrame =
     'rounded-2xl border border-white/15 bg-black/40 shadow-[0_28px_80px_-28px_rgba(0,0,0,0.65)] ring-1 ring-white/10';
-
-  const ratingBlock = (
-    <div className={card}>
-      <p className={label}>{t('ratingLabel')}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-0.5">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star
-              key={i}
-              size={24}
-              className={
-                i < filledStars
-                  ? 'fill-yellow-400 text-yellow-400'
-                  : 'fill-none text-white/25'
-              }
-              strokeWidth={1.5}
-            />
-          ))}
-        </div>
-        <span className="text-2xl font-semibold tabular-nums">
-          {stars.toFixed(1)}
-        </span>
-        <span className={`text-sm ${muted}`}>({film.rating})</span>
-      </div>
-    </div>
-  );
 
   const infoBlock = (
     <dl className={`space-y-5 ${card}`}>
@@ -180,7 +151,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
               <p
                 className={`mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium md:text-base ${metaLine}`}
               >
-                <span>{film.year}</span>
+                <span>{formatFilmYear(film.year)}</span>
                 <span className="text-white/45" aria-hidden>
                   ·
                 </span>
@@ -209,7 +180,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
                   src={film.thumbnail}
                   alt={tFilm('posterAlt', {
                     title: film.title,
-                    year: film.year,
+                    year: formatFilmYear(film.year),
                     genres: film.genres.slice(0, 2).join(' · '),
                   })}
                   fill
@@ -231,7 +202,6 @@ export default function FilmDetailClient({ film, footer }: Props) {
                     <div className="mt-5">{trailerBlock}</div>
                   </div>
                   <div className="flex w-full shrink-0 flex-col gap-6 sm:flex-row sm:gap-6 xl:w-[min(100%,300px)] xl:flex-col xl:gap-6 2xl:w-[320px]">
-                    {ratingBlock}
                     {infoBlock}
                   </div>
                 </div>
@@ -245,6 +215,17 @@ export default function FilmDetailClient({ film, footer }: Props) {
                   {film.description}
                 </p>
               </section>
+
+              {film.cast?.trim() ? (
+                <section className="border-t border-white/10 pt-10 md:pt-12">
+                  <h2 className={sectionHeading}>{t('castTitle')}</h2>
+                  <p
+                    className={`mt-4 max-w-none text-base leading-relaxed md:text-lg ${muted} text-white/85`}
+                  >
+                    {film.cast.trim()}
+                  </p>
+                </section>
+              ) : null}
             </div>
           </div>
         </div>

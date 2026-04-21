@@ -19,6 +19,8 @@ export interface Film {
   avgRating?: number;
   /** Filas de la home donde aparece (`trending`, `newReleases`, …). Vacío = reparto automático. */
   homeSections?: string[];
+  /** Nombres de reparto (texto plano), si viene del CMS o del catálogo doc. */
+  cast?: string;
 }
 
 export interface Collection {

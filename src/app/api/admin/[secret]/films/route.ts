@@ -64,6 +64,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         duration: String(body.duration ?? '—').trim(),
         genresJson: JSON.stringify(genres.length ? genres : ['General']),
         description: String(body.description ?? '').trim() || '—',
+        castText: String(body.castText ?? '').trim(),
         youtubeTrailerId: strOrUndef(body.youtubeTrailerId),
         videoUrl: strOrUndef(body.videoUrl),
         avgRating: num(body.avgRating, 4.5),

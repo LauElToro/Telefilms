@@ -44,7 +44,6 @@ async function main() {
   const items = JSON.parse(raw);
 
   for (const row of items) {
-    const description = `Reparto: ${row.cast}\n\n${row.description}`;
     const trailerUrl = row.trailerUrl ?? null;
     await prisma.film.create({
       data: {
@@ -57,7 +56,8 @@ async function main() {
         rating: '—',
         duration: '—',
         genresJson: JSON.stringify(row.genres),
-        description,
+        description: row.description,
+        castText: row.cast ?? '',
         youtubeTrailerId: row.youtubeTrailerId ?? null,
         videoUrl: trailerUrl,
         avgRating: 4.5,

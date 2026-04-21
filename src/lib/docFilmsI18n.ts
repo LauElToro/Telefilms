@@ -13,7 +13,6 @@ function picsum(slug: string, w: number, h: number) {
 /** Catálogo demo / seed: fila JSON con textos ES + campos `*En` para `/en`. */
 export function mapDocRowToFilm(row: DocFilmRow, locale: string, id: string): Film {
   const useEn = locale === 'en' && Boolean(row.titleEn);
-  const castLabel = useEn ? 'Cast' : 'Reparto';
   const descBody = useEn && row.descriptionEn ? row.descriptionEn : row.description;
   const genres = useEn && row.genresEn?.length ? row.genresEn : row.genres;
   const homeSections =
@@ -32,7 +31,8 @@ export function mapDocRowToFilm(row: DocFilmRow, locale: string, id: string): Fi
     rating: '—',
     duration: '—',
     genres,
-    description: `${castLabel}: ${row.cast}\n\n${descBody}`,
+    description: descBody,
+    cast: row.cast,
     videoUrl: row.trailerUrl,
     avgRating: 4.5,
     homeSections,

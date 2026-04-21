@@ -3,7 +3,6 @@ import { getSiteUrl, SITE_NAME } from '@/lib/site';
 
 type HomeMessages = {
   meta: { title: string; description: string };
-  faqItems: { question: string; answer: string }[];
 };
 
 export default async function JsonLdHome() {
@@ -13,7 +12,6 @@ export default async function JsonLdHome() {
   const pageUrl = `${base}/${locale}`;
   const logoUrl = `${base}/telefilms-logo.webp`;
   const { title, description } = messages.meta;
-  const faqItems = messages.faqItems;
 
   const graph = [
     {
@@ -49,19 +47,6 @@ export default async function JsonLdHome() {
       about: { '@id': `${base}/#organization` },
       inLanguage: locale,
       dateModified: new Date().toISOString().slice(0, 10),
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      '@id': `${pageUrl}#faq`,
-      mainEntity: faqItems.map((item) => ({
-        '@type': 'Question',
-        name: item.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: item.answer,
-        },
-      })),
     },
   ];
 

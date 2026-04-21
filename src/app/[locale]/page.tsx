@@ -5,7 +5,6 @@ import { cmsGetPrincipalBannerFilms, cmsGetPublishedFilms } from '@/lib/cms/film
 import { cmsGetHomeFilmRows } from '@/lib/cms/homeRows';
 import { cmsGetPublishedEditorials } from '@/lib/cms/press';
 import JsonLdHome from '@/components/JsonLdHome';
-import HomeSeoSections from '@/components/HomeSeoSections';
 import Footer from '@/components/Footer';
 import { COLLECTIONS } from '@/data/mockData';
 import { getSiteUrl } from '@/lib/site';
@@ -72,7 +71,6 @@ export default async function HomePage({ params }: Props) {
       <JsonLdHome />
       <HomeClient
         footer={<Footer />}
-        seoEnd={<HomeSeoSections />}
         bannerFilms={bannerFilms}
         homeRows={homeRows}
         editorials={editorials}

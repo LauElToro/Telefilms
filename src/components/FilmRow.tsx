@@ -8,12 +8,13 @@ import React, {
   useCallback,
 } from 'react';
 import Image from 'next/image';
-import { Clapperboard, Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Clapperboard, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Film } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
+import { formatFilmYear } from '@/lib/filmYear';
 
 export type FilmRowKey =
   | 'trending'
@@ -31,8 +32,6 @@ export function FilmCard({ film, index }: FilmCardProps) {
   const genresShort = film.genres.slice(0, 2).join(
     film.genres.length > 1 ? ' · ' : '',
   );
-  const avgRating = film.avgRating ?? 4.8;
-
   const cardShell =
     'group relative shrink-0 w-48 md:w-64 aspect-[2/3] cursor-pointer overflow-hidden rounded-xl bg-brand-black shadow-xl shadow-black/50 ring-1 ring-white/10 transition-all duration-300 ease-out will-change-transform';
 
@@ -60,7 +59,7 @@ export function FilmCard({ film, index }: FilmCardProps) {
         src={film.thumbnail}
         alt={t('posterAlt', {
           title: film.title,
-          year: film.year,
+          year: formatFilmYear(film.year),
           genres: genresShort,
         })}
         fill
@@ -72,16 +71,12 @@ export function FilmCard({ film, index }: FilmCardProps) {
       <div className={overlay}>
         <div className="mb-2 flex items-center gap-2">
           <span className={badgeClass}>{film.rating}</span>
-          <div className="flex items-center gap-1 text-[10px] text-white/90">
-            <Star size={10} fill="currentColor" className="text-yellow-400" />
-            <span>{avgRating.toFixed(1)}</span>
-          </div>
         </div>
         <h3 className="mb-1 line-clamp-1 text-sm font-bold text-white md:text-base">
           {film.title}
         </h3>
         <p className="mb-1 text-[10px] text-white/85">
-          {film.year} • {film.genres[0]}
+          {formatFilmYear(film.year)} • {film.genres[0]}
         </p>
         <div className={clapperPill}>
           <Clapperboard className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />

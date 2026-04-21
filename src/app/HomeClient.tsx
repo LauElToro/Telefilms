@@ -10,7 +10,6 @@ import type { HomeFilmRows } from '@/lib/cms/homeRows';
 
 type Props = {
   footer: ReactNode;
-  seoEnd: ReactNode;
   bannerFilms: Film[];
   /** Filas de la home (tendencia, novedades, …); si faltan títulos en una fila, el servidor ya aplicó fallback. */
   homeRows: HomeFilmRows;
@@ -20,7 +19,6 @@ type Props = {
 
 export default function HomeClient({
   footer,
-  seoEnd,
   bannerFilms,
   homeRows,
   editorials,
@@ -56,8 +54,6 @@ export default function HomeClient({
           catalogTitle={becauseCatalogTitle}
           films={becauseYouWatched}
         />
-
-        {seoEnd}
       </main>
 
       {footer}

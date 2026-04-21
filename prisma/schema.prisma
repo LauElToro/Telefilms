@@ -19,6 +19,8 @@ model Film {
   duration           String
   genresJson         String
   description        String
+  /** Reparto (texto libre), separado de la sinopsis en ficha y admin. */
+  castText           String   @default("")
   youtubeTrailerId   String?
   videoUrl           String?
   /** JSON: filas de la home (`trending`, `newReleases`, `awardWinning`, `becauseYouWatched`). Vacío = reparto automático. */
