@@ -35,13 +35,19 @@ export default function HomeClient({
         <Hero films={bannerFilms} />
 
         <div className="relative z-10 -mt-24 md:-mt-32">
-          <FilmRow films={trending} />
-          <FilmRow films={newReleases} />
+          {trending.map((chunk, i) => (
+            <FilmRow key={`home-trending-${i}`} films={chunk} />
+          ))}
+          {newReleases.map((chunk, i) => (
+            <FilmRow key={`home-new-${i}`} films={chunk} />
+          ))}
         </div>
 
         {editorials[0] ? <EditorialSection editorial={editorials[0]} /> : null}
 
-        <FilmRow films={awardWinning} />
+        {awardWinning.map((chunk, i) => (
+          <FilmRow key={`home-award-${i}`} films={chunk} />
+        ))}
 
         {editorials[1] ? <EditorialSection editorial={editorials[1]} /> : null}
       </main>

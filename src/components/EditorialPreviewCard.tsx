@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { Editorial } from '@/types';
+import { getEditorialInternalPath, isExternalEditorialLink } from '@/lib/editorialNav';
 
 type Props = {
   editorial: Editorial;
@@ -14,6 +15,27 @@ type Props = {
 
 export default function EditorialPreviewCard({ editorial, index }: Props) {
   const t = useTranslations('editorial');
+  const external = isExternalEditorialLink(editorial);
+  const hrefOut = external ? editorial.externalUrl!.trim() : null;
+  const hrefIn = getEditorialInternalPath(editorial.id);
+  const ctaLabel = external ? t('readMore') : t('readEssay');
+  const cat = editorial.category?.trim() || 'Prensa';
+
+  const imgWrapClass =
+    'relative block aspect-[16/10] md:aspect-[5/3] w-full overflow-hidden rounded-xl ring-1 ring-white/10';
+  const img = (
+    <Image
+      src={editorial.image}
+      alt={t('imageAlt', {
+        title: editorial.title,
+        category: cat,
+      })}
+      fill
+      className="object-cover transition-transform duration-500 group-hover:scale-105"
+      sizes="(max-width: 768px) 100vw, 45vw"
+      referrerPolicy="no-referrer"
+    />
+  );
 
   return (
     <motion.article
@@ -23,46 +45,71 @@ export default function EditorialPreviewCard({ editorial, index }: Props) {
       transition={{ delay: index * 0.08 }}
       className="group grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-10 items-center rounded-2xl border border-white/10 bg-white/[0.03] p-5 md:p-8 hover:border-brand-blue/30 transition-colors"
     >
-      <Link
-        href={`/editorial/${editorial.id}`}
-        className="relative block aspect-[16/10] md:aspect-[5/3] w-full overflow-hidden rounded-xl ring-1 ring-white/10"
-      >
-        <Image
-          src={editorial.image}
-          alt={t('imageAlt', {
-            title: editorial.title,
-            category: editorial.category,
-          })}
-          fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-          sizes="(max-width: 768px) 100vw, 45vw"
-          referrerPolicy="no-referrer"
-        />
-      </Link>
+      {external ? (
+        <a
+          href={hrefOut!}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={imgWrapClass}
+        >
+          {img}
+        </a>
+      ) : (
+        <Link href={hrefIn} className={imgWrapClass}>
+          {img}
+        </Link>
+      )}
 
       <div>
         <span className="text-xs font-bold uppercase tracking-[0.2em] text-brand-blue mb-2 block">
-          {editorial.category}
+          {cat}
         </span>
         <h2 className="text-2xl md:text-3xl font-serif font-bold text-white tracking-tight mb-3 leading-tight">
-          <Link href={`/editorial/${editorial.id}`} className="hover:text-brand-blue transition-colors">
-            {editorial.title}
-          </Link>
+          {external ? (
+            <a
+              href={hrefOut!}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-brand-blue transition-colors"
+            >
+              {editorial.title}
+            </a>
+          ) : (
+            <Link href={hrefIn} className="hover:text-brand-blue transition-colors">
+              {editorial.title}
+            </Link>
+          )}
         </h2>
         <p className="text-white/75 font-serif italic text-base md:text-lg mb-5 line-clamp-3">
           &ldquo;{editorial.subtitle}&rdquo;
         </p>
-        <div className="flex flex-wrap items-center gap-4 text-sm text-white/60 mb-5">
-          <span className="font-medium text-white/90">{editorial.author}</span>
-          <span>{editorial.date}</span>
-        </div>
-        <Link
-          href={`/editorial/${editorial.id}`}
-          className="inline-flex items-center gap-2 text-sm font-bold text-white hover:text-brand-blue transition-colors"
-        >
-          {t('readEssay')}
-          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-        </Link>
+        {editorial.author && editorial.author !== '—' ? (
+          <div className="flex flex-wrap items-center gap-4 text-sm text-white/60 mb-5">
+            <span className="font-medium text-white/90">{editorial.author}</span>
+            <span>{editorial.date}</span>
+          </div>
+        ) : (
+          <p className="mb-5 text-sm text-white/50">{editorial.date}</p>
+        )}
+        {external ? (
+          <a
+            href={hrefOut!}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-sm font-bold text-white hover:text-brand-blue transition-colors"
+          >
+            {ctaLabel}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </a>
+        ) : (
+          <Link
+            href={hrefIn}
+            className="inline-flex items-center gap-2 text-sm font-bold text-white hover:text-brand-blue transition-colors"
+          >
+            {ctaLabel}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </Link>
+        )}
       </div>
     </motion.article>
   );

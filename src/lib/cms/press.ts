@@ -16,14 +16,16 @@ function formatDate(d: Date, locale: string): string {
 }
 
 function mapRow(row: PressArticle, locale: string): Editorial {
+  const ext = row.externalUrl?.trim() ?? '';
   return {
     id: row.id,
     title: row.title,
     subtitle: row.subtitle,
-    author: row.author,
     date: formatDate(row.publishedAt, locale),
     image: row.imageUrl,
-    category: row.category,
+    externalUrl: ext || undefined,
+    author: row.author?.trim() || undefined,
+    category: row.category?.trim() || undefined,
     body: row.body || undefined,
     videoUrl: row.videoUrl ?? undefined,
     youtubeId: row.youtubeId ?? undefined,

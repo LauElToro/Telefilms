@@ -24,7 +24,6 @@ export default function EditorialIndexClient({ footer, editorials }: Props) {
       <main>
         <header className={`${PAGE_SHELL} pt-28 pb-8 md:pt-32 md:pb-10`}>
           <h1 className={h1}>{t('title')}</h1>
-          <p className={lead}>{t('lead')}</p>
         </header>
         <section
           className={`${PAGE_SHELL} space-y-8 md:space-y-10 pb-16 md:pb-24`}

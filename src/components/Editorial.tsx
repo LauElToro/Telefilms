@@ -6,7 +6,9 @@ import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import type { Editorial, Collection } from '@/types';
 import { ArrowRight } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
 import { PAGE_SHELL } from '@/constants/layout';
+import { getEditorialInternalPath, isExternalEditorialLink } from '@/lib/editorialNav';
 
 interface EditorialSectionProps {
   editorial: Editorial;
@@ -14,6 +16,12 @@ interface EditorialSectionProps {
 
 export function EditorialSection({ editorial }: EditorialSectionProps) {
   const t = useTranslations('editorial');
+  const external = isExternalEditorialLink(editorial);
+  const hrefOut = external ? editorial.externalUrl!.trim() : null;
+  const hrefIn = getEditorialInternalPath(editorial.id);
+  const ctaLabel = external ? t('readMore') : t('readEssay');
+  const cat = editorial.category?.trim() || 'Prensa';
+  const showAuthor = Boolean(editorial.author && editorial.author !== '—');
 
   const extraMedia =
     editorial.body || editorial.videoUrl || editorial.youtubeId ? (
@@ -66,7 +74,7 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
           className="max-w-xl md:max-w-none"
         >
           <span className="text-xs font-bold uppercase tracking-[0.3em] text-brand-blue mb-3 block">
-            {editorial.category}
+            {cat}
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-[2.75rem] lg:text-5xl font-serif font-bold tracking-tighter mb-4 leading-[1.1]">
             {editorial.title}
@@ -74,47 +82,101 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
           <p className="text-base sm:text-lg md:text-xl font-serif italic text-gray-600 mb-5 leading-snug">
             &ldquo;{editorial.subtitle}&rdquo;
           </p>
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 shrink-0 rounded-full bg-gray-200" />
-            <div>
-              <p className="font-bold text-sm">{editorial.author}</p>
-              <p className="text-xs text-gray-500">{editorial.date}</p>
+          {showAuthor ? (
+            <div className="flex items-center gap-3 mb-6">
+              <div className="h-10 w-10 shrink-0 rounded-full bg-gray-200" />
+              <div>
+                <p className="text-sm font-bold">{editorial.author}</p>
+                <p className="text-xs text-gray-500">{editorial.date}</p>
+              </div>
             </div>
-          </div>
-          <motion.button
-            type="button"
-            whileHover={{ x: 4 }}
-            whileTap={{ scale: 0.98 }}
-            className="group flex items-center gap-3 font-bold text-base border-b-2 border-brand-black pb-1 hover:border-brand-blue transition-colors"
-          >
-            <span>{t('readEssay')}</span>
-            <ArrowRight className="group-hover:translate-x-2 transition-transform duration-300" />
-          </motion.button>
+          ) : (
+            <p className="mb-6 text-sm text-gray-500">{editorial.date}</p>
+          )}
+          {external ? (
+            <motion.a
+              href={hrefOut!}
+              target="_blank"
+              rel="noopener noreferrer"
+              whileHover={{ x: 4 }}
+              whileTap={{ scale: 0.98 }}
+              className="group inline-flex items-center gap-3 border-b-2 border-brand-black pb-1 text-base font-bold hover:border-brand-blue transition-colors"
+            >
+              <span>{ctaLabel}</span>
+              <ArrowRight className="transition-transform duration-300 group-hover:translate-x-2" />
+            </motion.a>
+          ) : (
+            <Link href={hrefIn} className="inline-block">
+              <motion.span
+                whileHover={{ x: 4 }}
+                whileTap={{ scale: 0.98 }}
+                className="group flex cursor-pointer items-center gap-3 border-b-2 border-brand-black pb-1 text-base font-bold hover:border-brand-blue transition-colors"
+              >
+                <span>{ctaLabel}</span>
+                <ArrowRight className="transition-transform duration-300 group-hover:translate-x-2" />
+              </motion.span>
+            </Link>
+          )}
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1 }}
-          whileHover={{
-            scale: 1.02,
-            transition: { type: 'spring', stiffness: 260, damping: 22 },
-          }}
-          className="group relative mx-auto w-full max-w-lg md:max-w-none h-52 sm:h-60 md:h-64 lg:h-72 rounded-2xl overflow-hidden shadow-xl ring-1 ring-black/5"
-        >
-          <Image
-            src={editorial.image}
-            alt={t('imageAlt', {
-              title: editorial.title,
-              category: editorial.category,
-            })}
-            fill
-            sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover transition-transform duration-700 group-hover:scale-105"
-            referrerPolicy="no-referrer"
-          />
-        </motion.div>
+        {external ? (
+          <a
+            href={hrefOut!}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mx-auto block w-full max-w-lg md:max-w-none"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1 }}
+              whileHover={{
+                scale: 1.02,
+                transition: { type: 'spring', stiffness: 260, damping: 22 },
+              }}
+              className="group relative h-52 w-full overflow-hidden rounded-2xl shadow-xl ring-1 ring-black/5 sm:h-60 md:h-64 lg:h-72"
+            >
+              <Image
+                src={editorial.image}
+                alt={t('imageAlt', {
+                  title: editorial.title,
+                  category: cat,
+                })}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                referrerPolicy="no-referrer"
+              />
+            </motion.div>
+          </a>
+        ) : (
+          <Link href={hrefIn} className="mx-auto block w-full max-w-lg md:max-w-none">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1 }}
+              whileHover={{
+                scale: 1.02,
+                transition: { type: 'spring', stiffness: 260, damping: 22 },
+              }}
+              className="group relative h-52 w-full overflow-hidden rounded-2xl shadow-xl ring-1 ring-black/5 sm:h-60 md:h-64 lg:h-72"
+            >
+              <Image
+                src={editorial.image}
+                alt={t('imageAlt', {
+                  title: editorial.title,
+                  category: cat,
+                })}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                referrerPolicy="no-referrer"
+              />
+            </motion.div>
+          </Link>
+        )}
       </div>
     </section>
     {extraMedia}

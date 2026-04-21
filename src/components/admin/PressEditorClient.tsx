@@ -8,24 +8,12 @@ type Row = {
   id: string;
   title: string;
   subtitle: string;
-  body: string;
-  category: string;
-  author: string;
-  publishedAt: string;
   imageUrl: string;
-  videoUrl: string | null;
-  youtubeId: string | null;
+  externalUrl: string;
   published: boolean;
 };
 
 type Props = { secret: string; articleId?: string };
-
-function toLocalInput(iso: string) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
 
 export default function PressEditorClient({ secret, articleId }: Props) {
   const router = useRouter();
@@ -35,13 +23,8 @@ export default function PressEditorClient({ secret, articleId }: Props) {
 
   const [title, setTitle] = useState('');
   const [subtitle, setSubtitle] = useState('');
-  const [body, setBody] = useState('');
-  const [category, setCategory] = useState('Prensa');
-  const [author, setAuthor] = useState('');
-  const [publishedAt, setPublishedAt] = useState(toLocalInput(new Date().toISOString()));
   const [imageUrl, setImageUrl] = useState('');
-  const [videoUrl, setVideoUrl] = useState('');
-  const [youtubeId, setYoutubeId] = useState('');
+  const [externalUrl, setExternalUrl] = useState('');
   const [published, setPublished] = useState(true);
 
   useEffect(() => {
@@ -60,13 +43,8 @@ export default function PressEditorClient({ secret, articleId }: Props) {
         if (cancelled) return;
         setTitle(item.title);
         setSubtitle(item.subtitle);
-        setBody(item.body);
-        setCategory(item.category);
-        setAuthor(item.author);
-        setPublishedAt(toLocalInput(item.publishedAt));
         setImageUrl(item.imageUrl);
-        setVideoUrl(item.videoUrl ?? '');
-        setYoutubeId(item.youtubeId ?? '');
+        setExternalUrl(item.externalUrl ?? '');
         setPublished(item.published);
       } finally {
         if (!cancelled) setLoading(false);
@@ -76,26 +54,6 @@ export default function PressEditorClient({ secret, articleId }: Props) {
       cancelled = true;
     };
   }, [articleId, secret, router]);
-
-  async function upload(kind: 'image' | 'video', file: File | null, setter: (u: string) => void) {
-    if (!file) return;
-    setMsg(null);
-    const fd = new FormData();
-    fd.set('file', file);
-    fd.set('kind', kind);
-    fd.set('prefix', kind === 'video' ? 'press/video' : 'press/img');
-    const res = await fetch(`/api/admin/${secret}/upload`, {
-      method: 'POST',
-      credentials: 'include',
-      body: fd,
-    });
-    const j = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-    if (!res.ok) {
-      setMsg(j.error ?? 'Error al subir');
-      return;
-    }
-    if (j.url) setter(j.url);
-  }
 
   async function remove() {
     if (!articleId || !window.confirm('¿Eliminar esta publicación?')) return;
@@ -121,17 +79,27 @@ export default function PressEditorClient({ secret, articleId }: Props) {
   async function save() {
     setSaving(true);
     setMsg(null);
-    const iso = publishedAt ? new Date(publishedAt).toISOString() : new Date().toISOString();
+    const ext = externalUrl.trim();
+    if (ext) {
+      try {
+        const u = new URL(ext);
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') {
+          setMsg('El enlace debe comenzar con http:// o https://');
+          setSaving(false);
+          return;
+        }
+      } catch {
+        setMsg('El enlace no es una URL válida.');
+        setSaving(false);
+        return;
+      }
+    }
+
     const payload = {
       title,
       subtitle,
-      body,
-      category,
-      author,
-      publishedAt: iso,
       imageUrl,
-      videoUrl: videoUrl || undefined,
-      youtubeId: youtubeId || undefined,
+      externalUrl: ext,
       published,
     };
 
@@ -157,109 +125,87 @@ export default function PressEditorClient({ secret, articleId }: Props) {
 
   if (loading) return <p className="text-zinc-500">Cargando…</p>;
 
-  return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-xl font-semibold text-white">
-        {articleId ? 'Editar nota de prensa' : 'Nueva nota de prensa'}
-      </h1>
+  const fieldLabel = 'text-xs font-medium text-zinc-400';
+  const fieldInput =
+    'mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-brand-blue/50 focus:outline-none focus:ring-1 focus:ring-brand-blue/30';
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm sm:col-span-2">
-          <span className="text-zinc-400">Título</span>
+  return (
+    <div className="mx-auto max-w-3xl space-y-8 pb-12">
+      <div>
+        <h1 className="text-xl font-semibold text-white">
+          {articleId ? 'Editar nota de prensa' : 'Nueva nota de prensa'}
+        </h1>
+        <p className="mt-1 text-sm text-zinc-500">
+          Imagen, título, subtítulo y enlace externo. En la web, &quot;Ver más&quot; abre ese enlace en una
+          pestaña nueva (como en sitios de prensa tipo THR3).
+        </p>
+      </div>
+
+      <AdminImageUploadOrUrl
+        key={`press-img-${articleId ?? 'new'}`}
+        secret={secret}
+        blobPrefix="press/img"
+        label="Imagen"
+        hint="Subí el archivo o pegá la URL de la imagen. Aparece en la tarjeta y en el bloque destacado."
+        value={imageUrl}
+        onValueChange={setImageUrl}
+        setMsg={setMsg}
+        previewAspect="wide"
+      />
+
+      <section className="space-y-4 rounded-xl border border-zinc-800/80 bg-zinc-950/30 p-5">
+        <label className="block">
+          <span className={fieldLabel}>Título</span>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
+            className={fieldInput}
           />
         </label>
-        <label className="block text-sm sm:col-span-2">
-          <span className="text-zinc-400">Subtítulo / chapo</span>
+        <label className="block">
+          <span className={fieldLabel}>Subtítulo</span>
           <input
             value={subtitle}
             onChange={(e) => setSubtitle(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
+            className={fieldInput}
+            placeholder="Línea secundaria bajo el título"
           />
         </label>
-        <label className="block text-sm sm:col-span-2">
-          <span className="text-zinc-400">Descripción / cuerpo</span>
-          <textarea
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            rows={8}
-            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
-          />
-        </label>
-        <label className="block text-sm">
-          <span className="text-zinc-400">Categoría</span>
+        <label className="block">
+          <span className={fieldLabel}>Enlace de la nota (Ver más)</span>
           <input
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
+            type="url"
+            inputMode="url"
+            value={externalUrl}
+            onChange={(e) => setExternalUrl(e.target.value)}
+            className={`${fieldInput} font-mono text-xs`}
+            placeholder="https://ejemplo.com/prensa/articulo"
           />
+          <p className="mt-2 text-xs text-zinc-500">
+            Opcional pero recomendado: URL completa del medio donde está publicada la noticia. Si lo dejás
+            vacío, &quot;Ver más&quot; lleva a la ficha interna del sitio.
+          </p>
         </label>
-        <label className="block text-sm">
-          <span className="text-zinc-400">Autor</span>
-          <input
-            value={author}
-            onChange={(e) => setAuthor(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
-          />
-        </label>
-        <label className="block text-sm sm:col-span-2">
-          <span className="text-zinc-400">Fecha de publicación</span>
-          <input
-            type="datetime-local"
-            value={publishedAt}
-            onChange={(e) => setPublishedAt(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
-          />
-        </label>
-        <AdminImageUploadOrUrl
-          secret={secret}
-          blobPrefix="press/img"
-          label="Imagen de cabecera"
-          hint="Subí la foto directamente o pegá una URL si ya está publicada en otro servidor."
-          value={imageUrl}
-          onValueChange={setImageUrl}
-          setMsg={setMsg}
-          previewAspect="wide"
+      </section>
+
+      <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-3">
+        <input
+          type="checkbox"
+          checked={published}
+          onChange={(e) => setPublished(e.target.checked)}
+          className="h-4 w-4 rounded border-zinc-600 text-brand-blue focus:ring-brand-blue/40"
         />
-        <label className="block text-sm sm:col-span-2">
-          <span className="text-zinc-400">Vídeo (URL Blob)</span>
-          <input
-            value={videoUrl}
-            onChange={(e) => setVideoUrl(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white"
-          />
-          <input
-            type="file"
-            accept="video/*"
-            className="mt-2 text-xs text-zinc-500"
-            onChange={(e) => void upload('video', e.target.files?.[0] ?? null, setVideoUrl)}
-          />
-        </label>
-        <label className="block text-sm sm:col-span-2">
-          <span className="text-zinc-400">YouTube (solo id)</span>
-          <input
-            value={youtubeId}
-            onChange={(e) => setYoutubeId(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white"
-          />
-        </label>
-        <label className="flex items-center gap-2 text-sm sm:col-span-2">
-          <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} />
-          <span className="text-zinc-300">Publicada</span>
-        </label>
-      </div>
+        <span className="text-sm text-zinc-300">Publicada (visible en la web)</span>
+      </label>
 
       {msg ? <p className="text-sm text-red-400">{msg}</p> : null}
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3 border-t border-zinc-800 pt-6">
         <button
           type="button"
           onClick={() => void save()}
           disabled={saving}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+          className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
         >
           {saving ? 'Guardando…' : 'Guardar'}
         </button>
@@ -268,7 +214,7 @@ export default function PressEditorClient({ secret, articleId }: Props) {
             type="button"
             onClick={() => void remove()}
             disabled={saving}
-            className="rounded-lg border border-red-900/60 bg-red-950/40 px-4 py-2 text-sm text-red-200 hover:bg-red-950/70 disabled:opacity-50"
+            className="rounded-lg border border-red-900/60 bg-red-950/40 px-4 py-2.5 text-sm text-red-200 hover:bg-red-950/70 disabled:opacity-50"
           >
             Eliminar
           </button>
@@ -276,7 +222,7 @@ export default function PressEditorClient({ secret, articleId }: Props) {
         <button
           type="button"
           onClick={() => router.push(`/admin/${secret}/press`)}
-          className="rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
+          className="rounded-lg border border-zinc-700 px-4 py-2.5 text-sm text-zinc-300 hover:bg-zinc-800"
         >
           Cancelar
         </button>

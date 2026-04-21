@@ -56,6 +56,7 @@ export const EDITORIALS: Editorial[] = [
     date: 'Oct 12, 2024',
     image: 'https://picsum.photos/seed/editorial1/1200/600',
     category: 'Analysis',
+    externalUrl: '',
   },
   {
     id: 'e2',
@@ -65,6 +66,7 @@ export const EDITORIALS: Editorial[] = [
     date: 'Oct 10, 2024',
     image: 'https://picsum.photos/seed/editorial2/1200/600',
     category: 'History',
+    externalUrl: '',
   },
 ];
 

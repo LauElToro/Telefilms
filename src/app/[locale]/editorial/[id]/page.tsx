@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import EditorialArticleClient from '@/components/EditorialArticleClient';
 import Footer from '@/components/Footer';
 import { cmsGetAllEditorialIds, cmsGetEditorialById } from '@/lib/cms/press';
 import { getSiteUrl } from '@/lib/site';
 import { hreflangAlternates } from '@/lib/localeAlternates';
 import { routing } from '@/i18n/routing';
+import { isExternalEditorialLink } from '@/lib/editorialNav';
 
 export const dynamicParams = true;
 
@@ -71,6 +72,10 @@ export default async function EditorialArticlePage({ params }: Props) {
   const editorial = await cmsGetEditorialById(id, locale);
   if (!editorial) {
     notFound();
+  }
+
+  if (isExternalEditorialLink(editorial)) {
+    redirect(editorial.externalUrl!.trim());
   }
 
   return (

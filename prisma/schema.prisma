@@ -52,6 +52,8 @@ model PressArticle {
   author       String
   publishedAt  DateTime @default(now())
   imageUrl     String
+  /** Nota externa: "Ver más" abre esta URL en nueva pestaña (ej. sitio de prensa). */
+  externalUrl  String   @default("")
   videoUrl     String?
   youtubeId    String?
   published    Boolean  @default(true)

@@ -2,19 +2,36 @@ import type { Film } from '@/types';
 import { cmsGetPublishedFilms } from '@/lib/cms/films';
 
 export type HomeFilmRows = {
-  trending: Film[];
-  newReleases: Film[];
-  awardWinning: Film[];
+  /** Cada elemento es un carrusel (máx. 10 ítems; ver `chunkFilmsForHomeCarousels`). */
+  trending: Film[][];
+  newReleases: Film[][];
+  awardWinning: Film[][];
 };
 
-const LIMIT = 16;
+/** Tamaño de bloque para carruseles del home (el banner / Hero no usa esto). */
+export const HOME_CAROUSEL_SIZE = 10;
+
+/**
+ * Reglas: bloques de hasta 10. Si hay menos de 10 títulos en total, un solo carrusel con todos.
+ * Si hay 10 o más, solo filas completas de 10 (21–29 títulos → 2 carruseles, se descarta el resto).
+ */
+export function chunkFilmsForHomeCarousels(films: Film[]): Film[][] {
+  if (films.length === 0) return [];
+  if (films.length < HOME_CAROUSEL_SIZE) return [films];
+  const rows: Film[][] = [];
+  for (let i = 0; i + HOME_CAROUSEL_SIZE <= films.length; i += HOME_CAROUSEL_SIZE) {
+    rows.push(films.slice(i, i + HOME_CAROUSEL_SIZE));
+  }
+  return rows;
+}
 
 function rowsFromCatalog(all: Film[]): HomeFilmRows {
-  const trending = all.slice(0, Math.min(LIMIT, all.length));
-  const newReleases = [...all].reverse().slice(0, Math.min(LIMIT, all.length));
-  let awardWinning = all.slice(2, 6);
-  if (awardWinning.length === 0) awardWinning = all.slice(0, 4);
-  awardWinning = awardWinning.slice(0, Math.min(LIMIT, awardWinning.length));
+  const trending = chunkFilmsForHomeCarousels(all);
+  const newReleases = chunkFilmsForHomeCarousels([...all].reverse());
+  const awardSorted = [...all].sort(
+    (a, b) => (b.avgRating ?? 0) - (a.avgRating ?? 0) || b.year - a.year,
+  );
+  const awardWinning = chunkFilmsForHomeCarousels(awardSorted);
   return { trending, newReleases, awardWinning };
 }
 

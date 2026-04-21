@@ -19,6 +19,9 @@
     "press": "Prensa",
     "contact": "Contáctanos",
     "searchAria": "Buscar",
+    "searchHint": "Incluye título, subtítulo, dirección y reparto. Solo se listan coincidencias con similitud ≥ 60 %.",
+    "searchPlaceholder": "Ej.: Conclave, Damien Leone, Michelle Yeoh…",
+    "searchSubmit": "Buscar en el catálogo",
     "menuAria": "Abrir menú",
     "closeMenuAria": "Cerrar menú"
   },
@@ -49,6 +52,7 @@
   },
   "editorial": {
     "readEssay": "Leer el ensayo",
+    "readMore": "Ver más",
     "imageAlt": "Ilustración del artículo editorial «{title}» en Telefilms, categoría {category}",
     "collectionsTitle": "Colecciones curadas",
     "collectionsSubtitle": "Paquetes temáticos seleccionados por nuestro equipo editorial.",
@@ -60,11 +64,14 @@
   "pages": {
     "browse": {
       "metaTitle": "Explorar",
-      "metaDescription": "Explora el catálogo completo de Telefilms: filtra por género y descubre películas para ver ahora o guardar en tu lista.",
+      "metaDescription": "Explora el catálogo de Telefilms: usá la lupa del menú para buscar (título, director, reparto) y filtrá por género en esta página.",
       "title": "Explorar",
-      "lead": "Todo el catálogo en una vista de rejilla. Usa los filtros por género para acotar títulos; los datos son de demostración hasta conectar la API.",
       "filterAll": "Todos",
-      "results": "{count, plural, one {# título} other {# títulos}}"
+      "results": "{count, plural, one {# título} other {# títulos}}",
+      "genresLabel": "Géneros",
+      "clearGenres": "Quitar géneros",
+      "clearFilters": "Limpiar filtros",
+      "empty": "No hay títulos que coincidan con estos criterios. Probá otra búsqueda o relajá los filtros."
     },
     "collections": {
       "metaTitle": "Colecciones",

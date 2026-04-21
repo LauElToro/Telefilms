@@ -33,11 +33,14 @@ export interface Editorial {
   id: string;
   title: string;
   subtitle: string;
-  author: string;
   date: string;
   image: string;
-  category: string;
-  /** Cuerpo largo (CMS). */
+  /** Si es http(s), la card y "Ver más" enlazan aquí en nueva pestaña. */
+  externalUrl?: string;
+  /** Legacy / mock; oculto en UI si viene vacío. */
+  author?: string;
+  category?: string;
+  /** Cuerpo largo (CMS legacy). */
   body?: string;
   videoUrl?: string;
   youtubeId?: string;

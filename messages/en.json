@@ -19,6 +19,9 @@
     "press": "Press",
     "contact": "Contact us",
     "searchAria": "Search",
+    "searchHint": "Covers title, subtitle, director, and cast. Only titles with similarity ≥ 60% are listed.",
+    "searchPlaceholder": "e.g. Conclave, Damien Leone, Michelle Yeoh…",
+    "searchSubmit": "Search catalog",
     "menuAria": "Open menu",
     "closeMenuAria": "Close menu"
   },
@@ -49,6 +52,7 @@
   },
   "editorial": {
     "readEssay": "Read the Essay",
+    "readMore": "Read more",
     "imageAlt": "Editorial illustration for «{title}» on Telefilms, {category} category",
     "collectionsTitle": "Curated Collections",
     "collectionsSubtitle": "Thematic bundles curated by our editorial team.",
@@ -60,11 +64,15 @@
   "pages": {
     "browse": {
       "metaTitle": "Browse",
-      "metaDescription": "Browse Telefilms’ full catalog: filter by genre and discover films to watch now or save to your list.",
+      "metaDescription": "Browse Telefilms’ catalog: use the header search icon for title, director, or cast; filter by genre on this page.",
       "title": "Browse",
-      "lead": "The full catalog in a grid view. Use genre filters to narrow titles; data is demo content until the API is connected.",
+      "lead": "Catalog grid. Search lives in the magnifying glass in the top bar; here you can filter by one or more genres.",
       "filterAll": "All",
-      "results": "{count, plural, one {# title} other {# titles}}"
+      "results": "{count, plural, one {# title} other {# titles}}",
+      "genresLabel": "Genres",
+      "clearGenres": "Clear genres",
+      "clearFilters": "Clear filters",
+      "empty": "No titles match these criteria. Try another search or relax the filters."
     },
     "collections": {
       "metaTitle": "Collections",

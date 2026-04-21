@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import BrowsePageClient from '@/components/BrowsePageClient';
 import Footer from '@/components/Footer';
@@ -46,5 +47,18 @@ export default async function BrowsePage({ params }: Props) {
 
   const films = await cmsGetPublishedFilms(locale);
 
-  return <BrowsePageClient footer={<Footer />} films={films} />;
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#050505] pt-28 text-white">
+          <div className="mx-auto max-w-6xl animate-pulse px-6">
+            <div className="h-10 w-48 rounded-lg bg-white/10" />
+            <div className="mt-6 h-4 max-w-xl rounded bg-white/10" />
+          </div>
+        </div>
+      }
+    >
+      <BrowsePageClient footer={<Footer />} films={films} />
+    </Suspense>
+  );
 }

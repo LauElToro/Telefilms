@@ -41,18 +41,21 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       ? new Date(body.publishedAt)
       : new Date();
 
+  const externalUrl = String(body.externalUrl ?? '').trim();
+
   try {
     const row = await prisma.pressArticle.create({
       data: {
         title,
         subtitle: String(body.subtitle ?? '').trim() || '—',
-        body: String(body.body ?? '').trim(),
-        category: String(body.category ?? 'Prensa').trim(),
-        author: String(body.author ?? '').trim() || '—',
+        body: '',
+        category: 'Prensa',
+        author: '',
         publishedAt,
         imageUrl: String(body.imageUrl ?? '').trim() || '',
-        videoUrl: strOrUndef(body.videoUrl),
-        youtubeId: strOrUndef(body.youtubeId),
+        externalUrl,
+        videoUrl: null,
+        youtubeId: null,
         published: body.published !== false,
       },
     });

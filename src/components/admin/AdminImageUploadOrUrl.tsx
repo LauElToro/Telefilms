@@ -1,7 +1,9 @@
 'use client';
 
 import { useCallback, useId, useRef, useState } from 'react';
-import { ImagePlus, Link2, Loader2 } from 'lucide-react';
+import { ImagePlus, Link2, Loader2, Upload } from 'lucide-react';
+
+type SourceMode = 'url' | 'upload';
 
 type Props = {
   secret: string;
@@ -29,8 +31,24 @@ export default function AdminImageUploadOrUrl({
 }: Props) {
   const id = useId();
   const fileRef = useRef<HTMLInputElement>(null);
+  const [mode, setMode] = useState<SourceMode>(() => (value.trim() ? 'url' : 'upload'));
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+
+  const clearFileInput = () => {
+    if (fileRef.current) fileRef.current.value = '';
+  };
+
+  const setUrlMode = () => {
+    setMode('url');
+    clearFileInput();
+  };
+
+  const setUploadMode = () => {
+    setMode('upload');
+    onValueChange('');
+    clearFileInput();
+  };
 
   const upload = useCallback(
     async (file: File | null) => {
@@ -39,6 +57,7 @@ export default function AdminImageUploadOrUrl({
         return;
       }
       setMsg(null);
+      onValueChange('');
       setUploading(true);
       const fd = new FormData();
       fd.set('file', file);
@@ -56,7 +75,7 @@ export default function AdminImageUploadOrUrl({
           return;
         }
         if (j.url) onValueChange(j.url);
-        if (fileRef.current) fileRef.current.value = '';
+        clearFileInput();
       } finally {
         setUploading(false);
       }
@@ -75,8 +94,13 @@ export default function AdminImageUploadOrUrl({
     [upload],
   );
 
+  const onUrlChange = (next: string) => {
+    clearFileInput();
+    onValueChange(next);
+  };
+
   const dropZoneClass = [
-    'relative flex min-h-[140px] flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-4 py-6 transition-colors',
+    'relative flex min-h-[132px] flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-4 py-6 transition-colors',
     dragOver ? 'border-brand-blue bg-brand-blue/10' : 'border-zinc-600 bg-zinc-900/50',
     uploading ? 'pointer-events-none opacity-70' : '',
   ].join(' ');
@@ -86,79 +110,116 @@ export default function AdminImageUploadOrUrl({
       ? 'aspect-video max-h-36 w-full max-w-md'
       : 'aspect-[2/3] max-h-44 w-28 sm:w-36';
 
+  const tabBase =
+    'flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-colors';
+  const tabOn = 'bg-zinc-800 text-white shadow-sm';
+  const tabOff = 'text-zinc-500 hover:text-zinc-300';
+
   return (
-    <div className="block space-y-3 sm:col-span-2">
+    <div className="block space-y-4 rounded-xl border border-zinc-800 bg-zinc-950/40 p-4 sm:col-span-2">
       <div>
-        <span className="text-sm text-zinc-300">{label}</span>
-        {hint ? <p className="mt-0.5 text-xs text-zinc-500">{hint}</p> : null}
+        <span className="text-sm font-medium text-zinc-200">{label}</span>
+        {hint ? <p className="mt-1 text-xs leading-relaxed text-zinc-500">{hint}</p> : null}
       </div>
 
       <div
-        className={dropZoneClass}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragOver(true);
-        }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={onDrop}
+        className="flex gap-1 rounded-lg border border-zinc-800 bg-zinc-900/80 p-1"
+        role="tablist"
+        aria-label={`Origen de imagen: ${label}`}
       >
-        <input
-          ref={fileRef}
-          id={id}
-          type="file"
-          accept="image/*"
-          className="sr-only"
-          disabled={uploading}
-          onChange={(e) => {
-            void upload(e.target.files?.[0] ?? null);
-          }}
-        />
-        {uploading ? (
-          <Loader2 className="h-8 w-8 animate-spin text-brand-blue" aria-hidden />
-        ) : (
-          <ImagePlus className="h-8 w-8 text-zinc-500" aria-hidden />
-        )}
-        <p className="text-center text-sm text-zinc-400">
-          {uploading
-            ? 'Subiendo…'
-            : 'Arrastrá una imagen acá o tocá el botón para elegir archivo.'}
-        </p>
-        <label
-          htmlFor={id}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-brand-blue px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'url'}
+          className={`${tabBase} ${mode === 'url' ? tabOn : tabOff}`}
+          onClick={setUrlMode}
         >
-          Elegir imagen
-        </label>
+          <Link2 className="h-4 w-4 shrink-0 opacity-80" aria-hidden />
+          Pegar URL
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'upload'}
+          className={`${tabBase} ${mode === 'upload' ? tabOn : tabOff}`}
+          onClick={setUploadMode}
+        >
+          <Upload className="h-4 w-4 shrink-0 opacity-80" aria-hidden />
+          Subir archivo
+        </button>
       </div>
 
+      <p className="text-xs text-zinc-500">
+        Solo un origen a la vez: si subís un archivo se reemplaza la URL; si editás la URL se descarta el
+        archivo elegido (sin subirlo).
+      </p>
+
+      {mode === 'url' ? (
+        <div className="space-y-2">
+          <label htmlFor={`${id}-url`} className="text-xs font-medium text-zinc-400">
+            URL de la imagen
+          </label>
+          <input
+            id={`${id}-url`}
+            type="url"
+            inputMode="url"
+            placeholder="https://…"
+            value={value}
+            onChange={(e) => onUrlChange(e.target.value)}
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 font-mono text-xs text-white placeholder:text-zinc-600 focus:border-brand-blue/60 focus:outline-none focus:ring-1 focus:ring-brand-blue/40"
+          />
+        </div>
+      ) : (
+        <div
+          className={dropZoneClass}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragOver(true);
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={onDrop}
+        >
+          <input
+            ref={fileRef}
+            id={id}
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            disabled={uploading}
+            onChange={(e) => {
+              void upload(e.target.files?.[0] ?? null);
+            }}
+          />
+          {uploading ? (
+            <Loader2 className="h-8 w-8 animate-spin text-brand-blue" aria-hidden />
+          ) : (
+            <ImagePlus className="h-8 w-8 text-zinc-500" aria-hidden />
+          )}
+          <p className="text-center text-sm text-zinc-400">
+            {uploading ? 'Subiendo…' : 'Arrastrá acá o elegí un archivo. Se optimiza y se guarda en el almacenamiento.'}
+          </p>
+          <label
+            htmlFor={id}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-brand-blue px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
+          >
+            Elegir archivo
+          </label>
+        </div>
+      )}
+
       {value.trim().startsWith('http') ? (
-        <div className="flex items-start gap-4 rounded-lg border border-zinc-700 bg-zinc-950/80 p-3">
+        <div className="flex flex-col gap-3 rounded-lg border border-zinc-700/80 bg-zinc-900/60 p-3 sm:flex-row sm:items-start">
           <img
             src={value}
             alt=""
-            className={`rounded-md border border-white/10 object-cover ${previewBox}`}
+            className={`shrink-0 rounded-md border border-white/10 object-cover ${previewBox}`}
           />
-          <p className="min-w-0 flex-1 break-all font-mono text-[10px] leading-relaxed text-zinc-500">
-            {value}
-          </p>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-medium text-zinc-400">Vista previa</p>
+            <p className="mt-1 break-all font-mono text-[10px] leading-relaxed text-zinc-500">{value}</p>
+          </div>
         </div>
       ) : null}
-
-      <div>
-        <label htmlFor={`${id}-url`} className="flex items-center gap-2 text-xs text-zinc-500">
-          <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          <span>O pegá una URL (opcional, si la imagen ya está alojada fuera)</span>
-        </label>
-        <input
-          id={`${id}-url`}
-          type="url"
-          inputMode="url"
-          placeholder="https://…"
-          value={value}
-          onChange={(e) => onValueChange(e.target.value)}
-          className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white"
-        />
-      </div>
     </div>
   );
 }

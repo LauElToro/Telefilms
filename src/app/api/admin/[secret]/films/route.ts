@@ -53,7 +53,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         director: String(body.director ?? '').trim() || '—',
         thumbnailUrl: String(body.thumbnailUrl ?? '').trim() || '',
         backdropUrl: String(body.backdropUrl ?? '').trim() || '',
-        rating: String(body.rating ?? 'PG-13').trim(),
+        rating: String(body.rating ?? '—').trim(),
         duration: String(body.duration ?? '—').trim(),
         genresJson: JSON.stringify(genres.length ? genres : ['General']),
         description: String(body.description ?? '').trim() || '—',
