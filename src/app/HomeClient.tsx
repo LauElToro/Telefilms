@@ -11,7 +11,7 @@ import type { HomeFilmRows } from '@/lib/cms/homeRows';
 type Props = {
   footer: ReactNode;
   bannerFilms: Film[];
-  /** Filas de la home (tendencia, novedades, …); si faltan títulos en una fila, el servidor ya aplicó fallback. */
+  /** Filas del home: solo carruseles de 10 películas (el servidor omite bloques incompletos). */
   homeRows: HomeFilmRows;
   editorials: Editorial[];
 };

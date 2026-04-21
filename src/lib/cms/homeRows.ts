@@ -2,7 +2,7 @@ import type { Film } from '@/types';
 import { cmsGetPublishedFilms } from '@/lib/cms/films';
 
 export type HomeFilmRows = {
-  /** Cada elemento es un carrusel (máx. 10 ítems; ver `chunkFilmsForHomeCarousels`). */
+  /** Cada elemento es un carrusel de exactamente 10 ítems (ver `chunkFilmsForHomeCarousels`). */
   trending: Film[][];
   newReleases: Film[][];
   awardWinning: Film[][];
@@ -12,12 +12,11 @@ export type HomeFilmRows = {
 export const HOME_CAROUSEL_SIZE = 10;
 
 /**
- * Reglas: bloques de hasta 10. Si hay menos de 10 títulos en total, un solo carrusel con todos.
- * Si hay 10 o más, solo filas completas de 10 (21–29 títulos → 2 carruseles, se descarta el resto).
+ * Solo filas de exactamente 10 títulos. Si al trocear sobran menos de 10, no se muestran.
+ * Ej.: 25 películas → 2 carruseles; 9 → ninguno en esa sección.
  */
 export function chunkFilmsForHomeCarousels(films: Film[]): Film[][] {
-  if (films.length === 0) return [];
-  if (films.length < HOME_CAROUSEL_SIZE) return [films];
+  if (films.length < HOME_CAROUSEL_SIZE) return [];
   const rows: Film[][] = [];
   for (let i = 0; i + HOME_CAROUSEL_SIZE <= films.length; i += HOME_CAROUSEL_SIZE) {
     rows.push(films.slice(i, i + HOME_CAROUSEL_SIZE));
