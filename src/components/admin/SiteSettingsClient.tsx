@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 type Row = {
   id: number;
   contactEmail: string;
-  socialJson: string;
+  contactAddress: string;
 };
 
 type Props = { secret: string };
@@ -18,12 +18,7 @@ export default function SiteSettingsClient({ secret }: Props) {
   const [msg, setMsg] = useState<string | null>(null);
 
   const [contactEmail, setContactEmail] = useState('');
-  const [instagram, setInstagram] = useState('');
-  const [twitter, setTwitter] = useState('');
-  const [youtube, setYoutube] = useState('');
-  const [facebook, setFacebook] = useState('');
-  const [tiktok, setTiktok] = useState('');
-  const [linkedin, setLinkedin] = useState('');
+  const [contactAddress, setContactAddress] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -37,17 +32,7 @@ export default function SiteSettingsClient({ secret }: Props) {
         const { item } = (await res.json()) as { item: Row };
         if (cancelled) return;
         setContactEmail(item.contactEmail ?? '');
-        try {
-          const s = JSON.parse(item.socialJson || '{}') as Record<string, string>;
-          setInstagram(s.instagram ?? '');
-          setTwitter(s.twitter ?? '');
-          setYoutube(s.youtube ?? '');
-          setFacebook(s.facebook ?? '');
-          setTiktok(s.tiktok ?? '');
-          setLinkedin(s.linkedin ?? '');
-        } catch {
-          /* ignore */
-        }
+        setContactAddress(item.contactAddress ?? '');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -66,14 +51,7 @@ export default function SiteSettingsClient({ secret }: Props) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contactEmail,
-        social: {
-          instagram,
-          twitter,
-          youtube,
-          facebook,
-          tiktok,
-          linkedin,
-        },
+        contactAddress,
       }),
     });
     if (!res.ok) {
@@ -96,8 +74,8 @@ export default function SiteSettingsClient({ secret }: Props) {
   return (
     <div className="mx-auto max-w-2xl space-y-8">
       <p className="text-sm text-zinc-400">
-        Estos datos se muestran en contacto, pie de página y como destino del formulario cuando
-        configurás el envío por correo.
+        Solo se configuran el correo público y la dirección física (se muestran en contacto y pie
+        de página).
       </p>
 
       <section className="space-y-4">
@@ -115,36 +93,18 @@ export default function SiteSettingsClient({ secret }: Props) {
             placeholder="contacto@ejemplo.com"
           />
         </div>
-      </section>
-
-      <section className="space-y-4">
-        <h2 className="text-lg font-medium text-white">Redes sociales</h2>
-        <p className="text-xs text-zinc-500">URLs completas (https://…). Dejá vacío para ocultar el icono.</p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label className={label}>Instagram</label>
-            <input value={instagram} onChange={(e) => setInstagram(e.target.value)} className={input} />
-          </div>
-          <div>
-            <label className={label}>X / Twitter</label>
-            <input value={twitter} onChange={(e) => setTwitter(e.target.value)} className={input} />
-          </div>
-          <div>
-            <label className={label}>YouTube</label>
-            <input value={youtube} onChange={(e) => setYoutube(e.target.value)} className={input} />
-          </div>
-          <div>
-            <label className={label}>Facebook</label>
-            <input value={facebook} onChange={(e) => setFacebook(e.target.value)} className={input} />
-          </div>
-          <div>
-            <label className={label}>TikTok</label>
-            <input value={tiktok} onChange={(e) => setTiktok(e.target.value)} className={input} />
-          </div>
-          <div>
-            <label className={label}>LinkedIn</label>
-            <input value={linkedin} onChange={(e) => setLinkedin(e.target.value)} className={input} />
-          </div>
+        <div>
+          <label htmlFor="site-address" className={label}>
+            Dirección física
+          </label>
+          <textarea
+            id="site-address"
+            value={contactAddress}
+            onChange={(e) => setContactAddress(e.target.value)}
+            rows={5}
+            className={input}
+            placeholder={'Calle y número\nCiudad · Código postal\nPaís'}
+          />
         </div>
       </section>
 

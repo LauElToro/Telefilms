@@ -13,7 +13,8 @@ type Props = {
 
 export default function ContactPageClient({ footer }: Props) {
   const t = useTranslations('pages.contact');
-  const { contactEmail } = useSiteSettings();
+  const { contactEmail, contactAddress } = useSiteSettings();
+  const addressText = contactAddress.trim() || t('addressBody');
 
   const mailHref = `mailto:${contactEmail}`;
 
@@ -64,7 +65,7 @@ export default function ContactPageClient({ footer }: Props) {
                     {t('addressLabel')}
                   </p>
                   <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-white/90">
-                    {t('addressBody')}
+                    {addressText}
                   </p>
                 </div>
               </div>

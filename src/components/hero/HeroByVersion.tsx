@@ -155,7 +155,7 @@ function HeroCinematic({ films }: { films: Film[] }) {
                 {t('principalBadge')}
               </span>
               <span className="text-sm font-medium text-white/90">
-                {formatFilmYear(film.year)} • {film.duration}
+                {formatFilmYear(film.year)}
               </span>
             </div>
 

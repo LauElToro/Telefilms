@@ -17,10 +17,8 @@ type FilmRow = {
   genresJson: string;
   description: string;
   castText: string;
-  youtubeTrailerId: string | null;
   videoUrl: string | null;
   published: boolean;
-  bannerOrder: number | null;
 };
 
 type Props = { secret: string; filmId?: string };
@@ -42,10 +40,8 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
   const [genres, setGenres] = useState('Drama');
   const [description, setDescription] = useState('');
   const [castText, setCastText] = useState('');
-  const [youtubeTrailerId, setYoutubeTrailerId] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
   const [published, setPublished] = useState(true);
-  const [bannerOrder, setBannerOrder] = useState('');
   useEffect(() => {
     if (!filmId) return;
     let cancelled = false;
@@ -76,10 +72,8 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
         }
         setDescription(item.description);
         setCastText(item.castText ?? '');
-        setYoutubeTrailerId(item.youtubeTrailerId ?? '');
         setVideoUrl(item.videoUrl ?? '');
         setPublished(item.published);
-        setBannerOrder(item.bannerOrder != null ? String(item.bannerOrder) : '');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -151,10 +145,8 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
       genres: genreList,
       description,
       castText,
-      youtubeTrailerId: youtubeTrailerId || undefined,
       videoUrl: videoUrl || undefined,
       published,
-      bannerOrder: bannerOrder === '' ? null : Number(bannerOrder),
     };
 
     const url = filmId
@@ -283,14 +275,6 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
             className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
           />
         </label>
-        <label className="block text-sm">
-          <span className="text-zinc-400">YouTube (id, opcional si usás URL abajo)</span>
-          <input
-            value={youtubeTrailerId}
-            onChange={(e) => setYoutubeTrailerId(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white"
-          />
-        </label>
         <label className="block text-sm sm:col-span-2">
           <span className="text-zinc-400">URL de vídeo (Blob) o enlace completo de YouTube (watch / youtu.be)</span>
           <input
@@ -303,15 +287,6 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
             accept="video/*"
             className="mt-2 text-xs text-zinc-500"
             onChange={(e) => void upload('video', e.target.files?.[0] ?? null, setVideoUrl)}
-          />
-        </label>
-        <label className="block text-sm">
-          <span className="text-zinc-400">Orden en banner (vacío = no)</span>
-          <input
-            value={bannerOrder}
-            onChange={(e) => setBannerOrder(e.target.value)}
-            type="number"
-            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
           />
         </label>
         <label className="flex items-center gap-2 text-sm sm:col-span-2">

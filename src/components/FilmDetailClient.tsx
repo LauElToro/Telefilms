@@ -8,7 +8,7 @@ import type { Film } from '@/types';
 import { extractYoutubeVideoId, isLikelyYoutubeUrl } from '@/lib/youtube';
 import InnerLayout from '@/components/InnerLayout';
 import { PAGE_SHELL } from '@/constants/layout';
-import { formatFilmYear } from '@/lib/filmYear';
+import { formatFilmYear, hasDisplayableFilmMeta } from '@/lib/filmYear';
 
 type Props = {
   film: Film;
@@ -43,7 +43,10 @@ export default function FilmDetailClient({ film, footer }: Props) {
   const trailerFrame =
     'rounded-2xl border border-white/15 bg-black/40 shadow-[0_28px_80px_-28px_rgba(0,0,0,0.65)] ring-1 ring-white/10';
 
-  const infoBlock = (
+  const showRating = hasDisplayableFilmMeta(film.rating);
+  const showDuration = hasDisplayableFilmMeta(film.duration);
+
+  const posterMetaBlock = (
     <dl className={`space-y-5 ${card}`}>
       <div>
         <dt className={label}>{t('genreLabel')}</dt>
@@ -52,15 +55,29 @@ export default function FilmDetailClient({ film, footer }: Props) {
         </dd>
       </div>
       <div>
-        <dt className={label}>{t('durationLabel')}</dt>
-        <dd className="mt-2 text-base text-white/95">{film.duration}</dd>
-      </div>
-      <div>
         <dt className={label}>{t('directorLabel')}</dt>
         <dd className="mt-2 text-base text-white/95">{film.director}</dd>
       </div>
     </dl>
   );
+
+  const trailerMetaExtras =
+    showRating || showDuration ? (
+      <dl className="mt-4 flex flex-wrap gap-x-10 gap-y-3 border-t border-white/10 pt-4 text-sm md:text-base">
+        {showRating ? (
+          <div>
+            <dt className={label}>{t('ratingLabel')}</dt>
+            <dd className="mt-1.5 text-white/95">{(film.rating ?? '').trim()}</dd>
+          </div>
+        ) : null}
+        {showDuration ? (
+          <div>
+            <dt className={label}>{t('durationLabel')}</dt>
+            <dd className="mt-1.5 text-white/95">{(film.duration ?? '').trim()}</dd>
+          </div>
+        ) : null}
+      </dl>
+    ) : null;
 
   const youtubeEmbedId =
     film.youtubeTrailerId ??
@@ -148,18 +165,8 @@ export default function FilmDetailClient({ film, footer }: Props) {
               {film.subtitle ? (
                 <p className={`mt-2 max-w-3xl text-lg text-white/85 md:text-xl`}>{film.subtitle}</p>
               ) : null}
-              <p
-                className={`mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium md:text-base ${metaLine}`}
-              >
-                <span>{formatFilmYear(film.year)}</span>
-                <span className="text-white/45" aria-hidden>
-                  ·
-                </span>
-                <span>{film.duration}</span>
-                <span className="text-white/45" aria-hidden>
-                  ·
-                </span>
-                <span>{film.rating}</span>
+              <p className={`mt-3 text-sm font-medium md:text-base ${metaLine}`}>
+                {formatFilmYear(film.year)}
               </p>
               <div className="mt-4 flex max-w-3xl flex-wrap gap-2">
                 {film.genres.map((g) => (
@@ -174,7 +181,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
 
         <div className={`${PAGE_SHELL} py-10 md:py-14`}>
           <div className="grid gap-10 md:gap-12 lg:grid-cols-12 lg:items-start lg:gap-x-8 lg:gap-y-10 xl:gap-x-10 xl:gap-y-12">
-            <aside className="order-2 mx-auto w-full max-w-[300px] lg:sticky lg:top-28 lg:order-none lg:col-span-3 lg:mx-0 lg:max-w-none">
+            <aside className="order-2 mx-auto w-full max-w-[300px] space-y-6 lg:sticky lg:top-28 lg:order-none lg:col-span-3 lg:mx-0 lg:max-w-none">
               <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/15">
                 <Image
                   src={film.thumbnail}
@@ -189,22 +196,17 @@ export default function FilmDetailClient({ film, footer }: Props) {
                   referrerPolicy="no-referrer"
                 />
               </div>
+              {posterMetaBlock}
             </aside>
 
             <div className="order-1 min-w-0 space-y-12 lg:col-span-9">
               <section aria-labelledby="film-trailer-heading">
-                <div className="flex flex-col gap-10 xl:flex-row xl:items-start xl:gap-12 2xl:gap-14">
-                  <div className="min-w-0 flex-1 xl:max-w-none">
-                    <h2 id="film-trailer-heading" className={trailerHeroTitle}>
-                      {t('trailerTitle')}
-                    </h2>
-                    <p className={`mt-2 text-sm md:text-base ${muted}`}>{t('trailerLead')}</p>
-                    <div className="mt-5">{trailerBlock}</div>
-                  </div>
-                  <div className="flex w-full shrink-0 flex-col gap-6 sm:flex-row sm:gap-6 xl:w-[min(100%,300px)] xl:flex-col xl:gap-6 2xl:w-[320px]">
-                    {infoBlock}
-                  </div>
-                </div>
+                <h2 id="film-trailer-heading" className={trailerHeroTitle}>
+                  {t('trailerTitle')}
+                </h2>
+                <p className={`mt-2 text-sm md:text-base ${muted}`}>{t('trailerLead')}</p>
+                {trailerMetaExtras}
+                <div className="mt-5 w-full">{trailerBlock}</div>
               </section>
 
               <section className="border-t border-white/10 pt-10 md:pt-12">

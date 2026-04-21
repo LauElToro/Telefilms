@@ -14,7 +14,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Film } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
-import { formatFilmYear } from '@/lib/filmYear';
+import { formatFilmYear, hasDisplayableFilmMeta } from '@/lib/filmYear';
 
 interface FilmCardProps {
   film: Film;
@@ -63,9 +63,11 @@ export function FilmCard({ film, index }: FilmCardProps) {
       />
 
       <div className={overlay}>
-        <div className="mb-2 flex items-center gap-2">
-          <span className={badgeClass}>{film.rating}</span>
-        </div>
+        {hasDisplayableFilmMeta(film.rating) ? (
+          <div className="mb-2 flex items-center gap-2">
+            <span className={badgeClass}>{film.rating}</span>
+          </div>
+        ) : null}
         <h3 className="mb-1 line-clamp-1 text-sm font-bold text-white md:text-base">
           {film.title}
         </h3>

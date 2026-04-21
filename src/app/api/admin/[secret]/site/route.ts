@@ -38,13 +38,9 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   }
 
   const contactEmail =
-    body.contactEmail != null
-      ? String(body.contactEmail).trim()
-      : undefined;
-  let socialJson: string | undefined;
-  if (body.social != null && typeof body.social === 'object' && body.social !== null) {
-    socialJson = JSON.stringify(body.social);
-  }
+    body.contactEmail != null ? String(body.contactEmail).trim() : undefined;
+  const contactAddress =
+    body.contactAddress != null ? String(body.contactAddress).trim() : undefined;
 
   try {
     const row = await prisma.siteSettings.upsert({
@@ -52,11 +48,13 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
       create: {
         id: 1,
         contactEmail: contactEmail ?? 'contacto@telefilms.com',
-        socialJson: socialJson ?? '{}',
+        contactAddress: contactAddress ?? '',
+        socialJson: '{}',
       },
       update: {
         ...(contactEmail !== undefined ? { contactEmail } : {}),
-        ...(socialJson !== undefined ? { socialJson } : {}),
+        ...(contactAddress !== undefined ? { contactAddress } : {}),
+        socialJson: '{}',
       },
     });
     return NextResponse.json({ item: row });

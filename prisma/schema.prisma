@@ -34,11 +34,13 @@ model Film {
 
 /** Fila única (id=1): contacto y redes para el sitio público. */
 model SiteSettings {
-  id            Int      @id @default(1)
-  contactEmail  String   @default("contacto@telefilms.com")
-  /** JSON: { "instagram", "twitter", "youtube", "facebook", "tiktok", "linkedin" } URLs */
-  socialJson    String   @default("{}")
-  updatedAt     DateTime @updatedAt
+  id              Int      @id @default(1)
+  contactEmail    String   @default("contacto@telefilms.com")
+  /** Dirección física (texto multilínea) para la página de contacto. */
+  contactAddress  String   @default("")
+  /** Legacy; ya no se edita desde el admin. */
+  socialJson      String   @default("{}")
+  updatedAt       DateTime @updatedAt
 }
 
 model PressArticle {
