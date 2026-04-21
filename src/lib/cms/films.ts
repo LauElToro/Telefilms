@@ -6,6 +6,7 @@ import {
   getPrincipalBannerFilms as getMockPrincipalBannerFilms,
 } from '@/data/mockData';
 import { findDocFilmByTrailerRef } from '@/lib/docFilmsI18n';
+import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
 import { getPrisma } from '@/lib/prisma';
 import type { Film as PrismaFilm } from '@prisma/client';
 
@@ -23,6 +24,35 @@ function splitLegacyDescriptionAndCast(
     return { description: m[2].trim(), cast: m[1].trim() };
   }
   return { description };
+}
+
+function trimText(s: string | null | undefined): string {
+  return (s ?? '').trim();
+}
+
+/** Texto EN: prioridad CMS (`*En`), si vacío catálogo doc por trailer, si no español. */
+function pickEnLine(
+  db: string | null | undefined,
+  doc: string | undefined,
+  es: string,
+): string {
+  const a = trimText(db);
+  if (a) return (db as string).trim();
+  const b = trimText(doc);
+  if (b) return b;
+  return es;
+}
+
+function pickEnOptional(
+  db: string | null | undefined,
+  doc: string | undefined,
+  es: string | undefined,
+): string | undefined {
+  const a = trimText(db);
+  if (a) return (db as string).trim();
+  const b = trimText(doc);
+  if (b) return b;
+  return es && trimText(es) ? es : undefined;
 }
 
 function mapRow(f: PrismaFilm, locale: string): Film {
@@ -56,15 +86,25 @@ function mapRow(f: PrismaFilm, locale: string): Film {
   if (locale !== 'en') return base;
 
   const doc = findDocFilmByTrailerRef(f.videoUrl, f.youtubeTrailerId);
-  if (!doc?.titleEn) return base;
+
+  /** Una sola lista en ES en CMS; en EN se traducen. Si solo hay doc (sin fila CMS), respetar `genresEn` del doc. */
+  const genresForEn =
+    genres.length > 0
+      ? translateFilmGenresToEnglish(genres)
+      : doc?.genresEn?.length
+        ? doc.genresEn
+        : genres;
+
+  const castEs = split.cast ?? '';
 
   return {
     ...base,
-    title: doc.titleEn,
-    subtitle: doc.subtitleEn ?? undefined,
-    genres: doc.genresEn?.length ? doc.genresEn : genres,
-    description: doc.descriptionEn ?? doc.description,
-    cast: doc.cast,
+    title: pickEnLine(f.titleEn, doc?.titleEn, f.title),
+    subtitle: pickEnOptional(f.subtitleEn, doc?.subtitleEn, f.subtitle ?? undefined),
+    director: pickEnLine(f.directorEn, undefined, f.director),
+    genres: genresForEn,
+    description: pickEnLine(f.descriptionEn, doc?.descriptionEn, split.description),
+    cast: pickEnLine(f.castTextEn, undefined, castEs),
   };
 }
 

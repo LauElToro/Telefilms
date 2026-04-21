@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
+import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
 import { getPrisma } from '@/lib/prisma';
 
 export const runtime = 'nodejs';
@@ -43,6 +44,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
   const genres = Array.isArray(body.genres)
     ? (body.genres as unknown[]).map((g) => String(g).trim()).filter(Boolean)
     : [];
+  const g = genres.length ? genres : ['General'];
 
   try {
     const row = await prisma.film.create({
@@ -55,9 +57,15 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         backdropUrl: String(body.backdropUrl ?? '').trim() || '',
         rating: String(body.rating ?? '—').trim(),
         duration: String(body.duration ?? '—').trim(),
-        genresJson: JSON.stringify(genres.length ? genres : ['General']),
+        genresJson: JSON.stringify(g),
+        genresJsonEn: JSON.stringify(translateFilmGenresToEnglish(g)),
         description: String(body.description ?? '').trim() || '—',
+        descriptionEn: String(body.descriptionEn ?? '').trim(),
         castText: String(body.castText ?? '').trim(),
+        castTextEn: String(body.castTextEn ?? '').trim(),
+        titleEn: strOrNull(body.titleEn),
+        subtitleEn: strOrNull(body.subtitleEn),
+        directorEn: strOrNull(body.directorEn),
         youtubeTrailerId: strOrUndef(body.youtubeTrailerId),
         videoUrl: strOrUndef(body.videoUrl),
         avgRating: num(body.avgRating, 4.5),
@@ -90,4 +98,10 @@ function num(v: unknown, d: number): number {
 function bool(v: unknown, d: boolean): boolean {
   if (typeof v === 'boolean') return v;
   return d;
+}
+
+function strOrNull(v: unknown): string | null {
+  if (v === null || v === undefined || v === '') return null;
+  const s = String(v).trim();
+  return s || null;
 }

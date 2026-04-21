@@ -25,13 +25,30 @@ export function chunkFilmsForHomeCarousels(films: Film[]): Film[][] {
   return rows;
 }
 
+function flattenHomeChunks(chunks: Film[][]): Film[] {
+  return chunks.flat();
+}
+
+function collectIds(films: Film[]): Set<string> {
+  return new Set(films.map((f) => f.id));
+}
+
+/**
+ * Tendencia → novedades → premiadas, sin repetir títulos entre carruseles.
+ */
 function rowsFromCatalog(all: Film[]): HomeFilmRows {
   const trending = chunkFilmsForHomeCarousels(all);
-  const newReleases = chunkFilmsForHomeCarousels([...all].reverse());
-  const awardSorted = [...all].sort(
-    (a, b) => (b.avgRating ?? 0) - (a.avgRating ?? 0) || b.year - a.year,
-  );
+  const used = collectIds(flattenHomeChunks(trending));
+
+  const newSource = [...all].reverse().filter((f) => !used.has(f.id));
+  const newReleases = chunkFilmsForHomeCarousels(newSource);
+  for (const f of flattenHomeChunks(newReleases)) used.add(f.id);
+
+  const awardSorted = [...all]
+    .filter((f) => !used.has(f.id))
+    .sort((a, b) => (b.avgRating ?? 0) - (a.avgRating ?? 0) || b.year - a.year);
   const awardWinning = chunkFilmsForHomeCarousels(awardSorted);
+
   return { trending, newReleases, awardWinning };
 }
 

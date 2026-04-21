@@ -110,7 +110,7 @@ function HeroCinematic({ films }: { films: Film[] }) {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={film.id}
-            className="absolute inset-0"
+            className="absolute inset-0 overflow-hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -128,8 +128,10 @@ function HeroCinematic({ films }: { films: Film[] }) {
           </motion.div>
         </AnimatePresence>
         <div className="absolute inset-0 bg-linear-to-t from-brand-black via-brand-black/40 to-transparent" />
+        {/* Oscurece bajo la barra fija para que el backdrop no “pise” el header. */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[21] h-28 bg-linear-to-b from-brand-black from-[42%] to-transparent md:h-36" />
         <div
-          className="absolute inset-0 pointer-events-none"
+          className="pointer-events-none absolute inset-0"
           style={{
             background:
               'linear-gradient(90deg, rgba(5,5,5,0.55) 0%, rgba(5,5,5,0.2) 32%, transparent 58%)',

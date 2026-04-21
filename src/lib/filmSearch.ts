@@ -1,6 +1,9 @@
 import type { Film } from '@/types';
 
-const DEFAULT_MIN_SCORE = 0.6;
+/** Umbral de similitud (0–1) para búsqueda difusa en catálogo / navbar. */
+export const BROWSE_FUZZY_MIN_SCORE = 0.8;
+
+const DEFAULT_MIN_SCORE = BROWSE_FUZZY_MIN_SCORE;
 
 /** Minúsculas, sin acentos, alfanumérico para comparar. */
 export function normalizeSearchText(s: string): string {

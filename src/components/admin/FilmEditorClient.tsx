@@ -1,9 +1,208 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import AdminImageUploadOrUrl from '@/components/admin/AdminImageUploadOrUrl';
 import AdminVideoUrlOrUpload from '@/components/admin/AdminVideoUrlOrUpload';
+import { translateFilmGenreToEnglish } from '@/lib/filmGenresI18n';
+
+/** Géneros frecuentes en el catálogo + variantes habituales; siempre podés agregar otro abajo. */
+const GENRE_SUGGESTIONS = [
+  'Acción',
+  'Animación',
+  'Aventura',
+  'Biografia',
+  'Ciencia ficción',
+  'Comedia',
+  'Crimen',
+  'Documental',
+  'Drama',
+  'Emoción',
+  'Fantasía',
+  'Histórico',
+  'Musical',
+  'Romance',
+  'Suspense',
+  'Terror',
+  'Thriller',
+  'Western',
+  'General',
+].sort((a, b) => a.localeCompare(b, 'es'));
+
+function dedupeGenres(list: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of list) {
+    const g = raw.trim();
+    if (!g) continue;
+    const key = g.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(g);
+  }
+  return out;
+}
+
+function EditorGenreField({
+  genres,
+  setGenres,
+  genreDraft,
+  setGenreDraft,
+  fieldLabel,
+  fieldInput,
+  hint,
+  otherPlaceholder,
+  genreHeading = 'Géneros',
+  suggestionsLabel,
+  uiLocale,
+}: {
+  genres: string[];
+  setGenres: React.Dispatch<React.SetStateAction<string[]>>;
+  genreDraft: string;
+  setGenreDraft: React.Dispatch<React.SetStateAction<string>>;
+  fieldLabel: string;
+  fieldInput: string;
+  hint: string;
+  otherPlaceholder: string;
+  genreHeading?: string;
+  /** Etiqueta de la fila de chips sugeridos (ES/EN). */
+  suggestionsLabel: string;
+  /** Solo afecta cómo se muestran los textos; en BD siempre se guardan los valores en español del catálogo. */
+  uiLocale: 'es' | 'en';
+}) {
+  const displayLabel = (stored: string) =>
+    uiLocale === 'en' ? translateFilmGenreToEnglish(stored) : stored;
+
+  const suggestionSet = useMemo(
+    () => new Set(genres.map((g) => g.toLowerCase())),
+    [genres],
+  );
+
+  const toggleSuggestion = (label: string) => {
+    const key = label.toLowerCase();
+    setGenres((prev) => {
+      const has = prev.some((g) => g.toLowerCase() === key);
+      if (has) return prev.filter((g) => g.toLowerCase() !== key);
+      return [...prev, label];
+    });
+  };
+
+  const removeGenreAt = (index: number) => {
+    setGenres((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const promoteGenre = (index: number) => {
+    if (index <= 0) return;
+    setGenres((prev) => {
+      const next = [...prev];
+      const [x] = next.splice(index, 1);
+      next.unshift(x);
+      return next;
+    });
+  };
+
+  const addCustomGenre = () => {
+    const g = genreDraft.trim();
+    if (!g) return;
+    setGenres((prev) => dedupeGenres([...prev, g]));
+    setGenreDraft('');
+  };
+
+  return (
+    <div className="block space-y-3">
+      <div>
+        <span className={fieldLabel}>{genreHeading}</span>
+        <p className="mt-1 text-xs text-zinc-500">{hint}</p>
+      </div>
+      {genres.length > 0 ? (
+        <ul className="flex flex-wrap gap-2">
+          {genres.map((g, i) => (
+            <li
+              key={`${g}-${i}`}
+              className="inline-flex max-w-full items-center gap-1 rounded-full border border-zinc-600 bg-zinc-900/80 py-1 pl-3 pr-1 text-sm text-white"
+            >
+              <span className="min-w-0 truncate">
+                {i === 0 ? <span className="text-zinc-400">1 · </span> : null}
+                {displayLabel(g)}
+              </span>
+              {i > 0 ? (
+                <button
+                  type="button"
+                  title="Poner primero (género principal)"
+                  onClick={() => promoteGenre(i)}
+                  className="shrink-0 rounded px-1.5 py-0.5 text-xs text-brand-blue hover:bg-zinc-800"
+                >
+                  ↑
+                </button>
+              ) : null}
+              <button
+                type="button"
+                title="Quitar"
+                onClick={() => removeGenreAt(i)}
+                className="shrink-0 rounded-full p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white"
+                aria-label={`Quitar ${displayLabel(g)}`}
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-xs text-amber-200/90">
+          {uiLocale === 'es'
+            ? 'Sin géneros: al guardar se usará «General».'
+            : 'No genres: saving will use «General» in the catalog (same as ES tab).'}
+        </p>
+      )}
+      <div>
+        <span className={`${fieldLabel} mb-2 block`}>{suggestionsLabel}</span>
+        <div className="flex flex-wrap gap-2">
+          {GENRE_SUGGESTIONS.map((g) => {
+            const on = suggestionSet.has(g.toLowerCase());
+            return (
+              <button
+                key={g}
+                type="button"
+                onClick={() => toggleSuggestion(g)}
+                className={
+                  on
+                    ? 'rounded-full border border-brand-blue/60 bg-brand-blue/25 px-3 py-1 text-xs font-medium text-white'
+                    : 'rounded-full border border-zinc-600 bg-zinc-900/60 px-3 py-1 text-xs font-medium text-zinc-300 hover:border-zinc-500 hover:bg-zinc-800'
+                }
+              >
+                {displayLabel(g)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <label className="block">
+        <span className={fieldLabel}>{uiLocale === 'en' ? 'Other genre' : 'Otro género'}</span>
+        <div className="mt-1.5 flex flex-wrap gap-2 sm:flex-nowrap">
+          <input
+            value={genreDraft}
+            onChange={(e) => setGenreDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                addCustomGenre();
+              }
+            }}
+            className={`${fieldInput} sm:min-w-0 sm:flex-1`}
+            placeholder={otherPlaceholder}
+          />
+          <button
+            type="button"
+            onClick={addCustomGenre}
+            className="shrink-0 rounded-lg border border-zinc-600 bg-zinc-800 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-700"
+          >
+            {uiLocale === 'en' ? 'Add' : 'Agregar'}
+          </button>
+        </div>
+      </label>
+    </div>
+  );
+}
 
 type FilmRow = {
   id: string;
@@ -15,7 +214,12 @@ type FilmRow = {
   backdropUrl: string;
   genresJson: string;
   description: string;
+  descriptionEn: string;
   castText: string;
+  castTextEn: string;
+  titleEn: string | null;
+  subtitleEn: string | null;
+  directorEn: string | null;
   videoUrl: string | null;
   published: boolean;
 };
@@ -34,11 +238,24 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
   const [director, setDirector] = useState('');
   const [thumbnailUrl, setThumbnailUrl] = useState('');
   const [backdropUrl, setBackdropUrl] = useState('');
-  const [genres, setGenres] = useState('Drama');
+  const [genres, setGenres] = useState<string[]>(['Drama']);
+  const [genreDraft, setGenreDraft] = useState('');
   const [description, setDescription] = useState('');
   const [castText, setCastText] = useState('');
+
+  const [titleEn, setTitleEn] = useState('');
+  const [subtitleEn, setSubtitleEn] = useState('');
+  const [directorEn, setDirectorEn] = useState('');
+  const [descriptionEn, setDescriptionEn] = useState('');
+  const [castTextEn, setCastTextEn] = useState('');
+
   const [videoUrl, setVideoUrl] = useState('');
   const [published, setPublished] = useState(true);
+  const [textLocale, setTextLocale] = useState<'es' | 'en'>('es');
+
+  useEffect(() => {
+    setGenreDraft('');
+  }, [textLocale]);
 
   useEffect(() => {
     if (!filmId) return;
@@ -62,12 +279,17 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
         setBackdropUrl(item.backdropUrl);
         try {
           const g = JSON.parse(item.genresJson) as string[];
-          setGenres(Array.isArray(g) ? g.join(', ') : '');
+          setGenres(Array.isArray(g) ? dedupeGenres(g) : ['General']);
         } catch {
-          setGenres('');
+          setGenres(['General']);
         }
         setDescription(item.description);
+        setDescriptionEn(item.descriptionEn ?? '');
         setCastText(item.castText ?? '');
+        setCastTextEn(item.castTextEn ?? '');
+        setTitleEn(item.titleEn ?? '');
+        setSubtitleEn(item.subtitleEn ?? '');
+        setDirectorEn(item.directorEn ?? '');
         setVideoUrl(item.videoUrl ?? '');
         setPublished(item.published);
       } finally {
@@ -103,10 +325,7 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
   async function save() {
     setSaving(true);
     setMsg(null);
-    const genreList = genres
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const genreList = dedupeGenres(genres);
     const y = Math.round(Number(year));
     const yearNorm = Number.isFinite(y) ? Math.min(2100, Math.max(1000, y)) : new Date().getFullYear();
     const payload = {
@@ -118,7 +337,12 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
       backdropUrl,
       genres: genreList,
       description,
+      descriptionEn,
       castText,
+      castTextEn,
+      titleEn: titleEn.trim() || null,
+      subtitleEn: subtitleEn.trim() || null,
+      directorEn: directorEn.trim() || null,
       videoUrl: videoUrl || undefined,
       published,
     };
@@ -156,50 +380,171 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
           {filmId ? 'Editar película' : 'Nueva película'}
         </h1>
         <p className="mt-1 text-sm text-zinc-500">
-          Completá los datos y las imágenes. Podés pegar enlaces o subir archivos (no se mezclan: al cambiar de modo se limpia el otro).
+          Los textos de la ficha usan el mismo estilo de pestañas que las imágenes (interruptor{' '}
+          <strong className="text-zinc-300">ES / EN</strong>). En inglés vacío, <code className="text-zinc-300">/en</code> usa español o{' '}
+          <code className="text-zinc-300">doc-films</code> si el tráiler coincide. Imágenes y vídeo son comunes a ambos idiomas.
         </p>
       </div>
 
       <section className="space-y-4 rounded-xl border border-zinc-800/80 bg-zinc-950/30 p-5">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Datos generales</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block">
-            <span className={fieldLabel}>Título</span>
-            <input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className={fieldInput}
-            />
-          </label>
-          <label className="block">
-            <span className={fieldLabel}>Subtítulo</span>
-            <input
-              value={subtitle}
-              onChange={(e) => setSubtitle(e.target.value)}
-              className={fieldInput}
-            />
-          </label>
-          <label className="block">
-            <span className={fieldLabel}>Año (solo año)</span>
-            <input
-              value={year}
-              onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))}
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]{4}"
-              placeholder="2024"
-              className={fieldInput}
-            />
-          </label>
-          <label className="block">
-            <span className={fieldLabel}>Director</span>
-            <input
-              value={director}
-              onChange={(e) => setDirector(e.target.value)}
-              className={fieldInput}
-            />
-          </label>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Común</h2>
+        <label className="block max-w-xs">
+          <span className={fieldLabel}>Año (solo año)</span>
+          <input
+            value={year}
+            onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))}
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]{4}"
+            placeholder="2024"
+            className={fieldInput}
+          />
+        </label>
+      </section>
+
+      <section className="space-y-4 rounded-xl border border-zinc-800/80 bg-zinc-950/30 p-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Textos de la ficha</h2>
+            <p className="mt-1 max-w-xl text-xs leading-relaxed text-zinc-500">
+              {textLocale === 'es'
+                ? 'Contenido para /es y respaldo si falta traducción en /en. Los géneros son una sola lista: en EN solo cambia cómo se lee el texto (traducción automática).'
+                : 'Contenido para /en. Si queda vacío, el sitio muestra español (o doc si aplica). Los géneros son los mismos que en ES; acá ves las etiquetas en inglés.'}
+            </p>
+          </div>
+          <div
+            className="flex shrink-0 gap-1 rounded-lg border border-zinc-800 bg-zinc-900/80 p-1 sm:min-w-[11rem]"
+            role="tablist"
+            aria-label="Idioma de los textos"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={textLocale === 'es'}
+              className={`flex flex-1 items-center justify-center rounded-md px-4 py-2.5 text-sm font-semibold transition-colors ${
+                textLocale === 'es'
+                  ? 'bg-zinc-800 text-white shadow-sm'
+                  : 'text-zinc-500 hover:text-zinc-300'
+              }`}
+              onClick={() => setTextLocale('es')}
+            >
+              ES
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={textLocale === 'en'}
+              className={`flex flex-1 items-center justify-center rounded-md px-4 py-2.5 text-sm font-semibold transition-colors ${
+                textLocale === 'en'
+                  ? 'bg-zinc-800 text-white shadow-sm'
+                  : 'text-zinc-500 hover:text-zinc-300'
+              }`}
+              onClick={() => setTextLocale('en')}
+            >
+              EN
+            </button>
+          </div>
         </div>
+
+        {textLocale === 'es' ? (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block sm:col-span-2">
+                <span className={fieldLabel}>Título</span>
+                <input value={title} onChange={(e) => setTitle(e.target.value)} className={fieldInput} />
+              </label>
+              <label className="block sm:col-span-2">
+                <span className={fieldLabel}>Subtítulo</span>
+                <input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} className={fieldInput} />
+              </label>
+              <label className="block sm:col-span-2">
+                <span className={fieldLabel}>Director</span>
+                <input value={director} onChange={(e) => setDirector(e.target.value)} className={fieldInput} />
+              </label>
+            </div>
+            <label className="block">
+              <span className={fieldLabel}>Sinopsis</span>
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={5}
+                className={fieldInput}
+              />
+            </label>
+            <label className="block">
+              <span className={fieldLabel}>Reparto</span>
+              <textarea
+                value={castText}
+                onChange={(e) => setCastText(e.target.value)}
+                rows={3}
+                placeholder="Ej.: Actor A, Actor B, Actor C"
+                className={fieldInput}
+              />
+            </label>
+            <EditorGenreField
+              genres={genres}
+              setGenres={setGenres}
+              genreDraft={genreDraft}
+              setGenreDraft={setGenreDraft}
+              fieldLabel={fieldLabel}
+              fieldInput={fieldInput}
+              uiLocale="es"
+              genreHeading="Géneros"
+              suggestionsLabel="Sugerencias (clic para sumar o sacar)"
+              hint="El primero es el género principal en las tarjetas. La misma lista se muestra en inglés en la pestaña EN."
+              otherPlaceholder="Ej.: Ciencia ficción, Docudrama…"
+            />
+          </>
+        ) : (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block sm:col-span-2">
+                <span className={fieldLabel}>Title</span>
+                <input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} className={fieldInput} />
+              </label>
+              <label className="block sm:col-span-2">
+                <span className={fieldLabel}>Subtitle</span>
+                <input value={subtitleEn} onChange={(e) => setSubtitleEn(e.target.value)} className={fieldInput} />
+              </label>
+              <label className="block sm:col-span-2">
+                <span className={fieldLabel}>Director</span>
+                <input value={directorEn} onChange={(e) => setDirectorEn(e.target.value)} className={fieldInput} />
+              </label>
+            </div>
+            <label className="block">
+              <span className={fieldLabel}>Synopsis</span>
+              <textarea
+                value={descriptionEn}
+                onChange={(e) => setDescriptionEn(e.target.value)}
+                rows={5}
+                className={fieldInput}
+              />
+            </label>
+            <label className="block">
+              <span className={fieldLabel}>Cast</span>
+              <textarea
+                value={castTextEn}
+                onChange={(e) => setCastTextEn(e.target.value)}
+                rows={3}
+                placeholder="e.g. Actor A, Actor B"
+                className={fieldInput}
+              />
+            </label>
+            <EditorGenreField
+              genres={genres}
+              setGenres={setGenres}
+              genreDraft={genreDraft}
+              setGenreDraft={setGenreDraft}
+              fieldLabel={fieldLabel}
+              fieldInput={fieldInput}
+              uiLocale="en"
+              genreHeading="Genres"
+              suggestionsLabel="Suggestions (click to add or remove)"
+              hint="Same list as in ES: labels are translated for display only. The first is the main genre on cards."
+              otherPlaceholder="e.g. Sci-Fi, Docudrama…"
+            />
+          </>
+        )}
       </section>
 
       <section className="space-y-4">
@@ -228,38 +573,6 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
             previewAspect="wide"
           />
         </div>
-      </section>
-
-      <section className="space-y-4 rounded-xl border border-zinc-800/80 bg-zinc-950/30 p-5">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Textos</h2>
-        <label className="block">
-          <span className={fieldLabel}>Géneros (separados por coma)</span>
-          <input
-            value={genres}
-            onChange={(e) => setGenres(e.target.value)}
-            className={fieldInput}
-            placeholder="Drama, Thriller"
-          />
-        </label>
-        <label className="block">
-          <span className={fieldLabel}>Sinopsis</span>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={5}
-            className={fieldInput}
-          />
-        </label>
-        <label className="block">
-          <span className={fieldLabel}>Reparto</span>
-          <textarea
-            value={castText}
-            onChange={(e) => setCastText(e.target.value)}
-            rows={3}
-            placeholder="Ej.: Actor A, Actor B, Actor C"
-            className={fieldInput}
-          />
-        </label>
       </section>
 
       <section>

@@ -32,12 +32,20 @@ export default async function AdminFilmsPage({ params }: Props) {
       <AdminNav secret={secret} />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold text-white">Películas</h1>
-        <Link
-          href={`/admin/${secret}/films/new`}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
-        >
-          Nueva película
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/admin/${secret}/films/new`}
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
+          >
+            Nueva película
+          </Link>
+          <Link
+            href={`/admin/${secret}/films/banners`}
+            className="rounded-lg border border-zinc-600 bg-zinc-900 px-4 py-2 text-sm font-semibold text-zinc-100 hover:border-brand-blue/50 hover:bg-zinc-800"
+          >
+            Selecciona banners
+          </Link>
+        </div>
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-zinc-800">

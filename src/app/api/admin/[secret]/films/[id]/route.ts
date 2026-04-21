@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
+import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
 import { getPrisma } from '@/lib/prisma';
 
 export const runtime = 'nodejs';
@@ -45,10 +46,17 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   if (body.duration != null) data.duration = String(body.duration).trim();
   if (body.genres != null && Array.isArray(body.genres)) {
     const genres = (body.genres as unknown[]).map((g) => String(g).trim()).filter(Boolean);
-    data.genresJson = JSON.stringify(genres.length ? genres : ['General']);
+    const g = genres.length ? genres : ['General'];
+    data.genresJson = JSON.stringify(g);
+    data.genresJsonEn = JSON.stringify(translateFilmGenresToEnglish(g));
   }
   if (body.description != null) data.description = String(body.description).trim();
+  if (body.descriptionEn !== undefined) data.descriptionEn = String(body.descriptionEn ?? '').trim();
   if (body.castText !== undefined) data.castText = String(body.castText ?? '').trim();
+  if (body.castTextEn !== undefined) data.castTextEn = String(body.castTextEn ?? '').trim();
+  if (body.titleEn !== undefined) data.titleEn = strOrNull(body.titleEn);
+  if (body.subtitleEn !== undefined) data.subtitleEn = strOrNull(body.subtitleEn);
+  if (body.directorEn !== undefined) data.directorEn = strOrNull(body.directorEn);
   if (body.youtubeTrailerId !== undefined) data.youtubeTrailerId = strOrNull(body.youtubeTrailerId);
   if (body.videoUrl !== undefined) data.videoUrl = strOrNull(body.videoUrl);
   if (body.avgRating != null) data.avgRating = Number(body.avgRating);

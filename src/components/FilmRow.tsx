@@ -72,7 +72,8 @@ export function FilmCard({ film, index }: FilmCardProps) {
           {film.title}
         </h3>
         <p className="mb-1 text-[10px] text-white/85">
-          {formatFilmYear(film.year)} • {film.genres[0]}
+          {formatFilmYear(film.year)}
+          {genresShort ? ` • ${genresShort}` : null}
         </p>
         <div className={clapperPill}>
           <Clapperboard className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
@@ -101,12 +102,12 @@ interface FilmRowProps {
   films: Film[];
 }
 
-function useCarouselMetrics(
+function useCarouselScrollMetrics(
   viewportRef: React.RefObject<HTMLDivElement | null>,
+  innerRef: React.RefObject<HTMLDivElement | null>,
   filmCount: number,
 ) {
   const [step, setStep] = useState(208);
-  const [maxIndex, setMaxIndex] = useState(0);
   const [contentFits, setContentFits] = useState(false);
 
   const measure = useCallback(() => {
@@ -116,58 +117,71 @@ function useCarouselMetrics(
     const cardW = md ? 256 : 192;
     const gap = md ? 24 : 16;
     const s = cardW + gap;
-    const vw = vp.clientWidth;
-    const visible = Math.max(1, Math.floor((vw + gap) / s));
-    const max = Math.max(0, filmCount - visible);
-    const totalWidth =
-      filmCount * cardW + Math.max(0, filmCount - 1) * gap;
-    setContentFits(totalWidth <= vw + 0.5);
+    const maxScroll = Math.max(0, vp.scrollWidth - vp.clientWidth);
+    setContentFits(maxScroll <= 1);
     setStep(s);
-    setMaxIndex(max);
   }, [filmCount]);
 
   useLayoutEffect(() => {
-    measure();
+    const run = () => {
+      requestAnimationFrame(() => measure());
+    };
+    run();
     const vp = viewportRef.current;
-    const ro = new ResizeObserver(() => measure());
+    const inner = innerRef.current;
+    const ro = new ResizeObserver(() => run());
     if (vp) ro.observe(vp);
-    window.addEventListener('resize', measure);
+    if (inner) ro.observe(inner);
+    window.addEventListener('resize', run);
     return () => {
       ro.disconnect();
-      window.removeEventListener('resize', measure);
+      window.removeEventListener('resize', run);
     };
-  }, [measure]);
+  }, [measure, viewportRef, innerRef, filmCount]);
 
-  return { step, maxIndex, contentFits };
+  return { step, contentFits };
 }
 
 export function FilmRow({ films }: FilmRowProps) {
   const tRow = useTranslations('filmRow');
 
   const viewportRef = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
+  const innerRef = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
-  const { step, maxIndex, contentFits } = useCarouselMetrics(
+  const { step, contentFits } = useCarouselScrollMetrics(
     viewportRef,
+    innerRef,
     films.length,
   );
 
-  useEffect(() => {
-    setIndex((i) => Math.min(i, maxIndex));
-  }, [maxIndex]);
+  const scrollByStep = useCallback((dir: -1 | 1) => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    if (max <= 0) return;
+    if (dir === 1) {
+      if (el.scrollLeft >= max - 2) {
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        el.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    } else if (el.scrollLeft <= 2) {
+      el.scrollTo({ left: max, behavior: 'smooth' });
+    } else {
+      el.scrollBy({ left: -step, behavior: 'smooth' });
+    }
+  }, [step]);
 
   useEffect(() => {
-    if (paused || maxIndex <= 0) return;
-    const t = window.setInterval(() => {
-      setIndex((i) => (i >= maxIndex ? 0 : i + 1));
+    if (paused || contentFits || films.length <= 1) return;
+    const id = window.setInterval(() => {
+      scrollByStep(1);
     }, 5000);
-    return () => window.clearInterval(t);
-  }, [paused, maxIndex]);
+    return () => window.clearInterval(id);
+  }, [paused, contentFits, films.length, scrollByStep]);
 
-  const goPrev = () =>
-    setIndex((i) => (i <= 0 ? maxIndex : i - 1));
-  const goNext = () =>
-    setIndex((i) => (i >= maxIndex ? 0 : i + 1));
+  const goPrev = () => scrollByStep(-1);
+  const goNext = () => scrollByStep(1);
 
   const arrowBtnClassLeft =
     'absolute left-0 sm:left-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12';
@@ -177,8 +191,12 @@ export function FilmRow({ films }: FilmRowProps) {
 
   const arrowIconClass = 'h-6 w-6 shrink-0 text-white';
 
+  const trackClass = contentFits
+    ? 'mx-0 flex justify-center overflow-x-hidden px-1 pb-2'
+    : 'mx-9 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth pb-2 sm:mx-10 md:mx-12 [scrollbar-width:thin]';
+
   return (
-    <section className="py-8 md:py-12">
+    <section className="relative z-0 py-8 md:py-12">
       <div
         className={`${PAGE_SHELL} relative`}
         onMouseEnter={() => setPaused(true)}
@@ -209,19 +227,17 @@ export function FilmRow({ films }: FilmRowProps) {
           </>
         )}
 
-        <div
-          ref={viewportRef}
-          className={`overflow-hidden pb-2 ${contentFits ? 'mx-0 flex justify-center px-1' : 'mx-9 sm:mx-10 md:mx-12'}`}
-        >
-          <motion.div
-            className="flex w-max gap-4 md:gap-6"
-            animate={{ x: contentFits ? 0 : -index * step }}
-            transition={{ type: 'spring', stiffness: 380, damping: 38 }}
+        <div ref={viewportRef} className={trackClass}>
+          <div
+            ref={innerRef}
+            className={`flex w-max gap-4 md:gap-6 ${contentFits ? '' : 'snap-x snap-mandatory'}`}
           >
             {films.map((film, i) => (
-              <FilmCard key={film.id} film={film} index={i} />
+              <div key={film.id} className={contentFits ? '' : 'snap-start'}>
+                <FilmCard film={film} index={i} />
+              </div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

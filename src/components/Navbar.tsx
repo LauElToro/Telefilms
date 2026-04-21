@@ -1,13 +1,21 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Search, Menu, X, ArrowRight } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Search, Menu, X, ArrowRight, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Logo from '@/components/Logo';
 import { Link, useRouter } from '@/i18n/navigation';
 import { PAGE_SHELL } from '@/constants/layout';
 import LocaleSwitcher from '@/components/LocaleSwitcher';
+
+type SearchHit = {
+  id: string;
+  title: string;
+  year: number;
+  thumbnail: string;
+  score: number;
+};
 
 function NavSearchForm({
   compact,
@@ -18,7 +26,46 @@ function NavSearchForm({
 }) {
   const t = useTranslations('nav');
   const router = useRouter();
+  const locale = useLocale();
+  const wrapRef = useRef<HTMLDivElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [focused, setFocused] = useState(false);
+  const [hits, setHits] = useState<SearchHit[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (q.length < 2) {
+      setHits([]);
+      setBusy(false);
+      return;
+    }
+    setBusy(true);
+    const id = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const res = await fetch(
+            `/api/films/search?q=${encodeURIComponent(q)}&locale=${encodeURIComponent(locale)}`,
+          );
+          const j = (await res.json()) as { results?: SearchHit[] };
+          setHits(Array.isArray(j.results) ? j.results : []);
+        } catch {
+          setHits([]);
+        } finally {
+          setBusy(false);
+        }
+      })();
+    }, 280);
+    return () => window.clearTimeout(id);
+  }, [searchQuery, locale]);
+
+  useEffect(() => {
+    const onDoc = (e: MouseEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setFocused(false);
+    };
+    document.addEventListener('mousedown', onDoc);
+    return () => document.removeEventListener('mousedown', onDoc);
+  }, []);
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,61 +73,137 @@ function NavSearchForm({
     const path = q ? `/browse?q=${encodeURIComponent(q)}` : '/browse';
     router.push(path);
     setSearchQuery('');
+    setHits([]);
+    setFocused(false);
     onSubmitted?.();
   };
 
+  const inputClass =
+    'min-w-0 flex-1 border-0 bg-transparent text-sm leading-relaxed text-white outline-none ring-0 ' +
+    'placeholder:text-white/35 placeholder:tracking-wide focus:ring-0 ' +
+    'py-2.5 pl-3 pr-3';
+
+  const dropdownOpen = focused && searchQuery.trim().length >= 2;
+
+  const dropdownPanel = (
+    <AnimatePresence>
+      {dropdownOpen ? (
+        <motion.div
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.18 }}
+          className={
+            'absolute left-0 right-0 z-[70] mt-2 max-h-[min(70vh,22rem)] overflow-y-auto rounded-xl border border-white/12 ' +
+            'bg-brand-black/95 py-2 shadow-2xl shadow-black/60 backdrop-blur-xl'
+          }
+          role="listbox"
+          aria-label={t('searchAria')}
+        >
+          {busy ? (
+            <div className="flex items-center justify-center gap-2 px-4 py-6 text-sm text-white/60">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+              <span>{t('searchLoading')}</span>
+            </div>
+          ) : hits.length === 0 ? (
+            <p className="px-4 py-4 text-sm text-white/55">{t('searchNoHits')}</p>
+          ) : (
+            <ul className="py-1">
+              {hits.map((h) => (
+                <li key={h.id} role="option">
+                  <Link
+                    href={`/film/${h.id}`}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      setSearchQuery('');
+                      setHits([]);
+                      setFocused(false);
+                      onSubmitted?.();
+                    }}
+                    className="flex items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-white/10"
+                  >
+                    <img
+                      src={h.thumbnail}
+                      alt=""
+                      className="h-14 w-10 shrink-0 rounded object-cover"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium text-white">{h.title}</span>
+                      <span className="text-xs text-white/45">{h.year}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="border-t border-white/10 px-3 py-2 text-[11px] leading-snug text-white/40">
+            {t('searchDropdownHint')}
+          </p>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
+
   if (compact) {
     return (
-      <form
-        onSubmit={submitSearch}
-        className={
-          'flex h-11 w-full items-stretch overflow-hidden rounded-full border border-white/12 ' +
-          'bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md ' +
-          'transition-[border-color,box-shadow] duration-200 hover:border-white/18 ' +
-          'focus-within:border-brand-blue/40 focus-within:shadow-[0_0_0_1px_rgba(0,114,206,0.28),0_8px_32px_-12px_rgba(0,114,206,0.2)]'
-        }
-        role="search"
-        aria-label={t('searchAria')}
-      >
-        <div
-          className="flex w-10 shrink-0 items-center justify-center text-white/45"
-          aria-hidden
+      <div ref={wrapRef} className="relative w-full">
+        <form
+          onSubmit={submitSearch}
+          className={
+            'flex h-11 w-full items-stretch overflow-hidden rounded-full border border-white/12 ' +
+            'bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md ' +
+            'transition-[border-color,box-shadow] duration-200 hover:border-white/18 ' +
+            'focus-within:border-brand-blue/40 focus-within:shadow-[0_0_0_1px_rgba(0,114,206,0.28),0_8px_32px_-12px_rgba(0,114,206,0.2)]'
+          }
+          role="search"
+          aria-label={t('searchAria')}
         >
-          <Search size={18} strokeWidth={2.25} />
-        </div>
-        <div className="flex min-w-0 flex-1 items-center gap-1 py-0.5 pr-0.5">
-          <input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t('searchPlaceholder')}
-            title={t('searchHint')}
-            className="min-w-0 flex-1 border-0 bg-transparent py-2 pl-0.5 pr-1 text-sm text-white outline-none ring-0 placeholder:text-white/38 focus:ring-0"
-            autoComplete="off"
-            enterKeyHint="search"
-          />
-          <button
-            type="submit"
-            className="mr-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-blue text-white shadow-md shadow-black/30 ring-1 ring-white/10 transition hover:bg-[#008df5] active:scale-[0.96]"
-            aria-label={t('searchSubmit')}
+          <div
+            className="flex w-11 shrink-0 items-center justify-center text-white/45"
+            aria-hidden
           >
-            <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />
-          </button>
-        </div>
-      </form>
+            <Search size={18} strokeWidth={2.25} />
+          </div>
+          <div className="flex min-w-0 flex-1 items-center gap-1 pr-1">
+            <input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => setFocused(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setFocused(false);
+              }}
+              placeholder={t('searchPlaceholder')}
+              title={t('searchHint')}
+              className={inputClass}
+              autoComplete="off"
+              enterKeyHint="search"
+            />
+            <button
+              type="submit"
+              className="mr-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-blue text-white shadow-md shadow-black/30 ring-1 ring-white/10 transition hover:bg-[#008df5] active:scale-[0.96]"
+              aria-label={t('searchSubmit')}
+            >
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />
+            </button>
+          </div>
+        </form>
+        {dropdownPanel}
+      </div>
     );
   }
 
-  /** Barra nav: una sola pastilla; en md+ colapsada solo lupa centrada, hover/focus expande a input+flecha. */
-  const formShell =
-    'relative flex h-10 max-w-[min(92vw,20rem)] items-center overflow-hidden rounded-full border border-white/12 ' +
+  const widthShell =
+    'relative w-[min(72vw,280px)] max-w-[min(92vw,20rem)] md:w-10 md:group-hover/navsearch:w-72 md:group-focus-within/navsearch:w-72 ' +
+    'transition-[width] duration-300 ease-out';
+
+  const formInner =
+    'relative flex h-10 w-full items-center overflow-hidden rounded-full border border-white/12 ' +
     'bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md ' +
-    'transition-[width,border-color,box-shadow] duration-300 ease-out ' +
-    'w-[min(72vw,280px)] md:w-10 md:group-hover/navsearch:w-72 md:group-focus-within/navsearch:w-72 ' +
     'hover:border-white/18 focus-within:border-brand-blue/40 ' +
     'focus-within:shadow-[0_0_0_1px_rgba(0,114,206,0.28),0_8px_32px_-12px_rgba(0,114,206,0.22)]';
 
   const rowClass =
-    'relative z-[1] flex min-w-0 flex-1 items-center gap-1 py-0.5 pr-0.5 pl-1 max-md:pl-0.5 ' +
+    'relative z-[1] flex min-w-0 flex-1 items-center gap-1 pr-1 pl-0.5 ' +
     'opacity-100 max-md:opacity-100 md:opacity-0 md:transition-opacity ' +
     'md:group-hover/navsearch:opacity-100 md:group-focus-within/navsearch:opacity-100';
 
@@ -90,40 +213,47 @@ function NavSearchForm({
     'md:group-focus-within/navsearch:opacity-0';
 
   return (
-    <form
-      onSubmit={submitSearch}
-      className={formShell}
-      role="search"
-      aria-label={t('searchAria')}
-      title={t('searchHint')}
-    >
-      <div className="flex w-9 shrink-0 items-center justify-center text-white/45 max-md:flex md:hidden">
-        <Search size={17} strokeWidth={2.25} aria-hidden />
-      </div>
+    <div ref={wrapRef} className={widthShell}>
+      <form
+        onSubmit={submitSearch}
+        className={formInner}
+        role="search"
+        aria-label={t('searchAria')}
+        title={t('searchHint')}
+      >
+        <div className="flex w-10 shrink-0 items-center justify-center text-white/45 max-md:flex md:hidden">
+          <Search size={17} strokeWidth={2.25} aria-hidden />
+        </div>
 
-      <div className={peekSearchClass} aria-hidden>
-        <Search size={17} strokeWidth={2.25} />
-      </div>
+        <div className={peekSearchClass} aria-hidden>
+          <Search size={17} strokeWidth={2.25} />
+        </div>
 
-      <div className={rowClass}>
-        <input
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={t('searchPlaceholder')}
-          title={t('searchHint')}
-          className="min-w-0 flex-1 border-0 bg-transparent py-2 text-sm text-white outline-none ring-0 placeholder:text-white/38 focus:ring-0 md:min-w-[8.5rem]"
-          autoComplete="off"
-          enterKeyHint="search"
-        />
-        <button
-          type="submit"
-          className="mr-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-blue text-white shadow-md shadow-black/30 ring-1 ring-white/10 transition hover:bg-[#008df5] active:scale-[0.96] md:h-8 md:w-8"
-          aria-label={t('searchSubmit')}
-        >
-          <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />
-        </button>
-      </div>
-    </form>
+        <div className={rowClass}>
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onFocus={() => setFocused(true)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setFocused(false);
+            }}
+            placeholder={t('searchPlaceholder')}
+            title={t('searchHint')}
+            className={`${inputClass} md:min-w-[8.5rem]`}
+            autoComplete="off"
+            enterKeyHint="search"
+          />
+          <button
+            type="submit"
+            className="mr-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-blue text-white shadow-md shadow-black/30 ring-1 ring-white/10 transition hover:bg-[#008df5] active:scale-[0.96] md:h-8 md:w-8"
+            aria-label={t('searchSubmit')}
+          >
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />
+          </button>
+        </div>
+      </form>
+      {dropdownPanel}
+    </div>
   );
 }
 
@@ -230,6 +360,7 @@ export default function Navbar() {
                 onSubmitted={() => setIsMobileMenuOpen(false)}
               />
               <p className="mt-2 text-xs leading-relaxed text-white/45">{t('searchHint')}</p>
+              <p className="mt-1 text-xs leading-relaxed text-white/38">{t('searchDropdownHint')}</p>
             </div>
 
             <div className={mobileLinks}>

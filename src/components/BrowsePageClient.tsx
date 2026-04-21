@@ -8,7 +8,7 @@ import InnerLayout from '@/components/InnerLayout';
 import { FilmCard } from '@/components/FilmRow';
 import { PAGE_SHELL } from '@/constants/layout';
 import type { Film } from '@/types';
-import { filmMatchesBrowseQuery } from '@/lib/filmSearch';
+import { BROWSE_FUZZY_MIN_SCORE, filmMatchesBrowseQuery } from '@/lib/filmSearch';
 
 type Props = {
   footer: ReactNode;
@@ -66,7 +66,7 @@ export default function BrowsePageClient({ footer, films }: Props) {
         const any = [...genresFromUrl].some((g) => f.genres.includes(g));
         if (!any) return false;
       }
-      if (!filmMatchesBrowseQuery(f, qFromUrl, 0.6)) return false;
+      if (!filmMatchesBrowseQuery(f, qFromUrl)) return false;
       return true;
     });
   }, [films, genresFromUrl, qFromUrl]);
@@ -140,6 +140,14 @@ export default function BrowsePageClient({ footer, films }: Props) {
           <p className={`mt-6 text-sm ${resultsMuted}`}>
             {t('results', { count: filtered.length })}
           </p>
+          {qFromUrl.trim().length > 0 ? (
+            <p className={`mt-3 max-w-3xl text-sm leading-relaxed ${resultsMuted}`}>
+              {t('fuzzyPreview', {
+                q: qFromUrl.trim(),
+                minPct: Math.round(BROWSE_FUZZY_MIN_SCORE * 100),
+              })}
+            </p>
+          ) : null}
         </header>
 
         <div className={`${PAGE_SHELL} pb-20 md:pb-28`}>

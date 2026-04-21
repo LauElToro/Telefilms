@@ -34,7 +34,7 @@ export default function HomeClient({
       <main>
         <Hero films={bannerFilms} />
 
-        <div className="relative z-10 -mt-24 md:-mt-32">
+        <div className="relative z-0 -mt-24 md:-mt-32">
           {trending.map((chunk, i) => (
             <FilmRow key={`home-trending-${i}`} films={chunk} />
           ))}
