@@ -192,8 +192,8 @@ export function FilmRow({ films }: FilmRowProps) {
   const arrowIconClass = 'h-6 w-6 shrink-0 text-white';
 
   const trackClass = contentFits
-    ? 'mx-0 flex justify-center overflow-x-hidden px-1 pb-2'
-    : 'mx-9 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth pb-2 sm:mx-10 md:mx-12 [scrollbar-width:thin]';
+    ? 'mx-0 flex justify-center overflow-x-hidden px-1 pb-1'
+    : 'scrollbar-none mx-9 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth pb-1 sm:mx-10 md:mx-12';
 
   return (
     <section className="relative z-0 py-8 md:py-12">

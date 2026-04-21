@@ -8,23 +8,46 @@ type Row = {
   id: string;
   title: string;
   subtitle: string;
+  body: string;
+  category: string;
+  author: string;
+  titleEn: string;
+  subtitleEn: string;
+  bodyEn: string;
+  categoryEn: string;
+  authorEn: string;
   imageUrl: string;
   externalUrl: string;
+  externalUrlEn: string;
   published: boolean;
 };
 
 type Props = { secret: string; articleId?: string };
+
+type LangTab = 'es' | 'en';
 
 export default function PressEditorClient({ secret, articleId }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(!!articleId);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [tab, setTab] = useState<LangTab>('es');
 
   const [title, setTitle] = useState('');
   const [subtitle, setSubtitle] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
+  const [body, setBody] = useState('');
+  const [category, setCategory] = useState('Prensa');
+  const [author, setAuthor] = useState('');
   const [externalUrl, setExternalUrl] = useState('');
+
+  const [titleEn, setTitleEn] = useState('');
+  const [subtitleEn, setSubtitleEn] = useState('');
+  const [bodyEn, setBodyEn] = useState('');
+  const [categoryEn, setCategoryEn] = useState('');
+  const [authorEn, setAuthorEn] = useState('');
+  const [externalUrlEn, setExternalUrlEn] = useState('');
+
+  const [imageUrl, setImageUrl] = useState('');
   const [published, setPublished] = useState(true);
 
   useEffect(() => {
@@ -42,9 +65,18 @@ export default function PressEditorClient({ secret, articleId }: Props) {
         const { item } = (await res.json()) as { item: Row };
         if (cancelled) return;
         setTitle(item.title);
-        setSubtitle(item.subtitle);
-        setImageUrl(item.imageUrl);
+        setSubtitle(item.subtitle === '—' ? '' : item.subtitle);
+        setBody(item.body ?? '');
+        setCategory(item.category || 'Prensa');
+        setAuthor(item.author ?? '');
         setExternalUrl(item.externalUrl ?? '');
+        setTitleEn(item.titleEn ?? '');
+        setSubtitleEn(item.subtitleEn === '—' ? '' : item.subtitleEn ?? '');
+        setBodyEn(item.bodyEn ?? '');
+        setCategoryEn(item.categoryEn ?? '');
+        setAuthorEn(item.authorEn ?? '');
+        setExternalUrlEn(item.externalUrlEn ?? '');
+        setImageUrl(item.imageUrl);
         setPublished(item.published);
       } finally {
         if (!cancelled) setLoading(false);
@@ -54,6 +86,20 @@ export default function PressEditorClient({ secret, articleId }: Props) {
       cancelled = true;
     };
   }, [articleId, secret, router]);
+
+  function validateUrl(label: string, raw: string): string | null {
+    const ext = raw.trim();
+    if (!ext) return null;
+    try {
+      const u = new URL(ext);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') {
+        return `${label}: el enlace debe comenzar con http:// o https://`;
+      }
+    } catch {
+      return `${label}: URL no válida.`;
+    }
+    return null;
+  }
 
   async function remove() {
     if (!articleId || !window.confirm('¿Eliminar esta publicación?')) return;
@@ -79,27 +125,39 @@ export default function PressEditorClient({ secret, articleId }: Props) {
   async function save() {
     setSaving(true);
     setMsg(null);
+
+    if (!title.trim()) {
+      setMsg('El título en español es obligatorio.');
+      setTab('es');
+      setSaving(false);
+      return;
+    }
+
     const ext = externalUrl.trim();
-    if (ext) {
-      try {
-        const u = new URL(ext);
-        if (u.protocol !== 'http:' && u.protocol !== 'https:') {
-          setMsg('El enlace debe comenzar con http:// o https://');
-          setSaving(false);
-          return;
-        }
-      } catch {
-        setMsg('El enlace no es una URL válida.');
-        setSaving(false);
-        return;
-      }
+    const extEn = externalUrlEn.trim();
+    const err =
+      validateUrl('Enlace (ES)', ext) ||
+      validateUrl('Enlace (EN)', extEn);
+    if (err) {
+      setMsg(err);
+      setSaving(false);
+      return;
     }
 
     const payload = {
       title,
-      subtitle,
+      subtitle: subtitle.trim() || '—',
+      body: body.trim(),
+      category: category.trim() || 'Prensa',
+      author: author.trim(),
+      titleEn: titleEn.trim(),
+      subtitleEn: subtitleEn.trim(),
+      bodyEn: bodyEn.trim(),
+      categoryEn: categoryEn.trim(),
+      authorEn: authorEn.trim(),
       imageUrl,
       externalUrl: ext,
+      externalUrlEn: extEn,
       published,
     };
 
@@ -128,6 +186,20 @@ export default function PressEditorClient({ secret, articleId }: Props) {
   const fieldLabel = 'text-xs font-medium text-zinc-400';
   const fieldInput =
     'mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-brand-blue/50 focus:outline-none focus:ring-1 focus:ring-brand-blue/30';
+  const tabBtn = (id: LangTab, label: string) => (
+    <button
+      key={id}
+      type="button"
+      onClick={() => setTab(id)}
+      className={`rounded-t-lg px-4 py-2.5 text-sm font-medium transition-colors ${
+        tab === id
+          ? 'border border-b-0 border-zinc-700 bg-zinc-900 text-white'
+          : 'border border-transparent text-zinc-500 hover:text-zinc-300'
+      }`}
+    >
+      {label}
+    </button>
+  );
 
   return (
     <div className="mx-auto max-w-3xl space-y-8 pb-12">
@@ -136,8 +208,8 @@ export default function PressEditorClient({ secret, articleId }: Props) {
           {articleId ? 'Editar nota de prensa' : 'Nueva nota de prensa'}
         </h1>
         <p className="mt-1 text-sm text-zinc-500">
-          Imagen, título, subtítulo y enlace externo. En la web, &quot;Ver más&quot; abre ese enlace en una
-          pestaña nueva (como en sitios de prensa tipo THR3).
+          Configurá el texto en español e inglés. En la web, si falta traducción en un campo EN, se muestra el valor en
+          ES. Imagen y publicación son comunes a ambos idiomas.
         </p>
       </div>
 
@@ -146,47 +218,149 @@ export default function PressEditorClient({ secret, articleId }: Props) {
         secret={secret}
         blobPrefix="press/img"
         label="Imagen"
-        hint="Subí el archivo o pegá la URL de la imagen. Aparece en la tarjeta y en el bloque destacado."
+        hint="Subí el archivo o pegá la URL. Misma imagen para /es y /en."
         value={imageUrl}
         onValueChange={setImageUrl}
         setMsg={setMsg}
         previewAspect="wide"
       />
 
-      <section className="space-y-4 rounded-xl border border-zinc-800/80 bg-zinc-950/30 p-5">
-        <label className="block">
-          <span className={fieldLabel}>Título</span>
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className={fieldInput}
-          />
-        </label>
-        <label className="block">
-          <span className={fieldLabel}>Subtítulo</span>
-          <input
-            value={subtitle}
-            onChange={(e) => setSubtitle(e.target.value)}
-            className={fieldInput}
-            placeholder="Línea secundaria bajo el título"
-          />
-        </label>
-        <label className="block">
-          <span className={fieldLabel}>Enlace de la nota (Ver más)</span>
-          <input
-            type="url"
-            inputMode="url"
-            value={externalUrl}
-            onChange={(e) => setExternalUrl(e.target.value)}
-            className={`${fieldInput} font-mono text-xs`}
-            placeholder="https://ejemplo.com/prensa/articulo"
-          />
-          <p className="mt-2 text-xs text-zinc-500">
-            Opcional pero recomendado: URL completa del medio donde está publicada la noticia. Si lo dejás
-            vacío, &quot;Ver más&quot; lleva a la ficha interna del sitio.
+      <div className="flex gap-1 border-b border-zinc-800">
+        {tabBtn('es', 'Español')}
+        {tabBtn('en', 'English')}
+      </div>
+
+      {tab === 'es' ? (
+        <section className="space-y-4 rounded-xl rounded-tl-none border border-zinc-800/80 bg-zinc-950/30 p-5">
+          <label className="block">
+            <span className={fieldLabel}>Título</span>
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className={fieldInput}
+              required
+            />
+          </label>
+          <label className="block">
+            <span className={fieldLabel}>Subtítulo</span>
+            <input
+              value={subtitle}
+              onChange={(e) => setSubtitle(e.target.value)}
+              className={fieldInput}
+              placeholder="Línea secundaria bajo el título"
+            />
+          </label>
+          <label className="block">
+            <span className={fieldLabel}>Cuerpo (ficha interna sin enlace externo)</span>
+            <textarea
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              className={`${fieldInput} min-h-[140px] resize-y font-sans`}
+              rows={6}
+              placeholder="Texto largo opcional para la página /editorial/[id] en español."
+            />
+          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className={fieldLabel}>Categoría</span>
+              <input
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className={fieldInput}
+                placeholder="Prensa"
+              />
+            </label>
+            <label className="block">
+              <span className={fieldLabel}>Autor</span>
+              <input
+                value={author}
+                onChange={(e) => setAuthor(e.target.value)}
+                className={fieldInput}
+                placeholder="Opcional"
+              />
+            </label>
+          </div>
+          <label className="block">
+            <span className={fieldLabel}>Enlace externo (Ver más)</span>
+            <input
+              type="url"
+              inputMode="url"
+              value={externalUrl}
+              onChange={(e) => setExternalUrl(e.target.value)}
+              className={`${fieldInput} font-mono text-xs`}
+              placeholder="https://…"
+            />
+            <p className="mt-2 text-xs text-zinc-500">
+              Opcional: URL del medio. Vacío = ficha interna con el cuerpo de arriba.
+            </p>
+          </label>
+        </section>
+      ) : (
+        <section className="space-y-4 rounded-xl rounded-tr-none border border-zinc-800/80 bg-zinc-950/30 p-5">
+          <p className="text-xs text-zinc-500">
+            Los campos vacíos en inglés usan la versión en español en <code className="text-zinc-400">/en</code>.
           </p>
-        </label>
-      </section>
+          <label className="block">
+            <span className={fieldLabel}>Title</span>
+            <input
+              value={titleEn}
+              onChange={(e) => setTitleEn(e.target.value)}
+              className={fieldInput}
+              placeholder="English headline"
+            />
+          </label>
+          <label className="block">
+            <span className={fieldLabel}>Subtitle</span>
+            <input
+              value={subtitleEn}
+              onChange={(e) => setSubtitleEn(e.target.value)}
+              className={fieldInput}
+              placeholder="Secondary line"
+            />
+          </label>
+          <label className="block">
+            <span className={fieldLabel}>Body (internal article)</span>
+            <textarea
+              value={bodyEn}
+              onChange={(e) => setBodyEn(e.target.value)}
+              className={`${fieldInput} min-h-[140px] resize-y font-sans`}
+              rows={6}
+              placeholder="Long text for /en/editorial/[id] when there is no external link."
+            />
+          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className={fieldLabel}>Category</span>
+              <input
+                value={categoryEn}
+                onChange={(e) => setCategoryEn(e.target.value)}
+                className={fieldInput}
+                placeholder="Press"
+              />
+            </label>
+            <label className="block">
+              <span className={fieldLabel}>Author</span>
+              <input
+                value={authorEn}
+                onChange={(e) => setAuthorEn(e.target.value)}
+                className={fieldInput}
+                placeholder="Optional"
+              />
+            </label>
+          </div>
+          <label className="block">
+            <span className={fieldLabel}>External link (EN)</span>
+            <input
+              type="url"
+              inputMode="url"
+              value={externalUrlEn}
+              onChange={(e) => setExternalUrlEn(e.target.value)}
+              className={`${fieldInput} font-mono text-xs`}
+              placeholder="https://… (optional; falls back to Spanish URL)"
+            />
+          </label>
+        </section>
+      )}
 
       <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-3">
         <input

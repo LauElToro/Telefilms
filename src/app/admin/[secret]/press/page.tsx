@@ -54,8 +54,20 @@ export default async function AdminPressPage({ params }: Props) {
           <tbody>
             {items.map((a) => (
               <tr key={a.id} className="border-b border-zinc-800/80 hover:bg-zinc-900/40">
-                <td className="px-4 py-3 font-medium text-white">{a.title}</td>
-                <td className="px-4 py-3">{a.category}</td>
+                <td className="px-4 py-3">
+                  <p className="font-medium text-white">{a.title}</p>
+                  {a.titleEn?.trim() ? (
+                    <p className="mt-0.5 text-xs text-zinc-500">EN: {a.titleEn}</p>
+                  ) : (
+                    <p className="mt-0.5 text-xs text-zinc-600">Sin título EN</p>
+                  )}
+                </td>
+                <td className="px-4 py-3">
+                  <span>{a.category}</span>
+                  {a.categoryEn?.trim() ? (
+                    <span className="mt-0.5 block text-xs text-zinc-500">EN: {a.categoryEn}</span>
+                  ) : null}
+                </td>
                 <td className="px-4 py-3">{a.published ? 'Sí' : 'No'}</td>
                 <td className="px-4 py-3 text-right">
                   <Link

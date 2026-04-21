@@ -15,18 +15,42 @@ function formatDate(d: Date, locale: string): string {
   }
 }
 
+function isEnLocale(locale: string): boolean {
+  return locale === 'en' || locale.toLowerCase().startsWith('en-');
+}
+
+function pickText(es: string, en: string, locale: string): string {
+  const primary = es?.trim() ?? '';
+  const secondary = en?.trim() ?? '';
+  if (isEnLocale(locale)) return secondary || primary;
+  return primary || secondary;
+}
+
+/** Legacy CMS guardaba subtítulo vacío como em dash. */
+function cleanSubtitle(s: string): string {
+  return s === '—' ? '' : s;
+}
+
 function mapRow(row: PressArticle, locale: string): Editorial {
-  const ext = row.externalUrl?.trim() ?? '';
+  const title = pickText(row.title, row.titleEn, locale);
+  const subtitle = cleanSubtitle(pickText(row.subtitle, row.subtitleEn, locale));
+  const bodyRaw = pickText(row.body, row.bodyEn, locale);
+  const categoryRaw = pickText(row.category, row.categoryEn, locale);
+  const authorRaw = pickText(row.author, row.authorEn, locale);
+  const extEs = row.externalUrl?.trim() ?? '';
+  const extEn = row.externalUrlEn?.trim() ?? '';
+  const ext = isEnLocale(locale) ? extEn || extEs : extEs || extEn;
+
   return {
     id: row.id,
-    title: row.title,
-    subtitle: row.subtitle,
+    title,
+    subtitle,
     date: formatDate(row.publishedAt, locale),
     image: row.imageUrl,
     externalUrl: ext || undefined,
-    author: row.author?.trim() || undefined,
-    category: row.category?.trim() || undefined,
-    body: row.body || undefined,
+    author: authorRaw || undefined,
+    category: categoryRaw || undefined,
+    body: bodyRaw || undefined,
     videoUrl: row.videoUrl ?? undefined,
     youtubeId: row.youtubeId ?? undefined,
   };

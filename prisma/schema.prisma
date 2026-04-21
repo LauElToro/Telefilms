@@ -59,10 +59,18 @@ model PressArticle {
   body         String   @default("")
   category     String
   author       String
+  /** Contenido mostrado en `/en` si hay texto; si vacío, se usa la versión en español. */
+  titleEn      String   @default("")
+  subtitleEn   String   @default("")
+  bodyEn       String   @default("")
+  categoryEn   String   @default("")
+  authorEn     String   @default("")
   publishedAt  DateTime @default(now())
   imageUrl     String
   /** Nota externa: "Ver más" abre esta URL en nueva pestaña (ej. sitio de prensa). */
   externalUrl  String   @default("")
+  /** Enlace externo para la versión en inglés; vacío = mismo que `externalUrl`. */
+  externalUrlEn String  @default("")
   videoUrl     String?
   youtubeId    String?
   published    Boolean  @default(true)
