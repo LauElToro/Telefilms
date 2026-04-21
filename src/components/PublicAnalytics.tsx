@@ -1,33 +1,44 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
 
 const CLICK_THROTTLE_MS = 400;
+const PATH_MAX = 480;
+
+function buildAnalyticsPath(locale: string, pathname: string, search: string): string {
+  const base = `/${locale}${pathname === '/' ? '' : pathname}`;
+  const qs = search.trim();
+  const full = qs ? `${base}?${qs}` : base;
+  return full.length > PATH_MAX ? full.slice(0, PATH_MAX) : full;
+}
 
 export default function PublicAnalytics() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const locale = useLocale();
   const lastClick = useRef(0);
+  const qs = searchParams?.toString() ?? '';
 
   useEffect(() => {
     if (!pathname?.startsWith('/')) return;
     if (pathname.includes('/admin')) return;
 
-    const path = `/${locale}${pathname === '/' ? '' : pathname}`;
+    const path = buildAnalyticsPath(locale, pathname, qs);
     fetch('/api/analytics/collect', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'pageview', path, locale }),
     }).catch(() => {});
-  }, [pathname, locale]);
+  }, [pathname, locale, qs]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (pathname?.includes('/admin')) return;
 
-    const path = `/${locale}${pathname === '/' ? '' : pathname ?? ''}`;
+    const path = buildAnalyticsPath(locale, pathname ?? '', qs);
 
     const onPointer = (e: PointerEvent) => {
       if (e.button !== 0) return;
@@ -53,7 +64,7 @@ export default function PublicAnalytics() {
 
     window.addEventListener('pointerdown', onPointer, true);
     return () => window.removeEventListener('pointerdown', onPointer, true);
-  }, [pathname, locale]);
+  }, [pathname, locale, qs]);
 
   return null;
 }

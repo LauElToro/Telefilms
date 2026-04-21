@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -35,7 +36,9 @@ export default async function LocaleLayout({ children, params }: Props) {
       <SiteSettingsProvider value={siteSettings}>
         <LocaleHtmlLang locale={locale} />
         <LocaleTransitionProvider>
-          <PublicAnalytics />
+          <Suspense fallback={null}>
+            <PublicAnalytics />
+          </Suspense>
           {children}
         </LocaleTransitionProvider>
       </SiteSettingsProvider>
