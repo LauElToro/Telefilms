@@ -20,6 +20,12 @@ function picsum(slug, w, h) {
 }
 
 async function main() {
+  await prisma.siteSettings.upsert({
+    where: { id: 1 },
+    create: { id: 1 },
+    update: {},
+  });
+
   const mode = process.env.PRISMA_SEED_MODE ?? '';
   const existing = await prisma.film.count({ where: { published: true } });
 

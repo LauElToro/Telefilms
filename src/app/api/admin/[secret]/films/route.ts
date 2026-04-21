@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
 import { getPrisma } from '@/lib/prisma';
+import { isHomeSectionId } from '@/constants/homeSections';
+
+function homeSectionsJsonFromBody(v: unknown): string {
+  if (!Array.isArray(v)) return '[]';
+  const ids = [...new Set(v.map((x) => String(x).trim()).filter(isHomeSectionId))];
+  return JSON.stringify(ids);
+}
 
 export const runtime = 'nodejs';
 
@@ -66,6 +73,8 @@ export async function POST(req: NextRequest, ctx: Ctx) {
           const n = Math.round(Number(body.bannerOrder));
           return Number.isFinite(n) ? n : null;
         })(),
+        homeSectionsJson:
+          body.homeSections !== undefined ? homeSectionsJsonFromBody(body.homeSections) : '[]',
       },
     });
     return NextResponse.json({ item: row });

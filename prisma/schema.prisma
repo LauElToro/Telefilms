@@ -3,29 +3,40 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider = "postgresql"
+  url      = env("PRISMA_DATABASE_URL")
 }
 
 model Film {
-  id               String   @id @default(cuid())
-  title            String
-  subtitle         String?
-  year             Int
-  director         String
-  thumbnailUrl     String
-  backdropUrl      String
-  rating           String
-  duration         String
-  genresJson       String
-  description      String
-  youtubeTrailerId String?
-  videoUrl         String?
-  avgRating        Float    @default(4.5)
-  published        Boolean  @default(true)
-  bannerOrder      Int?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id                 String   @id @default(cuid())
+  title              String
+  subtitle           String?
+  year               Int
+  director           String
+  thumbnailUrl       String
+  backdropUrl        String
+  rating             String
+  duration           String
+  genresJson         String
+  description        String
+  youtubeTrailerId   String?
+  videoUrl           String?
+  /** JSON: filas de la home (`trending`, `newReleases`, `awardWinning`, `becauseYouWatched`). Vacío = reparto automático. */
+  homeSectionsJson   String   @default("[]")
+  avgRating          Float    @default(4.5)
+  published          Boolean  @default(true)
+  bannerOrder        Int?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+/** Fila única (id=1): contacto y redes para el sitio público. */
+model SiteSettings {
+  id            Int      @id @default(1)
+  contactEmail  String   @default("contacto@telefilms.com")
+  /** JSON: { "instagram", "twitter", "youtube", "facebook", "tiktok", "linkedin" } URLs */
+  socialJson    String   @default("{}")
+  updatedAt     DateTime @updatedAt
 }
 
 model PressArticle {

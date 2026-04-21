@@ -27,6 +27,9 @@ export default function AdminNav({ secret }: { secret: string }) {
       <Link href={`${b}/press`} className={link}>
         Prensa
       </Link>
+      <Link href={`${b}/site`} className={link}>
+        Sitio web
+      </Link>
       <button
         type="button"
         onClick={() => void logout()}

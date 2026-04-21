@@ -3,6 +3,7 @@ import {
   getContactEmailLabels,
   parseContactLocale,
 } from '@/lib/contactEmailLocale';
+import { getPrisma } from '@/lib/prisma';
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
@@ -24,7 +25,15 @@ function escapeHtml(s: string) {
 
 export async function POST(req: NextRequest) {
   const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_EMAIL_TO;
+  let to = process.env.CONTACT_EMAIL_TO?.trim();
+  if (!to) {
+    const prisma = getPrisma();
+    if (prisma) {
+      const row = await prisma.siteSettings.findUnique({ where: { id: 1 } });
+      const fromDb = row?.contactEmail?.trim();
+      if (fromDb) to = fromDb;
+    }
+  }
 
   let formData: FormData;
   try {

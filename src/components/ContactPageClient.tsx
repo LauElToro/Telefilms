@@ -5,8 +5,7 @@ import { useState, useRef } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import InnerLayout from '@/components/InnerLayout';
 import { PAGE_SHELL } from '@/constants/layout';
-
-const CONTACT_EMAIL = 'contacto@telefilms.com';
+import { useSiteSettings } from '@/components/SiteSettingsProvider';
 
 type Props = {
   footer: ReactNode;
@@ -24,6 +23,7 @@ type ApiErrorCode =
 export default function ContactPageClient({ footer }: Props) {
   const t = useTranslations('pages.contact');
   const locale = useLocale();
+  const { contactEmail } = useSiteSettings();
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -82,7 +82,7 @@ export default function ContactPageClient({ footer }: Props) {
     const body = encodeURIComponent(
       `${t('mailtoNameLine', { name })}\n\n${message}\n\n${t('mailtoFooter')}`,
     );
-    return `mailto:${CONTACT_EMAIL}?subject=${subj}&body=${body}`;
+    return `mailto:${contactEmail}?subject=${subj}&body=${body}`;
   };
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -249,8 +249,8 @@ export default function ContactPageClient({ footer }: Props) {
                 >
                   {status === 'loading' ? t('submitting') : t('submit')}
                 </button>
-                <a href={`mailto:${CONTACT_EMAIL}`} className={btnGhost}>
-                  {t('directEmail', { email: CONTACT_EMAIL })}
+                <a href={`mailto:${contactEmail}`} className={btnGhost}>
+                  {t('directEmail', { email: contactEmail })}
                 </a>
               </div>
             </form>

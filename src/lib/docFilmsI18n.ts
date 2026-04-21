@@ -2,7 +2,9 @@ import type { Film } from '@/types';
 import docFilms from '../../prisma/seed-data/doc-films.json';
 import { extractYoutubeVideoId } from '@/lib/youtube';
 
-export type DocFilmRow = (typeof docFilms)[number];
+export type DocFilmRow = (typeof docFilms)[number] & {
+  homeSections?: string[];
+};
 
 function picsum(slug: string, w: number, h: number) {
   return `https://picsum.photos/seed/tlfs-${slug}/${w}/${h}`;
@@ -14,6 +16,11 @@ export function mapDocRowToFilm(row: DocFilmRow, locale: string, id: string): Fi
   const castLabel = useEn ? 'Cast' : 'Reparto';
   const descBody = useEn && row.descriptionEn ? row.descriptionEn : row.description;
   const genres = useEn && row.genresEn?.length ? row.genresEn : row.genres;
+  const homeSections =
+    Array.isArray(row.homeSections) && row.homeSections.length
+      ? row.homeSections.filter((x): x is string => typeof x === 'string')
+      : undefined;
+
   return {
     id,
     title: useEn ? (row.titleEn as string) : row.title,
@@ -28,6 +35,7 @@ export function mapDocRowToFilm(row: DocFilmRow, locale: string, id: string): Fi
     description: `${castLabel}: ${row.cast}\n\n${descBody}`,
     videoUrl: row.trailerUrl,
     avgRating: 4.5,
+    homeSections,
   };
 }
 

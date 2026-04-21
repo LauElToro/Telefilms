@@ -17,6 +17,8 @@ export interface Film {
   videoUrl?: string;
   /** Valoración media 0–5 para la ficha (demo). */
   avgRating?: number;
+  /** Filas de la home donde aparece (`trending`, `newReleases`, …). Vacío = reparto automático. */
+  homeSections?: string[];
 }
 
 export interface Collection {

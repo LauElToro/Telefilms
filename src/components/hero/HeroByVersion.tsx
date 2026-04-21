@@ -2,8 +2,6 @@
 
 import Image from 'next/image';
 import {
-  ChevronDown,
-  ChevronLeft,
   ChevronRight,
   Clapperboard,
   LayoutGrid,
@@ -60,8 +58,8 @@ function HeroPrincipalNav({
   const t = useTranslations('hero');
   if (films.length <= 1) return null;
 
-  const arrow =
-    'rounded-full border border-white/25 bg-black/55 p-2.5 text-white shadow-lg backdrop-blur-md transition-all hover:bg-black/75 md:opacity-0 md:group-hover/banner:opacity-100';
+  const nextArrow =
+    'pointer-events-auto rounded-full border border-white/25 bg-black/55 p-2.5 text-white shadow-lg backdrop-blur-md transition-all hover:bg-black/75 md:opacity-0 md:group-hover/banner:opacity-100';
 
   const segBase =
     'h-1 min-h-[3px] flex-1 rounded-full bg-white/30 transition-colors hover:bg-white/45';
@@ -72,30 +70,20 @@ function HeroPrincipalNav({
 
   return (
     <>
-      <nav
-        className="pointer-events-none absolute inset-y-0 left-0 right-0 z-[24] flex items-center justify-between px-1 sm:px-3 md:px-5"
-        aria-label={t('principalNavAria')}
-      >
-        <span className="sr-only">
-          {t('carouselStatus', { current: index + 1, total: films.length })}
-        </span>
-        <button
-          type="button"
-          onClick={() => go(-1)}
-          className={`pointer-events-auto ${arrow}`}
-          aria-label={t('carouselPrevAria')}
-        >
-          <ChevronLeft size={24} strokeWidth={2.25} />
-        </button>
+      <span className="sr-only">
+        {t('carouselStatus', { current: index + 1, total: films.length })}
+      </span>
+
+      <div className="pointer-events-none absolute inset-y-0 left-0 right-0 z-[24] flex items-center justify-end px-1 sm:px-3 md:px-5">
         <button
           type="button"
           onClick={() => go(1)}
-          className={`pointer-events-auto ${arrow}`}
+          className={nextArrow}
           aria-label={t('carouselNextAria')}
         >
           <ChevronRight size={24} strokeWidth={2.25} />
         </button>
-      </nav>
+      </div>
 
       <div
         className={`pointer-events-none absolute left-0 right-0 z-[24] ${progressBottom} ${progressWrap} pb-3 pt-10 md:px-4 md:pb-4 md:pt-12`}
@@ -159,14 +147,6 @@ function HeroCinematic({ films }: { films: Film[] }) {
   const reduceMotion = useReducedMotion();
   const { index, setIndex, film, go } = useHeroCarousel(films);
 
-  const scrollPastHero = () => {
-    const target = Math.min(
-      window.innerHeight * 0.88,
-      document.documentElement.scrollHeight - window.innerHeight,
-    );
-    window.scrollTo({ top: target, behavior: reduceMotion ? 'auto' : 'smooth' });
-  };
-
   return (
     <section className="group/banner relative h-screen w-full overflow-hidden">
       <div className="absolute inset-0">
@@ -201,7 +181,7 @@ function HeroCinematic({ films }: { films: Film[] }) {
       </div>
 
       <div
-        className={`relative z-10 h-full ${PAGE_SHELL} flex flex-col justify-end pb-28 md:pb-36`}
+        className={`relative z-10 h-full ${PAGE_SHELL} flex flex-col justify-end pb-28 pt-28 md:pb-36 md:pt-32`}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -222,7 +202,9 @@ function HeroCinematic({ films }: { films: Film[] }) {
               </span>
             </div>
 
-            <h2 className="mb-4 text-5xl font-bold leading-tight tracking-tighter text-white md:text-7xl lg:text-8xl">
+            <h2
+              className="mb-4 max-w-[20ch] text-balance font-bold leading-[0.92] tracking-tighter text-white [font-size:clamp(2.4rem,5.6vw,5.25rem)] md:[font-size:clamp(2.85rem,5.6vw,5.75rem)] [overflow-wrap:anywhere] line-clamp-3"
+            >
               {film.title}
             </h2>
 
@@ -243,43 +225,6 @@ function HeroCinematic({ films }: { films: Film[] }) {
         setIndex={setIndex}
         go={go}
       />
-
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6, duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute bottom-8 left-1/2 z-[28] hidden -translate-x-1/2 md:block"
-      >
-        <button
-          type="button"
-          onClick={scrollPastHero}
-          aria-label={t('scroll')}
-          className="group flex flex-col items-center gap-1 rounded-full p-2 text-white/75 outline-none transition-colors duration-300 hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-        >
-          {reduceMotion ? (
-            <span aria-hidden className="inline-flex">
-              <ChevronDown size={30} strokeWidth={1.35} className="drop-shadow-lg" />
-            </span>
-          ) : (
-            <motion.span
-              aria-hidden
-              animate={{ y: [0, 9, 0], opacity: [0.65, 1, 0.65] }}
-              transition={{
-                duration: 2.4,
-                repeat: Infinity,
-                ease: [0.45, 0, 0.55, 1],
-              }}
-              className="inline-flex will-change-transform"
-            >
-              <ChevronDown
-                size={30}
-                strokeWidth={1.35}
-                className="drop-shadow-lg transition-transform duration-500 ease-out group-hover:translate-y-0.5"
-              />
-            </motion.span>
-          )}
-        </button>
-      </motion.div>
     </section>
   );
 }

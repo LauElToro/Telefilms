@@ -1,13 +1,23 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Instagram, Twitter, Youtube, Facebook } from 'lucide-react';
+import { Instagram, Twitter, Youtube, Facebook, Linkedin } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import Logo from '@/components/Logo';
 import { PAGE_SHELL } from '@/constants/layout';
+import { useSiteSettings } from '@/components/SiteSettingsProvider';
+
+function TikTokIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+    </svg>
+  );
+}
 
 export default function Footer() {
   const t = useTranslations('footer');
+  const { social } = useSiteSettings();
 
   const shell =
     'bg-[#050505] pt-20 pb-10 border-t border-white/5 transition-colors duration-500';
@@ -26,19 +36,73 @@ export default function Footer() {
             <Logo size="lg" />
           </div>
           <p className={`${muted} max-w-sm mb-8 leading-relaxed`}>{t('tagline')}</p>
-          <div className="flex items-center gap-6 text-white">
-            <a href="#" className={`inline-block transition-transform hover:scale-110 ${socialIcon}`}>
-              <Instagram size={20} />
-            </a>
-            <a href="#" className={`inline-block transition-transform hover:scale-110 ${socialIcon}`}>
-              <Twitter size={20} />
-            </a>
-            <a href="#" className={`inline-block transition-transform hover:scale-110 ${socialIcon}`}>
-              <Youtube size={20} />
-            </a>
-            <a href="#" className={`inline-block transition-transform hover:scale-110 ${socialIcon}`}>
-              <Facebook size={20} />
-            </a>
+          <div className="flex flex-wrap items-center gap-6 text-white">
+            {social.instagram ? (
+              <a
+                href={social.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-block transition-transform hover:scale-110 ${socialIcon}`}
+                aria-label="Instagram"
+              >
+                <Instagram size={20} />
+              </a>
+            ) : null}
+            {social.twitter ? (
+              <a
+                href={social.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-block transition-transform hover:scale-110 ${socialIcon}`}
+                aria-label="X / Twitter"
+              >
+                <Twitter size={20} />
+              </a>
+            ) : null}
+            {social.youtube ? (
+              <a
+                href={social.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-block transition-transform hover:scale-110 ${socialIcon}`}
+                aria-label="YouTube"
+              >
+                <Youtube size={20} />
+              </a>
+            ) : null}
+            {social.facebook ? (
+              <a
+                href={social.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-block transition-transform hover:scale-110 ${socialIcon}`}
+                aria-label="Facebook"
+              >
+                <Facebook size={20} />
+              </a>
+            ) : null}
+            {social.tiktok ? (
+              <a
+                href={social.tiktok}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-block h-5 w-5 transition-transform hover:scale-110 ${socialIcon}`}
+                aria-label="TikTok"
+              >
+                <TikTokIcon className="h-5 w-5" />
+              </a>
+            ) : null}
+            {social.linkedin ? (
+              <a
+                href={social.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-block transition-transform hover:scale-110 ${socialIcon}`}
+                aria-label="LinkedIn"
+              >
+                <Linkedin size={20} />
+              </a>
+            ) : null}
           </div>
         </div>
 

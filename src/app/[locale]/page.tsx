@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import HomeClient from '../HomeClient';
 import { cmsGetPrincipalBannerFilms, cmsGetPublishedFilms } from '@/lib/cms/films';
+import { cmsGetHomeFilmRows } from '@/lib/cms/homeRows';
 import { cmsGetPublishedEditorials } from '@/lib/cms/press';
 import JsonLdHome from '@/components/JsonLdHome';
 import HomeSeoSections from '@/components/HomeSeoSections';
@@ -64,6 +65,7 @@ export default async function HomePage({ params }: Props) {
     cmsGetPrincipalBannerFilms(locale),
     cmsGetPublishedEditorials(locale),
   ]);
+  const homeRows = await cmsGetHomeFilmRows(locale, catalogFilms);
 
   return (
     <>
@@ -71,8 +73,8 @@ export default async function HomePage({ params }: Props) {
       <HomeClient
         footer={<Footer />}
         seoEnd={<HomeSeoSections />}
-        catalogFilms={catalogFilms}
         bannerFilms={bannerFilms}
+        homeRows={homeRows}
         editorials={editorials}
         collections={COLLECTIONS}
       />

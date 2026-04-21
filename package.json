@@ -9,11 +9,7 @@
     "lint": "tsc --noEmit",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.mjs",
-    "postinstall": "prisma generate",
-    "docker:up": "docker compose up --build",
-    "docker:up:detached": "docker compose up --build -d",
-    "docker:down": "docker compose down",
-    "docker:logs": "docker compose logs -f web"
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",

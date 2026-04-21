@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { HOME_SECTION_IDS, HOME_SECTION_LABELS } from '@/constants/homeSections';
 
 type FilmRow = {
   id: string;
@@ -20,6 +21,7 @@ type FilmRow = {
   avgRating: number;
   published: boolean;
   bannerOrder: number | null;
+  homeSectionsJson: string;
 };
 
 type Props = { secret: string; filmId?: string };
@@ -45,6 +47,7 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
   const [avgRating, setAvgRating] = useState('4.5');
   const [published, setPublished] = useState(true);
   const [bannerOrder, setBannerOrder] = useState('');
+  const [homeSections, setHomeSections] = useState<string[]>([]);
 
   useEffect(() => {
     if (!filmId) return;
@@ -80,6 +83,14 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
         setAvgRating(String(item.avgRating));
         setPublished(item.published);
         setBannerOrder(item.bannerOrder != null ? String(item.bannerOrder) : '');
+        try {
+          const hs = JSON.parse(item.homeSectionsJson || '[]') as unknown;
+          setHomeSections(
+            Array.isArray(hs) ? hs.filter((x): x is string => typeof x === 'string') : [],
+          );
+        } catch {
+          setHomeSections([]);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -153,6 +164,7 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
       avgRating: Number(avgRating),
       published,
       bannerOrder: bannerOrder === '' ? null : Number(bannerOrder),
+      homeSections,
     };
 
     const url = filmId
@@ -321,6 +333,28 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
           <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} />
           <span className="text-zinc-300">Publicada (visible en la web)</span>
         </label>
+        <div className="sm:col-span-2">
+          <span className="text-zinc-400 text-sm">Filas en la home</span>
+          <p className="mt-1 text-xs text-zinc-500">
+            Si no marcás ninguna, el sitio reparte el catálogo automáticamente en cada fila.
+          </p>
+          <div className="mt-3 flex flex-col gap-2">
+            {HOME_SECTION_IDS.map((id) => (
+              <label key={id} className="flex cursor-pointer items-center gap-2 text-sm text-zinc-300">
+                <input
+                  type="checkbox"
+                  checked={homeSections.includes(id)}
+                  onChange={() =>
+                    setHomeSections((prev) =>
+                      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+                    )
+                  }
+                />
+                <span>{HOME_SECTION_LABELS[id]}</span>
+              </label>
+            ))}
+          </div>
+        </div>
       </div>
 
       {msg ? <p className="text-sm text-red-400">{msg}</p> : null}

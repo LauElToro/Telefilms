@@ -6,12 +6,14 @@ import Hero from '@/components/Hero';
 import { FilmRow } from '@/components/FilmRow';
 import { EditorialSection, CollectionGrid } from '@/components/Editorial';
 import type { Collection, Editorial, Film } from '@/types';
+import type { HomeFilmRows } from '@/lib/cms/homeRows';
 
 type Props = {
   footer: ReactNode;
   seoEnd: ReactNode;
   bannerFilms: Film[];
-  catalogFilms: Film[];
+  /** Filas de la home (tendencia, novedades, …); si faltan títulos en una fila, el servidor ya aplicó fallback. */
+  homeRows: HomeFilmRows;
   editorials: Editorial[];
   collections: Collection[];
 };
@@ -20,18 +22,14 @@ export default function HomeClient({
   footer,
   seoEnd,
   bannerFilms,
-  catalogFilms,
+  homeRows,
   editorials,
   collections,
 }: Props) {
   const shell =
     'min-h-screen bg-[#050505] text-white selection:bg-[#0072ce] selection:text-white transition-colors duration-500';
 
-  const trending = catalogFilms.slice(0, 8);
-  const newReleases = [...catalogFilms].reverse();
-  const award = catalogFilms.slice(2, 6);
-  const becauseTitle = catalogFilms[1]?.title ?? catalogFilms[0]?.title ?? '—';
-  const because = catalogFilms.slice(0, 4);
+  const { trending, newReleases, awardWinning, becauseYouWatched, becauseCatalogTitle } = homeRows;
 
   return (
     <div className={shell}>
@@ -47,7 +45,7 @@ export default function HomeClient({
 
         {editorials[0] ? <EditorialSection editorial={editorials[0]} /> : null}
 
-        <FilmRow rowKey="awardWinning" films={award.length ? award : catalogFilms.slice(0, 4)} />
+        <FilmRow rowKey="awardWinning" films={awardWinning} />
 
         {collections.length > 0 ? <CollectionGrid collections={collections} /> : null}
 
@@ -55,8 +53,8 @@ export default function HomeClient({
 
         <FilmRow
           rowKey="becauseYouWatched"
-          catalogTitle={becauseTitle}
-          films={because.length ? because : catalogFilms}
+          catalogTitle={becauseCatalogTitle}
+          films={becauseYouWatched}
         />
 
         {seoEnd}
