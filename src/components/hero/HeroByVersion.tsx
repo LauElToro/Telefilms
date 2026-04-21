@@ -43,12 +43,10 @@ function useHeroCarousel(films: Film[]) {
 function HeroPrincipalNav({
   films,
   index,
-  setIndex,
   go,
 }: {
   films: Film[];
   index: number;
-  setIndex: (i: number) => void;
   go: (dir: -1 | 1) => void;
 }) {
   const t = useTranslations('hero');
@@ -57,16 +55,9 @@ function HeroPrincipalNav({
   const nextArrow =
     'pointer-events-auto rounded-full border border-white/25 bg-black/55 p-2.5 text-white shadow-lg backdrop-blur-md transition-all hover:bg-black/75 md:opacity-0 md:group-hover/banner:opacity-100';
 
-  const segBase =
-    'h-1 min-h-[3px] flex-1 rounded-full bg-white/30 transition-colors hover:bg-white/45';
-  const segActive = 'bg-white shadow-[0_0_14px_rgba(255,255,255,0.4)]';
-
-  const progressWrap = 'bg-linear-to-t from-black/55 via-black/25 to-transparent';
-  const progressBottom = 'bottom-20 md:bottom-7';
-
   return (
     <>
-      <span className="sr-only">
+      <span className="sr-only" aria-live="polite">
         {t('carouselStatus', { current: index + 1, total: films.length })}
       </span>
 
@@ -79,27 +70,6 @@ function HeroPrincipalNav({
         >
           <ChevronRight size={24} strokeWidth={2.25} />
         </button>
-      </div>
-
-      <div
-        className={`pointer-events-none absolute left-0 right-0 z-[24] ${progressBottom} ${progressWrap} pb-3 pt-10 md:px-4 md:pb-4 md:pt-12`}
-      >
-        <div
-          className="pointer-events-auto mx-auto flex w-full max-w-lg gap-1.5 px-4 md:max-w-2xl"
-          role="tablist"
-        >
-          {films.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              role="tab"
-              aria-selected={i === index}
-              aria-label={t('principalSegmentAria', { n: i + 1 })}
-              onClick={() => setIndex(i)}
-              className={`${segBase} ${i === index ? segActive : ''}`}
-            />
-          ))}
-        </div>
       </div>
     </>
   );
@@ -132,7 +102,7 @@ function HeroCtas({ film }: { film: Film }) {
 function HeroCinematic({ films }: { films: Film[] }) {
   const t = useTranslations('hero');
   const reduceMotion = useReducedMotion();
-  const { index, setIndex, film, go } = useHeroCarousel(films);
+  const { index, film, go } = useHeroCarousel(films);
 
   return (
     <section className="group/banner relative h-screen w-full overflow-hidden">
@@ -206,12 +176,7 @@ function HeroCinematic({ films }: { films: Film[] }) {
         </AnimatePresence>
       </div>
 
-      <HeroPrincipalNav
-        films={films}
-        index={index}
-        setIndex={setIndex}
-        go={go}
-      />
+      <HeroPrincipalNav films={films} index={index} go={go} />
     </section>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { HOME_SECTION_IDS, HOME_SECTION_LABELS } from '@/constants/homeSections';
+import AdminImageUploadOrUrl from '@/components/admin/AdminImageUploadOrUrl';
 
 type FilmRow = {
   id: string;
@@ -21,7 +21,6 @@ type FilmRow = {
   videoUrl: string | null;
   published: boolean;
   bannerOrder: number | null;
-  homeSectionsJson: string;
 };
 
 type Props = { secret: string; filmId?: string };
@@ -47,8 +46,6 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
   const [videoUrl, setVideoUrl] = useState('');
   const [published, setPublished] = useState(true);
   const [bannerOrder, setBannerOrder] = useState('');
-  const [homeSections, setHomeSections] = useState<string[]>([]);
-
   useEffect(() => {
     if (!filmId) return;
     let cancelled = false;
@@ -83,14 +80,6 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
         setVideoUrl(item.videoUrl ?? '');
         setPublished(item.published);
         setBannerOrder(item.bannerOrder != null ? String(item.bannerOrder) : '');
-        try {
-          const hs = JSON.parse(item.homeSectionsJson || '[]') as unknown;
-          setHomeSections(
-            Array.isArray(hs) ? hs.filter((x): x is string => typeof x === 'string') : [],
-          );
-        } catch {
-          setHomeSections([]);
-        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -166,7 +155,6 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
       videoUrl: videoUrl || undefined,
       published,
       bannerOrder: bannerOrder === '' ? null : Number(bannerOrder),
-      homeSections,
     };
 
     const url = filmId
@@ -232,34 +220,26 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
             className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
           />
         </label>
-        <label className="block text-sm sm:col-span-2">
-          <span className="text-zinc-400">URL portada (poster)</span>
-          <input
-            value={thumbnailUrl}
-            onChange={(e) => setThumbnailUrl(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white"
-          />
-          <input
-            type="file"
-            accept="image/*"
-            className="mt-2 text-xs text-zinc-500"
-            onChange={(e) => void upload('image', e.target.files?.[0] ?? null, setThumbnailUrl)}
-          />
-        </label>
-        <label className="block text-sm sm:col-span-2">
-          <span className="text-zinc-400">URL fondo (backdrop)</span>
-          <input
-            value={backdropUrl}
-            onChange={(e) => setBackdropUrl(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white"
-          />
-          <input
-            type="file"
-            accept="image/*"
-            className="mt-2 text-xs text-zinc-500"
-            onChange={(e) => void upload('image', e.target.files?.[0] ?? null, setBackdropUrl)}
-          />
-        </label>
+        <AdminImageUploadOrUrl
+          secret={secret}
+          blobPrefix="films/img"
+          label="Portada (poster)"
+          hint="Subí el cartel directamente; se optimiza y se guarda en Blob. Proporción vertical típica 2:3."
+          value={thumbnailUrl}
+          onValueChange={setThumbnailUrl}
+          setMsg={setMsg}
+          previewAspect="poster"
+        />
+        <AdminImageUploadOrUrl
+          secret={secret}
+          blobPrefix="films/img"
+          label="Fondo (backdrop)"
+          hint="Imagen ancha para el hero; ideal 16:9 o similar."
+          value={backdropUrl}
+          onValueChange={setBackdropUrl}
+          setMsg={setMsg}
+          previewAspect="wide"
+        />
         <label className="block text-sm">
           <span className="text-zinc-400">Clasificación</span>
           <input
@@ -338,28 +318,6 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
           <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} />
           <span className="text-zinc-300">Publicada (visible en la web)</span>
         </label>
-        <div className="sm:col-span-2">
-          <span className="text-zinc-400 text-sm">Filas en la home</span>
-          <p className="mt-1 text-xs text-zinc-500">
-            Si no marcás ninguna, el sitio reparte el catálogo automáticamente en cada fila.
-          </p>
-          <div className="mt-3 flex flex-col gap-2">
-            {HOME_SECTION_IDS.map((id) => (
-              <label key={id} className="flex cursor-pointer items-center gap-2 text-sm text-zinc-300">
-                <input
-                  type="checkbox"
-                  checked={homeSections.includes(id)}
-                  onChange={() =>
-                    setHomeSections((prev) =>
-                      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-                    )
-                  }
-                />
-                <span>{HOME_SECTION_LABELS[id]}</span>
-              </label>
-            ))}
-          </div>
-        </div>
       </div>
 
       {msg ? <p className="text-sm text-red-400">{msg}</p> : null}

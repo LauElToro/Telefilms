@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import AdminImageUploadOrUrl from '@/components/admin/AdminImageUploadOrUrl';
 
 type Row = {
   id: string;
@@ -213,20 +214,16 @@ export default function PressEditorClient({ secret, articleId }: Props) {
             className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white"
           />
         </label>
-        <label className="block text-sm sm:col-span-2">
-          <span className="text-zinc-400">Imagen (URL)</span>
-          <input
-            value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white"
-          />
-          <input
-            type="file"
-            accept="image/*"
-            className="mt-2 text-xs text-zinc-500"
-            onChange={(e) => void upload('image', e.target.files?.[0] ?? null, setImageUrl)}
-          />
-        </label>
+        <AdminImageUploadOrUrl
+          secret={secret}
+          blobPrefix="press/img"
+          label="Imagen de cabecera"
+          hint="Subí la foto directamente o pegá una URL si ya está publicada en otro servidor."
+          value={imageUrl}
+          onValueChange={setImageUrl}
+          setMsg={setMsg}
+          previewAspect="wide"
+        />
         <label className="block text-sm sm:col-span-2">
           <span className="text-zinc-400">Vídeo (URL Blob)</span>
           <input

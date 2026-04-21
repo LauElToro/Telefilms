@@ -6,7 +6,6 @@ import { cmsGetHomeFilmRows } from '@/lib/cms/homeRows';
 import { cmsGetPublishedEditorials } from '@/lib/cms/press';
 import JsonLdHome from '@/components/JsonLdHome';
 import Footer from '@/components/Footer';
-import { COLLECTIONS } from '@/data/mockData';
 import { getSiteUrl } from '@/lib/site';
 import { routing } from '@/i18n/routing';
 
@@ -74,7 +73,6 @@ export default async function HomePage({ params }: Props) {
         bannerFilms={bannerFilms}
         homeRows={homeRows}
         editorials={editorials}
-        collections={COLLECTIONS}
       />
     </>
   );

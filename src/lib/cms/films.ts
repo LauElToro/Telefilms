@@ -25,17 +25,6 @@ function splitLegacyDescriptionAndCast(
   return { description };
 }
 
-function parseHomeSections(json: string | null | undefined): string[] | undefined {
-  try {
-    const a = JSON.parse(json ?? '[]') as unknown;
-    if (!Array.isArray(a)) return undefined;
-    const out = a.filter((x): x is string => typeof x === 'string');
-    return out.length ? out : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 function mapRow(f: PrismaFilm, locale: string): Film {
   let genres: string[] = [];
   try {
@@ -44,8 +33,6 @@ function mapRow(f: PrismaFilm, locale: string): Film {
   } catch {
     genres = [];
   }
-
-  const homeSections = parseHomeSections(f.homeSectionsJson);
 
   const split = splitLegacyDescriptionAndCast(f.description, f.castText);
   const base: Film = {
@@ -64,7 +51,6 @@ function mapRow(f: PrismaFilm, locale: string): Film {
     youtubeTrailerId: f.youtubeTrailerId ?? undefined,
     videoUrl: f.videoUrl ?? undefined,
     avgRating: f.avgRating,
-    homeSections,
   };
 
   if (locale !== 'en') return base;

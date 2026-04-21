@@ -27,14 +27,7 @@
     "switchToEn": "English",
     "language": "Idioma"
   },
-  "rows": {
-    "trending": "Tendencias",
-    "newReleases": "Nuevos estrenos",
-    "awardWinning": "Premiadas",
-    "becauseYouWatched": "Porque viste {title}"
-  },
   "filmRow": {
-    "viewAll": "Ver todo",
     "prevAria": "Anterior",
     "nextAria": "Siguiente"
   },
@@ -50,7 +43,6 @@
     "principalNavAria": "Carrusel de títulos principales",
     "carouselPrevAria": "Título principal anterior",
     "carouselNextAria": "Siguiente título principal",
-    "principalSegmentAria": "Ir al principal {n}",
     "carouselStatus": "Principal {current} de {total}",
     "scroll": "Desplazar",
     "backdropAlt": "Imagen de fondo de la película {title} ({year}), destacada en Telefilms — streaming de cine"

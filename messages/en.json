@@ -27,14 +27,7 @@
     "switchToEn": "English",
     "language": "Language"
   },
-  "rows": {
-    "trending": "Trending Now",
-    "newReleases": "New Releases",
-    "awardWinning": "Award Winning",
-    "becauseYouWatched": "Because you watched {title}"
-  },
   "filmRow": {
-    "viewAll": "View All",
     "prevAria": "Previous",
     "nextAria": "Next"
   },
@@ -50,7 +43,6 @@
     "principalNavAria": "Hero: featured titles carousel",
     "carouselPrevAria": "Previous featured title",
     "carouselNextAria": "Next featured title",
-    "principalSegmentAria": "Go to featured item {n}",
     "carouselStatus": "Featured {current} of {total}",
     "scroll": "Scroll",
     "backdropAlt": "Background still from {title} ({year}), featured on Telefilms — movie streaming"

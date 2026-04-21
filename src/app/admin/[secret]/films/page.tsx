@@ -5,8 +5,6 @@ import { requireAdminOrRedirect } from '@/lib/requireAdmin';
 import { getPrisma } from '@/lib/prisma';
 import AdminNav from '@/components/admin/AdminNav';
 import AdminFilmDelete from '@/components/admin/AdminFilmDelete';
-import { formatHomeSectionsBadges } from '@/lib/cms/homeRows';
-
 type Props = { params: Promise<{ secret: string }> };
 
 export default async function AdminFilmsPage({ params }: Props) {
@@ -50,7 +48,6 @@ export default async function AdminFilmsPage({ params }: Props) {
               <th className="px-4 py-3">Año</th>
               <th className="px-4 py-3">Publicada</th>
               <th className="px-4 py-3">Banner</th>
-              <th className="px-4 py-3">Home</th>
               <th className="px-4 py-3 text-right">Acciones</th>
             </tr>
           </thead>
@@ -61,9 +58,6 @@ export default async function AdminFilmsPage({ params }: Props) {
                 <td className="px-4 py-3">{f.year}</td>
                 <td className="px-4 py-3">{f.published ? 'Sí' : 'No'}</td>
                 <td className="px-4 py-3">{f.bannerOrder ?? '—'}</td>
-                <td className="px-4 py-3 text-xs text-zinc-400">
-                  {formatHomeSectionsBadges(f.homeSectionsJson)}
-                </td>
                 <td className="px-4 py-3 text-right">
                   <Link
                     href={`/admin/${secret}/films/${f.id}/edit`}

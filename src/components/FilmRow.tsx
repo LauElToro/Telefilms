@@ -16,12 +16,6 @@ import type { Film } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
 import { formatFilmYear } from '@/lib/filmYear';
 
-export type FilmRowKey =
-  | 'trending'
-  | 'newReleases'
-  | 'awardWinning'
-  | 'becauseYouWatched';
-
 interface FilmCardProps {
   film: Film;
   index: number;
@@ -102,10 +96,7 @@ export function FilmCard({ film, index }: FilmCardProps) {
 }
 
 interface FilmRowProps {
-  rowKey: FilmRowKey;
   films: Film[];
-  /** Título de obra del catálogo; no se traduce (ej. nombre de película). */
-  catalogTitle?: string;
 }
 
 function useCarouselMetrics(
@@ -148,13 +139,8 @@ function useCarouselMetrics(
   return { step, maxIndex, contentFits };
 }
 
-export function FilmRow({ rowKey, films, catalogTitle }: FilmRowProps) {
-  const tRows = useTranslations('rows');
+export function FilmRow({ films }: FilmRowProps) {
   const tRow = useTranslations('filmRow');
-  const title =
-    rowKey === 'becauseYouWatched' && catalogTitle
-      ? tRows('becauseYouWatched', { title: catalogTitle })
-      : tRows(rowKey);
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -181,12 +167,6 @@ export function FilmRow({ rowKey, films, catalogTitle }: FilmRowProps) {
   const goNext = () =>
     setIndex((i) => (i >= maxIndex ? 0 : i + 1));
 
-  const headingClass =
-    'text-xl md:text-2xl font-bold tracking-tight text-white';
-
-  const viewAllClass =
-    'text-xs font-bold uppercase tracking-widest text-white hover:text-brand-blue transition-colors shrink-0';
-
   const arrowBtnClassLeft =
     'absolute left-0 sm:left-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12';
 
@@ -197,27 +177,6 @@ export function FilmRow({ rowKey, films, catalogTitle }: FilmRowProps) {
 
   return (
     <section className="py-8 md:py-12">
-      <div className={`${PAGE_SHELL} mb-6 flex items-center justify-between gap-4`}>
-        <motion.h2
-          initial={{ opacity: 0, x: -12 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          className={headingClass}
-        >
-          {title}
-        </motion.h2>
-        <motion.a
-          href="#"
-          initial={{ opacity: 0, x: 12 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          whileHover={{ scale: 1.03 }}
-          className={viewAllClass}
-        >
-          {tRow('viewAll')}
-        </motion.a>
-      </div>
-
       <div
         className={`${PAGE_SHELL} relative`}
         onMouseEnter={() => setPaused(true)}
