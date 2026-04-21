@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
         hostname: 'picsum.photos',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: '*.public.blob.vercel-storage.com',
+        pathname: '/**',
+      },
       ...extraImageHosts.map((hostname) => ({
         protocol: 'https' as const,
         hostname,
