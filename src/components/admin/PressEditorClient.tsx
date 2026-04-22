@@ -17,6 +17,7 @@ type Row = {
   categoryEn: string;
   authorEn: string;
   imageUrl: string;
+  authorImageUrl: string;
   externalUrl: string;
   externalUrlEn: string;
   published: boolean;
@@ -48,6 +49,7 @@ export default function PressEditorClient({ secret, articleId }: Props) {
   const [externalUrlEn, setExternalUrlEn] = useState('');
 
   const [imageUrl, setImageUrl] = useState('');
+  const [authorImageUrl, setAuthorImageUrl] = useState('');
   const [published, setPublished] = useState(true);
 
   useEffect(() => {
@@ -77,6 +79,7 @@ export default function PressEditorClient({ secret, articleId }: Props) {
         setAuthorEn(item.authorEn ?? '');
         setExternalUrlEn(item.externalUrlEn ?? '');
         setImageUrl(item.imageUrl);
+        setAuthorImageUrl(item.authorImageUrl ?? '');
         setPublished(item.published);
       } finally {
         if (!cancelled) setLoading(false);
@@ -156,6 +159,7 @@ export default function PressEditorClient({ secret, articleId }: Props) {
       categoryEn: categoryEn.trim(),
       authorEn: authorEn.trim(),
       imageUrl,
+      authorImageUrl: authorImageUrl.trim(),
       externalUrl: ext,
       externalUrlEn: extEn,
       published,
@@ -223,6 +227,18 @@ export default function PressEditorClient({ secret, articleId }: Props) {
         onValueChange={setImageUrl}
         setMsg={setMsg}
         previewAspect="wide"
+      />
+
+      <AdminImageUploadOrUrl
+        key={`press-author-${articleId ?? 'new'}`}
+        secret={secret}
+        blobPrefix="press/author"
+        label="Foto del autor"
+        hint="Opcional. Si queda vacía, en la web no se muestra ningún retrato (solo nombre y fecha si los cargás)."
+        value={authorImageUrl}
+        onValueChange={setAuthorImageUrl}
+        setMsg={setMsg}
+        previewAspect="poster"
       />
 
       <div className="flex gap-1 border-b border-zinc-800">

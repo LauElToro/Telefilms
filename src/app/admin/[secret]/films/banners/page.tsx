@@ -1,9 +1,9 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isAdminPathSecretValid } from '@/lib/adminEnv';
 import { requireAdminOrRedirect } from '@/lib/requireAdmin';
 import { getPrisma } from '@/lib/prisma';
 import AdminNav from '@/components/admin/AdminNav';
+import AdminBackLink from '@/components/admin/AdminBackLink';
 import AdminBannerPickerClient from '@/components/admin/AdminBannerPickerClient';
 
 type Props = { params: Promise<{ secret: string }> };
@@ -18,12 +18,10 @@ export default async function AdminBannersPage({ params }: Props) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-10">
         <AdminNav secret={secret} />
+        <AdminBackLink href={`/admin/${secret}/films`} label="Volver a Películas" />
         <p className="mt-4 text-amber-200">
           Configura la base de datos para gestionar el banner.
         </p>
-        <Link href={`/admin/${secret}/films`} className="mt-4 inline-block text-blue-400 hover:underline">
-          Volver
-        </Link>
       </div>
     );
   }
@@ -43,6 +41,7 @@ export default async function AdminBannersPage({ params }: Props) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <AdminNav secret={secret} />
+      <AdminBackLink href={`/admin/${secret}/films`} label="Volver a Películas" />
       <AdminBannerPickerClient secret={secret} films={films} />
     </div>
   );

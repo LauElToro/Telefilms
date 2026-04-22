@@ -48,8 +48,6 @@ export default function HomeClient({
         {awardWinning.map((chunk, i) => (
           <FilmRow key={`home-award-${i}`} films={chunk} />
         ))}
-
-        {editorials[1] ? <EditorialSection editorial={editorials[1]} /> : null}
       </main>
 
       {footer}

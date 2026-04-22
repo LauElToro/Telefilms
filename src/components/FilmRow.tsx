@@ -193,7 +193,7 @@ export function FilmRow({ films }: FilmRowProps) {
 
   const trackClass = contentFits
     ? 'mx-0 flex justify-center overflow-x-hidden px-1 pb-1'
-    : 'scrollbar-none mx-9 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth pb-1 sm:mx-10 md:mx-12';
+    : 'scrollbar-none mx-0 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth pb-1 md:mx-12';
 
   return (
     <section className="relative z-0 py-8 md:py-12">
@@ -210,7 +210,7 @@ export function FilmRow({ films }: FilmRowProps) {
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.94 }}
               onClick={goPrev}
-              className={arrowBtnClassLeft}
+              className={`${arrowBtnClassLeft} hidden md:flex`}
             >
               <ChevronLeft className={arrowIconClass} strokeWidth={2.25} />
             </motion.button>
@@ -220,7 +220,7 @@ export function FilmRow({ films }: FilmRowProps) {
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.94 }}
               onClick={goNext}
-              className={arrowBtnClassRight}
+              className={`${arrowBtnClassRight} hidden md:flex`}
             >
               <ChevronRight className={arrowIconClass} strokeWidth={2.25} />
             </motion.button>

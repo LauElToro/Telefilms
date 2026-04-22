@@ -57,6 +57,7 @@
     "readEssay": "Read the Essay",
     "readMore": "Read more",
     "imageAlt": "Editorial illustration for «{title}» on Telefilms, {category} category",
+    "authorPhotoAlt": "Portrait of {name}",
     "collectionsTitle": "Curated Collections",
     "collectionsSubtitle": "Thematic bundles curated by our editorial team.",
     "filmsCount": "{count, plural, one {# film} other {# films}}"
@@ -89,7 +90,8 @@
       "metaTitle": "Editorial",
       "metaDescription": "Film essays and analysis on Telefilms: context, directors, genres, and long reads to complement the catalog.",
       "title": "Editorial",
-      "lead": "Background pieces, analysis, and recommendations to go deeper into the films on the platform."
+      "lead": "Background pieces, analysis, and recommendations to go deeper into the films on the platform.",
+      "empty": "No press articles are published yet. Check back soon or browse the catalog from the menu."
     },
     "article": {
       "backToEditorial": "Back to Editorial",

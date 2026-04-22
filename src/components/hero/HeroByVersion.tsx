@@ -61,7 +61,7 @@ function HeroPrincipalNav({
         {t('carouselStatus', { current: index + 1, total: films.length })}
       </span>
 
-      <div className="pointer-events-none absolute inset-y-0 left-0 right-0 z-[24] flex items-center justify-end px-1 sm:px-3 md:px-5">
+      <div className="pointer-events-none absolute inset-y-0 left-0 right-0 z-[24] hidden items-center justify-end px-1 sm:px-3 md:flex md:px-5">
         <button
           type="button"
           onClick={() => go(1)}
@@ -140,7 +140,10 @@ function HeroCinematic({ films }: { films: Film[] }) {
       </div>
 
       <div
-        className={`relative z-10 h-full ${PAGE_SHELL} flex flex-col justify-end pb-28 pt-28 md:pb-36 md:pt-32`}
+        className={
+          `relative z-10 h-full ${PAGE_SHELL} flex flex-col justify-end ` +
+          `pb-24 pt-[10.5rem] max-[420px]:pt-[11.25rem] md:pb-36 md:pt-32`
+        }
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -152,10 +155,7 @@ function HeroCinematic({ films }: { films: Film[] }) {
             className="max-w-2xl"
           >
             <h1 className="sr-only">{t('h1Sr')}</h1>
-            <div className="mb-4 flex items-center gap-3">
-              <span className="rounded border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white backdrop-blur-md">
-                {t('principalBadge')}
-              </span>
+            <div className="mb-4">
               <span className="text-sm font-medium text-white/90">
                 {formatFilmYear(film.year)}
               </span>

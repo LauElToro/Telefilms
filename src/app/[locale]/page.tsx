@@ -61,7 +61,7 @@ export default async function HomePage({ params }: Props) {
   const [catalogFilms, bannerFilms, editorials] = await Promise.all([
     cmsGetPublishedFilms(locale),
     cmsGetPrincipalBannerFilms(locale),
-    cmsGetPublishedEditorials(locale),
+    cmsGetPublishedEditorials(locale, { limit: 1 }),
   ]);
   const homeRows = await cmsGetHomeFilmRows(locale, catalogFilms);
 

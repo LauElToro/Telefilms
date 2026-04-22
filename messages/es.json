@@ -57,6 +57,7 @@
     "readEssay": "Leer el ensayo",
     "readMore": "Ver más",
     "imageAlt": "Ilustración del artículo editorial «{title}» en Telefilms, categoría {category}",
+    "authorPhotoAlt": "Retrato de {name}",
     "collectionsTitle": "Colecciones curadas",
     "collectionsSubtitle": "Paquetes temáticos seleccionados por nuestro equipo editorial.",
     "filmsCount": "{count, plural, one {# película} other {# películas}}"
@@ -88,7 +89,8 @@
       "metaTitle": "Editorial",
       "metaDescription": "Ensayos y análisis sobre cine en Telefilms: contexto, directores, géneros y lecturas para acompañar el catálogo.",
       "title": "Editorial",
-      "lead": "Textos de fondo, análisis y recomendaciones para profundizar en el cine que ves en la plataforma."
+      "lead": "Textos de fondo, análisis y recomendaciones para profundizar en el cine que ves en la plataforma.",
+      "empty": "Todavía no hay notas de prensa publicadas. Volvé pronto o visitá el catálogo desde el menú."
     },
     "article": {
       "backToEditorial": "Volver a editorial",

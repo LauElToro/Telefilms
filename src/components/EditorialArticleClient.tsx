@@ -22,7 +22,7 @@ export default function EditorialArticleClient({ editorial, footer }: Props) {
 
   return (
     <InnerLayout footer={footer}>
-      <div className={`${PAGE_SHELL} pt-28 pb-4 md:pt-32`}>
+      <div className={`${PAGE_SHELL} pb-4 pt-[10.5rem] max-[420px]:pt-[11rem] md:pt-32`}>
         <Link href="/editorial" className={back}>
           <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
           {t('backToEditorial')}

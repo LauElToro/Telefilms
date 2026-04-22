@@ -41,6 +41,8 @@ function mapRow(row: PressArticle, locale: string): Editorial {
   const extEn = row.externalUrlEn?.trim() ?? '';
   const ext = isEnLocale(locale) ? extEn || extEs : extEs || extEn;
 
+  const authorImg = row.authorImageUrl?.trim() ?? '';
+
   return {
     id: row.id,
     title,
@@ -49,6 +51,7 @@ function mapRow(row: PressArticle, locale: string): Editorial {
     image: row.imageUrl,
     externalUrl: ext || undefined,
     author: authorRaw || undefined,
+    authorImage: authorImg || undefined,
     category: categoryRaw || undefined,
     body: bodyRaw || undefined,
     videoUrl: row.videoUrl ?? undefined,
@@ -56,12 +59,20 @@ function mapRow(row: PressArticle, locale: string): Editorial {
   };
 }
 
-export async function cmsGetPublishedEditorials(locale: string): Promise<Editorial[]> {
+export async function cmsGetPublishedEditorials(
+  locale: string,
+  opts?: { limit?: number },
+): Promise<Editorial[]> {
+  const limit = opts?.limit;
   const prisma = getPrisma();
-  if (!prisma) return EDITORIALS;
+  if (!prisma) {
+    const list = EDITORIALS;
+    return typeof limit === 'number' ? list.slice(0, limit) : [...list];
+  }
   const rows = await prisma.pressArticle.findMany({
     where: { published: true },
     orderBy: { publishedAt: 'desc' },
+    ...(typeof limit === 'number' ? { take: limit } : {}),
   });
   return rows.map((r) => mapRow(r, locale));
 }

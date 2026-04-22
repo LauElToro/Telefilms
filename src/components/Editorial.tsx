@@ -10,6 +10,9 @@ import { Link } from '@/i18n/navigation';
 import { PAGE_SHELL } from '@/constants/layout';
 import { getEditorialInternalPath, isExternalEditorialLink } from '@/lib/editorialNav';
 
+const ctaPill =
+  'group/cta inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/12 px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-sm transition-colors hover:border-brand-blue/50 hover:bg-white/18';
+
 interface EditorialSectionProps {
   editorial: Editorial;
 }
@@ -23,17 +26,13 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
   const cat = editorial.category?.trim() || 'Prensa';
   const showAuthor = Boolean(editorial.author && editorial.author !== '—');
 
-  const extraMedia =
-    editorial.body || editorial.videoUrl || editorial.youtubeId ? (
-      <section className="border-t border-zinc-200 bg-white py-12 text-brand-black md:py-16">
+  const hasVideoBlock = Boolean(editorial.videoUrl || editorial.youtubeId);
+
+  const extraMedia = hasVideoBlock ? (
+      <section className="border-t border-white/10 bg-[#050505] py-12 text-white/90 md:py-16">
         <div className={`${PAGE_SHELL} max-w-3xl space-y-8`}>
-          {editorial.body ? (
-            <div className="whitespace-pre-wrap text-base leading-relaxed text-zinc-800 md:text-lg">
-              {editorial.body}
-            </div>
-          ) : null}
           {editorial.youtubeId ? (
-            <div className="aspect-video w-full overflow-hidden rounded-xl bg-black shadow-lg ring-1 ring-black/10">
+            <div className="aspect-video w-full overflow-hidden rounded-xl bg-black shadow-lg ring-1 ring-white/10">
               <iframe
                 title={editorial.title}
                 src={`https://www.youtube-nocookie.com/embed/${editorial.youtubeId}?rel=0`}
@@ -47,7 +46,7 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
           ) : null}
           {editorial.videoUrl ? (
             <video
-              className="w-full max-w-3xl rounded-xl bg-black shadow-lg ring-1 ring-black/10"
+              className="w-full max-w-3xl rounded-xl bg-black shadow-lg ring-1 ring-white/10"
               controls
               playsInline
               preload="metadata"
@@ -60,126 +59,148 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
       </section>
     ) : null;
 
+  const bodyInCard = editorial.body ? (
+    <div className="mt-8 max-w-prose whitespace-pre-wrap border-t border-white/10 pt-8 text-sm leading-relaxed text-white/65 md:text-base">
+      {editorial.body}
+    </div>
+  ) : null;
+
+  const cardShell =
+    'overflow-hidden rounded-xl bg-brand-black shadow-2xl shadow-black/50 ring-1 ring-white/10';
+
+  const imageBlock = () => (
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.55 }}
+      whileHover={{
+        scale: 1.01,
+        transition: { type: 'spring', stiffness: 260, damping: 22 },
+      }}
+      className="group relative aspect-[16/10] w-full overflow-hidden sm:aspect-[16/9] md:aspect-auto md:min-h-[min(72vw,22rem)] md:max-h-[28rem] lg:min-h-[26rem]"
+    >
+      <Image
+        src={editorial.image}
+        alt={t('imageAlt', {
+          title: editorial.title,
+          category: cat,
+        })}
+        fill
+        sizes="(max-width: 768px) 100vw, 50vw"
+        className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+        referrerPolicy="no-referrer"
+      />
+      <div
+        className="pointer-events-none absolute inset-0 bg-linear-to-t from-brand-black/90 via-brand-black/25 to-transparent md:opacity-95"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute inset-0 opacity-0 shadow-[0_0_0_2px_rgba(0,114,206,0.55)] transition-opacity duration-300 group-hover:opacity-100 md:rounded-xl"
+        aria-hidden
+      />
+    </motion.div>
+  );
+
+  const authorBlock =
+    showAuthor || editorial.date ? (
+      <div className="mb-6 flex items-center gap-3">
+        {editorial.authorImage ? (
+          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full ring-1 ring-white/25">
+            <Image
+              src={editorial.authorImage}
+              alt={
+                showAuthor && editorial.author
+                  ? t('authorPhotoAlt', { name: editorial.author })
+                  : ''
+              }
+              fill
+              className="object-cover"
+              sizes="44px"
+              referrerPolicy="no-referrer"
+            />
+          </div>
+        ) : null}
+        <div className="min-w-0">
+          {showAuthor ? (
+            <p className="truncate text-sm font-bold text-white">{editorial.author}</p>
+          ) : null}
+          <p className="text-xs text-white/50">{editorial.date}</p>
+        </div>
+      </div>
+    ) : null;
+
+  const ctaBlock = external ? (
+    <motion.a
+      href={hrefOut!}
+      target="_blank"
+      rel="noopener noreferrer"
+      whileHover={{ x: 3 }}
+      whileTap={{ scale: 0.98 }}
+      className={ctaPill}
+    >
+      <span>{ctaLabel}</span>
+      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/cta:translate-x-0.5" />
+    </motion.a>
+  ) : (
+    <Link href={hrefIn} className="inline-block">
+      <motion.span
+        whileHover={{ x: 3 }}
+        whileTap={{ scale: 0.98 }}
+        className={`${ctaPill} cursor-pointer`}
+      >
+        <span>{ctaLabel}</span>
+        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/cta:translate-x-0.5" />
+      </motion.span>
+    </Link>
+  );
+
   return (
     <>
-    <section className="py-12 md:py-16 lg:py-20 bg-white text-brand-black overflow-hidden">
-      <div
-        className={`${PAGE_SHELL} grid md:grid-cols-2 gap-8 md:gap-10 lg:gap-14 items-center`}
-      >
-        <motion.div
-          initial={{ opacity: 0, x: -50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="max-w-xl md:max-w-none"
-        >
-          <span className="text-xs font-bold uppercase tracking-[0.3em] text-brand-blue mb-3 block">
-            {cat}
-          </span>
-          <h2 className="text-3xl sm:text-4xl md:text-[2.75rem] lg:text-5xl font-serif font-bold tracking-tighter mb-4 leading-[1.1]">
-            {editorial.title}
-          </h2>
-          <p className="text-base sm:text-lg md:text-xl font-serif italic text-gray-600 mb-5 leading-snug">
-            &ldquo;{editorial.subtitle}&rdquo;
-          </p>
-          {showAuthor ? (
-            <div className="flex items-center gap-3 mb-6">
-              <div className="h-10 w-10 shrink-0 rounded-full bg-gray-200" />
-              <div>
-                <p className="text-sm font-bold">{editorial.author}</p>
-                <p className="text-xs text-gray-500">{editorial.date}</p>
-              </div>
-            </div>
-          ) : (
-            <p className="mb-6 text-sm text-gray-500">{editorial.date}</p>
-          )}
-          {external ? (
-            <motion.a
-              href={hrefOut!}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ x: 4 }}
-              whileTap={{ scale: 0.98 }}
-              className="group inline-flex items-center gap-3 border-b-2 border-brand-black pb-1 text-base font-bold hover:border-brand-blue transition-colors"
-            >
-              <span>{ctaLabel}</span>
-              <ArrowRight className="transition-transform duration-300 group-hover:translate-x-2" />
-            </motion.a>
-          ) : (
-            <Link href={hrefIn} className="inline-block">
-              <motion.span
-                whileHover={{ x: 4 }}
-                whileTap={{ scale: 0.98 }}
-                className="group flex cursor-pointer items-center gap-3 border-b-2 border-brand-black pb-1 text-base font-bold hover:border-brand-blue transition-colors"
-              >
-                <span>{ctaLabel}</span>
-                <ArrowRight className="transition-transform duration-300 group-hover:translate-x-2" />
-              </motion.span>
-            </Link>
-          )}
-        </motion.div>
-
-        {external ? (
-          <a
-            href={hrefOut!}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mx-auto block w-full max-w-lg md:max-w-none"
+      <section className="overflow-hidden bg-[#050505] py-8 text-white md:py-14 lg:py-16">
+        <div className={`${PAGE_SHELL}`}>
+          <div
+            className={`grid items-stretch gap-0 md:grid-cols-2 md:gap-0 ${cardShell} md:items-center`}
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1 }}
-              whileHover={{
-                scale: 1.02,
-                transition: { type: 'spring', stiffness: 260, damping: 22 },
-              }}
-              className="group relative h-52 w-full overflow-hidden rounded-2xl shadow-xl ring-1 ring-black/5 sm:h-60 md:h-64 lg:h-72"
-            >
-              <Image
-                src={editorial.image}
-                alt={t('imageAlt', {
-                  title: editorial.title,
-                  category: cat,
-                })}
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-                referrerPolicy="no-referrer"
-              />
-            </motion.div>
-          </a>
-        ) : (
-          <Link href={hrefIn} className="mx-auto block w-full max-w-lg md:max-w-none">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1 }}
-              whileHover={{
-                scale: 1.02,
-                transition: { type: 'spring', stiffness: 260, damping: 22 },
-              }}
-              className="group relative h-52 w-full overflow-hidden rounded-2xl shadow-xl ring-1 ring-black/5 sm:h-60 md:h-64 lg:h-72"
-            >
-              <Image
-                src={editorial.image}
-                alt={t('imageAlt', {
-                  title: editorial.title,
-                  category: cat,
-                })}
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-                referrerPolicy="no-referrer"
-              />
-            </motion.div>
-          </Link>
-        )}
-      </div>
-    </section>
-    {extraMedia}
+            <div className="order-2 flex flex-col justify-center px-6 pb-6 pt-4 sm:px-8 sm:pb-8 md:order-1 md:px-10 md:pb-10 md:pt-8 lg:px-12 lg:pb-12">
+              <motion.div
+                initial={{ opacity: 0, x: -24 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.55 }}
+              >
+                <span className="-mt-0.5 mb-2 block text-[10px] font-bold uppercase tracking-[0.28em] text-brand-blue md:mb-3">
+                  {cat}
+                </span>
+                <h2 className="mb-3 text-balance text-3xl font-bold leading-[1.08] tracking-tighter sm:text-4xl md:text-[2.35rem] lg:text-5xl">
+                  {editorial.title}
+                </h2>
+                {editorial.subtitle ? (
+                  <p className="mb-5 text-base leading-snug text-white/70 sm:text-lg md:text-xl">
+                    &ldquo;{editorial.subtitle}&rdquo;
+                  </p>
+                ) : null}
+                {authorBlock}
+                {ctaBlock}
+                {bodyInCard}
+              </motion.div>
+            </div>
+
+            <div className="order-1 md:order-2 md:p-3 md:pl-0">
+              {external ? (
+                <a href={hrefOut!} target="_blank" rel="noopener noreferrer" className="block">
+                  {imageBlock()}
+                </a>
+              ) : (
+                <Link href={hrefIn} className="block">
+                  {imageBlock()}
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+      {extraMedia}
     </>
   );
 }

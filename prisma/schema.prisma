@@ -65,6 +65,8 @@ model PressArticle {
   bodyEn       String   @default("")
   categoryEn   String   @default("")
   authorEn     String   @default("")
+  /** Foto del autor (URL/blob); vacío = no mostrar avatar en la web. */
+  authorImageUrl String @default("")
   publishedAt  DateTime @default(now())
   imageUrl     String
   /** Nota externa: "Ver más" abre esta URL en nueva pestaña (ej. sitio de prensa). */

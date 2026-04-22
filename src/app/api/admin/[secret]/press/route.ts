@@ -57,6 +57,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         bodyEn: String(body.bodyEn ?? '').trim(),
         categoryEn: String(body.categoryEn ?? '').trim(),
         authorEn: String(body.authorEn ?? '').trim(),
+        authorImageUrl: String(body.authorImageUrl ?? '').trim(),
         publishedAt,
         imageUrl: String(body.imageUrl ?? '').trim() || '',
         externalUrl,

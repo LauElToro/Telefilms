@@ -271,8 +271,8 @@ export default function Navbar() {
   }, []);
 
   const navShell = isScrolled
-    ? 'bg-brand-black/80 backdrop-blur-xl py-4 border-b border-white/5'
-    : 'bg-transparent py-6';
+    ? 'bg-brand-black/80 backdrop-blur-xl border-b border-white/5 py-3 md:py-4'
+    : 'bg-transparent py-3 md:py-6';
 
   const linkClass =
     'nav-link-underline py-1 text-white hover:text-brand-blue transition-colors';
@@ -286,44 +286,60 @@ export default function Navbar() {
   const mobileLinks = 'flex flex-col gap-6 text-2xl font-medium text-white';
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${navShell}`}>
-      <div className={`${PAGE_SHELL} flex items-center justify-between gap-3`}>
-        <div className="flex min-w-0 flex-1 items-center gap-4 lg:gap-12">
-          <Logo size="md" priority className="hover:opacity-90 transition-opacity" />
-
-          <div className="hidden min-w-0 items-center gap-8 text-sm font-medium md:flex">
-            <Link href="/" className={linkClass}>
-              {t('home')}
-            </Link>
-            <Link href="/browse" className={linkClass}>
-              {t('content')}
-            </Link>
-            <Link href="/editorial" className={linkClass}>
-              {t('press')}
-            </Link>
-            <Link href="/contact" className={linkClass}>
-              {t('contact')}
-            </Link>
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out max-md:pt-[env(safe-area-inset-top,0px)] ${navShell}`}
+    >
+      <div className={`${PAGE_SHELL}`}>
+        {/* Móvil: logo + menú en una fila; idioma + búsqueda ancha debajo (evita solaparse con el hero). */}
+        <div className="flex flex-col gap-2.5 md:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <Logo size="sm" priority className="min-w-0 hover:opacity-90 transition-opacity" />
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
+              aria-label={t('menuAria')}
+              className={iconBtn}
+              onClick={() => setIsMobileMenuOpen(true)}
+            >
+              <Menu size={24} strokeWidth={2} />
+            </motion.button>
+          </div>
+          <div className="flex w-full min-w-0 items-center gap-2">
+            <LocaleSwitcher />
+            <div className="min-w-0 flex-1">
+              <NavSearchForm compact />
+            </div>
           </div>
         </div>
 
-        <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-3">
-          <LocaleSwitcher />
+        <div className="hidden items-center justify-between gap-3 md:flex">
+          <div className="flex min-w-0 flex-1 items-center gap-4 lg:gap-12">
+            <Logo size="md" priority className="hover:opacity-90 transition-opacity" />
 
-          <div className="group/navsearch isolate">
-            <NavSearchForm />
+            <div className="hidden min-w-0 items-center gap-8 text-sm font-medium md:flex">
+              <Link href="/" className={linkClass}>
+                {t('home')}
+              </Link>
+              <Link href="/browse" className={linkClass}>
+                {t('content')}
+              </Link>
+              <Link href="/editorial" className={linkClass}>
+                {t('press')}
+              </Link>
+              <Link href="/contact" className={linkClass}>
+                {t('contact')}
+              </Link>
+            </div>
           </div>
 
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.92 }}
-            aria-label={t('menuAria')}
-            className={`md:hidden ${iconBtn}`}
-            onClick={() => setIsMobileMenuOpen(true)}
-          >
-            <Menu size={24} strokeWidth={2} />
-          </motion.button>
+          <div className="flex min-w-0 shrink-0 items-center justify-end gap-2 sm:gap-3">
+            <LocaleSwitcher />
+
+            <div className="group/navsearch isolate">
+              <NavSearchForm />
+            </div>
+          </div>
         </div>
       </div>
 

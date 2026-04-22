@@ -39,6 +39,8 @@ export interface Editorial {
   externalUrl?: string;
   /** Legacy / mock; oculto en UI si viene vacío. */
   author?: string;
+  /** URL de foto del autor; si falta, no se renderiza el avatar. */
+  authorImage?: string;
   category?: string;
   /** Cuerpo largo (CMS legacy). */
   body?: string;

@@ -46,6 +46,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   if (body.categoryEn != null) data.categoryEn = String(body.categoryEn).trim();
   if (body.authorEn != null) data.authorEn = String(body.authorEn).trim();
   if (body.imageUrl != null) data.imageUrl = String(body.imageUrl).trim();
+  if (body.authorImageUrl != null) data.authorImageUrl = String(body.authorImageUrl).trim();
   if (body.videoUrl !== undefined) data.videoUrl = strOrNull(body.videoUrl);
   if (body.youtubeId !== undefined) data.youtubeId = strOrNull(body.youtubeId);
   if (body.externalUrl !== undefined) data.externalUrl = String(body.externalUrl ?? '').trim();
