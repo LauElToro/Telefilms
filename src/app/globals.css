@@ -109,3 +109,247 @@
     display: none;
   }
 }
+
+/* Cuerpo editorial HTML (público + preview): tipografía legible como artículo. */
+.editorial-html-body {
+  font-size: inherit;
+  line-height: 1.65;
+}
+
+.editorial-html-body p {
+  margin-bottom: 0.85em;
+}
+
+.editorial-html-body p:last-child {
+  margin-bottom: 0;
+}
+
+.editorial-html-body ul,
+.editorial-html-body ol {
+  margin: 0.65em 0;
+  padding-left: 1.35em;
+}
+
+.editorial-html-body ul {
+  list-style-type: disc;
+}
+
+.editorial-html-body ol {
+  list-style-type: decimal;
+}
+
+.editorial-html-body li {
+  margin: 0.25em 0;
+}
+
+.editorial-html-body strong,
+.editorial-html-body b {
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.88);
+}
+
+.editorial-html-body em,
+.editorial-html-body i {
+  font-style: italic;
+}
+
+.editorial-html-body h2 {
+  font-size: 1.05em;
+  font-weight: 700;
+  margin-top: 1.25em;
+  margin-bottom: 0.5em;
+  letter-spacing: 0.02em;
+}
+
+.editorial-html-body h3 {
+  font-size: 0.95em;
+  font-weight: 600;
+  margin-top: 1em;
+  margin-bottom: 0.4em;
+}
+
+.editorial-html-body blockquote {
+  border-left: 2px solid rgb(255 255 255 / 0.2);
+  padding-left: 1em;
+  margin: 0.75em 0;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.editorial-html-body a {
+  color: var(--tf-brand-blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* TipTap: texto de ayuda cuando el cuerpo está vacío */
+.press-rich-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: rgb(82 82 91);
+}
+
+/* Páginas legales públicas: documento claro (referencia tipo Diamond Films) */
+.legal-page-paper {
+  border-radius: 1rem;
+  border: 1px solid rgb(226 232 240 / 0.95);
+  background-color: #fff;
+  padding: 2.5rem 1.5rem;
+  box-shadow: 0 2px 28px -14px rgb(15 23 42 / 0.18);
+}
+
+@media (min-width: 768px) {
+  .legal-page-paper {
+    padding: 3rem 3.25rem;
+  }
+}
+
+.legal-doc-page-title {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgb(226 232 240);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(30 41 59);
+}
+
+@media (min-width: 768px) {
+  .legal-doc-page-title {
+    font-size: 1.6rem;
+  }
+}
+
+.legal-document h1 {
+  margin-top: 0.25rem;
+  margin-bottom: 1rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgb(30 41 59);
+}
+
+.legal-document h2 {
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: rgb(30 41 59);
+}
+
+.legal-document h3 {
+  margin-top: 1.75rem;
+  margin-bottom: 0.55rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: rgb(30 41 59);
+}
+
+.legal-document h4 {
+  margin-top: 2rem;
+  margin-bottom: 0.65rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: rgb(30 41 59);
+}
+
+/* Word/Google: subtítulo en un solo párrafo envuelto en negrita */
+.legal-document p:has(> strong:only-child),
+.legal-document p:has(> b:only-child) {
+  margin-top: 2rem;
+  margin-bottom: 0.65rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: rgb(30 41 59);
+}
+
+.legal-document p:has(> strong:only-child) strong,
+.legal-document p:has(> b:only-child) b {
+  font-weight: 700;
+  color: inherit;
+}
+
+/* Párrafo con un solo span (Word a veces usa span con font-weight) */
+.legal-document p:has(> span:only-child) {
+  margin-top: 1.75rem;
+  margin-bottom: 0.55rem;
+  font-size: 1.02rem;
+  line-height: 1.45;
+  color: rgb(30 41 59);
+}
+
+.legal-document p:has(> span:only-child) span {
+  font-weight: 700;
+}
+
+.legal-document h1 + h4,
+.legal-document h1 + p {
+  margin-top: 0.75rem;
+}
+
+.legal-document p {
+  margin-bottom: 1rem;
+}
+
+.legal-document p:last-child {
+  margin-bottom: 0;
+}
+
+.legal-document ul,
+.legal-document ol {
+  margin: 0.75rem 0 1rem;
+  padding-left: 1.35rem;
+}
+
+.legal-document ul {
+  list-style-type: disc;
+}
+
+.legal-document ol {
+  list-style-type: decimal;
+}
+
+.legal-document li {
+  margin: 0.35rem 0;
+}
+
+.legal-document strong,
+.legal-document b {
+  font-weight: 700;
+  color: rgb(30 41 59);
+}
+
+.legal-document p strong,
+.legal-document li strong {
+  font-weight: 700;
+  color: rgb(30 41 59);
+}
+
+.legal-document em,
+.legal-document i {
+  font-style: italic;
+}
+
+.legal-document a {
+  color: #0072ce;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal-document a:hover {
+  color: rgb(0 90 163);
+}
+
+.legal-document blockquote {
+  margin: 1rem 0;
+  border-left: 3px solid rgb(203 213 225);
+  padding-left: 1rem;
+  color: rgb(71 85 105);
+}

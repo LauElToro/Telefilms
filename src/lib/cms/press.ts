@@ -1,5 +1,6 @@
 import type { Editorial } from '@/types';
 import { EDITORIALS, getEditorialById as mockGetEditorialById } from '@/data/mockData';
+import { editorialBodyForDisplay } from '@/lib/editorialHtml';
 import { getPrisma } from '@/lib/prisma';
 import type { PressArticle } from '@prisma/client';
 
@@ -53,7 +54,7 @@ function mapRow(row: PressArticle, locale: string): Editorial {
     author: authorRaw || undefined,
     authorImage: authorImg || undefined,
     category: categoryRaw || undefined,
-    body: bodyRaw || undefined,
+    body: bodyRaw ? editorialBodyForDisplay(bodyRaw) : undefined,
     videoUrl: row.videoUrl ?? undefined,
     youtubeId: row.youtubeId ?? undefined,
   };
@@ -66,8 +67,11 @@ export async function cmsGetPublishedEditorials(
   const limit = opts?.limit;
   const prisma = getPrisma();
   if (!prisma) {
-    const list = EDITORIALS;
-    return typeof limit === 'number' ? list.slice(0, limit) : [...list];
+    const list = EDITORIALS.map((e) => ({
+      ...e,
+      body: e.body ? editorialBodyForDisplay(e.body) : undefined,
+    }));
+    return typeof limit === 'number' ? list.slice(0, limit) : list;
   }
   const rows = await prisma.pressArticle.findMany({
     where: { published: true },
@@ -82,7 +86,14 @@ export async function cmsGetEditorialById(
   locale: string,
 ): Promise<Editorial | undefined> {
   const prisma = getPrisma();
-  if (!prisma) return mockGetEditorialById(id);
+  if (!prisma) {
+    const e = mockGetEditorialById(id);
+    if (!e) return undefined;
+    return {
+      ...e,
+      body: e.body ? editorialBodyForDisplay(e.body) : undefined,
+    };
+  }
   const row = await prisma.pressArticle.findFirst({
     where: { id, published: true },
   });

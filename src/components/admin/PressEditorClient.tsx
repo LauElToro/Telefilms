@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import AdminImageUploadOrUrl from '@/components/admin/AdminImageUploadOrUrl';
+import PressRichBodyEditor from '@/components/admin/PressRichBodyEditor';
 
 type Row = {
   id: string;
@@ -268,11 +269,14 @@ export default function PressEditorClient({ secret, articleId }: Props) {
           </label>
           <label className="block">
             <span className={fieldLabel}>Cuerpo (ficha interna sin enlace externo)</span>
-            <textarea
+            <p className="mt-1 text-xs text-zinc-500">
+              Copiá desde Word o Google Docs y pegá acá: listas, negritas, subtítulos y enlaces se conservan.
+            </p>
+            <PressRichBodyEditor
+              key="body-es"
               value={body}
-              onChange={(e) => setBody(e.target.value)}
-              className={`${fieldInput} min-h-[140px] resize-y font-sans`}
-              rows={6}
+              onChange={setBody}
+              className="mt-1.5"
               placeholder="Texto largo opcional para la página /editorial/[id] en español."
             />
           </label>
@@ -336,11 +340,14 @@ export default function PressEditorClient({ secret, articleId }: Props) {
           </label>
           <label className="block">
             <span className={fieldLabel}>Body (internal article)</span>
-            <textarea
+            <p className="mt-1 text-xs text-zinc-500">
+              Paste from Word or Google Docs: lists, bold, headings and links are kept.
+            </p>
+            <PressRichBodyEditor
+              key="body-en"
               value={bodyEn}
-              onChange={(e) => setBodyEn(e.target.value)}
-              className={`${fieldInput} min-h-[140px] resize-y font-sans`}
-              rows={6}
+              onChange={setBodyEn}
+              className="mt-1.5"
               placeholder="Long text for /en/editorial/[id] when there is no external link."
             />
           </label>

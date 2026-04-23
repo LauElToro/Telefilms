@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
+import { sanitizePressBodyForSave } from '@/lib/editorialHtml';
 import { getPrisma } from '@/lib/prisma';
 
 export const runtime = 'nodejs';
@@ -49,12 +50,12 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       data: {
         title,
         subtitle: String(body.subtitle ?? '').trim() || '—',
-        body: String(body.body ?? '').trim(),
+        body: sanitizePressBodyForSave(String(body.body ?? '')),
         category: String(body.category ?? '').trim() || 'Prensa',
         author: String(body.author ?? '').trim(),
         titleEn: String(body.titleEn ?? '').trim(),
         subtitleEn: String(body.subtitleEn ?? '').trim(),
-        bodyEn: String(body.bodyEn ?? '').trim(),
+        bodyEn: sanitizePressBodyForSave(String(body.bodyEn ?? '')),
         categoryEn: String(body.categoryEn ?? '').trim(),
         authorEn: String(body.authorEn ?? '').trim(),
         authorImageUrl: String(body.authorImageUrl ?? '').trim(),

@@ -134,9 +134,10 @@ export default function EditorialPreviewCard({ editorial, index }: Props) {
         {authorLine}
         {cta}
         {editorial.body ? (
-          <div className="mt-6 max-w-prose border-t border-white/10 pt-6 text-sm leading-relaxed text-white/60 line-clamp-6 md:text-base md:line-clamp-5">
-            {editorial.body}
-          </div>
+          <div
+            className="editorial-html-body mt-6 max-w-prose border-t border-white/10 pt-6 text-sm leading-relaxed text-white/60 line-clamp-6 md:text-base md:line-clamp-5"
+            dangerouslySetInnerHTML={{ __html: editorial.body }}
+          />
         ) : null}
       </div>
     </motion.article>

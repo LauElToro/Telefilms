@@ -24,11 +24,13 @@ export default async function TermsOfUsePage({ params }: Props) {
 
   return (
     <InnerLayout footer={<Footer />}>
-      <main className={`${PAGE_SHELL} py-16 md:py-20`}>
-        <h1 className="text-3xl font-bold tracking-tight text-white md:text-4xl">
-          {t('title')}
-        </h1>
-        <LegalDocument text={body} />
+      <main
+        className={`${PAGE_SHELL} pb-16 pt-[10.25rem] max-[420px]:pt-[11rem] md:pb-24 md:pt-32`}
+      >
+        <div className="legal-page-paper mx-auto max-w-3xl">
+          <h1 className="legal-doc-page-title">{t('title')}</h1>
+          <LegalDocument text={body} />
+        </div>
       </main>
     </InnerLayout>
   );

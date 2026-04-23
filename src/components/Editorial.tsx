@@ -60,9 +60,10 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
     ) : null;
 
   const bodyInCard = editorial.body ? (
-    <div className="mt-8 max-w-prose whitespace-pre-wrap border-t border-white/10 pt-8 text-sm leading-relaxed text-white/65 md:text-base">
-      {editorial.body}
-    </div>
+    <div
+      className="editorial-html-body mt-8 max-w-prose border-t border-white/10 pt-8 text-sm leading-relaxed text-white/65 md:text-base"
+      dangerouslySetInnerHTML={{ __html: editorial.body }}
+    />
   ) : null;
 
   const cardShell =

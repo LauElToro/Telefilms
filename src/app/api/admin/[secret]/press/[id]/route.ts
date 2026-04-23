@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
+import { sanitizePressBodyForSave } from '@/lib/editorialHtml';
 import { getPrisma } from '@/lib/prisma';
 
 export const runtime = 'nodejs';
@@ -37,12 +38,12 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   const data: Record<string, unknown> = {};
   if (body.title != null) data.title = String(body.title).trim();
   if (body.subtitle != null) data.subtitle = String(body.subtitle).trim();
-  if (body.body != null) data.body = String(body.body).trim();
+  if (body.body != null) data.body = sanitizePressBodyForSave(String(body.body));
   if (body.category != null) data.category = String(body.category).trim();
   if (body.author != null) data.author = String(body.author).trim();
   if (body.titleEn != null) data.titleEn = String(body.titleEn).trim();
   if (body.subtitleEn != null) data.subtitleEn = String(body.subtitleEn).trim();
-  if (body.bodyEn != null) data.bodyEn = String(body.bodyEn).trim();
+  if (body.bodyEn != null) data.bodyEn = sanitizePressBodyForSave(String(body.bodyEn));
   if (body.categoryEn != null) data.categoryEn = String(body.categoryEn).trim();
   if (body.authorEn != null) data.authorEn = String(body.authorEn).trim();
   if (body.imageUrl != null) data.imageUrl = String(body.imageUrl).trim();
