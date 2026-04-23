@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 
-const heightPx = { sm: 36, md: 44, lg: 56 } as const;
+const heightPx = { xs: 32, sm: 36, md: 44, lg: 56 } as const;
 
 type LogoProps = {
   size?: keyof typeof heightPx;

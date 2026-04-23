@@ -63,7 +63,11 @@
     "filmsCount": "{count, plural, one {# film} other {# films}}"
   },
   "footer": {
-    "copyrightPrefix": "© 2026 TELEFILMS GROUP®",
+    "navHome": "Home",
+    "navCatalog": "Catalog",
+    "navNews": "News",
+    "navAria": "Footer navigation",
+    "copyright": "© {year} TELEFILMS",
     "terms": "TERMS OF USE",
     "privacy": "PRIVACY POLICY"
   },

@@ -1,43 +1,58 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import Logo from '@/components/Logo';
 import { PAGE_SHELL } from '@/constants/layout';
 import { Link } from '@/i18n/navigation';
 
+const navLinkClass =
+  'text-[11px] font-semibold uppercase tracking-[0.18em] text-white/90 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/50';
+
+const legalClass =
+  'text-[10px] font-semibold uppercase tracking-[0.14em] text-white/70 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/50';
+
 export default function Footer() {
   const t = useTranslations('footer');
+  const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-white/10 bg-[#050505] py-10 transition-colors duration-500">
+    <footer className="bg-[#0a1120] text-white transition-colors duration-500">
       <div className={PAGE_SHELL}>
-        <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-          <div className="text-center md:text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/70">
-              Telefilms Group
-            </p>
-            <p className="mt-2 text-[11px] leading-relaxed text-white/45">
-              {t('copyrightPrefix')}
-            </p>
+        <div className="flex flex-col items-center gap-5 border-b border-white/10 py-5 sm:flex-row sm:items-center sm:justify-between sm:py-4 md:py-5">
+          <div className="shrink-0 self-center sm:self-auto">
+            <Logo
+              size="xs"
+              className="min-w-0 opacity-95 transition-opacity hover:opacity-100"
+            />
           </div>
-
           <nav
-            aria-label="Legal"
-            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-center md:justify-end"
+            aria-label={t('navAria')}
+            className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 sm:justify-end sm:pl-4"
           >
-            <Link
-              href="/terms-of-use"
-              className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/55 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:text-white focus-visible:underline"
-            >
-              {t('terms')}
+            <Link href="/" className={navLinkClass}>
+              {t('navHome')}
             </Link>
-            <span className="hidden h-3 w-px bg-white/15 md:block" aria-hidden />
-            <Link
-              href="/privacy-policy"
-              className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/55 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:text-white focus-visible:underline"
-            >
-              {t('privacy')}
+            <Link href="/browse" className={navLinkClass}>
+              {t('navCatalog')}
+            </Link>
+            <Link href="/editorial" className={navLinkClass}>
+              {t('navNews')}
             </Link>
           </nav>
+        </div>
+
+        <div className="flex flex-col items-center justify-between gap-2.5 py-3.5 sm:flex-row sm:items-center sm:gap-4">
+          <p className="text-center text-[10px] font-medium uppercase tracking-[0.1em] text-white/60 sm:text-left">
+            {t('copyright', { year })}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-6 sm:shrink-0 sm:gap-7">
+            <Link href="/terms-of-use" className={legalClass}>
+              {t('terms')}
+            </Link>
+            <Link href="/privacy-policy" className={legalClass}>
+              {t('privacy')}
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
