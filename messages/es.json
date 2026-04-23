@@ -63,9 +63,19 @@
     "filmsCount": "{count, plural, one {# película} other {# películas}}"
   },
   "footer": {
-    "copyright": "© 2026 Telefilms®. Todos los derechos reservados."
+    "copyrightPrefix": "© 2026 TELEFILMS GROUP®",
+    "terms": "TÉRMINOS DE USO",
+    "privacy": "POLÍTICA DE PRIVACIDAD"
   },
   "pages": {
+    "terms": {
+      "title": "Términos de uso",
+      "empty": "Todavía no se cargaron los términos de uso."
+    },
+    "privacy": {
+      "title": "Política de privacidad",
+      "empty": "Todavía no se cargó la política de privacidad."
+    },
     "browse": {
       "metaTitle": "Explorar",
       "metaDescription": "Explora el catálogo de Telefilms: usá la lupa del menú para buscar (título, director, reparto) y filtrá por género en esta página.",

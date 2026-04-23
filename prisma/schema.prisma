@@ -44,9 +44,17 @@ model Film {
 /** Fila única (id=1): contacto y redes para el sitio público. */
 model SiteSettings {
   id              Int      @id @default(1)
-  contactEmail    String   @default("contacto@telefilms.com")
+  contactEmail    String   @default("info@telefilmsgroup.com")
   /** Dirección física (texto multilínea) para la página de contacto. */
   contactAddress  String   @default("")
+  /** Texto legal (plano) para /terms-of-use */
+  termsOfUseText  String   @default("")
+  /** Texto legal (plano) para /en/terms-of-use */
+  termsOfUseTextEn String  @default("")
+  /** Texto legal (plano) para /privacy-policy */
+  privacyPolicyText String @default("")
+  /** Texto legal (plano) para /en/privacy-policy */
+  privacyPolicyTextEn String @default("")
   /** Legacy; ya no se edita desde el admin. */
   socialJson      String   @default("{}")
   updatedAt       DateTime @updatedAt

@@ -1,24 +1,39 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import LegalTextEditor from '@/components/admin/LegalTextEditor';
+import { normalizeLegalText } from '@/lib/legalText';
 
 type Row = {
   id: number;
   contactEmail: string;
   contactAddress: string;
+  termsOfUseText: string;
+  termsOfUseTextEn: string;
+  privacyPolicyText: string;
+  privacyPolicyTextEn: string;
 };
 
 type Props = { secret: string };
+
+type Tab = 'contacto' | 'legal';
 
 export default function SiteSettingsClient({ secret }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>('contacto');
+  const [error, setError] = useState<string | null>(null);
 
   const [contactEmail, setContactEmail] = useState('');
   const [contactAddress, setContactAddress] = useState('');
+  const [termsOfUseText, setTermsOfUseText] = useState('');
+  const [termsOfUseTextEn, setTermsOfUseTextEn] = useState('');
+  const [privacyPolicyText, setPrivacyPolicyText] = useState('');
+  const [privacyPolicyTextEn, setPrivacyPolicyTextEn] = useState('');
+  const baseline = useRef<Row | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -26,13 +41,18 @@ export default function SiteSettingsClient({ secret }: Props) {
       try {
         const res = await fetch(`/api/admin/${secret}/site`, { credentials: 'include' });
         if (!res.ok) {
-          setMsg('No se pudo cargar la configuración');
+          setError('No se pudo cargar la configuración.');
           return;
         }
         const { item } = (await res.json()) as { item: Row };
         if (cancelled) return;
+        baseline.current = item;
         setContactEmail(item.contactEmail ?? '');
         setContactAddress(item.contactAddress ?? '');
+        setTermsOfUseText(item.termsOfUseText ?? '');
+        setTermsOfUseTextEn(item.termsOfUseTextEn ?? '');
+        setPrivacyPolicyText(item.privacyPolicyText ?? '');
+        setPrivacyPolicyTextEn(item.privacyPolicyTextEn ?? '');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -42,9 +62,50 @@ export default function SiteSettingsClient({ secret }: Props) {
     };
   }, [secret]);
 
+  const current: Row = useMemo(
+    () => ({
+      id: 1,
+      contactEmail,
+      contactAddress,
+      termsOfUseText,
+      termsOfUseTextEn,
+      privacyPolicyText,
+      privacyPolicyTextEn,
+    }),
+    [
+      contactEmail,
+      contactAddress,
+      termsOfUseText,
+      termsOfUseTextEn,
+      privacyPolicyText,
+      privacyPolicyTextEn,
+    ],
+  );
+
+  const dirty = useMemo(() => {
+    if (!baseline.current) return false;
+    const b = baseline.current;
+    return (
+      (b.contactEmail ?? '') !== contactEmail ||
+      (b.contactAddress ?? '') !== contactAddress ||
+      (b.termsOfUseText ?? '') !== termsOfUseText ||
+      (b.termsOfUseTextEn ?? '') !== termsOfUseTextEn ||
+      (b.privacyPolicyText ?? '') !== privacyPolicyText ||
+      (b.privacyPolicyTextEn ?? '') !== privacyPolicyTextEn
+    );
+  }, [
+    contactEmail,
+    contactAddress,
+    privacyPolicyText,
+    privacyPolicyTextEn,
+    termsOfUseText,
+    termsOfUseTextEn,
+  ]);
+
   async function save() {
     setSaving(true);
     setMsg(null);
+    setError(null);
     const res = await fetch(`/api/admin/${secret}/site`, {
       method: 'PATCH',
       credentials: 'include',
@@ -52,14 +113,20 @@ export default function SiteSettingsClient({ secret }: Props) {
       body: JSON.stringify({
         contactEmail,
         contactAddress,
+        termsOfUseText,
+        termsOfUseTextEn,
+        privacyPolicyText,
+        privacyPolicyTextEn,
       }),
     });
     if (!res.ok) {
       const j = (await res.json().catch(() => ({}))) as { error?: string };
-      setMsg(j.error ?? 'Error al guardar');
+      setError(j.error ?? 'Error al guardar.');
       setSaving(false);
       return;
     }
+    const j = (await res.json().catch(() => ({}))) as { item?: Row };
+    if (j.item) baseline.current = j.item;
     setMsg('Guardado.');
     router.refresh();
     setSaving(false);
@@ -67,66 +134,207 @@ export default function SiteSettingsClient({ secret }: Props) {
 
   if (loading) return <p className="text-zinc-500">Cargando…</p>;
 
-  const label = 'mb-1 block text-xs text-zinc-400';
+  const label = 'mb-1 block text-xs font-medium text-zinc-400';
   const input =
-    'w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-600';
+    'w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-600 shadow-[0_1px_0_0_rgba(255,255,255,0.04)] focus:border-blue-500/60 focus:outline-none focus:ring-2 focus:ring-blue-500/20';
+  const card = 'rounded-2xl border border-zinc-800/80 bg-zinc-950/40 p-5 md:p-6';
+  const tabBase =
+    'rounded-full px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors';
+  const tabActive = `${tabBase} bg-white/10 text-white ring-1 ring-white/10`;
+  const tabIdle = `${tabBase} text-zinc-400 hover:bg-white/5 hover:text-zinc-200`;
+
+  function resetToBaseline() {
+    const b = baseline.current;
+    if (!b) return;
+    setContactEmail(b.contactEmail ?? '');
+    setContactAddress(b.contactAddress ?? '');
+    setTermsOfUseText(b.termsOfUseText ?? '');
+    setTermsOfUseTextEn(b.termsOfUseTextEn ?? '');
+    setPrivacyPolicyText(b.privacyPolicyText ?? '');
+    setPrivacyPolicyTextEn(b.privacyPolicyTextEn ?? '');
+    setMsg('Cambios descartados.');
+    setError(null);
+  }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
-      <p className="text-sm text-zinc-400">
-        Solo se configuran el correo público y la dirección física (se muestran en contacto y pie
-        de página).
-      </p>
-
-      <section className="space-y-4">
-        <h2 className="text-lg font-medium text-white">Contacto</h2>
+    <div className="mx-auto max-w-5xl space-y-6">
+      <header className="flex flex-col gap-4 rounded-2xl border border-zinc-800 bg-zinc-950/30 p-5 md:flex-row md:items-center md:justify-between md:p-6">
         <div>
-          <label htmlFor="site-email" className={label}>
-            Correo público
-          </label>
-          <input
-            id="site-email"
-            type="email"
-            value={contactEmail}
-            onChange={(e) => setContactEmail(e.target.value)}
-            className={input}
-            placeholder="contacto@ejemplo.com"
-          />
+          <p className="text-sm font-semibold text-white">Configuración del sitio</p>
+          <p className="mt-1 text-sm text-zinc-400">
+            Editá datos públicos de contacto y los textos legales que se muestran en el footer.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className={tab === 'contacto' ? tabActive : tabIdle}
+              onClick={() => setTab('contacto')}
+            >
+              Contacto
+            </button>
+            <button
+              type="button"
+              className={tab === 'legal' ? tabActive : tabIdle}
+              onClick={() => setTab('legal')}
+            >
+              Legal
+            </button>
+            {dirty ? (
+              <span className="ml-1 rounded-full border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-200">
+                Cambios sin guardar
+              </span>
+            ) : (
+              <span className="ml-1 rounded-full border border-emerald-500/15 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-200">
+                Todo guardado
+              </span>
+            )}
+          </div>
         </div>
-        <div>
-          <label htmlFor="site-address" className={label}>
-            Dirección física
-          </label>
-          <textarea
-            id="site-address"
-            value={contactAddress}
-            onChange={(e) => setContactAddress(e.target.value)}
-            rows={5}
-            className={input}
-            placeholder={'Calle y número\nCiudad · Código postal\nPaís'}
-          />
+
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => void save()}
+            disabled={saving || !dirty}
+            className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_40px_-20px_rgba(59,130,246,0.8)] hover:bg-blue-500 disabled:opacity-50"
+          >
+            {saving ? 'Guardando…' : 'Guardar cambios'}
+          </button>
+          <button
+            type="button"
+            onClick={() => resetToBaseline()}
+            disabled={saving || !dirty}
+            className="rounded-xl border border-zinc-800 bg-transparent px-4 py-2.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-900 disabled:opacity-50"
+          >
+            Descartar
+          </button>
+          {tab === 'legal' ? (
+            <button
+              type="button"
+              onClick={() => {
+                setTermsOfUseText((v) => normalizeLegalText(v));
+                setTermsOfUseTextEn((v) => normalizeLegalText(v));
+                setPrivacyPolicyText((v) => normalizeLegalText(v));
+                setPrivacyPolicyTextEn((v) => normalizeLegalText(v));
+                setMsg('Texto formateado (saltos de línea normalizados).');
+                setError(null);
+              }}
+              disabled={saving}
+              className="rounded-xl border border-zinc-800 bg-transparent px-4 py-2.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-900 disabled:opacity-50"
+            >
+              Formatear texto
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => router.push(`/admin/${secret}`)}
+            className="rounded-xl border border-zinc-800 bg-transparent px-4 py-2.5 text-sm text-zinc-300 hover:bg-zinc-900"
+          >
+            Volver
+          </button>
         </div>
-      </section>
+      </header>
 
-      {msg ? <p className="text-sm text-zinc-300">{msg}</p> : null}
+      {error ? (
+        <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-100">
+          {error}
+        </div>
+      ) : null}
+      {msg ? (
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm text-zinc-200">
+          {msg}
+        </div>
+      ) : null}
 
-      <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={() => void save()}
-          disabled={saving}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
-        >
-          {saving ? 'Guardando…' : 'Guardar'}
-        </button>
-        <button
-          type="button"
-          onClick={() => router.push(`/admin/${secret}`)}
-          className="rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
-        >
-          Volver
-        </button>
-      </div>
+      {tab === 'contacto' ? (
+        <section className={card}>
+          <div className="flex flex-col gap-1">
+            <h2 className="text-base font-semibold text-white">Contacto</h2>
+            <p className="text-sm text-zinc-400">
+              El correo se muestra en “Contactanos”. La dirección se muestra solo si está cargada.
+            </p>
+          </div>
+
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            <div>
+              <label htmlFor="site-email" className={label}>
+                Correo público
+              </label>
+              <input
+                id="site-email"
+                type="email"
+                value={contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
+                className={input}
+                placeholder="info@telefilmsgroup.com"
+              />
+              <p className="mt-2 text-xs text-zinc-500">
+                Tip: usá el correo corporativo (no contacto@).
+              </p>
+            </div>
+            <div>
+              <label htmlFor="site-address" className={label}>
+                Dirección física
+              </label>
+              <textarea
+                id="site-address"
+                value={contactAddress}
+                onChange={(e) => setContactAddress(e.target.value)}
+                rows={5}
+                className={input}
+                placeholder={'Calle y número\nCiudad · Código postal\nPaís'}
+              />
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section className={card}>
+          <div className="flex flex-col gap-1 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-white">Legal</h2>
+              <p className="text-sm text-zinc-400">
+                Editá directo sobre la vista previa. Se guarda como texto plano, pero la edición refleja cómo se verá en la web.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <LegalTextEditor
+              label="Términos (ES)"
+              value={termsOfUseText}
+              onChange={setTermsOfUseText}
+            />
+            <LegalTextEditor
+              label="Terms (EN)"
+              value={termsOfUseTextEn}
+              onChange={setTermsOfUseTextEn}
+              hint={
+                !termsOfUseTextEn.trim()
+                  ? 'Si está vacío, la web en inglés usa el texto en español (fallback).'
+                  : undefined
+              }
+            />
+            <LegalTextEditor
+              label="Privacidad (ES)"
+              value={privacyPolicyText}
+              onChange={setPrivacyPolicyText}
+            />
+            <LegalTextEditor
+              label="Privacy (EN)"
+              value={privacyPolicyTextEn}
+              onChange={setPrivacyPolicyTextEn}
+              hint={
+                !privacyPolicyTextEn.trim()
+                  ? 'Si está vacío, la web en inglés usa el texto en español (fallback).'
+                  : undefined
+              }
+            />
+          </div>
+        </section>
+      )}
+
+      {/* Debug helper: evita "unused" y deja el TS content-dense */}
+      <span className="hidden">{current.id}</span>
     </div>
   );
 }

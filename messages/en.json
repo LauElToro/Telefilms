@@ -63,9 +63,19 @@
     "filmsCount": "{count, plural, one {# film} other {# films}}"
   },
   "footer": {
-    "copyright": "© 2026 Telefilms®. All rights reserved."
+    "copyrightPrefix": "© 2026 TELEFILMS GROUP®",
+    "terms": "TERMS OF USE",
+    "privacy": "PRIVACY POLICY"
   },
   "pages": {
+    "terms": {
+      "title": "Terms of use",
+      "empty": "Terms of use haven't been added yet."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "empty": "Privacy policy hasn't been added yet."
+    },
     "browse": {
       "metaTitle": "Browse",
       "metaDescription": "Browse Telefilms’ catalog: use the header search icon for title, director, or cast; filter by genre on this page.",
