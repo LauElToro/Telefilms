@@ -178,7 +178,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
 
         <div className={`${PAGE_SHELL} py-10 md:py-14`}>
           <div className="grid gap-10 md:gap-12 lg:grid-cols-12 lg:items-start lg:gap-x-8 lg:gap-y-10 xl:gap-x-10 xl:gap-y-12">
-            <aside className="order-2 mx-auto w-full max-w-[300px] space-y-6 lg:sticky lg:top-28 lg:order-none lg:col-span-3 lg:mx-0 lg:max-w-none">
+            <aside className="order-1 mx-auto w-full max-w-[300px] space-y-6 lg:sticky lg:top-28 lg:col-span-3 lg:mx-0 lg:max-w-none">
               <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/15">
                 <Image
                   src={film.thumbnail}
@@ -196,7 +196,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
               {posterMetaBlock}
             </aside>
 
-            <div className="order-1 min-w-0 space-y-12 lg:col-span-9">
+            <div className="order-2 min-w-0 space-y-12 lg:col-span-9">
               <section aria-labelledby="film-trailer-heading">
                 <h2 id="film-trailer-heading" className={trailerHeroTitle}>
                   {t('trailerTitle')}
