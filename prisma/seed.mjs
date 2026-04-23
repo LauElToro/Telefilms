@@ -2,8 +2,9 @@
  * Carga el catálogo extraído de PELICULAS_-_SITIO_WEB_TLFS.docx (ver prisma/seed-data/doc-films.json).
  * Imágenes: placeholders picsum (misma convención que los mocks antiguos).
  *
- * PRISMA_SEED_MODE=reset  → borra todas las películas y vuelve a insertar.
- * (por defecto)          → si ya hay películas publicadas, no hace nada.
+ * PRISMA_SEED_MODE=reset    → borra todas las películas y vuelve a insertar.
+ * PRISMA_SEED_MODE=sync-doc → actualiza textos y metadatos desde doc-films.json (no toca portada ni backdrop).
+ * (por defecto)             → si ya hay películas publicadas, no hace nada.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,6 +18,29 @@ const SEED_TAG = 'doc:PELICULAS_-_SITIO_WEB_TLFS';
 
 function picsum(slug, w, h) {
   return `https://picsum.photos/seed/tlfs-${slug}/${w}/${h}`;
+}
+
+/** Id de vídeo YouTube para cruzar filas doc ↔ BD. */
+function youtubeId(url) {
+  if (!url || typeof url !== 'string') return null;
+  const u = url.trim();
+  try {
+    const parsed = new URL(u);
+    const host = parsed.hostname.replace(/^www\./, '');
+    if (host === 'youtu.be') {
+      const id = parsed.pathname.replace(/^\//, '').split('/')[0];
+      return id ? id.split('?')[0] : null;
+    }
+    if (host === 'youtube.com' || host === 'm.youtube.com') {
+      const v = parsed.searchParams.get('v');
+      if (v) return v;
+      const m = parsed.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/);
+      if (m?.[1]) return m[1];
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 const TERMS_ES = `Objeto y Aceptación de los Términos y Condiciones de Uso
@@ -318,10 +342,62 @@ async function main() {
   }
 
   const mode = process.env.PRISMA_SEED_MODE ?? '';
+  const raw = readFileSync(join(__dirname, 'seed-data', 'doc-films.json'), 'utf8');
+  /** @type {Array<Record<string, unknown>>} */
+  const items = JSON.parse(raw);
+
+  if (mode === 'sync-doc') {
+    const all = await prisma.film.findMany();
+    let updated = 0;
+    for (const row of items) {
+      const trailerUrl = typeof row.trailerUrl === 'string' ? row.trailerUrl : null;
+      const want = youtubeId(trailerUrl ?? '');
+      let f = all.find((x) => {
+        const got = youtubeId(x.videoUrl ?? '') || x.youtubeTrailerId || null;
+        return want && got && want === got;
+      });
+      if (!f) f = all.find((x) => x.title.trim() === String(row.title ?? '').trim());
+      if (!f) {
+        console.warn('[seed] sync-doc: sin fila en BD para', row.title);
+        continue;
+      }
+      const g = Array.isArray(row.genres) && row.genres.length ? row.genres : ['General'];
+      const genresEn =
+        Array.isArray(row.genresEn) && row.genresEn.length ? row.genresEn : g;
+      await prisma.film.update({
+        where: { id: f.id },
+        data: {
+          title: String(row.title),
+          subtitle: row.subtitle ? String(row.subtitle) : null,
+          year: Number(row.year),
+          director: String(row.director),
+          directorEn: row.directorEn != null ? String(row.directorEn) : null,
+          duration: row.duration != null ? String(row.duration) : '—',
+          durationEn: row.durationEn != null ? String(row.durationEn) : null,
+          genresJson: JSON.stringify(g),
+          genresJsonEn: JSON.stringify(genresEn),
+          description: String(row.description ?? ''),
+          descriptionEn: row.descriptionEn != null ? String(row.descriptionEn) : '',
+          castText: row.cast != null ? String(row.cast) : '',
+          castTextEn: row.castTextEn != null ? String(row.castTextEn) : '',
+          titleEn: row.titleEn != null ? String(row.titleEn) : null,
+          subtitleEn: row.subtitleEn != null ? String(row.subtitleEn) : null,
+          videoUrl: trailerUrl,
+          bannerOrder: row.bannerOrder != null ? Number(row.bannerOrder) : f.bannerOrder,
+        },
+      });
+      updated += 1;
+    }
+    console.log(`[seed] sync-doc: ${updated} películas actualizadas (portada/backdrop sin cambios).`);
+    return;
+  }
+
   const existing = await prisma.film.count({ where: { published: true } });
 
   if (existing > 0 && mode !== 'reset') {
-    console.log(`[seed] Hay ${existing} película(s) en la BD; omito seed (usa PRISMA_SEED_MODE=reset para reemplazar).`);
+    console.log(
+      `[seed] Hay ${existing} película(s) en la BD; omito seed (PRISMA_SEED_MODE=reset o sync-doc).`,
+    );
     return;
   }
 
@@ -330,30 +406,36 @@ async function main() {
     console.log('[seed] Tabla Film vaciada (reset).');
   }
 
-  const raw = readFileSync(join(__dirname, 'seed-data', 'doc-films.json'), 'utf8');
-  /** @type {Array<{slug:string,title:string,subtitle?:string,year:number,director:string,genres:string[],cast:string,description:string,trailerUrl:string,youtubeTrailerId?:string|null,bannerOrder?:number}>} */
-  const items = JSON.parse(raw);
-
   for (const row of items) {
-    const trailerUrl = row.trailerUrl ?? null;
+    const trailerUrl = typeof row.trailerUrl === 'string' ? row.trailerUrl : null;
+    const g = Array.isArray(row.genres) && row.genres.length ? row.genres : ['General'];
+    const genresEn =
+      Array.isArray(row.genresEn) && row.genresEn.length ? row.genresEn : g;
     await prisma.film.create({
       data: {
-        title: row.title,
-        subtitle: row.subtitle ?? null,
-        year: row.year,
-        director: row.director,
-        thumbnailUrl: picsum(row.slug, 600, 900),
-        backdropUrl: picsum(`${row.slug}-bg`, 1920, 1080),
+        title: String(row.title),
+        subtitle: row.subtitle ? String(row.subtitle) : null,
+        year: Number(row.year),
+        director: String(row.director),
+        directorEn: row.directorEn != null ? String(row.directorEn) : null,
+        thumbnailUrl: picsum(String(row.slug), 600, 900),
+        backdropUrl: picsum(`${String(row.slug)}-bg`, 1920, 1080),
         rating: '—',
-        duration: '—',
-        genresJson: JSON.stringify(row.genres),
-        description: row.description,
-        castText: row.cast ?? '',
-        youtubeTrailerId: row.youtubeTrailerId ?? null,
+        duration: row.duration != null ? String(row.duration) : '—',
+        durationEn: row.durationEn != null ? String(row.durationEn) : null,
+        genresJson: JSON.stringify(g),
+        genresJsonEn: JSON.stringify(genresEn),
+        description: String(row.description ?? ''),
+        descriptionEn: row.descriptionEn != null ? String(row.descriptionEn) : '',
+        castText: row.cast != null ? String(row.cast) : '',
+        castTextEn: row.castTextEn != null ? String(row.castTextEn) : '',
+        titleEn: row.titleEn != null ? String(row.titleEn) : null,
+        subtitleEn: row.subtitleEn != null ? String(row.subtitleEn) : null,
+        youtubeTrailerId: row.youtubeTrailerId != null ? String(row.youtubeTrailerId) : null,
         videoUrl: trailerUrl,
         avgRating: 4.5,
         published: true,
-        bannerOrder: row.bannerOrder ?? null,
+        bannerOrder: row.bannerOrder != null ? Number(row.bannerOrder) : null,
       },
     });
   }

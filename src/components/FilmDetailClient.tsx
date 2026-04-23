@@ -54,6 +54,12 @@ export default function FilmDetailClient({ film, footer }: Props) {
           {film.genres.join(' · ')}
         </dd>
       </div>
+      {showDuration ? (
+        <div>
+          <dt className={label}>{t('durationLabel')}</dt>
+          <dd className="mt-2 text-base text-white/95">{(film.duration ?? '').trim()}</dd>
+        </div>
+      ) : null}
       <div>
         <dt className={label}>{t('directorLabel')}</dt>
         <dd className="mt-2 text-base text-white/95">{film.director}</dd>
@@ -61,23 +67,14 @@ export default function FilmDetailClient({ film, footer }: Props) {
     </dl>
   );
 
-  const trailerMetaExtras =
-    showRating || showDuration ? (
-      <dl className="mt-4 flex flex-wrap gap-x-10 gap-y-3 border-t border-white/10 pt-4 text-sm md:text-base">
-        {showRating ? (
-          <div>
-            <dt className={label}>{t('ratingLabel')}</dt>
-            <dd className="mt-1.5 text-white/95">{(film.rating ?? '').trim()}</dd>
-          </div>
-        ) : null}
-        {showDuration ? (
-          <div>
-            <dt className={label}>{t('durationLabel')}</dt>
-            <dd className="mt-1.5 text-white/95">{(film.duration ?? '').trim()}</dd>
-          </div>
-        ) : null}
-      </dl>
-    ) : null;
+  const trailerMetaExtras = showRating ? (
+    <dl className="mt-4 flex flex-wrap gap-x-10 gap-y-3 border-t border-white/10 pt-4 text-sm md:text-base">
+      <div>
+        <dt className={label}>{t('ratingLabel')}</dt>
+        <dd className="mt-1.5 text-white/95">{(film.rating ?? '').trim()}</dd>
+      </div>
+    </dl>
+  ) : null;
 
   const youtubeEmbedId =
     film.youtubeTrailerId ??

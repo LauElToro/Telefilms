@@ -210,6 +210,8 @@ type FilmRow = {
   subtitle: string | null;
   year: number;
   director: string;
+  duration: string;
+  durationEn: string | null;
   thumbnailUrl: string;
   backdropUrl: string;
   genresJson: string;
@@ -236,6 +238,7 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
   const [subtitle, setSubtitle] = useState('');
   const [year, setYear] = useState(String(new Date().getFullYear()));
   const [director, setDirector] = useState('');
+  const [duration, setDuration] = useState('');
   const [thumbnailUrl, setThumbnailUrl] = useState('');
   const [backdropUrl, setBackdropUrl] = useState('');
   const [genres, setGenres] = useState<string[]>(['Drama']);
@@ -246,6 +249,7 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
   const [titleEn, setTitleEn] = useState('');
   const [subtitleEn, setSubtitleEn] = useState('');
   const [directorEn, setDirectorEn] = useState('');
+  const [durationEn, setDurationEn] = useState('');
   const [descriptionEn, setDescriptionEn] = useState('');
   const [castTextEn, setCastTextEn] = useState('');
 
@@ -275,6 +279,7 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
         setSubtitle(item.subtitle ?? '');
         setYear(String(item.year));
         setDirector(item.director);
+        setDuration(item.duration ?? '');
         setThumbnailUrl(item.thumbnailUrl);
         setBackdropUrl(item.backdropUrl);
         try {
@@ -290,6 +295,7 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
         setTitleEn(item.titleEn ?? '');
         setSubtitleEn(item.subtitleEn ?? '');
         setDirectorEn(item.directorEn ?? '');
+        setDurationEn(item.durationEn ?? '');
         setVideoUrl(item.videoUrl ?? '');
         setPublished(item.published);
       } finally {
@@ -333,6 +339,8 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
       subtitle: subtitle || undefined,
       year: yearNorm,
       director,
+      duration,
+      durationEn: durationEn.trim() || null,
       thumbnailUrl,
       backdropUrl,
       genres: genreList,
@@ -461,6 +469,15 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
                 <span className={fieldLabel}>Director</span>
                 <input value={director} onChange={(e) => setDirector(e.target.value)} className={fieldInput} />
               </label>
+              <label className="block sm:col-span-2">
+                <span className={fieldLabel}>Duración</span>
+                <input
+                  value={duration}
+                  onChange={(e) => setDuration(e.target.value)}
+                  className={fieldInput}
+                  placeholder="Ej.: 2h 15m"
+                />
+              </label>
             </div>
             <label className="block">
               <span className={fieldLabel}>Sinopsis</span>
@@ -509,6 +526,15 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
               <label className="block sm:col-span-2">
                 <span className={fieldLabel}>Director</span>
                 <input value={directorEn} onChange={(e) => setDirectorEn(e.target.value)} className={fieldInput} />
+              </label>
+              <label className="block sm:col-span-2">
+                <span className={fieldLabel}>Runtime (EN)</span>
+                <input
+                  value={durationEn}
+                  onChange={(e) => setDurationEn(e.target.value)}
+                  className={fieldInput}
+                  placeholder="e.g. 2h 15m — leave empty to reuse ES"
+                />
               </label>
             </div>
             <label className="block">

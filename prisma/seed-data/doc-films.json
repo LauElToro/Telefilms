@@ -5,6 +5,8 @@
     "subtitle": "Título original: Conclave",
     "year": 2024,
     "director": "Edward Berger",
+    "duration": "2h",
+    "durationEn": "2h",
     "genres": [
       "Thriller"
     ],
@@ -17,7 +19,9 @@
     "genresEn": [
       "Thriller"
     ],
-    "descriptionEn": "After the sudden death of the Supreme Pontiff, Cardinal Lawrence (Ralph Fiennes) is tasked with leading one of the world’s most secret and ancient rituals: the election of a new Pope. As the Catholic Church’s most powerful leaders gather in the Vatican, Lawrence is drawn into a complex conspiracy while uncovering a secret that could shake the Church to its foundations."
+    "descriptionEn": "After the sudden death of the Supreme Pontiff, Cardinal Lawrence (Ralph Fiennes) is tasked with leading one of the world’s most secret and ancient rituals: the election of a new Pope. As the Catholic Church’s most powerful leaders gather in the Vatican, Lawrence is drawn into a complex conspiracy while uncovering a secret that could shake the Church to its foundations.",
+    "directorEn": "Edward Berger",
+    "castTextEn": "Stanley Tucci, Ralph Fiennes, John Lithgow, Isabella Rossellini"
   },
   {
     "slug": "todo-en-todas-partes",
@@ -25,6 +29,8 @@
     "subtitle": "Título original: Everything Everywhere All At Once",
     "year": 2022,
     "director": "Dan Kwan, Daniel Scheinert",
+    "duration": "2h 19m",
+    "durationEn": "2h 19m",
     "genres": [
       "Acción"
     ],
@@ -37,7 +43,9 @@
     "genresEn": [
       "Action"
     ],
-    "descriptionEn": "A Chinese immigrant is swept into a wild adventure in which only she can save the world by exploring other universes. Unfortunately, that leads her into an even bigger journey when she becomes lost in the infinite worlds of the multiverse."
+    "descriptionEn": "A Chinese immigrant is swept into a wild adventure in which only she can save the world by exploring other universes. Unfortunately, that leads her into an even bigger journey when she becomes lost in the infinite worlds of the multiverse.",
+    "directorEn": "Dan Kwan, Daniel Scheinert",
+    "castTextEn": "Michelle Yeoh, Stephanie Hsu, Ke Huy Quan, Jamie Lee Curtis"
   },
   {
     "slug": "hablame",
@@ -45,6 +53,8 @@
     "subtitle": "Título original: Talk To Me",
     "year": 2023,
     "director": "Danny Philippou, Michael Philippou",
+    "duration": "1h 35m",
+    "durationEn": "1h 35m",
     "genres": [
       "Terror"
     ],
@@ -57,7 +67,9 @@
     "genresEn": [
       "Horror"
     ],
-    "descriptionEn": "Mia (Sophie Wilde) has spent years avoiding the trauma of her mother’s death. That changes when her friends learn how to conjure spirits using an embalmed hand, confronting her with a spirit claiming to be her dead mother. The door to the spirit world has opened; to survive, Mia and her friends must choose whom to trust—the dead or the living."
+    "descriptionEn": "Mia (Sophie Wilde) has spent years avoiding the trauma of her mother’s death. That changes when her friends learn how to conjure spirits using an embalmed hand, confronting her with a spirit claiming to be her dead mother. The door to the spirit world has opened; to survive, Mia and her friends must choose whom to trust—the dead or the living.",
+    "directorEn": "Danny Philippou, Michael Philippou",
+    "castTextEn": "Sophie Wilde, Alexandra Jensen, Joe Bird, Otis Dhanji, Miranda Otto, Zoe Terakes"
   },
   {
     "slug": "green-book",
@@ -65,6 +77,8 @@
     "subtitle": "Título original: Green book",
     "year": 2018,
     "director": "Peter Farrelly",
+    "duration": "2h 10m",
+    "durationEn": "2h 10m",
     "genres": [
       "Emoción"
     ],
@@ -77,7 +91,9 @@
     "genresEn": [
       "Drama"
     ],
-    "descriptionEn": "In the 1960s, Tony Lip (Viggo Mortensen) works security at the Copacabana, one of New York’s hottest nightclubs. When he loses his job, he becomes driver for pianist Don Shirley (Mahershala Ali), who hires him for a tour through the American South—where Tony confronts the era’s racial prejudice."
+    "descriptionEn": "In the 1960s, Tony Lip (Viggo Mortensen) works security at the Copacabana, one of New York’s hottest nightclubs. When he loses his job, he becomes driver for pianist Don Shirley (Mahershala Ali), who hires him for a tour through the American South—where Tony confronts the era’s racial prejudice.",
+    "directorEn": "Peter Farrelly",
+    "castTextEn": "Mahershala Ali, Linda Cardellini, Viggo Mortensen, Sebastian Maniscalco, Dimiter D. Marinov, P.J. Byrne"
   },
   {
     "slug": "lobo-wall-street",
@@ -85,6 +101,8 @@
     "subtitle": "Título original: The wolf of Wall Street",
     "year": 2013,
     "director": "Martin Scorsese",
+    "duration": "3h",
+    "durationEn": "3h",
     "genres": [
       "Comedia"
     ],
@@ -97,7 +115,9 @@
     "genresEn": [
       "Comedy"
     ],
-    "descriptionEn": "The story of Jordan Belfort, a wealthy Wall Street executive who served 20 years after refusing to cooperate in a massive 1990s fraud case tied to Wall Street corruption, corporate banking, and mob infiltration."
+    "descriptionEn": "The story of Jordan Belfort, a wealthy Wall Street executive who served 20 years after refusing to cooperate in a massive 1990s fraud case tied to Wall Street corruption, corporate banking, and mob infiltration.",
+    "directorEn": "Martin Scorsese",
+    "castTextEn": "Leonardo DiCaprio, Jonah Hill, Margot Robbie, Kyle Chandler, Jon Bernthal"
   },
   {
     "slug": "juegos-del-hambre",
@@ -105,6 +125,8 @@
     "subtitle": "Título original: The Hunger Games",
     "year": 2012,
     "director": "Gary Ross",
+    "duration": "2h 22m",
+    "durationEn": "2h 22m",
     "genres": [
       "Aventura"
     ],
@@ -116,7 +138,9 @@
     "genresEn": [
       "Adventure"
     ],
-    "descriptionEn": "In what was once North America, the Capitol of Panem forces its 12 districts to send a boy and a girl—Tributes—to compete in the nationally televised Hunger Games. Citizens must watch teenagers fight to the death. District 12’s Katniss Everdeen relies on her hunting skills and instincts to survive a dehumanizing arena."
+    "descriptionEn": "In what was once North America, the Capitol of Panem forces its 12 districts to send a boy and a girl—Tributes—to compete in the nationally televised Hunger Games. Citizens must watch teenagers fight to the death. District 12’s Katniss Everdeen relies on her hunting skills and instincts to survive a dehumanizing arena.",
+    "directorEn": "Gary Ross",
+    "castTextEn": "Jennifer Lawrence, Wes Bentley, Liam Hemsworth, Josh Hutcherson, Stanley Tucci, Woody Harrelson, Lenny Kravitz"
   },
   {
     "slug": "after",
@@ -124,6 +148,8 @@
     "subtitle": "Título original: After",
     "year": 2019,
     "director": "Jenny Gage",
+    "duration": "1h 45m",
+    "durationEn": "1h 45m",
     "genres": [
       "Romance"
     ],
@@ -135,7 +161,9 @@
     "genresEn": [
       "Romance"
     ],
-    "descriptionEn": "Based on Anna Todd’s global phenomenon inspired by fan fiction, After follows Tessa Young (Josephine Langford) in her first year of college. Her orderly life changes when she meets Hardin Scott (Hero Fiennes Tiffin), a mysterious young man with a dark past. Polar opposites at first, they are drawn together through innocence, awakening, and a love as strong as fate."
+    "descriptionEn": "Based on Anna Todd’s global phenomenon inspired by fan fiction, After follows Tessa Young (Josephine Langford) in her first year of college. Her orderly life changes when she meets Hardin Scott (Hero Fiennes Tiffin), a mysterious young man with a dark past. Polar opposites at first, they are drawn together through innocence, awakening, and a love as strong as fate.",
+    "directorEn": "Jenny Gage",
+    "castTextEn": "Hero Fiennes Tiffin, Josephine Langford, Jennifer Beals, Peter Gallagher, Selma Blair, Samuel Larsen, Dylan Arnold, Inanna Sarkis, Shane Paul McGhie, Swen Temmel, Pia Mia, Khadijha Red Thunder"
   },
   {
     "slug": "huerfana-origen",
@@ -143,6 +171,8 @@
     "subtitle": "Título original: Orphan: First Kill",
     "year": 2022,
     "director": "William Brent Bell",
+    "duration": "1h 39m",
+    "durationEn": "1h 39m",
     "genres": [
       "Terror"
     ],
@@ -154,7 +184,9 @@
     "genresEn": [
       "Horror"
     ],
-    "descriptionEn": "ORPHAN: FIRST KILL follows Leena Klammer (Isabelle Fuhrman), who orchestrates a daring escape from a Russian psychiatric hospital and travels to the United States. There she assumes the identity of “Esther,” the missing daughter of a wealthy family—only to clash with a mother (Julia Stiles) who will do anything to protect her own."
+    "descriptionEn": "ORPHAN: FIRST KILL follows Leena Klammer (Isabelle Fuhrman), who orchestrates a daring escape from a Russian psychiatric hospital and travels to the United States. There she assumes the identity of “Esther,” the missing daughter of a wealthy family—only to clash with a mother (Julia Stiles) who will do anything to protect her own.",
+    "directorEn": "William Brent Bell",
+    "castTextEn": "Julia Stiles, Isabelle Fuhrman, Rossif Sutherland, Matthew Finlan, Hiro Kanagawa"
   },
   {
     "slug": "one-piece-red",
@@ -162,6 +194,8 @@
     "subtitle": "Título original: One Piece Film: Red",
     "year": 2022,
     "director": "Gorô Taniguchi",
+    "duration": "1h 55m",
+    "durationEn": "1h 55m",
     "genres": [
       "Animación"
     ],
@@ -173,7 +207,9 @@
     "genresEn": [
       "Animation"
     ],
-    "descriptionEn": "Uta, the world’s most beloved singer—whose voice is called “otherworldly”—usually hides her identity on stage. Now she will reveal herself in a live concert. With the Navy watching, the venue fills with fans, pirates, and the Straw Hats led by Luffy. The story begins with the stunning revelation that she is the daughter of the enigmatic Shanks. Directed by Goro Taniguchi (Code Geass), RED is the 15th One Piece film."
+    "descriptionEn": "Uta, the world’s most beloved singer—whose voice is called “otherworldly”—usually hides her identity on stage. Now she will reveal herself in a live concert. With the Navy watching, the venue fills with fans, pirates, and the Straw Hats led by Luffy. The story begins with the stunning revelation that she is the daughter of the enigmatic Shanks. Directed by Goro Taniguchi (Code Geass), RED is the 15th One Piece film.",
+    "directorEn": "Gorô Taniguchi",
+    "castTextEn": "Mayumi Tanaka, Shûichi Ikeda, Hiroaki Hirata, Kaori Nazuka"
   },
   {
     "slug": "codigo-enigma",
@@ -181,6 +217,8 @@
     "subtitle": "Título original: The Imitation Game",
     "year": 2014,
     "director": "Morten Tyldum",
+    "duration": "1h 54m",
+    "durationEn": "1h 54m",
     "genres": [
       "Biografia"
     ],
@@ -192,7 +230,9 @@
     "genresEn": [
       "Biography"
     ],
-    "descriptionEn": "In the winter of 1952, British authorities entered the home of mathematician, cryptanalyst, and war hero Alan Turing (Benedict Cumberbatch) to investigate a reported burglary—and instead arrested Turing for “gross indecency,” leading to a devastating conviction. They had no idea they were indicting a pioneer of modern computing. Leading a team of scholars, linguists, chess champions, and intelligence officers, he helped crack Germany’s “unbreakable” Enigma codes in World War II—a tense portrait of a complicated genius who helped shorten the war and save countless lives."
+    "descriptionEn": "In the winter of 1952, British authorities entered the home of mathematician, cryptanalyst, and war hero Alan Turing (Benedict Cumberbatch) to investigate a reported burglary—and instead arrested Turing for “gross indecency,” leading to a devastating conviction. They had no idea they were indicting a pioneer of modern computing. Leading a team of scholars, linguists, chess champions, and intelligence officers, he helped crack Germany’s “unbreakable” Enigma codes in World War II—a tense portrait of a complicated genius who helped shorten the war and save countless lives.",
+    "directorEn": "Morten Tyldum",
+    "castTextEn": "Benedict Cumberbatch, Keira Knightley, Rory Kinnear, Matthew Goode, Mark Strong, Charles Dance, Allen Leech, Matthew Beard"
   },
   {
     "slug": "hereditary",
@@ -200,6 +240,8 @@
     "subtitle": "Título original: Hereditary",
     "year": 2018,
     "director": "Ari Aster",
+    "duration": "2h 7m",
+    "durationEn": "2h 7m",
     "genres": [
       "Terror"
     ],
@@ -211,7 +253,9 @@
     "genresEn": [
       "Horror"
     ],
-    "descriptionEn": "When Ellen, the Graham family matriarch, dies, her daughter’s family (Toni Collette) begins to unravel cryptic, increasingly terrifying secrets about their ancestry—the more they learn, the harder it is to escape the sinister fate they seem to have inherited."
+    "descriptionEn": "When Ellen, the Graham family matriarch, dies, her daughter’s family (Toni Collette) begins to unravel cryptic, increasingly terrifying secrets about their ancestry—the more they learn, the harder it is to escape the sinister fate they seem to have inherited.",
+    "directorEn": "Ari Aster",
+    "castTextEn": "Toni Collette, Gabriel Byrne, Alex Wolff, Milly Shapiro, Ann Dowd"
   },
   {
     "slug": "greenland",
@@ -219,6 +263,8 @@
     "subtitle": "Título original: Greenland",
     "year": 2020,
     "director": "Ric Roman Waugh",
+    "duration": "1h 59m",
+    "durationEn": "1h 59m",
     "genres": [
       "Acción"
     ],
@@ -230,7 +276,9 @@
     "genresEn": [
       "Action"
     ],
-    "descriptionEn": "When humanity learns history’s largest asteroid is on course to wipe out life on Earth, governments hold a lottery to select survivors for secret shelters—unleashing social chaos and fracturing families. Many must embark on a dangerous journey through nature’s deadliest forces while trying to stay together and survive."
+    "descriptionEn": "When humanity learns history’s largest asteroid is on course to wipe out life on Earth, governments hold a lottery to select survivors for secret shelters—unleashing social chaos and fracturing families. Many must embark on a dangerous journey through nature’s deadliest forces while trying to stay together and survive.",
+    "directorEn": "Ric Roman Waugh",
+    "castTextEn": "Gerard Butler, Morena Baccarin, Roger Dale Floyd"
   },
   {
     "slug": "marty-supreme",
@@ -238,6 +286,8 @@
     "subtitle": "Título original: Marty Supreme",
     "year": 2025,
     "director": "Josh Safdie",
+    "duration": "2h 29m",
+    "durationEn": "2h 29m",
     "genres": [
       "Emoción"
     ],
@@ -249,7 +299,9 @@
     "genresEn": [
       "Drama"
     ],
-    "descriptionEn": "Set in the vibrant world of 1950s table tennis, Marty Supreme follows dreamer Marty Mauser (Timothée Chalamet), determined to earn respect in a sport nobody takes seriously. Inspired by a legendary ping-pong player, the film charts Marty’s descent into obsession, gambling, and redemption as he risks everything to turn an improbable passion into greatness."
+    "descriptionEn": "Set in the vibrant world of 1950s table tennis, Marty Supreme follows dreamer Marty Mauser (Timothée Chalamet), determined to earn respect in a sport nobody takes seriously. Inspired by a legendary ping-pong player, the film charts Marty’s descent into obsession, gambling, and redemption as he risks everything to turn an improbable passion into greatness.",
+    "directorEn": "Josh Safdie",
+    "castTextEn": "Timothée Chalamet, Gwyneth Paltrow, Odessa A'zion"
   },
   {
     "slug": "the-drama",
@@ -257,6 +309,8 @@
     "subtitle": "Título original: The Drama",
     "year": 2025,
     "director": "Kristoffer Borgli",
+    "duration": "1h 45m",
+    "durationEn": "1h 45m",
     "genres": [
       "Emoción"
     ],
@@ -268,7 +322,9 @@
     "genresEn": [
       "Drama"
     ],
-    "descriptionEn": "Deeply in love and counting down to their wedding day, a couple sees their happiness tested when long-buried secrets they never imagined come to light."
+    "descriptionEn": "Deeply in love and counting down to their wedding day, a couple sees their happiness tested when long-buried secrets they never imagined come to light.",
+    "directorEn": "Kristoffer Borgli",
+    "castTextEn": "Zendaya, Robert Pattinson"
   },
   {
     "slug": "paddington",
@@ -276,6 +332,8 @@
     "subtitle": "Título original: Paddington",
     "year": 2014,
     "director": "Paul King",
+    "duration": "1h 35m",
+    "durationEn": "1h 35m",
     "genres": [
       "Comedia"
     ],
@@ -287,7 +345,9 @@
     "genresEn": [
       "Comedy"
     ],
-    "descriptionEn": "A young Peruvian bear who loves all things British travels to London in search of a home. Lost and alone at Paddington Station, he discovers city life is not what he expected—until he meets the kind Brown family. But trouble returns when a stranger who taxidermies animals takes an interest in the unusual little bear."
+    "descriptionEn": "A young Peruvian bear who loves all things British travels to London in search of a home. Lost and alone at Paddington Station, he discovers city life is not what he expected—until he meets the kind Brown family. But trouble returns when a stranger who taxidermies animals takes an interest in the unusual little bear.",
+    "directorEn": "Paul King",
+    "castTextEn": "Nicole Kidman, Hugh Bonneville, Sally Hawkins, Julie Walters"
   },
   {
     "slug": "terrifier-3",
@@ -295,6 +355,8 @@
     "subtitle": "Título original: Terrifier 3",
     "year": 2024,
     "director": "Damien Leone",
+    "duration": "2h 5m",
+    "durationEn": "2h 5m",
     "genres": [
       "Terror"
     ],
@@ -306,7 +368,9 @@
     "genresEn": [
       "Horror"
     ],
-    "descriptionEn": "Horror fans are in for a terrifying ride as Art the Clown unleashes fresh mayhem, pushing tension and gore to new heights against unsuspecting residents of Miles County on a quiet Christmas Eve."
+    "descriptionEn": "Horror fans are in for a terrifying ride as Art the Clown unleashes fresh mayhem, pushing tension and gore to new heights against unsuspecting residents of Miles County on a quiet Christmas Eve.",
+    "directorEn": "Damien Leone",
+    "castTextEn": "Jason Patric, Daniel Roebuck, David Howard Thornton"
   },
   {
     "slug": "anatomia-caida",
@@ -314,6 +378,8 @@
     "subtitle": "Título original: Anatomy of a fall",
     "year": 2023,
     "director": "Justine Triet",
+    "duration": "2h 31m",
+    "durationEn": "2h 31m",
     "genres": [
       "Thriller"
     ],
@@ -325,7 +391,9 @@
     "genresEn": [
       "Thriller"
     ],
-    "descriptionEn": "Sandra is a German writer living with her French husband Samuel and their 11-year-old son Daniel in a remote Alpine village. Their quiet life collapses when Samuel is found dead in the snow outside their chalet. The investigation makes Sandra the prime suspect, and the trial becomes not only a probe into Samuel’s death but a disturbing psychological journey into the couple’s troubled relationship."
+    "descriptionEn": "Sandra is a German writer living with her French husband Samuel and their 11-year-old son Daniel in a remote Alpine village. Their quiet life collapses when Samuel is found dead in the snow outside their chalet. The investigation makes Sandra the prime suspect, and the trial becomes not only a probe into Samuel’s death but a disturbing psychological journey into the couple’s troubled relationship.",
+    "directorEn": "Justine Triet",
+    "castTextEn": "Sandra Hüller, Swann Arlaud, Milo Machado Graner, Antoine Reinartz, Samuel Theis"
   },
   {
     "slug": "odiosos-ocho",
@@ -333,6 +401,8 @@
     "subtitle": "Título original: The hateful eight",
     "year": 2015,
     "director": "Quentin Tarantino",
+    "duration": "2h 48m",
+    "durationEn": "2h 48m",
     "genres": [
       "Western"
     ],
@@ -344,7 +414,9 @@
     "genresEn": [
       "Western"
     ],
-    "descriptionEn": "Several years after the Civil War, a stagecoach crosses the Wyoming winter. Bounty hunter John Ruth and his fugitive Daisy Domergue head for Red Rock, where Ruth—“The Hangman”—will bring Domergue to justice. Along the way they meet Major Marquis Warren and Chris Mannix. Lost in a blizzard, they seek shelter at Minnie’s haberdashery, only to find four strangers instead of the owner. When the storm traps everyone inside, the eight travelers may never make it to Red Rock."
+    "descriptionEn": "Several years after the Civil War, a stagecoach crosses the Wyoming winter. Bounty hunter John Ruth and his fugitive Daisy Domergue head for Red Rock, where Ruth—“The Hangman”—will bring Domergue to justice. Along the way they meet Major Marquis Warren and Chris Mannix. Lost in a blizzard, they seek shelter at Minnie’s haberdashery, only to find four strangers instead of the owner. When the storm traps everyone inside, the eight travelers may never make it to Red Rock.",
+    "directorEn": "Quentin Tarantino",
+    "castTextEn": "Channing Tatum, Tim Roth, Samuel L. Jackson, Kurt Russell, Jennifer Jason Leigh, Walton Goggins, Demián Bichir, Michael Madsen, Bruce Dern, James Parks, Dana Gourrier, Zoë Bell, Lee Horsley, Craig Stark"
   },
   {
     "slug": "moonlight",
@@ -352,6 +424,8 @@
     "subtitle": "Título original: Moonlight",
     "year": 2016,
     "director": "Barry Jenkins",
+    "duration": "1h 51m",
+    "durationEn": "1h 51m",
     "genres": [
       "Emoción"
     ],
@@ -363,7 +437,9 @@
     "genresEn": [
       "Drama"
     ],
-    "descriptionEn": "A timeless story of human connection and self-discovery. Moonlight follows a young Black man from childhood to adulthood as he struggles to find his place in the world while growing up in a tough Miami neighborhood."
+    "descriptionEn": "A timeless story of human connection and self-discovery. Moonlight follows a young Black man from childhood to adulthood as he struggles to find his place in the world while growing up in a tough Miami neighborhood.",
+    "directorEn": "Barry Jenkins",
+    "castTextEn": "Mahershala Ali, Naomie Harris, Trevante Rhodes, André Holland, Janelle Monáe, Jharrel Jerome"
   },
   {
     "slug": "coda",
@@ -371,6 +447,8 @@
     "subtitle": "Título original: CODA",
     "year": 2021,
     "director": "Sian Heder",
+    "duration": "1h 51m",
+    "durationEn": "1h 51m",
     "genres": [
       "Emoción"
     ],
@@ -382,7 +460,9 @@
     "genresEn": [
       "Drama"
     ],
-    "descriptionEn": "Ruby (Emilia Jones) is the only hearing child in a Deaf family; she splits her time between helping them communicate with the outside world and pursuing her dream of singing with the help of passionate teacher Bernardo Villalobos (Eugenio Derbez), whose unconventional methods bring out the best in his students."
+    "descriptionEn": "Ruby (Emilia Jones) is the only hearing child in a Deaf family; she splits her time between helping them communicate with the outside world and pursuing her dream of singing with the help of passionate teacher Bernardo Villalobos (Eugenio Derbez), whose unconventional methods bring out the best in his students.",
+    "directorEn": "Sian Heder",
+    "castTextEn": "Eugenio Derbez, Emilia Jones, Marlee Matlin, Troy Kotsur, Daniel Durant, Amy Forsyth, Ferdia Walsh-Peelo"
   },
   {
     "slug": "triangulo-tristeza",
@@ -390,6 +470,8 @@
     "subtitle": "Título original: Triangle of Sadness",
     "year": 2022,
     "director": "Ruben Östlund",
+    "duration": "2h 27m",
+    "durationEn": "2h 27m",
     "genres": [
       "Comedia"
     ],
@@ -401,6 +483,8 @@
     "genresEn": [
       "Comedy"
     ],
-    "descriptionEn": "After fashion week, models and influencers Carl and Yaya are invited on a luxury cruise. While the crew caters to every whim, the captain refuses to leave his cabin even as the gala dinner approaches. Events take a sharp turn when a storm upends the passengers’ comfort—and the balance of power on board."
+    "descriptionEn": "After fashion week, models and influencers Carl and Yaya are invited on a luxury cruise. While the crew caters to every whim, the captain refuses to leave his cabin even as the gala dinner approaches. Events take a sharp turn when a storm upends the passengers’ comfort—and the balance of power on board.",
+    "directorEn": "Ruben Östlund",
+    "castTextEn": "Zlatko Buric, Woody Harrelson, Harris Dickinson, Charlbi Dean, Dolly de Leon"
   }
 ]

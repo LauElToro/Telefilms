@@ -16,6 +16,16 @@ import type { Film } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
 import { formatFilmYear, hasDisplayableFilmMeta } from '@/lib/filmYear';
 
+function cardMetaLine(film: Film) {
+  const y = formatFilmYear(film.year);
+  const parts: string[] = [];
+  if (y) parts.push(y);
+  if (hasDisplayableFilmMeta(film.duration)) parts.push(film.duration.trim());
+  const genresShort = film.genres.slice(0, 2).join(film.genres.length > 1 ? ' · ' : '');
+  if (genresShort) parts.push(genresShort);
+  return parts.join(' · ');
+}
+
 interface FilmCardProps {
   film: Film;
   index: number;
@@ -26,6 +36,7 @@ export function FilmCard({ film, index }: FilmCardProps) {
   const genresShort = film.genres.slice(0, 2).join(
     film.genres.length > 1 ? ' · ' : '',
   );
+  const metaLine = cardMetaLine(film);
   const cardShell =
     'group relative shrink-0 w-48 md:w-64 aspect-[2/3] cursor-pointer overflow-hidden rounded-xl bg-brand-black shadow-xl shadow-black/50 ring-1 ring-white/10 transition-all duration-300 ease-out will-change-transform';
 
@@ -71,10 +82,7 @@ export function FilmCard({ film, index }: FilmCardProps) {
         <h3 className="mb-1 line-clamp-1 text-sm font-bold text-white md:text-base">
           {film.title}
         </h3>
-        <p className="mb-1 text-[10px] text-white/85">
-          {formatFilmYear(film.year)}
-          {genresShort ? ` • ${genresShort}` : null}
-        </p>
+        <p className="mb-1 line-clamp-2 text-[10px] text-white/85">{metaLine}</p>
         <div className={clapperPill}>
           <Clapperboard className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
           <span>{t('viewSheet')}</span>

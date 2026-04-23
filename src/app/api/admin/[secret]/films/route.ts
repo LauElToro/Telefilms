@@ -57,6 +57,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         backdropUrl: String(body.backdropUrl ?? '').trim() || '',
         rating: String(body.rating ?? '—').trim(),
         duration: String(body.duration ?? '—').trim(),
+        durationEn: strOrNull(body.durationEn),
         genresJson: JSON.stringify(g),
         genresJsonEn: JSON.stringify(translateFilmGenresToEnglish(g)),
         description: String(body.description ?? '').trim() || '—',

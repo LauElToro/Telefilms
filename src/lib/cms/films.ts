@@ -102,6 +102,7 @@ function mapRow(f: PrismaFilm, locale: string): Film {
     title: pickEnLine(f.titleEn, doc?.titleEn, f.title),
     subtitle: pickEnOptional(f.subtitleEn, doc?.subtitleEn, f.subtitle ?? undefined),
     director: pickEnLine(f.directorEn, undefined, f.director),
+    duration: pickEnLine(f.durationEn, doc?.durationEn, f.duration),
     genres: genresForEn,
     description: pickEnLine(f.descriptionEn, doc?.descriptionEn, split.description),
     cast: pickEnLine(f.castTextEn, undefined, castEs),

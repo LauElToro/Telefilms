@@ -63,10 +63,6 @@
     "filmsCount": "{count, plural, one {# película} other {# películas}}"
   },
   "footer": {
-    "navHome": "Inicio",
-    "navCatalog": "Catálogo",
-    "navNews": "Noticias",
-    "navAria": "Navegación del pie de página",
     "copyright": "© {year} TELEFILMS",
     "terms": "TÉRMINOS DE USO",
     "privacy": "POLÍTICA DE PRIVACIDAD"

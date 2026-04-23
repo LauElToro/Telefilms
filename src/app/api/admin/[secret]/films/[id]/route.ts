@@ -44,6 +44,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   if (body.backdropUrl != null) data.backdropUrl = String(body.backdropUrl).trim();
   if (body.rating != null) data.rating = String(body.rating).trim();
   if (body.duration != null) data.duration = String(body.duration).trim();
+  if (body.durationEn !== undefined) data.durationEn = strOrNull(body.durationEn);
   if (body.genres != null && Array.isArray(body.genres)) {
     const genres = (body.genres as unknown[]).map((g) => String(g).trim()).filter(Boolean);
     const g = genres.length ? genres : ['General'];
