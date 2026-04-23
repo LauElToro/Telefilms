@@ -39,11 +39,6 @@ export default function Footer() {
             </Link>
           </nav>
         </div>
-
-        <div className="mt-8 h-px w-full bg-white/10" aria-hidden />
-        <p className="mt-6 text-center text-[10px] font-medium tracking-widest text-white/35 md:text-left">
-          {t('copyrightPrefix')}
-        </p>
       </div>
     </footer>
   );
