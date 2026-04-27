@@ -1,5 +1,4 @@
 import { put } from '@vercel/blob';
-import sharp from 'sharp';
 
 const IMAGE_MAX_W = 1920;
 const WEBP_QUALITY = 82;
@@ -31,8 +30,11 @@ export async function optimizeAndUploadImage(
 ): Promise<{ url: string; mime: string }> {
   const safeBaseRaw = originalName.replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 80);
   const safeBase = safeBaseRaw.replace(/\.[a-z0-9]{1,6}$/i, '');
+  const lower = originalName.toLowerCase();
+  const ext = lower.includes('.') ? lower.split('.').pop() ?? '' : '';
 
   try {
+    const sharp = (await import('sharp')).default;
     const meta = await sharp(input).metadata();
     const pipeline = sharp(input).rotate();
     const resized =
@@ -47,8 +49,10 @@ export async function optimizeAndUploadImage(
     );
     return { url, mime: 'image/webp' };
   } catch {
-    const lower = originalName.toLowerCase();
-    const ext = lower.includes('.') ? lower.split('.').pop() ?? '' : '';
+    // TIFF casi nunca se puede usar “tal cual” en web; si no hay optimizador, devolvemos error claro.
+    if (ext === 'tif' || ext === 'tiff') {
+      throw new Error('tiff_requires_optimizer');
+    }
     const inferredMime =
       originalMime?.trim() ||
       (ext === 'png'
