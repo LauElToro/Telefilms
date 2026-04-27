@@ -190,13 +190,14 @@
   color: rgb(82 82 91);
 }
 
-/* Páginas legales públicas: documento claro (referencia tipo Diamond Films) */
+/* Páginas legales públicas: documento oscuro (fondo negro, texto blanco) */
 .legal-page-paper {
   border-radius: 1rem;
-  border: 1px solid rgb(226 232 240 / 0.95);
-  background-color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background-color: #050505;
   padding: 2.5rem 1.5rem;
-  box-shadow: 0 2px 28px -14px rgb(15 23 42 / 0.18);
+  box-shadow: 0 18px 70px -40px rgb(0 0 0 / 0.85);
+  color: rgb(255 255 255 / 0.86);
 }
 
 @media (min-width: 768px) {
@@ -208,12 +209,16 @@
 .legal-doc-page-title {
   margin-bottom: 1.5rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid rgb(226 232 240);
+  border-bottom: 1px solid rgb(255 255 255 / 0.14);
   font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgb(30 41 59);
+  color: rgb(255 255 255 / 0.92);
+}
+
+.legal-page-paper .legal-document {
+  color: rgb(255 255 255 / 0.84);
 }
 
 @media (min-width: 768px) {
@@ -229,7 +234,7 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: rgb(30 41 59);
+  color: rgb(255 255 255 / 0.92);
 }
 
 .legal-document h2 {
@@ -238,7 +243,7 @@
   font-size: 1.15rem;
   font-weight: 700;
   line-height: 1.35;
-  color: rgb(30 41 59);
+  color: rgb(255 255 255 / 0.92);
 }
 
 .legal-document h3 {
@@ -247,7 +252,7 @@
   font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.35;
-  color: rgb(30 41 59);
+  color: rgb(255 255 255 / 0.92);
 }
 
 .legal-document h4 {
@@ -256,7 +261,7 @@
   font-size: 1.02rem;
   font-weight: 700;
   line-height: 1.4;
-  color: rgb(30 41 59);
+  color: rgb(255 255 255 / 0.92);
 }
 
 /* Word/Google: subtítulo en un solo párrafo envuelto en negrita */
@@ -267,7 +272,7 @@
   font-size: 1.02rem;
   font-weight: 700;
   line-height: 1.4;
-  color: rgb(30 41 59);
+  color: rgb(255 255 255 / 0.9);
 }
 
 .legal-document p:has(> strong:only-child) strong,
@@ -282,7 +287,7 @@
   margin-bottom: 0.55rem;
   font-size: 1.02rem;
   line-height: 1.45;
-  color: rgb(30 41 59);
+  color: rgb(255 255 255 / 0.9);
 }
 
 .legal-document p:has(> span:only-child) span {
@@ -323,13 +328,13 @@
 .legal-document strong,
 .legal-document b {
   font-weight: 700;
-  color: rgb(30 41 59);
+  color: rgb(255 255 255 / 0.92);
 }
 
 .legal-document p strong,
 .legal-document li strong {
   font-weight: 700;
-  color: rgb(30 41 59);
+  color: rgb(255 255 255 / 0.92);
 }
 
 .legal-document em,
@@ -344,12 +349,12 @@
 }
 
 .legal-document a:hover {
-  color: rgb(0 90 163);
+  color: rgb(105 184 255);
 }
 
 .legal-document blockquote {
   margin: 1rem 0;
-  border-left: 3px solid rgb(203 213 225);
+  border-left: 3px solid rgb(255 255 255 / 0.22);
   padding-left: 1rem;
-  color: rgb(71 85 105);
+  color: rgb(255 255 255 / 0.74);
 }

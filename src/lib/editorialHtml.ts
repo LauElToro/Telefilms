@@ -16,6 +16,7 @@ const ALLOWED_TAGS = [
   'ol',
   'li',
   'a',
+  'img',
   'blockquote',
 ];
 
@@ -37,8 +38,12 @@ export function sanitizeEditorialHtml(html: string): string {
     allowedTags: ALLOWED_TAGS,
     allowedAttributes: {
       a: ['href', 'target', 'rel'],
+      img: ['src', 'alt', 'title', 'width', 'height', 'loading', 'decoding'],
     },
     allowedSchemes: ['http', 'https', 'mailto'],
+    allowedSchemesByTag: {
+      img: ['http', 'https'],
+    },
     transformTags: {
       a: (tagName, attribs) => ({
         tagName,
@@ -46,6 +51,19 @@ export function sanitizeEditorialHtml(html: string): string {
           href: attribs.href ?? '',
           target: '_blank',
           rel: 'noopener noreferrer',
+        },
+      }),
+      img: (tagName, attribs) => ({
+        tagName,
+        attribs: {
+          src: attribs.src ?? '',
+          alt: attribs.alt ?? '',
+          title: attribs.title ?? undefined,
+          width: attribs.width ?? undefined,
+          height: attribs.height ?? undefined,
+          loading: attribs.loading ?? 'lazy',
+          decoding: attribs.decoding ?? 'async',
+          referrerpolicy: 'no-referrer',
         },
       }),
     },
