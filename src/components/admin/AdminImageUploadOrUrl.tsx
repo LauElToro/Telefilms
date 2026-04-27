@@ -53,9 +53,10 @@ export default function AdminImageUploadOrUrl({
   const upload = useCallback(
     async (file: File | null) => {
       const name = file?.name?.toLowerCase?.() ?? '';
-      const isTiffByName = name.endsWith('.tif') || name.endsWith('.tiff');
+      const ext = name.includes('.') ? name.split('.').pop() ?? '' : '';
+      const isKnownImageByExt = new Set(['png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff', 'gif', 'avif']).has(ext);
       const isImageMime = !!file?.type && file.type.startsWith('image/');
-      if (!file || (!isImageMime && !isTiffByName)) {
+      if (!file || (!isImageMime && !isKnownImageByExt)) {
         if (file) setMsg('Elegí un archivo de imagen (JPG, PNG, WebP, TIF/TIFF…).');
         return;
       }
@@ -74,7 +75,15 @@ export default function AdminImageUploadOrUrl({
         });
         const j = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
         if (!res.ok) {
-          setMsg(j.error ?? 'Error al subir la imagen');
+          const hint =
+            res.status === 401
+              ? 'No autorizado (volvé a iniciar sesión).'
+              : res.status === 403
+                ? 'Forbidden (secret incorrecto o no configurado).'
+                : res.status === 413
+                  ? 'Archivo demasiado grande.'
+                  : null;
+          setMsg(j.error ?? hint ?? `Error al subir la imagen (HTTP ${res.status})`);
           return;
         }
         if (j.url) onValueChange(j.url);
@@ -186,7 +195,7 @@ export default function AdminImageUploadOrUrl({
             ref={fileRef}
             id={id}
             type="file"
-            accept="image/*"
+            accept="image/*,.tif,.tiff"
             className="sr-only"
             disabled={uploading}
             onChange={(e) => {
