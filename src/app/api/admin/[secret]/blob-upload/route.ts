@@ -25,7 +25,7 @@ export async function POST(
         const safeName = String(pathname ?? 'image').replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 80);
         return {
           pathname: `${prefix}/${safeName}`,
-          access: 'public',
+          access: 'public' as const,
           addRandomSuffix: true,
           allowedContentTypes: [
             'image/jpeg',
@@ -38,6 +38,9 @@ export async function POST(
           ],
           tokenPayload: JSON.stringify({ v: 1 }),
         };
+      },
+      onUploadCompleted: async () => {
+        // No-op: el admin ya guarda la URL que devuelve el cliente.
       },
     });
 
