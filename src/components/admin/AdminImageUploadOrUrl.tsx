@@ -2,6 +2,7 @@
 
 import { useCallback, useId, useRef, useState } from 'react';
 import { ImagePlus, Link2, Loader2, Upload } from 'lucide-react';
+import { upload as blobUpload } from '@vercel/blob/client';
 
 type SourceMode = 'url' | 'upload';
 
@@ -63,33 +64,16 @@ export default function AdminImageUploadOrUrl({
       setMsg(null);
       onValueChange('');
       setUploading(true);
-      const fd = new FormData();
-      fd.set('file', file);
-      fd.set('kind', 'image');
-      fd.set('prefix', blobPrefix);
       try {
-        const res = await fetch(`/api/admin/${secret}/upload`, {
-          method: 'POST',
-          credentials: 'include',
-          body: fd,
+        const blob = await blobUpload(file.name || 'image', file, {
+          access: 'public',
+          handleUploadUrl: `/api/admin/${secret}/blob-upload?prefix=${encodeURIComponent(blobPrefix)}`,
         });
-        const j = (await res.json().catch(() => ({}))) as { url?: string; error?: string; detail?: string };
-        if (!res.ok) {
-          const hint =
-            res.status === 401
-              ? 'No autorizado (volvé a iniciar sesión).'
-              : res.status === 403
-                ? 'Forbidden (secret incorrecto o no configurado).'
-                : res.status === 413
-                  ? 'Archivo demasiado grande.'
-                  : null;
-          const apiMsg =
-            j.error === 'upload_failed' ? (j.detail ? `Upload failed: ${j.detail}` : 'Upload failed') : j.error;
-          setMsg(apiMsg ?? hint ?? `Error al subir la imagen (HTTP ${res.status})`);
-          return;
-        }
-        if (j.url) onValueChange(j.url);
+        if (blob?.url) onValueChange(blob.url);
         clearFileInput();
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : 'Error al subir la imagen';
+        setMsg(msg);
       } finally {
         setUploading(false);
       }
