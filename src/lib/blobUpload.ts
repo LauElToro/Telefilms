@@ -27,22 +27,43 @@ export async function optimizeAndUploadImage(
   pathnamePrefix: string,
   input: Buffer,
   originalName: string,
+  originalMime?: string,
 ): Promise<{ url: string; mime: string }> {
-  const meta = await sharp(input).metadata();
-  const pipeline = sharp(input).rotate();
-  const resized =
-    meta.width && meta.width > IMAGE_MAX_W
-      ? pipeline.resize(IMAGE_MAX_W, null, { withoutEnlargement: true })
-      : pipeline;
-  const out = await resized.webp({ quality: WEBP_QUALITY, effort: 4 }).toBuffer();
   const safeBaseRaw = originalName.replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 80);
   const safeBase = safeBaseRaw.replace(/\.[a-z0-9]{1,6}$/i, '');
-  const { url } = await uploadPublicBlob(
-    `${pathnamePrefix}/${safeBase}.webp`,
-    out,
-    'image/webp',
-  );
-  return { url, mime: 'image/webp' };
+
+  try {
+    const meta = await sharp(input).metadata();
+    const pipeline = sharp(input).rotate();
+    const resized =
+      meta.width && meta.width > IMAGE_MAX_W
+        ? pipeline.resize(IMAGE_MAX_W, null, { withoutEnlargement: true })
+        : pipeline;
+    const out = await resized.webp({ quality: WEBP_QUALITY, effort: 4 }).toBuffer();
+    const { url } = await uploadPublicBlob(
+      `${pathnamePrefix}/${safeBase}.webp`,
+      out,
+      'image/webp',
+    );
+    return { url, mime: 'image/webp' };
+  } catch {
+    const lower = originalName.toLowerCase();
+    const ext = lower.includes('.') ? lower.split('.').pop() ?? '' : '';
+    const inferredMime =
+      originalMime?.trim() ||
+      (ext === 'png'
+        ? 'image/png'
+        : ext === 'jpg' || ext === 'jpeg'
+          ? 'image/jpeg'
+          : ext === 'webp'
+            ? 'image/webp'
+            : 'application/octet-stream');
+    const inferredExt =
+      ext && /^[a-z0-9]{1,6}$/.test(ext) ? ext : inferredMime === 'image/jpeg' ? 'jpg' : '';
+    const pathname = inferredExt ? `${pathnamePrefix}/${safeBase}.${inferredExt}` : `${pathnamePrefix}/${safeBase}`;
+    const { url } = await uploadPublicBlob(pathname, input, inferredMime);
+    return { url, mime: inferredMime };
+  }
 }
 
 export async function uploadVideoRaw(

@@ -22,6 +22,9 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ secret: st
   if (!(file instanceof File)) {
     return NextResponse.json({ error: 'missing_file' }, { status: 400 });
   }
+  if (file.size === 0) {
+    return NextResponse.json({ error: 'empty_file' }, { status: 400 });
+  }
 
   const kind = String(form.get('kind') ?? 'image');
   const prefix = String(form.get('prefix') ?? 'uploads').replace(/[^a-zA-Z0-9/_-]/g, '').slice(0, 64);
@@ -37,6 +40,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ secret: st
       prefix || 'images',
       buf,
       file.name || 'image',
+      file.type || undefined,
     );
     return NextResponse.json({ url, kind: 'image', mime });
   } catch (e) {
