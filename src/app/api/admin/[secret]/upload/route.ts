@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
-import { optimizeAndUploadImage, uploadVideoRaw } from '@/lib/blobUpload';
+import { uploadImageRaw, uploadVideoRaw } from '@/lib/blobUpload';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
@@ -35,13 +35,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ secret: st
       return NextResponse.json({ url, kind: 'video' });
     }
 
-    const buf = Buffer.from(await file.arrayBuffer());
-    const { url, mime } = await optimizeAndUploadImage(
-      prefix || 'images',
-      buf,
-      file.name || 'image',
-      file.type || undefined,
-    );
+    const { url, mime } = await uploadImageRaw(prefix || 'images', file);
     return NextResponse.json({ url, kind: 'image', mime });
   } catch (e) {
     const detail = e instanceof Error ? e.message : 'upload_failed';

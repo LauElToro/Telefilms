@@ -22,6 +22,31 @@ export async function uploadPublicBlob(
   return { url: blob.url };
 }
 
+export async function uploadImageRaw(
+  pathnamePrefix: string,
+  file: File,
+): Promise<{ url: string; mime: string }> {
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!token) {
+    throw new Error('BLOB_READ_WRITE_TOKEN no configurado');
+  }
+  const safeBaseRaw = file.name.replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 80);
+  const safeBase = safeBaseRaw.replace(/\.[a-z0-9]{1,6}$/i, '');
+  const lower = file.name.toLowerCase();
+  const ext = lower.includes('.') ? lower.split('.').pop() ?? '' : '';
+  const inferredExt = ext && /^[a-z0-9]{1,6}$/.test(ext) ? `.${ext}` : '';
+  const pathname = `${pathnamePrefix}/${safeBase}${inferredExt || ''}`;
+  const contentType = file.type || 'application/octet-stream';
+  const blob = await put(pathname, file, {
+    access: 'public',
+    token,
+    contentType,
+    addRandomSuffix: true,
+    multipart: true,
+  });
+  return { url: blob.url, mime: blob.contentType || contentType };
+}
+
 export async function optimizeAndUploadImage(
   pathnamePrefix: string,
   input: Buffer,
