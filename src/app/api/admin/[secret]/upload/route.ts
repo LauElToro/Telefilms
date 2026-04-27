@@ -44,7 +44,9 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ secret: st
     );
     return NextResponse.json({ url, kind: 'image', mime });
   } catch (e) {
-    const msg = e instanceof Error ? e.message : 'upload_failed';
-    return NextResponse.json({ error: msg }, { status: 500 });
+    const detail = e instanceof Error ? e.message : 'upload_failed';
+    // Mantener `error` como string para compatibilidad, pero también exponer `detail`
+    // para depurar fallas en entornos serverless (Netlify/Vercel/etc).
+    return NextResponse.json({ error: 'upload_failed', detail }, { status: 500 });
   }
 }

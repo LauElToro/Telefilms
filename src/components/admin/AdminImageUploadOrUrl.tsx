@@ -73,7 +73,7 @@ export default function AdminImageUploadOrUrl({
           credentials: 'include',
           body: fd,
         });
-        const j = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+        const j = (await res.json().catch(() => ({}))) as { url?: string; error?: string; detail?: string };
         if (!res.ok) {
           const hint =
             res.status === 401
@@ -83,7 +83,9 @@ export default function AdminImageUploadOrUrl({
                 : res.status === 413
                   ? 'Archivo demasiado grande.'
                   : null;
-          setMsg(j.error ?? hint ?? `Error al subir la imagen (HTTP ${res.status})`);
+          const apiMsg =
+            j.error === 'upload_failed' ? (j.detail ? `Upload failed: ${j.detail}` : 'Upload failed') : j.error;
+          setMsg(apiMsg ?? hint ?? `Error al subir la imagen (HTTP ${res.status})`);
           return;
         }
         if (j.url) onValueChange(j.url);
