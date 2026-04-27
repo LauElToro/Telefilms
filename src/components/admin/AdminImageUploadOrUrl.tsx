@@ -52,8 +52,11 @@ export default function AdminImageUploadOrUrl({
 
   const upload = useCallback(
     async (file: File | null) => {
-      if (!file || !file.type.startsWith('image/')) {
-        if (file) setMsg('Elegí un archivo de imagen (JPG, PNG, WebP…).');
+      const name = file?.name?.toLowerCase?.() ?? '';
+      const isTiffByName = name.endsWith('.tif') || name.endsWith('.tiff');
+      const isImageMime = !!file?.type && file.type.startsWith('image/');
+      if (!file || (!isImageMime && !isTiffByName)) {
+        if (file) setMsg('Elegí un archivo de imagen (JPG, PNG, WebP, TIF/TIFF…).');
         return;
       }
       setMsg(null);

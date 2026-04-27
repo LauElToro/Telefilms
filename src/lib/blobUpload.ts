@@ -35,7 +35,8 @@ export async function optimizeAndUploadImage(
       ? pipeline.resize(IMAGE_MAX_W, null, { withoutEnlargement: true })
       : pipeline;
   const out = await resized.webp({ quality: WEBP_QUALITY, effort: 4 }).toBuffer();
-  const safeBase = originalName.replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 80);
+  const safeBaseRaw = originalName.replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 80);
+  const safeBase = safeBaseRaw.replace(/\.[a-z0-9]{1,6}$/i, '');
   const { url } = await uploadPublicBlob(
     `${pathnamePrefix}/${safeBase}.webp`,
     out,
