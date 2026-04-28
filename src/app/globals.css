@@ -199,6 +199,39 @@
     border-color: rgb(15 23 42 / 0.16) !important;
   }
 
+  /* Páginas legales en modo claro: papel blanco + texto negro */
+  html[data-theme='light'] .legal-page-paper {
+    background-color: rgb(255 255 255 / 0.96) !important;
+    border-color: rgb(15 23 42 / 0.14) !important;
+    box-shadow: 0 18px 70px -40px rgb(15 23 42 / 0.18) !important;
+    color: rgb(15 23 42 / 0.92) !important;
+  }
+
+  html[data-theme='light'] .legal-doc-page-title {
+    border-bottom-color: rgb(15 23 42 / 0.14) !important;
+    color: rgb(15 23 42 / 0.92) !important;
+  }
+
+  html[data-theme='light'] .legal-page-paper .legal-document {
+    color: rgb(15 23 42 / 0.78) !important;
+  }
+
+  html[data-theme='light'] .legal-document h1,
+  html[data-theme='light'] .legal-document h2,
+  html[data-theme='light'] .legal-document h3,
+  html[data-theme='light'] .legal-document h4,
+  html[data-theme='light'] .legal-document strong,
+  html[data-theme='light'] .legal-document b,
+  html[data-theme='light'] .legal-document p strong,
+  html[data-theme='light'] .legal-document li strong {
+    color: rgb(15 23 42 / 0.92) !important;
+  }
+
+  html[data-theme='light'] .legal-document blockquote {
+    border-left-color: rgb(15 23 42 / 0.18) !important;
+    color: rgb(15 23 42 / 0.72) !important;
+  }
+
   /* Admin (modo claro): el layout y paneles no deben verse negros */
   html[data-theme='light'] [data-role='admin-shell'] {
     background-color: #f8fafc !important;
