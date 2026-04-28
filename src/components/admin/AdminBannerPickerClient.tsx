@@ -603,90 +603,105 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
                         </span>
                       </span>
                     </label>
-                    <div className="flex shrink-0 items-center gap-2">
-                      {isEditing ? (
-                        <>
-                          <button
-                            type="button"
-                            disabled={saving}
-                            onClick={() => void saveEdit()}
-                            className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
-                          >
-                            Guardar
-                          </button>
-                          <button
-                            type="button"
-                            disabled={saving}
-                            onClick={cancelEdit}
-                            className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800 disabled:opacity-50"
-                          >
-                            Cancelar
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            disabled={saving}
-                            onClick={() => startEdit(b)}
-                            className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800 disabled:opacity-50"
-                          >
-                            Editar
-                          </button>
-                          <button
-                            type="button"
-                            disabled={saving}
-                            onClick={() => void deleteBanner(b.id)}
-                            className="rounded-lg border border-red-900/60 bg-red-950/30 px-3 py-1.5 text-xs text-red-200 hover:bg-red-950/50 disabled:opacity-50"
-                          >
-                            Borrar
-                          </button>
-                        </>
-                      )}
-                    </div>
+                    {!isEditing ? (
+                      <div className="flex shrink-0 items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => startEdit(b)}
+                          className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800 disabled:opacity-50"
+                        >
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => void deleteBanner(b.id)}
+                          className="rounded-lg border border-red-900/60 bg-red-950/30 px-3 py-1.5 text-xs text-red-200 hover:bg-red-950/50 disabled:opacity-50"
+                        >
+                          Borrar
+                        </button>
+                      </div>
+                    ) : null}
                     {checked ? (
                       <span className="shrink-0 rounded-full bg-brand-blue/20 px-2.5 py-0.5 text-xs font-semibold text-brand-blue">
                         #{selectedIds.indexOf(key) + 1}
                       </span>
                     ) : null}
                     {isEditing ? (
-                      <div className="w-full basis-full rounded-lg border border-zinc-800 bg-zinc-950/40 p-3">
-                        <div className="grid gap-3 md:grid-cols-3">
-                          <label className="block md:col-span-2">
-                            <span className="text-xs font-medium text-zinc-400">Título (opcional)</span>
-                            <input
-                              value={editTitle}
-                              onChange={(e) => setEditTitle(e.target.value)}
-                              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-brand-blue/60 focus:ring-2 focus:ring-brand-blue/20"
-                            />
-                          </label>
+                      <div className="w-full basis-full rounded-xl border border-zinc-800 bg-zinc-950/30 p-5">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                              Editar banner
+                            </p>
+                            <p className="mt-1 text-xs text-zinc-500">
+                              Si dejás título/subtítulo/año vacío, no se muestra en el carrusel.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 grid gap-5">
+                          <div className="grid gap-4 md:grid-cols-3">
+                            <label className="block md:col-span-2">
+                              <span className="text-xs font-medium text-zinc-400">Título (opcional)</span>
+                              <input
+                                value={editTitle}
+                                onChange={(e) => setEditTitle(e.target.value)}
+                                placeholder="Título del banner"
+                                className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-brand-blue/50 focus:outline-none focus:ring-1 focus:ring-brand-blue/30"
+                              />
+                            </label>
+                            <label className="block">
+                              <span className="text-xs font-medium text-zinc-400">Año (opcional)</span>
+                              <input
+                                value={editYear}
+                                onChange={(e) => setEditYear(e.target.value)}
+                                placeholder="2025"
+                                inputMode="numeric"
+                                className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-brand-blue/50 focus:outline-none focus:ring-1 focus:ring-brand-blue/30"
+                              />
+                            </label>
+                          </div>
+
                           <label className="block">
-                            <span className="text-xs font-medium text-zinc-400">Año (opcional)</span>
-                            <input
-                              value={editYear}
-                              onChange={(e) => setEditYear(e.target.value)}
-                              inputMode="numeric"
-                              placeholder="2025"
-                              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-brand-blue/60 focus:ring-2 focus:ring-brand-blue/20"
-                            />
-                          </label>
-                          <label className="block md:col-span-3">
                             <span className="text-xs font-medium text-zinc-400">Subtítulo (opcional)</span>
                             <input
                               value={editSubtitle}
                               onChange={(e) => setEditSubtitle(e.target.value)}
-                              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-brand-blue/60 focus:ring-2 focus:ring-brand-blue/20"
+                              placeholder="Subtítulo del banner"
+                              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-brand-blue/50 focus:outline-none focus:ring-1 focus:ring-brand-blue/30"
                             />
                           </label>
-                          <label className="block md:col-span-3">
+
+                          <label className="block">
                             <span className="text-xs font-medium text-zinc-400">Link (opcional)</span>
                             <input
                               value={editLinkUrl}
                               onChange={(e) => setEditLinkUrl(e.target.value)}
                               placeholder="https://…"
-                              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-brand-blue/60 focus:ring-2 focus:ring-brand-blue/20"
+                              className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-brand-blue/50 focus:outline-none focus:ring-1 focus:ring-brand-blue/30"
                             />
                           </label>
+
+                          <div className="flex flex-wrap gap-3 border-t border-zinc-800 pt-4">
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() => void saveEdit()}
+                              className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+                            >
+                              Guardar
+                            </button>
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={cancelEdit}
+                              className="rounded-lg border border-zinc-700 px-4 py-2.5 text-sm text-zinc-300 hover:bg-zinc-800 disabled:opacity-50"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ) : null}

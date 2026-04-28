@@ -112,6 +112,11 @@ function HeroCtas({ slide }: { slide: Slide }) {
   const secondary =
     'inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-8 py-4 text-sm font-bold text-white backdrop-blur-md transition-colors hover:border-white/40 hover:bg-white/18';
 
+  const bannerLink = slide.kind === 'banner' ? (slide.banner.linkUrl ?? '').trim() : '';
+  const showBannerCta = slide.kind === 'banner' && Boolean(bannerLink);
+  const showFilmCtas = slide.kind === 'film';
+  if (!showFilmCtas && !showBannerCta) return null;
+
   return (
     <div className="flex flex-wrap items-center gap-3 md:gap-4">
       {slide.kind === 'film' ? (
@@ -119,8 +124,8 @@ function HeroCtas({ slide }: { slide: Slide }) {
           <Clapperboard size={18} strokeWidth={2} aria-hidden />
           {tFilm('viewSheet')}
         </Link>
-      ) : slide.banner.linkUrl ? (
-        <a href={slide.banner.linkUrl} target="_blank" rel="noopener noreferrer" className={primary}>
+      ) : showBannerCta ? (
+        <a href={bannerLink} target="_blank" rel="noopener noreferrer" className={primary}>
           <Clapperboard size={18} strokeWidth={2} aria-hidden />
           {tHero('readMore')}
         </a>
