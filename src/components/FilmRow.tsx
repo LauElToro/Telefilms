@@ -59,6 +59,7 @@ export function FilmCard({ film, index }: FilmCardProps) {
       viewport={{ once: true, margin: '-32px' }}
       transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3) }}
       className={`${cardShell} group-hover:-translate-y-2`}
+      data-role="film-card"
     >
       <Image
         src={film.thumbnail}

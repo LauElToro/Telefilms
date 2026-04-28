@@ -67,6 +67,13 @@ export default function FilmDetailClient({ film, footer }: Props) {
     </dl>
   );
 
+  const castAsideBlock = film.cast?.trim() ? (
+    <section className={card}>
+      <h2 className="text-base font-bold text-white">{t('castTitle')}</h2>
+      <p className={`mt-3 text-sm leading-relaxed ${muted} text-white/85`}>{film.cast.trim()}</p>
+    </section>
+  ) : null;
+
   const trailerMetaExtras = showRating ? (
     <dl className="mt-4 flex flex-wrap gap-x-10 gap-y-3 border-t border-white/10 pt-4 text-sm md:text-base">
       <div>
@@ -197,6 +204,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
                 />
               </div>
               {posterMetaBlock}
+              {castAsideBlock}
             </aside>
 
             <div className="order-2 min-w-0 space-y-12 lg:col-span-9">
@@ -209,22 +217,10 @@ export default function FilmDetailClient({ film, footer }: Props) {
                 </p>
               </section>
 
-              {film.cast?.trim() ? (
-                <section className="border-t border-white/10 pt-10 md:pt-12">
-                  <h2 className={sectionHeading}>{t('castTitle')}</h2>
-                  <p
-                    className={`mt-4 max-w-none text-base leading-relaxed md:text-lg ${muted} text-white/85`}
-                  >
-                    {film.cast.trim()}
-                  </p>
-                </section>
-              ) : null}
-
               <section className="border-t border-white/10 pt-10 md:pt-12" aria-labelledby="film-trailer-heading">
                 <h2 id="film-trailer-heading" className={trailerHeroTitle}>
                   {t('trailerTitle')}
                 </h2>
-                <p className={`mt-2 text-sm md:text-base ${muted}`}>{t('trailerLead')}</p>
                 {trailerMetaExtras}
                 <div className="mt-5 w-full">{trailerBlock}</div>
               </section>

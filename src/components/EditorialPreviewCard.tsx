@@ -95,6 +95,7 @@ export default function EditorialPreviewCard({ editorial, index }: Props) {
       viewport={{ once: true }}
       transition={{ delay: index * 0.08 }}
       className="group grid items-stretch gap-0 overflow-hidden rounded-xl bg-brand-black shadow-2xl shadow-black/50 ring-1 ring-white/10 transition-shadow hover:shadow-[0_0_42px_-12px_rgba(0,114,206,0.35)] md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-0"
+      data-role="editorial-card"
     >
       {external ? (
         <a href={hrefOut!} target="_blank" rel="noopener noreferrer" className={imgWrapClass}>

@@ -99,6 +99,14 @@
     color: rgb(15 23 42 / 0.78) !important;
   }
 
+  /* Cards (catálogo/editorial): preservar texto blanco sobre overlays oscuros. */
+  html[data-theme='light'] [data-role='film-card'] [class*='text-white'],
+  html[data-theme='light'] [data-role='film-card'] [class*='text-white/'],
+  html[data-theme='light'] [data-role='editorial-card'] [class*='text-white'],
+  html[data-theme='light'] [data-role='editorial-card'] [class*='text-white/'] {
+    color: rgb(255 255 255 / 0.92) !important;
+  }
+
   html[data-theme='light'] [data-role='hero'] [data-hero-text] [class*='text-white'],
   html[data-theme='light'] [data-role='hero'] [data-hero-text] [class*='text-white/'] {
     color: rgb(255 255 255 / 0.92) !important;
