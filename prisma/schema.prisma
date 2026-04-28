@@ -96,6 +96,12 @@ model HomeBanner {
   id          String   @id @default(cuid())
   imageUrl    String
   linkUrl     String   @default("")
+  /** Título opcional mostrado sobre el carrusel (si vacío, no se renderiza). */
+  title       String   @default("")
+  /** Subtítulo opcional mostrado sobre el carrusel (si vacío, no se renderiza). */
+  subtitle    String   @default("")
+  /** Año opcional mostrado junto al título (si null, no se renderiza). */
+  year        Int?
   published   Boolean  @default(true)
   /** Si está seteado, se muestra en la web desde esta fecha/hora (además de `published=true`). */
   publishFrom DateTime?

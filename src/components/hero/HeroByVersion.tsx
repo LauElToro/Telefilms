@@ -27,15 +27,20 @@ function slideBackdrop(s: Slide): { src: string; altTitle: string; year: number 
   if (s.kind === 'film') {
     return { src: s.film.backdrop, altTitle: s.film.title, year: s.film.year };
   }
-  return { src: s.banner.imageUrl, altTitle: 'Telefilms', year: new Date().getFullYear() };
+  const t = (s.banner.title ?? '').trim();
+  return {
+    src: s.banner.imageUrl,
+    altTitle: t || 'Telefilms',
+    year: s.banner.year ?? new Date().getFullYear(),
+  };
 }
 
 function slideTitle(s: Slide): string {
-  return s.kind === 'film' ? s.film.title : 'Telefilms';
+  return s.kind === 'film' ? s.film.title : (s.banner.title ?? '').trim();
 }
 
 function slideDescription(s: Slide): string {
-  return s.kind === 'film' ? s.film.description : '';
+  return s.kind === 'film' ? s.film.description : (s.banner.subtitle ?? '').trim();
 }
 
 function useHeroCarousel(slides: Slide[]) {
@@ -117,13 +122,15 @@ function HeroCtas({ slide }: { slide: Slide }) {
       ) : slide.banner.linkUrl ? (
         <a href={slide.banner.linkUrl} target="_blank" rel="noopener noreferrer" className={primary}>
           <Clapperboard size={18} strokeWidth={2} aria-hidden />
-          {tHero('browseCatalogCta')}
+          {tHero('readMore')}
         </a>
       ) : null}
-      <Link href="/browse" className={secondary}>
-        <LayoutGrid size={18} strokeWidth={2} aria-hidden />
-        {tHero('browseCatalogCta')}
-      </Link>
+      {slide.kind === 'film' ? (
+        <Link href="/browse" className={secondary}>
+          <LayoutGrid size={18} strokeWidth={2} aria-hidden />
+          {tHero('browseCatalogCta')}
+        </Link>
+      ) : null}
     </div>
   );
 }
@@ -187,16 +194,20 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
             <h1 className="sr-only">{t('h1Sr')}</h1>
             <div data-hero-text>
               <div className="mb-4">
-                <span className="text-sm font-medium text-white/90">
-                  {formatFilmYear(backdrop.year)}
-                </span>
+                {slide.kind === 'film' || slide.banner.year ? (
+                  <span className="text-sm font-medium text-white/90">
+                    {formatFilmYear(backdrop.year)}
+                  </span>
+                ) : null}
               </div>
 
-              <h2
-                className="mb-4 max-w-[20ch] text-balance font-bold leading-[0.92] tracking-tighter text-white [font-size:clamp(2.4rem,5.6vw,5.25rem)] md:[font-size:clamp(2.85rem,5.6vw,5.75rem)] [overflow-wrap:anywhere] line-clamp-3"
-              >
-                {slideTitle(slide)}
-              </h2>
+              {slideTitle(slide) ? (
+                <h2
+                  className="mb-4 max-w-[20ch] text-balance font-bold leading-[0.92] tracking-tighter text-white [font-size:clamp(2.4rem,5.6vw,5.25rem)] md:[font-size:clamp(2.85rem,5.6vw,5.75rem)] [overflow-wrap:anywhere] line-clamp-3"
+                >
+                  {slideTitle(slide)}
+                </h2>
+              ) : null}
 
               {slideDescription(slide) ? (
                 <p className="mb-8 line-clamp-3 text-lg leading-relaxed text-white/90 md:text-xl">

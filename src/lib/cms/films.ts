@@ -167,7 +167,17 @@ export async function cmsGetPrincipalBannerFilms(locale: string): Promise<Film[]
 
 export type HeroSlide =
   | { kind: 'film'; film: Film }
-  | { kind: 'banner'; banner: { id: string; imageUrl: string; linkUrl?: string } };
+  | {
+      kind: 'banner';
+      banner: {
+        id: string;
+        imageUrl: string;
+        linkUrl?: string;
+        title?: string;
+        subtitle?: string;
+        year?: number;
+      };
+    };
 
 export async function cmsGetPrincipalHeroSlides(locale: string): Promise<HeroSlide[]> {
   const prisma = getPrisma();
@@ -197,7 +207,14 @@ export async function cmsGetPrincipalHeroSlides(locale: string): Promise<HeroSli
   const bannerSlides = banners.map((b) => ({
     kind: 'banner' as const,
     order: b.bannerOrder ?? 999,
-    banner: { id: b.id, imageUrl: b.imageUrl, linkUrl: b.linkUrl.trim() || undefined },
+    banner: {
+      id: b.id,
+      imageUrl: b.imageUrl,
+      linkUrl: b.linkUrl.trim() || undefined,
+      title: b.title.trim() || undefined,
+      subtitle: b.subtitle.trim() || undefined,
+      year: b.year ?? undefined,
+    },
   }));
 
   return [...filmSlides, ...bannerSlides]
