@@ -68,6 +68,11 @@
     "privacy": "PRIVACY POLICY"
   },
   "pages": {
+    "home": {
+      "aboutEyebrow": "About us",
+      "aboutTitle": "Curated cinema, built for discovery",
+      "aboutBody": "Telefilms is a film streaming platform focused on curation: we organize movies into thematic collections and highlight picks so you can decide what to watch in minutes."
+    },
     "terms": {
       "title": "Terms of use",
       "empty": "Terms of use haven't been added yet."
@@ -101,7 +106,11 @@
       "metaDescription": "Film essays and analysis on Telefilms: context, directors, genres, and long reads to complement the catalog.",
       "title": "Editorial",
       "lead": "Background pieces, analysis, and recommendations to go deeper into the films on the platform.",
-      "empty": "No press articles are published yet. Check back soon or browse the catalog from the menu."
+      "empty": "No press articles are published yet. Check back soon or browse the catalog from the menu.",
+      "searchLabel": "Search press",
+      "searchPlaceholder": "Search by title, category, or author…",
+      "searchEmpty": "No results for that search.",
+      "searchCount": "{shown} of {total}"
     },
     "article": {
       "backToEditorial": "Back to Editorial",
@@ -129,8 +138,8 @@
       "lead": "Write to us by email or visit us. We read every message and reply as soon as we can.",
       "emailLabel": "Email",
       "emailHint": "Tap to open your mail app.",
-      "addressLabel": "Address",
-      "addressBody": "Your street and number\nCity · Postal code\nCountry"
+      "addressLabel": "Address (Uruguay)",
+      "addressBody": "Your street and number\nCity · Postal code\nUruguay"
     }
   }
 }

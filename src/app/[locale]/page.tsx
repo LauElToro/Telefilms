@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import HomeClient from '../HomeClient';
-import { cmsGetPrincipalBannerFilms, cmsGetPublishedFilms } from '@/lib/cms/films';
+import { cmsGetPrincipalHeroSlides, cmsGetPublishedFilms } from '@/lib/cms/films';
 import { cmsGetHomeFilmRows } from '@/lib/cms/homeRows';
 import { cmsGetPublishedEditorials } from '@/lib/cms/press';
 import JsonLdHome from '@/components/JsonLdHome';
@@ -58,9 +58,9 @@ export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [catalogFilms, bannerFilms, editorials] = await Promise.all([
+  const [catalogFilms, heroSlides, editorials] = await Promise.all([
     cmsGetPublishedFilms(locale),
-    cmsGetPrincipalBannerFilms(locale),
+    cmsGetPrincipalHeroSlides(locale),
     cmsGetPublishedEditorials(locale, { limit: 1 }),
   ]);
   const homeRows = await cmsGetHomeFilmRows(locale, catalogFilms);
@@ -70,7 +70,7 @@ export default async function HomePage({ params }: Props) {
       <JsonLdHome />
       <HomeClient
         footer={<Footer />}
-        bannerFilms={bannerFilms}
+        heroSlides={heroSlides}
         homeRows={homeRows}
         editorials={editorials}
       />

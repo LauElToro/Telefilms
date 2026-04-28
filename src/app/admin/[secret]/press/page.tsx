@@ -4,7 +4,7 @@ import { isAdminPathSecretValid } from '@/lib/adminEnv';
 import { requireAdminOrRedirect } from '@/lib/requireAdmin';
 import { getPrisma } from '@/lib/prisma';
 import AdminNav from '@/components/admin/AdminNav';
-import AdminPressDelete from '@/components/admin/AdminPressDelete';
+import AdminPressTableClient from '@/components/admin/AdminPressTableClient';
 
 type Props = { params: Promise<{ secret: string }> };
 
@@ -26,7 +26,18 @@ export default async function AdminPressPage({ params }: Props) {
     );
   }
 
-  const items = await prisma.pressArticle.findMany({ orderBy: { updatedAt: 'desc' } });
+  const items = await prisma.pressArticle.findMany({
+    select: {
+      id: true,
+      title: true,
+      titleEn: true,
+      category: true,
+      categoryEn: true,
+      author: true,
+      published: true,
+    },
+    orderBy: { title: 'asc' },
+  });
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -41,51 +52,7 @@ export default async function AdminPressPage({ params }: Props) {
         </Link>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-zinc-800">
-        <table className="min-w-full text-left text-sm text-zinc-300">
-          <thead className="border-b border-zinc-800 bg-zinc-900/80 text-xs uppercase text-zinc-500">
-            <tr>
-              <th className="px-4 py-3">Título</th>
-              <th className="px-4 py-3">Categoría</th>
-              <th className="px-4 py-3">Publicada</th>
-              <th className="px-4 py-3 text-right">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((a) => (
-              <tr key={a.id} className="border-b border-zinc-800/80 hover:bg-zinc-900/40">
-                <td className="px-4 py-3">
-                  <p className="font-medium text-white">{a.title}</p>
-                  {a.titleEn?.trim() ? (
-                    <p className="mt-0.5 text-xs text-zinc-500">EN: {a.titleEn}</p>
-                  ) : (
-                    <p className="mt-0.5 text-xs text-zinc-600">Sin título EN</p>
-                  )}
-                </td>
-                <td className="px-4 py-3">
-                  <span>{a.category}</span>
-                  {a.categoryEn?.trim() ? (
-                    <span className="mt-0.5 block text-xs text-zinc-500">EN: {a.categoryEn}</span>
-                  ) : null}
-                </td>
-                <td className="px-4 py-3">{a.published ? 'Sí' : 'No'}</td>
-                <td className="px-4 py-3 text-right">
-                  <Link
-                    href={`/admin/${secret}/press/${a.id}/edit`}
-                    className="mr-3 text-blue-400 hover:underline"
-                  >
-                    Editar
-                  </Link>
-                  <AdminPressDelete secret={secret} id={a.id} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {items.length === 0 ? (
-          <p className="p-6 text-center text-zinc-500">No hay notas. Crea la primera.</p>
-        ) : null}
-      </div>
+      <AdminPressTableClient secret={secret} items={items} />
     </div>
   );
 }

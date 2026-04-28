@@ -36,6 +36,8 @@ model Film {
   homeSectionsJson   String   @default("[]")
   avgRating          Float    @default(4.5)
   published          Boolean  @default(true)
+  /** Si está seteado, se muestra en la web desde esta fecha/hora (además de `published=true`). */
+  publishFrom        DateTime?
   bannerOrder        Int?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
@@ -76,6 +78,8 @@ model PressArticle {
   /** Foto del autor (URL/blob); vacío = no mostrar avatar en la web. */
   authorImageUrl String @default("")
   publishedAt  DateTime @default(now())
+  /** Si está seteado, se muestra en la web desde esta fecha/hora (además de `published=true`). */
+  publishFrom  DateTime?
   imageUrl     String
   /** Nota externa: "Ver más" abre esta URL en nueva pestaña (ej. sitio de prensa). */
   externalUrl  String   @default("")
@@ -86,6 +90,19 @@ model PressArticle {
   published    Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+}
+
+model HomeBanner {
+  id          String   @id @default(cuid())
+  imageUrl    String
+  linkUrl     String   @default("")
+  published   Boolean  @default(true)
+  /** Si está seteado, se muestra en la web desde esta fecha/hora (además de `published=true`). */
+  publishFrom DateTime?
+  /** Posición en el carrusel principal (1..5). */
+  bannerOrder Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model PageView {

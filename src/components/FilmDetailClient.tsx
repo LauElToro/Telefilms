@@ -135,7 +135,10 @@ export default function FilmDetailClient({ film, footer }: Props) {
   return (
     <InnerLayout footer={footer}>
       <main className="overflow-x-hidden">
-        <div className="relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen">
+        <div
+          data-role="film-hero"
+          className="relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen"
+        >
           <div className="relative min-h-[220px] w-full sm:min-h-[280px] lg:min-h-[320px] lg:max-h-[min(48vh,520px)]">
             <Image
               src={film.backdrop}
@@ -197,16 +200,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
             </aside>
 
             <div className="order-2 min-w-0 space-y-12 lg:col-span-9">
-              <section aria-labelledby="film-trailer-heading">
-                <h2 id="film-trailer-heading" className={trailerHeroTitle}>
-                  {t('trailerTitle')}
-                </h2>
-                <p className={`mt-2 text-sm md:text-base ${muted}`}>{t('trailerLead')}</p>
-                {trailerMetaExtras}
-                <div className="mt-5 w-full">{trailerBlock}</div>
-              </section>
-
-              <section className="border-t border-white/10 pt-10 md:pt-12">
+              <section>
                 <h2 className={sectionHeading}>{t('synopsisTitle')}</h2>
                 <p
                   className={`mt-4 max-w-none text-base leading-relaxed md:text-lg ${muted} text-white/85`}
@@ -225,6 +219,15 @@ export default function FilmDetailClient({ film, footer }: Props) {
                   </p>
                 </section>
               ) : null}
+
+              <section className="border-t border-white/10 pt-10 md:pt-12" aria-labelledby="film-trailer-heading">
+                <h2 id="film-trailer-heading" className={trailerHeroTitle}>
+                  {t('trailerTitle')}
+                </h2>
+                <p className={`mt-2 text-sm md:text-base ${muted}`}>{t('trailerLead')}</p>
+                {trailerMetaExtras}
+                <div className="mt-5 w-full">{trailerBlock}</div>
+              </section>
             </div>
           </div>
         </div>

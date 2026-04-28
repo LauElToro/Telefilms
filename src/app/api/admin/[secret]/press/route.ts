@@ -42,6 +42,11 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       ? new Date(body.publishedAt)
       : new Date();
 
+  const publishFrom =
+    typeof body.publishFrom === 'string' && body.publishFrom
+      ? new Date(body.publishFrom)
+      : null;
+
   const externalUrl = String(body.externalUrl ?? '').trim();
   const externalUrlEn = String(body.externalUrlEn ?? '').trim();
 
@@ -60,6 +65,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         authorEn: String(body.authorEn ?? '').trim(),
         authorImageUrl: String(body.authorImageUrl ?? '').trim(),
         publishedAt,
+        publishFrom: publishFrom && Number.isFinite(publishFrom.getTime()) ? publishFrom : null,
         imageUrl: String(body.imageUrl ?? '').trim() || '',
         externalUrl,
         externalUrlEn,

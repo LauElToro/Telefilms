@@ -68,6 +68,11 @@
     "privacy": "POLÍTICA DE PRIVACIDAD"
   },
   "pages": {
+    "home": {
+      "aboutEyebrow": "Quiénes somos",
+      "aboutTitle": "Cine curado, pensado para descubrir",
+      "aboutBody": "Telefilms es una plataforma dedicada al streaming de cine con foco en la curaduría: organizamos películas en colecciones temáticas y destacamos títulos para que encuentres qué ver en pocos minutos."
+    },
     "terms": {
       "title": "Términos de uso",
       "empty": "Todavía no se cargaron los términos de uso."
@@ -100,7 +105,11 @@
       "metaDescription": "Ensayos y análisis sobre cine en Telefilms: contexto, directores, géneros y lecturas para acompañar el catálogo.",
       "title": "Editorial",
       "lead": "Textos de fondo, análisis y recomendaciones para profundizar en el cine que ves en la plataforma.",
-      "empty": "Todavía no hay notas de prensa publicadas. Volvé pronto o visitá el catálogo desde el menú."
+      "empty": "Todavía no hay notas de prensa publicadas. Volvé pronto o visitá el catálogo desde el menú.",
+      "searchLabel": "Buscar en prensa",
+      "searchPlaceholder": "Buscar por título, categoría o autor…",
+      "searchEmpty": "No hay resultados para esa búsqueda.",
+      "searchCount": "{shown} de {total}"
     },
     "article": {
       "backToEditorial": "Volver a editorial",
@@ -128,8 +137,8 @@
       "lead": "Escribinos por correo o visitanos. Leemos todos los mensajes y respondemos cuando antes podamos.",
       "emailLabel": "Correo electrónico",
       "emailHint": "Tocá para abrir tu aplicación de correo.",
-      "addressLabel": "Dirección",
-      "addressBody": "Calle y número\nCiudad · Código postal\nArgentina"
+      "addressLabel": "Dirección (Uruguay)",
+      "addressBody": "Calle y número\nCiudad · Código postal\nUruguay"
     }
   }
 }

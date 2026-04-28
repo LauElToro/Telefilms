@@ -47,6 +47,10 @@ export async function POST(req: NextRequest, ctx: Ctx) {
   const g = genres.length ? genres : ['General'];
 
   try {
+    const publishFrom =
+      typeof body.publishFrom === 'string' && body.publishFrom
+        ? new Date(body.publishFrom)
+        : null;
     const row = await prisma.film.create({
       data: {
         title,
@@ -71,6 +75,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         videoUrl: strOrUndef(body.videoUrl),
         avgRating: num(body.avgRating, 4.5),
         published: bool(body.published, true),
+        publishFrom: publishFrom && Number.isFinite(publishFrom.getTime()) ? publishFrom : null,
         bannerOrder: (() => {
           if (body.bannerOrder === null || body.bannerOrder === '') return null;
           const n = Math.round(Number(body.bannerOrder));

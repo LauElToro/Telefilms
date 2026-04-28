@@ -33,9 +33,16 @@ export default function RootLayout({
     <html
       lang="es"
       className={montserrat.variable}
+      data-theme="dark"
       suppressHydrationWarning
     >
       <body className="min-h-screen antialiased" suppressHydrationWarning>
+        <script
+          // Set theme before hydration to avoid flash. Default stays dark unless user chose light.
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var k='telefilms.theme';var t=localStorage.getItem(k);if(t!=='light'&&t!=='dark'){t='dark'}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();`,
+          }}
+        />
         {children}
       </body>
     </html>

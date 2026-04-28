@@ -2,6 +2,7 @@
 
 import { useCallback, useId, useRef, useState } from 'react';
 import { Link2, Loader2, Upload, Video } from 'lucide-react';
+import { upload as blobUpload } from '@vercel/blob/client';
 
 type SourceMode = 'url' | 'upload';
 
@@ -44,23 +45,16 @@ export default function AdminVideoUrlOrUpload({ secret, value, onValueChange, se
       setMsg(null);
       onValueChange('');
       setUploading(true);
-      const fd = new FormData();
-      fd.set('file', file);
-      fd.set('kind', 'video');
-      fd.set('prefix', 'films/video');
       try {
-        const res = await fetch(`/api/admin/${secret}/upload`, {
-          method: 'POST',
-          credentials: 'include',
-          body: fd,
+        const blob = await blobUpload(file.name || 'video', file, {
+          access: 'public',
+          handleUploadUrl: `/api/admin/${secret}/blob-upload?prefix=${encodeURIComponent('films/video')}`,
         });
-        const j = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-        if (!res.ok) {
-          setMsg(j.error ?? 'Error al subir el vídeo');
-          return;
-        }
-        if (j.url) onValueChange(j.url);
+        if (blob?.url) onValueChange(blob.url);
         clearFileInput();
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : 'Error al subir el vídeo';
+        setMsg(msg);
       } finally {
         setUploading(false);
       }

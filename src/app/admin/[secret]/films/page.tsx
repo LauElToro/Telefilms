@@ -4,7 +4,7 @@ import { isAdminPathSecretValid } from '@/lib/adminEnv';
 import { requireAdminOrRedirect } from '@/lib/requireAdmin';
 import { getPrisma } from '@/lib/prisma';
 import AdminNav from '@/components/admin/AdminNav';
-import AdminFilmDelete from '@/components/admin/AdminFilmDelete';
+import AdminFilmsTableClient from '@/components/admin/AdminFilmsTableClient';
 type Props = { params: Promise<{ secret: string }> };
 
 export default async function AdminFilmsPage({ params }: Props) {
@@ -25,7 +25,19 @@ export default async function AdminFilmsPage({ params }: Props) {
     );
   }
 
-  const films = await prisma.film.findMany({ orderBy: { updatedAt: 'desc' } });
+  const films = await prisma.film.findMany({
+    select: {
+      id: true,
+      title: true,
+      subtitle: true,
+      director: true,
+      castText: true,
+      year: true,
+      published: true,
+      bannerOrder: true,
+    },
+    orderBy: { title: 'asc' },
+  });
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -48,41 +60,7 @@ export default async function AdminFilmsPage({ params }: Props) {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-zinc-800">
-        <table className="min-w-full text-left text-sm text-zinc-300">
-          <thead className="border-b border-zinc-800 bg-zinc-900/80 text-xs uppercase text-zinc-500">
-            <tr>
-              <th className="px-4 py-3">Título</th>
-              <th className="px-4 py-3">Año</th>
-              <th className="px-4 py-3">Publicada</th>
-              <th className="px-4 py-3">Banner</th>
-              <th className="px-4 py-3 text-right">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {films.map((f) => (
-              <tr key={f.id} className="border-b border-zinc-800/80 hover:bg-zinc-900/40">
-                <td className="px-4 py-3 font-medium text-white">{f.title}</td>
-                <td className="px-4 py-3">{f.year}</td>
-                <td className="px-4 py-3">{f.published ? 'Sí' : 'No'}</td>
-                <td className="px-4 py-3">{f.bannerOrder ?? '—'}</td>
-                <td className="px-4 py-3 text-right">
-                  <Link
-                    href={`/admin/${secret}/films/${f.id}/edit`}
-                    className="mr-3 text-blue-400 hover:underline"
-                  >
-                    Editar
-                  </Link>
-                  <AdminFilmDelete secret={secret} id={f.id} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {films.length === 0 ? (
-          <p className="p-6 text-center text-zinc-500">No hay películas. Crea la primera.</p>
-        ) : null}
-      </div>
+      <AdminFilmsTableClient secret={secret} films={films} />
     </div>
   );
 }

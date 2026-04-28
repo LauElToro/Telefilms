@@ -35,6 +35,9 @@ export async function POST(
             'image/avif',
             'image/gif',
             'image/tiff',
+            'video/mp4',
+            'video/quicktime',
+            'video/webm',
           ],
           tokenPayload: JSON.stringify({ v: 1 }),
         };

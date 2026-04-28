@@ -112,8 +112,12 @@ function mapRow(f: PrismaFilm, locale: string): Film {
 export async function cmsGetPublishedFilms(locale: string): Promise<Film[]> {
   const prisma = getPrisma();
   if (!prisma) return getMockFilms(locale);
+  const now = new Date();
   const rows = await prisma.film.findMany({
-    where: { published: true },
+    where: {
+      published: true,
+      OR: [{ publishFrom: null }, { publishFrom: { lte: now } }],
+    },
     orderBy: { createdAt: 'desc' },
   });
   return rows.map((r) => mapRow(r, locale));
@@ -122,8 +126,9 @@ export async function cmsGetPublishedFilms(locale: string): Promise<Film[]> {
 export async function cmsGetFilmById(id: string, locale: string): Promise<Film | undefined> {
   const prisma = getPrisma();
   if (!prisma) return getMockFilmById(id, locale);
+  const now = new Date();
   const row = await prisma.film.findFirst({
-    where: { id, published: true },
+    where: { id, published: true, OR: [{ publishFrom: null }, { publishFrom: { lte: now } }] },
   });
   return row ? mapRow(row, locale) : undefined;
 }
@@ -131,8 +136,9 @@ export async function cmsGetFilmById(id: string, locale: string): Promise<Film |
 export async function cmsGetAllFilmIds(): Promise<string[]> {
   const prisma = getPrisma();
   if (!prisma) return [...FILM_IDS];
+  const now = new Date();
   const rows = await prisma.film.findMany({
-    where: { published: true },
+    where: { published: true, OR: [{ publishFrom: null }, { publishFrom: { lte: now } }] },
     select: { id: true },
   });
   return rows.map((r) => r.id);
@@ -141,17 +147,63 @@ export async function cmsGetAllFilmIds(): Promise<string[]> {
 export async function cmsGetPrincipalBannerFilms(locale: string): Promise<Film[]> {
   const prisma = getPrisma();
   if (!prisma) return getMockPrincipalBannerFilms(locale);
+  const now = new Date();
   const rows = await prisma.film.findMany({
-    where: { published: true, bannerOrder: { not: null } },
+    where: {
+      published: true,
+      bannerOrder: { not: null },
+      OR: [{ publishFrom: null }, { publishFrom: { lte: now } }],
+    },
     orderBy: { bannerOrder: 'asc' },
   });
   if (rows.length > 0) return rows.map((r) => mapRow(r, locale));
   const fallback = await prisma.film.findMany({
-    where: { published: true },
+    where: { published: true, OR: [{ publishFrom: null }, { publishFrom: { lte: now } }] },
     take: 5,
     orderBy: { createdAt: 'desc' },
   });
   return fallback.map((r) => mapRow(r, locale));
+}
+
+export type HeroSlide =
+  | { kind: 'film'; film: Film }
+  | { kind: 'banner'; banner: { id: string; imageUrl: string; linkUrl?: string } };
+
+export async function cmsGetPrincipalHeroSlides(locale: string): Promise<HeroSlide[]> {
+  const prisma = getPrisma();
+  if (!prisma) return cmsGetPrincipalBannerFilms(locale).then((films) => films.map((f) => ({ kind: 'film', film: f })));
+
+  const now = new Date();
+  const [films, banners] = await Promise.all([
+    prisma.film.findMany({
+      where: {
+        published: true,
+        bannerOrder: { not: null },
+        OR: [{ publishFrom: null }, { publishFrom: { lte: now } }],
+      },
+      orderBy: { bannerOrder: 'asc' },
+    }),
+    prisma.homeBanner.findMany({
+      where: {
+        published: true,
+        bannerOrder: { not: null },
+        OR: [{ publishFrom: null }, { publishFrom: { lte: now } }],
+      },
+      orderBy: { bannerOrder: 'asc' },
+    }),
+  ]);
+
+  const filmSlides = films.map((r) => ({ kind: 'film' as const, order: r.bannerOrder ?? 999, film: mapRow(r, locale) }));
+  const bannerSlides = banners.map((b) => ({
+    kind: 'banner' as const,
+    order: b.bannerOrder ?? 999,
+    banner: { id: b.id, imageUrl: b.imageUrl, linkUrl: b.linkUrl.trim() || undefined },
+  }));
+
+  return [...filmSlides, ...bannerSlides]
+    .sort((a, b) => a.order - b.order)
+    .slice(0, 5)
+    .map((x) => (x.kind === 'film' ? { kind: 'film', film: x.film } : { kind: 'banner', banner: x.banner }));
 }
 
 export { PRINCIPAL_BANNER_FILM_IDS } from '@/data/mockData';

@@ -8,6 +8,7 @@ import Logo from '@/components/Logo';
 import { Link, useRouter } from '@/i18n/navigation';
 import { PAGE_SHELL } from '@/constants/layout';
 import LocaleSwitcher from '@/components/LocaleSwitcher';
+import ThemeToggle from '@/components/ThemeToggle';
 
 type SearchHit = {
   id: string;
@@ -261,6 +262,7 @@ export default function Navbar() {
   const t = useTranslations('nav');
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -270,23 +272,49 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navShell = isScrolled
-    ? 'bg-brand-black/80 backdrop-blur-xl border-b border-white/5 py-3 md:py-4'
-    : 'bg-transparent py-3 md:py-6';
+  useEffect(() => {
+    const read = () => {
+      const t = document.documentElement.dataset.theme;
+      setTheme(t === 'light' ? 'light' : 'dark');
+    };
+    read();
+    const obs = new MutationObserver(read);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => obs.disconnect();
+  }, []);
+
+  const navShell =
+    theme === 'light'
+      ? isScrolled
+        ? 'bg-white/80 backdrop-blur-xl border-b border-slate-900/10 py-3 md:py-4'
+        : 'bg-transparent py-3 md:py-6'
+      : isScrolled
+        ? 'bg-brand-black/80 backdrop-blur-xl border-b border-white/5 py-3 md:py-4'
+        : 'bg-transparent py-3 md:py-6';
 
   const linkClass =
-    'nav-link-underline py-1 text-white hover:text-brand-blue transition-colors';
+    theme === 'light'
+      ? 'nav-link-underline py-1 text-slate-900 hover:text-brand-blue transition-colors'
+      : 'nav-link-underline py-1 text-white hover:text-brand-blue transition-colors';
 
   const iconBtn =
-    'rounded-full p-2 text-white hover:text-brand-blue transition-colors';
+    theme === 'light'
+      ? 'rounded-full p-2 text-slate-900 hover:text-brand-blue transition-colors'
+      : 'rounded-full p-2 text-white hover:text-brand-blue transition-colors';
 
   const mobilePanel =
-    'fixed inset-0 z-50 bg-brand-black p-8 flex flex-col gap-8 text-white';
+    theme === 'light'
+      ? 'fixed inset-0 z-50 bg-white p-8 flex flex-col gap-8 text-slate-900'
+      : 'fixed inset-0 z-50 bg-brand-black p-8 flex flex-col gap-8 text-white';
 
-  const mobileLinks = 'flex flex-col gap-6 text-2xl font-medium text-white';
+  const mobileLinks =
+    theme === 'light'
+      ? 'flex flex-col gap-6 text-2xl font-medium text-slate-900'
+      : 'flex flex-col gap-6 text-2xl font-medium text-white';
 
   return (
     <nav
+      data-role="navbar"
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out max-md:pt-[env(safe-area-inset-top,0px)] ${navShell}`}
     >
       <div className={`${PAGE_SHELL}`}>
@@ -307,6 +335,7 @@ export default function Navbar() {
           </div>
           <div className="flex w-full min-w-0 items-center gap-2">
             <LocaleSwitcher />
+            <ThemeToggle />
             <div className="min-w-0 flex-1">
               <NavSearchForm compact />
             </div>
@@ -335,6 +364,7 @@ export default function Navbar() {
 
           <div className="flex min-w-0 shrink-0 items-center justify-end gap-2 sm:gap-3">
             <LocaleSwitcher />
+            <ThemeToggle />
 
             <div className="group/navsearch isolate">
               <NavSearchForm />
@@ -356,6 +386,7 @@ export default function Navbar() {
               <Logo size="sm" />
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <LocaleSwitcher />
+                <ThemeToggle />
                 <button
                   type="button"
                   onClick={() => setIsMobileMenuOpen(false)}

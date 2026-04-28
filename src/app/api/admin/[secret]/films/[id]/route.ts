@@ -62,6 +62,14 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   if (body.videoUrl !== undefined) data.videoUrl = strOrNull(body.videoUrl);
   if (body.avgRating != null) data.avgRating = Number(body.avgRating);
   if (body.published != null) data.published = Boolean(body.published);
+  if (body.publishFrom !== undefined) {
+    if (typeof body.publishFrom === 'string' && body.publishFrom) {
+      const d = new Date(body.publishFrom);
+      data.publishFrom = Number.isFinite(d.getTime()) ? d : null;
+    } else {
+      data.publishFrom = null;
+    }
+  }
   if (body.bannerOrder !== undefined) {
     data.bannerOrder =
       body.bannerOrder === null || body.bannerOrder === ''

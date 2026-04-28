@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
@@ -8,7 +9,7 @@ const extraImageHosts =
     .map((h) => h.trim())
     .filter(Boolean) ?? [];
 
-const nextConfig: NextConfig = {
+const baseConfig: NextConfig = {
   output: 'standalone',
   images: {
     remotePatterns: [
@@ -36,4 +37,9 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+export default (phase: string) => {
+  // Evita corrupción de chunks/manifests cuando se corre `dev` y `build` alternados:
+  // `next build` usa otro distDir y no pisa el cache del `next dev`.
+  const distDir = phase === PHASE_PRODUCTION_BUILD ? '.next-build' : '.next';
+  return withNextIntl({ ...baseConfig, distDir });
+};

@@ -8,7 +8,7 @@ type Ctx = { params: Promise<{ secret: string }> };
 
 /**
  * Define el carrusel principal: hasta 5 ids en orden (índice 0 = posición 1 en banner).
- * El resto de películas queda con bannerOrder = null.
+ * El resto de películas y banners queda con bannerOrder = null.
  */
 export async function PATCH(req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
@@ -30,23 +30,43 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     return NextResponse.json({ error: 'ids_array_required' }, { status: 400 });
   }
 
-  const ids = raw.map((x) => String(x).trim()).filter(Boolean);
-  if (ids.length > 5) {
+  const idsRaw = raw.map((x) => String(x).trim()).filter(Boolean);
+  if (idsRaw.length > 5) {
     return NextResponse.json({ error: 'max_five_banners' }, { status: 400 });
   }
 
-  const uniq = [...new Set(ids)];
-  if (uniq.length !== ids.length) {
+  const uniq = [...new Set(idsRaw)];
+  if (uniq.length !== idsRaw.length) {
     return NextResponse.json({ error: 'duplicate_ids' }, { status: 400 });
   }
 
-  if (uniq.length > 0) {
+  const parsed = uniq.map((x) => {
+    if (x.startsWith('film:')) return { kind: 'film' as const, id: x.slice('film:'.length) };
+    if (x.startsWith('banner:')) return { kind: 'banner' as const, id: x.slice('banner:'.length) };
+    // compat: ids viejos sin prefijo = film id
+    return { kind: 'film' as const, id: x };
+  });
+
+  const filmIds = parsed.filter((p) => p.kind === 'film').map((p) => p.id);
+  const bannerIds = parsed.filter((p) => p.kind === 'banner').map((p) => p.id);
+
+  if (filmIds.length > 0) {
     const found = await prisma.film.findMany({
-      where: { id: { in: uniq } },
+      where: { id: { in: filmIds } },
       select: { id: true },
     });
-    if (found.length !== uniq.length) {
+    if (found.length !== filmIds.length) {
       return NextResponse.json({ error: 'unknown_film_id' }, { status: 400 });
+    }
+  }
+
+  if (bannerIds.length > 0) {
+    const found = await prisma.homeBanner.findMany({
+      where: { id: { in: bannerIds } },
+      select: { id: true },
+    });
+    if (found.length !== bannerIds.length) {
+      return NextResponse.json({ error: 'unknown_banner_id' }, { status: 400 });
     }
   }
 
@@ -56,14 +76,26 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
         where: {},
         data: { bannerOrder: null },
       });
-      for (let i = 0; i < uniq.length; i++) {
-        await tx.film.update({
-          where: { id: uniq[i] },
+      await tx.homeBanner.updateMany({
+        where: {},
+        data: { bannerOrder: null },
+      });
+      for (let i = 0; i < parsed.length; i++) {
+        const p = parsed[i]!;
+        if (p.kind === 'film') {
+          await tx.film.update({
+            where: { id: p.id },
+            data: { bannerOrder: i + 1 },
+          });
+          continue;
+        }
+        await tx.homeBanner.update({
+          where: { id: p.id },
           data: { bannerOrder: i + 1 },
         });
       }
     });
-    return NextResponse.json({ ok: true, count: uniq.length });
+    return NextResponse.json({ ok: true, count: parsed.length });
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'update_failed';
     return NextResponse.json({ error: msg }, { status: 400 });

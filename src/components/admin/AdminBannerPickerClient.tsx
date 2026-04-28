@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, GripVertical, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import AdminImageUploadOrUrl from '@/components/admin/AdminImageUploadOrUrl';
 
 export type BannerFilmRow = {
   id: string;
@@ -17,6 +18,13 @@ export type BannerFilmRow = {
 type Props = {
   secret: string;
   films: BannerFilmRow[];
+  banners: {
+    id: string;
+    imageUrl: string;
+    linkUrl: string;
+    published: boolean;
+    bannerOrder: number | null;
+  }[];
 };
 
 function reorder<T>(list: T[], from: number, to: number): T[] {
@@ -26,8 +34,12 @@ function reorder<T>(list: T[], from: number, to: number): T[] {
   return next;
 }
 
-export default function AdminBannerPickerClient({ secret, films }: Props) {
+export default function AdminBannerPickerClient({ secret, films, banners }: Props) {
   const router = useRouter();
+  const [localBanners, setLocalBanners] = useState<Props['banners']>(banners);
+  const [adding, setAdding] = useState(false);
+  const [newImageUrl, setNewImageUrl] = useState('');
+  const [newLinkUrl, setNewLinkUrl] = useState('');
   const publishedFilms = useMemo(
     () => films.filter((f) => f.published).sort((a, b) => a.title.localeCompare(b.title)),
     [films],
@@ -37,19 +49,53 @@ export default function AdminBannerPickerClient({ secret, films }: Props) {
     const withOrder = films
       .filter((f) => f.bannerOrder != null && f.published)
       .sort((a, b) => (a.bannerOrder ?? 0) - (b.bannerOrder ?? 0))
-      .map((f) => f.id);
-    return withOrder;
-  }, [films]);
+      .map((f) => `film:${f.id}`);
+    const bannerOrder = localBanners
+      .filter((b) => b.bannerOrder != null && b.published)
+      .sort((a, b) => (a.bannerOrder ?? 0) - (b.bannerOrder ?? 0))
+      .map((b) => `banner:${b.id}`);
+    return [...withOrder, ...bannerOrder].sort((a, b) => {
+      const oa = a.startsWith('film:')
+        ? (films.find((f) => `film:${f.id}` === a)?.bannerOrder ?? 999)
+        : (localBanners.find((x) => `banner:${x.id}` === a)?.bannerOrder ?? 999);
+      const ob = b.startsWith('film:')
+        ? (films.find((f) => `film:${f.id}` === b)?.bannerOrder ?? 999)
+        : (localBanners.find((x) => `banner:${x.id}` === b)?.bannerOrder ?? 999);
+      return oa - ob;
+    });
+  }, [films, localBanners]);
 
   const [selectedIds, setSelectedIds] = useState<string[]>(initialIds);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [q, setQ] = useState('');
+  const qn = q
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
   const dragPayload = 'application/x-telefilms-banner-index';
 
-  const selectedFilms = useMemo(
-    () => selectedIds.map((id) => films.find((f) => f.id === id)).filter(Boolean) as BannerFilmRow[],
-    [selectedIds, films],
-  );
+  const selectedEntries = useMemo(() => {
+    return selectedIds
+      .map((raw) => {
+        if (raw.startsWith('film:')) {
+          const id = raw.slice('film:'.length);
+          const film = films.find((f) => f.id === id);
+          return film ? ({ kind: 'film' as const, id: raw, film }) : null;
+        }
+        if (raw.startsWith('banner:')) {
+          const id = raw.slice('banner:'.length);
+          const banner = localBanners.find((b) => b.id === id);
+          return banner ? ({ kind: 'banner' as const, id: raw, banner }) : null;
+        }
+        return null;
+      })
+      .filter(Boolean) as Array<
+      | { kind: 'film'; id: string; film: BannerFilmRow }
+      | { kind: 'banner'; id: string; banner: Props['banners'][number] }
+    >;
+  }, [selectedIds, films, localBanners]);
 
   const toggle = (id: string) => {
     setMsg(null);
@@ -116,6 +162,43 @@ export default function AdminBannerPickerClient({ secret, films }: Props) {
   }, [secret, selectedIds, router]);
 
   const atMax = selectedIds.length >= 5;
+  const visibleFilms = useMemo(() => {
+    if (!qn) return publishedFilms;
+    return publishedFilms.filter((f) => f.title.toLowerCase().includes(qn));
+  }, [publishedFilms, qn]);
+  const visibleBanners = useMemo(() => {
+    const list = localBanners.filter((b) => b.published);
+    if (!qn) return list;
+    return list.filter(
+      (b) =>
+        `banner-${b.id}`.toLowerCase().includes(qn) ||
+        (b.linkUrl ?? '').toLowerCase().includes(qn),
+    );
+  }, [localBanners, qn]);
+
+  const createBanner = useCallback(async () => {
+    setSaving(true);
+    setMsg(null);
+    try {
+      const res = await fetch(`/api/admin/${secret}/home-banners`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ imageUrl: newImageUrl, linkUrl: newLinkUrl }),
+      });
+      const j = (await res.json().catch(() => ({}))) as { error?: string; item?: Props['banners'][number] };
+      if (!res.ok || !j.item) {
+        setMsg(j.error ?? 'No se pudo crear el banner');
+        return;
+      }
+      setLocalBanners((prev) => [j.item!, ...prev]);
+      setNewImageUrl('');
+      setNewLinkUrl('');
+      setAdding(false);
+    } finally {
+      setSaving(false);
+    }
+  }, [secret, newImageUrl, newLinkUrl]);
 
   return (
     <div className="mx-auto max-w-4xl space-y-8 pb-16">
@@ -134,7 +217,67 @@ export default function AdminBannerPickerClient({ secret, films }: Props) {
             reordenar con los botones o arrastrando.
           </p>
         </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setAdding((v) => !v)}
+            className="rounded-lg border border-zinc-600 bg-zinc-900 px-4 py-2 text-sm font-semibold text-zinc-100 hover:border-brand-blue/50 hover:bg-zinc-800"
+          >
+            Agregar banner
+          </button>
+        </div>
       </div>
+
+      {adding ? (
+        <section className="rounded-xl border border-zinc-800 bg-zinc-950/30 p-5">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Nuevo banner</h2>
+          <p className="mt-1 text-xs text-zinc-500">Imagen obligatoria. Link opcional (http/https).</p>
+          <div className="mt-4 grid gap-5">
+            <AdminImageUploadOrUrl
+              key="home-banner-new"
+              secret={secret}
+              blobPrefix="banners/img"
+              label="Imagen del banner"
+              hint="Ideal: 16:9 o más ancho. Se optimiza a WebP al subir."
+              value={newImageUrl}
+              onValueChange={setNewImageUrl}
+              setMsg={setMsg}
+              previewAspect="wide"
+            />
+            <label className="block">
+              <span className="text-xs font-medium text-zinc-400">Link (opcional)</span>
+              <input
+                value={newLinkUrl}
+                onChange={(e) => setNewLinkUrl(e.target.value)}
+                placeholder="https://…"
+                className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-brand-blue/50 focus:outline-none focus:ring-1 focus:ring-brand-blue/30"
+              />
+            </label>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                disabled={saving || !newImageUrl.trim()}
+                onClick={() => void createBanner()}
+                className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+              >
+                Guardar banner
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => {
+                  setAdding(false);
+                  setNewImageUrl('');
+                  setNewLinkUrl('');
+                }}
+                className="rounded-lg border border-zinc-700 px-4 py-2.5 text-sm text-zinc-300 hover:bg-zinc-800 disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -153,15 +296,15 @@ export default function AdminBannerPickerClient({ secret, films }: Props) {
           </div>
         </div>
 
-        {selectedFilms.length === 0 ? (
+        {selectedEntries.length === 0 ? (
           <p className="mt-6 rounded-lg border border-dashed border-zinc-700 bg-zinc-900/40 py-10 text-center text-sm text-zinc-500">
             Todavía no hay títulos seleccionados. Marcá hasta cinco en la lista de abajo.
           </p>
         ) : (
           <ul className="mt-4 space-y-2">
-            {selectedFilms.map((f, index) => (
+            {selectedEntries.map((entry: any, index) => (
               <li
-                key={f.id}
+                key={entry.id}
                 draggable
                 onDragStart={(e) => onDragStart(e, index)}
                 onDragOver={onDragOver}
@@ -179,13 +322,17 @@ export default function AdminBannerPickerClient({ secret, films }: Props) {
                   {index + 1}
                 </span>
                 <img
-                  src={f.thumbnailUrl}
+                  src={entry.kind === 'film' ? entry.film.thumbnailUrl : entry.banner.imageUrl}
                   alt=""
                   className="h-12 w-8 shrink-0 rounded object-cover"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-white">{f.title}</p>
-                  <p className="text-xs text-zinc-500">{f.year}</p>
+                  <p className="truncate font-medium text-white">
+                    {entry.kind === 'film' ? entry.film.title : 'Banner (personalizado)'}
+                  </p>
+                  <p className="text-xs text-zinc-500">
+                    {entry.kind === 'film' ? entry.film.year : entry.banner.linkUrl?.trim() ? 'Con link' : 'Sin link'}
+                  </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
                   <button
@@ -200,7 +347,7 @@ export default function AdminBannerPickerClient({ secret, films }: Props) {
                   <button
                     type="button"
                     aria-label="Bajar una posición"
-                    disabled={index >= selectedFilms.length - 1 || saving}
+                    disabled={index >= selectedEntries.length - 1 || saving}
                     onClick={() => move(index, 1)}
                     className="rounded p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white disabled:opacity-30"
                   >
@@ -208,7 +355,7 @@ export default function AdminBannerPickerClient({ secret, films }: Props) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => toggle(f.id)}
+                    onClick={() => toggle(entry.id)}
                     className="ml-1 rounded px-2 py-1 text-xs font-medium text-red-300 hover:bg-red-950/50"
                   >
                     Quitar
@@ -229,14 +376,23 @@ export default function AdminBannerPickerClient({ secret, films }: Props) {
             ? 'Ya elegiste 5 títulos. Quitá uno del bloque de arriba para agregar otro.'
             : 'Marcá las que querés incluir en el carrusel.'}
         </p>
+        <div className="mt-3">
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar por nombre de film o banner…"
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-brand-blue/60 focus:ring-2 focus:ring-brand-blue/20"
+          />
+        </div>
         <ul className="mt-4 divide-y divide-zinc-800/80">
-          {publishedFilms.length === 0 ? (
+          {visibleFilms.length === 0 ? (
             <li className="py-8 text-center text-sm text-zinc-500">
               No hay películas publicadas. Publicá al menos una desde “Editar”.
             </li>
           ) : (
-            publishedFilms.map((f) => {
-              const checked = selectedIds.includes(f.id);
+            visibleFilms.map((f) => {
+              const key = `film:${f.id}`;
+              const checked = selectedIds.includes(key);
               const disabled = !checked && atMax;
               return (
                 <li
@@ -248,7 +404,7 @@ export default function AdminBannerPickerClient({ secret, films }: Props) {
                       type="checkbox"
                       checked={checked}
                       disabled={disabled || saving}
-                      onChange={() => toggle(f.id)}
+                      onChange={() => toggle(key)}
                       className="h-4 w-4 shrink-0 rounded border-zinc-600 text-brand-blue focus:ring-brand-blue/40"
                     />
                     <img
@@ -263,7 +419,7 @@ export default function AdminBannerPickerClient({ secret, films }: Props) {
                   </label>
                   {checked ? (
                     <span className="shrink-0 rounded-full bg-brand-blue/20 px-2.5 py-0.5 text-xs font-semibold text-brand-blue">
-                      #{selectedIds.indexOf(f.id) + 1}
+                      #{selectedIds.indexOf(key) + 1}
                     </span>
                   ) : null}
                 </li>
@@ -271,6 +427,54 @@ export default function AdminBannerPickerClient({ secret, films }: Props) {
             })
           )}
         </ul>
+
+        <div className="mt-6 border-t border-zinc-800 pt-4">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+            Banners personalizados
+          </h3>
+          <ul className="mt-3 divide-y divide-zinc-800/80">
+            {visibleBanners.length === 0 ? (
+              <li className="py-6 text-center text-sm text-zinc-500">
+                No hay banners personalizados (o no coinciden con la búsqueda).
+              </li>
+            ) : (
+              visibleBanners.map((b) => {
+                const key = `banner:${b.id}`;
+                const checked = selectedIds.includes(key);
+                const disabled = !checked && atMax;
+                return (
+                  <li key={b.id} className={`flex items-center gap-4 py-3 ${disabled ? 'opacity-45' : ''}`}>
+                    <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-4">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        disabled={disabled || saving}
+                        onChange={() => toggle(key)}
+                        className="h-4 w-4 shrink-0 rounded border-zinc-600 text-brand-blue focus:ring-brand-blue/40"
+                      />
+                      <img
+                        src={b.imageUrl}
+                        alt=""
+                        className="h-14 w-24 shrink-0 rounded object-cover"
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium text-white">Banner {b.id.slice(0, 6)}</span>
+                        <span className="text-xs text-zinc-500">
+                          {b.linkUrl?.trim() ? 'Con link' : 'Sin link'}
+                        </span>
+                      </span>
+                    </label>
+                    {checked ? (
+                      <span className="shrink-0 rounded-full bg-brand-blue/20 px-2.5 py-0.5 text-xs font-semibold text-brand-blue">
+                        #{selectedIds.indexOf(key) + 1}
+                      </span>
+                    ) : null}
+                  </li>
+                );
+              })
+            )}
+          </ul>
+        </div>
       </section>
 
       {msg ? <p className="text-sm text-red-400">{msg}</p> : null}

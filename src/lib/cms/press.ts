@@ -73,8 +73,9 @@ export async function cmsGetPublishedEditorials(
     }));
     return typeof limit === 'number' ? list.slice(0, limit) : list;
   }
+  const now = new Date();
   const rows = await prisma.pressArticle.findMany({
-    where: { published: true },
+    where: { published: true, OR: [{ publishFrom: null }, { publishFrom: { lte: now } }] },
     orderBy: { publishedAt: 'desc' },
     ...(typeof limit === 'number' ? { take: limit } : {}),
   });
@@ -94,8 +95,9 @@ export async function cmsGetEditorialById(
       body: e.body ? editorialBodyForDisplay(e.body) : undefined,
     };
   }
+  const now = new Date();
   const row = await prisma.pressArticle.findFirst({
-    where: { id, published: true },
+    where: { id, published: true, OR: [{ publishFrom: null }, { publishFrom: { lte: now } }] },
   });
   return row ? mapRow(row, locale) : undefined;
 }
@@ -103,8 +105,9 @@ export async function cmsGetEditorialById(
 export async function cmsGetAllEditorialIds(): Promise<string[]> {
   const prisma = getPrisma();
   if (!prisma) return EDITORIALS.map((e) => e.id);
+  const now = new Date();
   const rows = await prisma.pressArticle.findMany({
-    where: { published: true },
+    where: { published: true, OR: [{ publishFrom: null }, { publishFrom: { lte: now } }] },
     select: { id: true },
   });
   return rows.map((r) => r.id);

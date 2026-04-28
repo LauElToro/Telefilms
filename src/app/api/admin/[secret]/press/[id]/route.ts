@@ -56,6 +56,14 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   if (typeof body.publishedAt === 'string' && body.publishedAt) {
     data.publishedAt = new Date(body.publishedAt);
   }
+  if (body.publishFrom !== undefined) {
+    if (typeof body.publishFrom === 'string' && body.publishFrom) {
+      const d = new Date(body.publishFrom);
+      data.publishFrom = Number.isFinite(d.getTime()) ? d : null;
+    } else {
+      data.publishFrom = null;
+    }
+  }
 
   try {
     const row = await prisma.pressArticle.update({

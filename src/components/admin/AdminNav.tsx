@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import Image from 'next/image';
+import ThemeToggle from '@/components/ThemeToggle';
 
 export default function AdminNav({ secret }: { secret: string }) {
   const b = `/admin/${secret}`;
@@ -26,6 +28,21 @@ export default function AdminNav({ secret }: { secret: string }) {
 
   return (
     <nav className="mb-8 flex flex-wrap items-center gap-2 border-b border-zinc-800 pb-4">
+      <Link
+        href="/"
+        className="mr-1 inline-flex items-center rounded-lg p-2 text-zinc-300 hover:bg-zinc-900 hover:text-white"
+        aria-label="Telefilms"
+        title="Telefilms"
+      >
+        <Image
+          src="/telefilms-logo.webp"
+          alt="Telefilms"
+          width={28}
+          height={28}
+          className="h-7 w-7"
+          priority
+        />
+      </Link>
       <Link href={b} className={isActive(b) ? active : link}>
         Panel
       </Link>
@@ -38,10 +55,11 @@ export default function AdminNav({ secret }: { secret: string }) {
       <Link href={`${b}/site`} className={isActive(`${b}/site`) ? active : link}>
         Sitio web
       </Link>
+      <ThemeToggle className="ml-auto" />
       <button
         type="button"
         onClick={() => void logout()}
-        className="ml-auto rounded-lg px-3 py-2 text-sm text-zinc-400 hover:bg-zinc-800 hover:text-white"
+        className="rounded-lg px-3 py-2 text-sm text-zinc-400 hover:bg-zinc-800 hover:text-white"
       >
         Cerrar sesión
       </button>

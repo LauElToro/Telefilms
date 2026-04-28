@@ -38,11 +38,22 @@ export default async function AdminBannersPage({ params }: Props) {
     },
   });
 
+  const banners = await prisma.homeBanner.findMany({
+    orderBy: [{ bannerOrder: 'asc' }, { updatedAt: 'desc' }],
+    select: {
+      id: true,
+      imageUrl: true,
+      linkUrl: true,
+      published: true,
+      bannerOrder: true,
+    },
+  });
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <AdminNav secret={secret} />
       <AdminBackLink href={`/admin/${secret}/films`} label="Volver a Películas" />
-      <AdminBannerPickerClient secret={secret} films={films} />
+      <AdminBannerPickerClient secret={secret} films={films} banners={banners} />
     </div>
   );
 }

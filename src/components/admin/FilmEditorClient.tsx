@@ -224,9 +224,17 @@ type FilmRow = {
   directorEn: string | null;
   videoUrl: string | null;
   published: boolean;
+  publishFrom: string | null;
 };
 
 type Props = { secret: string; filmId?: string };
+
+function toLocalInputValue(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(
+    d.getMinutes(),
+  )}`;
+}
 
 export default function FilmEditorClient({ secret, filmId }: Props) {
   const router = useRouter();
@@ -255,6 +263,8 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
 
   const [videoUrl, setVideoUrl] = useState('');
   const [published, setPublished] = useState(true);
+  const [scheduleEnabled, setScheduleEnabled] = useState(false);
+  const [publishFrom, setPublishFrom] = useState('');
   const [textLocale, setTextLocale] = useState<'es' | 'en'>('es');
 
   useEffect(() => {
@@ -298,6 +308,12 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
         setDurationEn(item.durationEn ?? '');
         setVideoUrl(item.videoUrl ?? '');
         setPublished(item.published);
+        setScheduleEnabled(Boolean(item.publishFrom));
+        setPublishFrom(() => {
+          if (!item.publishFrom) return '';
+          const d = new Date(item.publishFrom);
+          return Number.isFinite(d.getTime()) ? toLocalInputValue(d) : '';
+        });
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -334,6 +350,11 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
     const genreList = dedupeGenres(genres);
     const y = Math.round(Number(year));
     const yearNorm = Number.isFinite(y) ? Math.min(2100, Math.max(1000, y)) : new Date().getFullYear();
+    if (scheduleEnabled && !publishFrom.trim()) {
+      setMsg('Elegí una fecha/hora para programar la publicación (o desactivá “Programar publicación”).');
+      setSaving(false);
+      return;
+    }
     const payload = {
       title,
       subtitle: subtitle || undefined,
@@ -353,6 +374,7 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
       directorEn: directorEn.trim() || null,
       videoUrl: videoUrl || undefined,
       published,
+      publishFrom: scheduleEnabled ? publishFrom.trim() || null : null,
     };
 
     const url = filmId
@@ -620,6 +642,40 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
         />
         <span className="text-sm text-zinc-300">Publicada (visible en la web)</span>
       </label>
+
+      <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-3">
+        <label className="flex cursor-pointer items-center gap-3">
+          <input
+            type="checkbox"
+            checked={scheduleEnabled}
+            onChange={(e) => {
+              const on = e.target.checked;
+              setScheduleEnabled(on);
+              if (!on) setPublishFrom('');
+              if (on && !publishFrom.trim()) setPublishFrom(toLocalInputValue(new Date()));
+            }}
+            className="h-4 w-4 rounded border-zinc-600 text-brand-blue focus:ring-brand-blue/40"
+          />
+          <span className="text-sm text-zinc-300">Programar publicación</span>
+        </label>
+        {scheduleEnabled ? (
+          <div className="mt-3">
+            <span className={fieldLabel}>Fecha y hora</span>
+            <input
+              type="datetime-local"
+              value={publishFrom}
+              onChange={(e) => setPublishFrom(e.target.value)}
+              className={`${fieldInput} max-w-xs`}
+            />
+            <p className="mt-2 text-xs text-zinc-500">
+              Si está activado, la película se mostrará en la web a partir de ese momento. Si está desactivado, se
+              publica de forma inmediata.
+            </p>
+          </div>
+        ) : (
+          <p className="mt-2 text-xs text-zinc-500">Desactivado: se publica de forma inmediata.</p>
+        )}
+      </div>
 
       {msg ? <p className="text-sm text-red-400">{msg}</p> : null}
 
