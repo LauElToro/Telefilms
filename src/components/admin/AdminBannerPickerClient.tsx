@@ -495,7 +495,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
                   <button
                     type="button"
                     onClick={() => toggle(entry.id)}
-                    className="ml-1 rounded px-2 py-1 text-xs font-medium text-red-300 hover:bg-red-950/50"
+                    className="ml-1 rounded-md border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-200 transition-colors hover:border-red-400/60 hover:bg-red-600/20 hover:text-red-50"
                   >
                     Quitar
                   </button>
@@ -575,7 +575,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
                         type="button"
                         disabled={saving}
                         onClick={() => void deleteBanner(b.id)}
-                        className="rounded-lg border border-red-900/60 bg-red-950/30 px-3 py-1.5 text-xs text-red-200 hover:bg-red-950/50 disabled:opacity-50"
+                        className="rounded-lg border border-red-500/45 bg-red-600/20 px-3 py-1.5 text-xs font-semibold text-red-100 transition-colors hover:border-red-400/70 hover:bg-red-600/35 hover:text-white disabled:opacity-50"
                       >
                         Borrar
                       </button>
