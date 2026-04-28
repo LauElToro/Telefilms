@@ -318,28 +318,19 @@ export default function Navbar() {
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out max-md:pt-[env(safe-area-inset-top,0px)] ${navShell}`}
     >
       <div className={`${PAGE_SHELL}`}>
-        {/* Móvil: logo + menú en una fila; idioma + búsqueda ancha debajo (evita solaparse con el hero). */}
-        <div className="flex flex-col gap-2.5 md:hidden">
-          <div className="flex items-center justify-between gap-3">
-            <Logo size="sm" priority className="min-w-0 hover:opacity-90 transition-opacity" />
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.92 }}
-              aria-label={t('menuAria')}
-              className={iconBtn}
-              onClick={() => setIsMobileMenuOpen(true)}
-            >
-              <Menu size={24} strokeWidth={2} />
-            </motion.button>
-          </div>
-          <div className="flex w-full min-w-0 items-center gap-2">
-            <LocaleSwitcher />
-            <ThemeToggle />
-            <div className="min-w-0 flex-1">
-              <NavSearchForm compact />
-            </div>
-          </div>
+        {/* Móvil: solo logo + burger. El resto va dentro del panel. */}
+        <div className="flex items-center justify-between gap-3 md:hidden">
+          <Logo size="sm" priority className="min-w-0 hover:opacity-90 transition-opacity" />
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.92 }}
+            aria-label={t('menuAria')}
+            className={iconBtn}
+            onClick={() => setIsMobileMenuOpen(true)}
+          >
+            <Menu size={24} strokeWidth={2} />
+          </motion.button>
         </div>
 
         <div className="hidden items-center justify-between gap-3 md:flex">
