@@ -12,6 +12,8 @@ export default async function AdminSecretLayout({ children, params }: Props) {
     notFound();
   }
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 antialiased">{children}</div>
+    <div data-role="admin-shell" className="min-h-screen bg-zinc-950 text-zinc-100 antialiased">
+      {children}
+    </div>
   );
 }

@@ -84,7 +84,7 @@ export function FilmCard({ film, index }: FilmCardProps) {
           {film.title}
         </h3>
         <p className="mb-1 line-clamp-2 text-[10px] text-white/85">{metaLine}</p>
-        <div className={clapperPill}>
+        <div className={clapperPill} data-role="film-card-cta">
           <Clapperboard className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
           <span>{t('viewSheet')}</span>
         </div>

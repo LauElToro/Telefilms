@@ -99,12 +99,18 @@
     color: rgb(15 23 42 / 0.78) !important;
   }
 
-  /* Cards (catálogo/editorial): preservar texto blanco sobre overlays oscuros. */
+  /* Cards del catálogo: preservar texto blanco sobre overlays oscuros. */
   html[data-theme='light'] [data-role='film-card'] [class*='text-white'],
-  html[data-theme='light'] [data-role='film-card'] [class*='text-white/'],
-  html[data-theme='light'] [data-role='editorial-card'] [class*='text-white'],
-  html[data-theme='light'] [data-role='editorial-card'] [class*='text-white/'] {
+  html[data-theme='light'] [data-role='film-card'] [class*='text-white/'] {
     color: rgb(255 255 255 / 0.92) !important;
+  }
+
+  /* CTA "Ver ficha" en modo claro: debe verse negro. */
+  html[data-theme='light'] [data-role='film-card-cta'] [class*='text-white'] {
+    color: #0f172a !important;
+  }
+  html[data-theme='light'] [data-role='film-card-cta'] [class*='text-white/'] {
+    color: rgb(15 23 42 / 0.78) !important;
   }
 
   html[data-theme='light'] [data-role='hero'] [data-hero-text] [class*='text-white'],
@@ -194,6 +200,43 @@
   html[data-theme='light'] nav[data-role='navbar'] [class*='border-white'],
   html[data-theme='light'] nav[data-role='navbar'] [class*='border-zinc-'] {
     border-color: rgb(15 23 42 / 0.16) !important;
+  }
+
+  /* Admin (modo claro): el layout y paneles no deben verse negros */
+  html[data-theme='light'] [data-role='admin-shell'] {
+    background-color: #f8fafc !important;
+    color: #0f172a;
+  }
+
+  html[data-theme='light'] [data-role='admin-shell'] [class*='bg-zinc-9'],
+  html[data-theme='light'] [data-role='admin-shell'] [class*='bg-zinc-8'],
+  html[data-theme='light'] [data-role='admin-shell'] [class*='bg-zinc-950'],
+  html[data-theme='light'] [data-role='admin-shell'] [class*='bg-zinc-900'],
+  html[data-theme='light'] [data-role='admin-shell'] [class*='bg-zinc-800'],
+  html[data-theme='light'] [data-role='admin-shell'] [class*='bg-zinc-700'] {
+    background-color: rgb(255 255 255 / 0.92) !important;
+  }
+
+  html[data-theme='light'] [data-role='admin-shell'] [class*='from-zinc-'],
+  html[data-theme='light'] [data-role='admin-shell'] [class*='to-zinc-'],
+  html[data-theme='light'] [data-role='admin-shell'] [class*='via-zinc-'] {
+    --tw-gradient-from: rgb(255 255 255 / 0.98) !important;
+    --tw-gradient-via: rgb(255 255 255 / 0.94) !important;
+    --tw-gradient-to: rgb(255 255 255 / 0.90) !important;
+  }
+
+  html[data-theme='light'] [data-role='admin-shell'] [class*='border-zinc-'],
+  html[data-theme='light'] [data-role='admin-shell'] [class*='border-white'] {
+    border-color: rgb(15 23 42 / 0.14) !important;
+  }
+
+  html[data-theme='light'] [data-role='admin-shell'] [class*='text-zinc-'],
+  html[data-theme='light'] [data-role='admin-shell'] [class*='text-white'] {
+    color: rgb(15 23 42 / 0.78) !important;
+  }
+
+  html[data-theme='light'] [data-role='admin-shell'] [class*='shadow-black'] {
+    --tw-shadow-color: rgb(15 23 42 / 0.12) !important;
   }
 }
 
