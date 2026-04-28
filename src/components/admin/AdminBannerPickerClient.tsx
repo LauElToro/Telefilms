@@ -87,6 +87,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
   const [msg, setMsg] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [editId, setEditId] = useState<string | null>(null);
+  const [editImageUrl, setEditImageUrl] = useState('');
   const [editTitle, setEditTitle] = useState('');
   const [editSubtitle, setEditSubtitle] = useState('');
   const [editYear, setEditYear] = useState('');
@@ -234,6 +235,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
   const startEdit = (b: Props['banners'][number]) => {
     setMsg(null);
     setEditId(b.id);
+    setEditImageUrl(b.imageUrl ?? '');
     setEditTitle(b.title ?? '');
     setEditSubtitle(b.subtitle ?? '');
     setEditYear(b.year == null ? '' : String(b.year));
@@ -242,6 +244,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
 
   const cancelEdit = () => {
     setEditId(null);
+    setEditImageUrl('');
     setEditTitle('');
     setEditSubtitle('');
     setEditYear('');
@@ -259,6 +262,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           id: editId,
+          imageUrl: editImageUrl,
           title: editTitle,
           subtitle: editSubtitle,
           year: editYear,
@@ -275,7 +279,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
     } finally {
       setSaving(false);
     }
-  }, [secret, editId, editTitle, editSubtitle, editYear, editLinkUrl]);
+  }, [secret, editId, editImageUrl, editTitle, editSubtitle, editYear, editLinkUrl]);
 
   const deleteBanner = useCallback(async (id: string) => {
     const ok = window.confirm('¿Eliminar este banner? Esta acción no se puede deshacer.');
@@ -580,14 +584,16 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
                 const isEditing = editId === b.id;
                 return (
                   <li key={b.id} className={`flex items-center gap-4 py-3 ${disabled ? 'opacity-45' : ''}`}>
-                    <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-4">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        disabled={disabled || saving}
-                        onChange={() => toggle(key)}
-                        className="h-4 w-4 shrink-0 rounded border-zinc-600 text-brand-blue focus:ring-brand-blue/40"
-                      />
+                    <label className={`flex min-w-0 flex-1 items-center gap-4 ${isEditing ? '' : 'cursor-pointer'}`}>
+                      {!isEditing ? (
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          disabled={disabled || saving}
+                          onChange={() => toggle(key)}
+                          className="h-4 w-4 shrink-0 rounded border-zinc-600 text-brand-blue focus:ring-brand-blue/40"
+                        />
+                      ) : null}
                       <img
                         src={b.imageUrl}
                         alt=""
@@ -623,7 +629,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
                         </button>
                       </div>
                     ) : null}
-                    {checked ? (
+                    {!isEditing && checked ? (
                       <span className="shrink-0 rounded-full bg-brand-blue/20 px-2.5 py-0.5 text-xs font-semibold text-brand-blue">
                         #{selectedIds.indexOf(key) + 1}
                       </span>
@@ -642,6 +648,18 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
                         </div>
 
                         <div className="mt-4 grid gap-5">
+                          <AdminImageUploadOrUrl
+                            key={`home-banner-edit-${editId}`}
+                            secret={secret}
+                            blobPrefix="banners/img"
+                            label="Imagen del banner"
+                            hint="Ideal: 16:9 o más ancho. Se optimiza a WebP al subir."
+                            value={editImageUrl}
+                            onValueChange={setEditImageUrl}
+                            setMsg={setMsg}
+                            previewAspect="wide"
+                          />
+
                           <div className="grid gap-4 md:grid-cols-3">
                             <label className="block md:col-span-2">
                               <span className="text-xs font-medium text-zinc-400">Título (opcional)</span>
@@ -687,7 +705,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
                           <div className="flex flex-wrap gap-3 border-t border-zinc-800 pt-4">
                             <button
                               type="button"
-                              disabled={saving}
+                              disabled={saving || !editImageUrl.trim()}
                               onClick={() => void saveEdit()}
                               className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
                             >
