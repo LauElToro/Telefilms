@@ -106,11 +106,8 @@
   }
 
   /* CTA "Ver ficha" en modo claro: debe verse negro. */
-  html[data-theme='light'] [data-role='film-card-cta'] [class*='text-white'] {
+  html[data-theme='light'] [data-role='film-card-cta'] {
     color: #0f172a !important;
-  }
-  html[data-theme='light'] [data-role='film-card-cta'] [class*='text-white/'] {
-    color: rgb(15 23 42 / 0.78) !important;
   }
 
   html[data-theme='light'] [data-role='hero'] [data-hero-text] [class*='text-white'],
