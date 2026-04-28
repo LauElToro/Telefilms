@@ -51,12 +51,10 @@ export default function ThemeToggle({ className }: { className?: string }) {
       {theme === 'dark' ? (
         <>
           <Sun className="h-4 w-4" aria-hidden />
-          <span>Claro</span>
         </>
       ) : (
         <>
           <Moon className="h-4 w-4" aria-hidden />
-          <span>Oscuro</span>
         </>
       )}
     </button>
