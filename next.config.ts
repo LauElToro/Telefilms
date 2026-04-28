@@ -40,6 +40,9 @@ const baseConfig: NextConfig = {
 export default (phase: string) => {
   // Evita corrupción de chunks/manifests cuando se corre `dev` y `build` alternados:
   // `next build` usa otro distDir y no pisa el cache del `next dev`.
-  const distDir = phase === PHASE_PRODUCTION_BUILD ? '.next-build' : '.next';
+  // En Netlify, el plugin de Next.js espera el output en `.next`.
+  const isNetlify = process.env.NETLIFY === 'true';
+  const distDir =
+    phase === PHASE_PRODUCTION_BUILD ? (isNetlify ? '.next' : '.next-build') : '.next';
   return withNextIntl({ ...baseConfig, distDir });
 };
