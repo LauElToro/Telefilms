@@ -5,9 +5,9 @@ import './globals.css';
 
 export const metadata: Metadata = {
   icons: {
-    icon: [{ url: '/telefilms-logo.webp', type: 'image/webp' }],
-    shortcut: '/telefilms-logo.webp',
-    apple: '/telefilms-logo.webp',
+    icon: [{ url: '/favicon.png', type: 'image/png' }],
+    shortcut: '/favicon.png',
+    apple: '/favicon.png',
   },
 };
 
