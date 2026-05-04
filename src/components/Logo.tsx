@@ -11,9 +11,8 @@ type LogoProps = {
   priority?: boolean;
 };
 
-/** Logo horizontal oficial (archivo en `public/` con espacios en el nombre). */
-const LOGO_HORIZONTAL_SRC =
-  '/LOGO_HORIZONTAL_TELEFILMS_FONDO%20BLANCO_GRIS.png';
+/** Logo horizontal en `public/logo-telefilms-horizontal-fondo-negro.png` (sin espacios para evitar 404 en `next/image`). */
+const LOGO_HORIZONTAL_SRC = '/logo-telefilms-horizontal-fondo-negro.png';
 
 export default function Logo({
   size = 'md',
