@@ -35,6 +35,51 @@ export default function HomeClient({
       <main className="min-h-0 flex-1 flex flex-col">
         <Hero slides={heroSlides} />
 
+        <section
+          aria-labelledby="home-about-heading"
+          className="relative border-t border-white/10 bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(0,114,206,0.18),transparent_55%)]"
+        >
+          <div className="mx-auto w-full max-w-6xl px-6 py-14 md:px-10 md:py-18">
+            <div className="grid gap-8 md:grid-cols-12 md:items-center">
+              <div className="md:col-span-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-blue">
+                  {t('aboutEyebrow')}
+                </p>
+                <h2
+                  id="home-about-heading"
+                  className="mt-4 text-3xl font-bold tracking-tight text-white md:text-4xl"
+                >
+                  {t('aboutTitle')}
+                </h2>
+              </div>
+              <div className="md:col-span-7">
+                <p className="text-base leading-relaxed text-white/75 md:text-lg">
+                  {t('aboutBody')}
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div
+          id={HOME_CATALOG_ANCHOR_ID}
+          className="relative z-0 scroll-mt-24 border-t border-white/10 md:scroll-mt-28"
+        >
+          <section aria-labelledby="home-content-heading">
+            <div className={`${PAGE_SHELL} pb-1 pt-8 md:pb-2 md:pt-10`}>
+              <h2
+                id="home-content-heading"
+                className="text-xs font-semibold uppercase tracking-[0.28em] text-brand-blue"
+              >
+                {t('contentEyebrow')}
+              </h2>
+            </div>
+            {primaryCarouselFilms.length > 0 ? (
+              <FilmRow films={primaryCarouselFilms} />
+            ) : null}
+          </section>
+        </div>
+
         {editorials.length > 0 ? (
           <section
             aria-labelledby="home-press-heading"
@@ -67,51 +112,6 @@ export default function HomeClient({
             </div>
           </section>
         ) : null}
-
-        <div
-          id={HOME_CATALOG_ANCHOR_ID}
-          className={`relative z-0 scroll-mt-24 md:scroll-mt-28${editorials.length > 0 ? ' border-t border-white/10' : ''}`}
-        >
-          <section aria-labelledby="home-content-heading">
-            <div className={`${PAGE_SHELL} pb-1 pt-8 md:pb-2 md:pt-10`}>
-              <h2
-                id="home-content-heading"
-                className="text-xs font-semibold uppercase tracking-[0.28em] text-brand-blue"
-              >
-                {t('contentEyebrow')}
-              </h2>
-            </div>
-            {primaryCarouselFilms.length > 0 ? (
-              <FilmRow films={primaryCarouselFilms} />
-            ) : null}
-          </section>
-        </div>
-
-        <section
-          aria-labelledby="home-about-heading"
-          className="relative border-t border-white/10 bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(0,114,206,0.18),transparent_55%)]"
-        >
-          <div className="mx-auto w-full max-w-6xl px-6 py-14 md:px-10 md:py-18">
-            <div className="grid gap-8 md:grid-cols-12 md:items-center">
-              <div className="md:col-span-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-blue">
-                  {t('aboutEyebrow')}
-                </p>
-                <h2
-                  id="home-about-heading"
-                  className="mt-4 text-3xl font-bold tracking-tight text-white md:text-4xl"
-                >
-                  {t('aboutTitle')}
-                </h2>
-              </div>
-              <div className="md:col-span-7">
-                <p className="text-base leading-relaxed text-white/75 md:text-lg">
-                  {t('aboutBody')}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
       </main>
 
       <div className="shrink-0">{footer}</div>
