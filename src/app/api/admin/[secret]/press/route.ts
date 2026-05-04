@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
+import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { sanitizePressBodyForSave } from '@/lib/editorialHtml';
 import { getPrisma } from '@/lib/prisma';
 
@@ -51,18 +52,44 @@ export async function POST(req: NextRequest, ctx: Ctx) {
   const externalUrlEn = String(body.externalUrlEn ?? '').trim();
 
   try {
+    const tTitle = await autoTranslateIfMissing({
+      es: title,
+      en: String(body.titleEn ?? '').trim(),
+      format: 'text',
+    });
+    const tSubtitle = await autoTranslateIfMissing({
+      es: String(body.subtitle ?? '').trim() || '—',
+      en: String(body.subtitleEn ?? '').trim(),
+      format: 'text',
+    });
+    const tBody = await autoTranslateIfMissing({
+      es: sanitizePressBodyForSave(String(body.body ?? '')),
+      en: sanitizePressBodyForSave(String(body.bodyEn ?? '')),
+      format: 'html',
+    });
+    const tCategory = await autoTranslateIfMissing({
+      es: String(body.category ?? '').trim() || 'Prensa',
+      en: String(body.categoryEn ?? '').trim(),
+      format: 'text',
+    });
+    const tAuthor = await autoTranslateIfMissing({
+      es: String(body.author ?? '').trim(),
+      en: String(body.authorEn ?? '').trim(),
+      format: 'text',
+    });
+
     const row = await prisma.pressArticle.create({
       data: {
-        title,
-        subtitle: String(body.subtitle ?? '').trim() || '—',
-        body: sanitizePressBodyForSave(String(body.body ?? '')),
-        category: String(body.category ?? '').trim() || 'Prensa',
-        author: String(body.author ?? '').trim(),
-        titleEn: String(body.titleEn ?? '').trim(),
-        subtitleEn: String(body.subtitleEn ?? '').trim(),
-        bodyEn: sanitizePressBodyForSave(String(body.bodyEn ?? '')),
-        categoryEn: String(body.categoryEn ?? '').trim(),
-        authorEn: String(body.authorEn ?? '').trim(),
+        title: tTitle.es,
+        subtitle: tSubtitle.es || '—',
+        body: tBody.es,
+        category: tCategory.es || 'Prensa',
+        author: tAuthor.es,
+        titleEn: tTitle.en,
+        subtitleEn: tSubtitle.en,
+        bodyEn: tBody.en,
+        categoryEn: tCategory.en,
+        authorEn: tAuthor.en,
         authorImageUrl: String(body.authorImageUrl ?? '').trim(),
         publishedAt,
         publishFrom: publishFrom && Number.isFinite(publishFrom.getTime()) ? publishFrom : null,

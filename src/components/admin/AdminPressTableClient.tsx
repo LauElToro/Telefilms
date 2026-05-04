@@ -12,6 +12,7 @@ type PressRow = {
   categoryEn: string;
   author: string;
   published: boolean;
+  publishedAt: string;
 };
 
 function normalize(s: string) {
@@ -31,6 +32,18 @@ export default function AdminPressTableClient({
 }) {
   const [q, setQ] = useState('');
   const qn = normalize(q);
+  const [sortKey, setSortKey] = useState<'publishedAt' | 'title' | 'category' | 'published'>('publishedAt');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+
+  function cmpLocale(a: string, b: string) {
+    return a.localeCompare(b, 'es', { sensitivity: 'base' });
+  }
+
+  function getPublishedAtMs(row: PressRow): number {
+    const d = new Date(row.publishedAt);
+    const t = d.getTime();
+    return Number.isFinite(t) ? t : 0;
+  }
 
   const visible = useMemo(() => {
     const filtered = qn
@@ -42,11 +55,28 @@ export default function AdminPressTableClient({
         })
       : items.slice();
 
-    filtered.sort((a, b) =>
-      a.title.localeCompare(b.title, 'es', { sensitivity: 'base' }),
-    );
+    const dir = sortDir === 'asc' ? 1 : -1;
+    filtered.sort((a, b) => {
+      let r = 0;
+      switch (sortKey) {
+        case 'publishedAt':
+          r = getPublishedAtMs(a) - getPublishedAtMs(b);
+          break;
+        case 'title':
+          r = cmpLocale(a.title, b.title);
+          break;
+        case 'category':
+          r = cmpLocale(a.category, b.category);
+          break;
+        case 'published':
+          r = Number(a.published) - Number(b.published);
+          break;
+      }
+      if (r === 0) r = cmpLocale(a.title, b.title);
+      return r * dir;
+    });
     return filtered;
-  }, [items, qn]);
+  }, [items, qn, sortDir, sortKey]);
 
   return (
     <div className="space-y-4">
@@ -61,6 +91,37 @@ export default function AdminPressTableClient({
             placeholder="Título, categoría, autor…"
             className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-brand-blue/60 focus:ring-2 focus:ring-brand-blue/20"
           />
+        </div>
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              Ordenar por
+            </label>
+            <select
+              value={sortKey}
+              onChange={(e) => setSortKey(e.target.value as typeof sortKey)}
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-brand-blue/60 focus:ring-2 focus:ring-brand-blue/20"
+            >
+              <option value="publishedAt">Fecha</option>
+              <option value="title">Título</option>
+              <option value="category">Categoría</option>
+              <option value="published">Publicada</option>
+            </select>
+          </div>
+          <div>
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              Orden
+            </span>
+            <button
+              type="button"
+              onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 hover:bg-zinc-900/40"
+              aria-label={sortDir === 'asc' ? 'Orden ascendente' : 'Orden descendente'}
+              title={sortDir === 'asc' ? 'Ascendente' : 'Descendente'}
+            >
+              {sortDir === 'asc' ? 'Asc' : 'Desc'}
+            </button>
+          </div>
         </div>
         <p className="text-sm text-zinc-400">
           {visible.length} de {items.length}

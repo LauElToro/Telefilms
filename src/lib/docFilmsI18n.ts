@@ -10,7 +10,7 @@ function picsum(slug: string, w: number, h: number) {
 
 /** Catálogo demo / seed: fila JSON con textos ES + campos `*En` para `/en`. */
 export function mapDocRowToFilm(row: DocFilmRow, locale: string, id: string): Film {
-  const useEn = locale === 'en' && Boolean(row.titleEn);
+  const useEn = (locale === 'en' || locale.toLowerCase().startsWith('en-')) && Boolean(row.titleEn);
   const descBody = useEn && row.descriptionEn ? row.descriptionEn : row.description;
   const genres = useEn && row.genresEn?.length ? row.genresEn : row.genres;
   const durationRaw = useEn && row.durationEn ? row.durationEn : row.duration;

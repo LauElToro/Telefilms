@@ -26,7 +26,7 @@ export default async function AdminPressPage({ params }: Props) {
     );
   }
 
-  const items = await prisma.pressArticle.findMany({
+  const rows = await prisma.pressArticle.findMany({
     select: {
       id: true,
       title: true,
@@ -35,9 +35,15 @@ export default async function AdminPressPage({ params }: Props) {
       categoryEn: true,
       author: true,
       published: true,
+      publishedAt: true,
     },
-    orderBy: { title: 'asc' },
+    orderBy: { publishedAt: 'desc' },
   });
+
+  const items = rows.map((r) => ({
+    ...r,
+    publishedAt: r.publishedAt.toISOString(),
+  }));
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">

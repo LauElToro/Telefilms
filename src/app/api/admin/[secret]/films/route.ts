@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
+import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
 import { getPrisma } from '@/lib/prisma';
 
@@ -47,30 +48,61 @@ export async function POST(req: NextRequest, ctx: Ctx) {
   const g = genres.length ? genres : ['General'];
 
   try {
+    const titleEnAuto = await autoTranslateIfMissing({
+      es: title,
+      en: String(body.titleEn ?? '').trim(),
+      format: 'text',
+    });
+    const subtitleAuto = await autoTranslateIfMissing({
+      es: String(body.subtitle ?? '').trim(),
+      en: String(body.subtitleEn ?? '').trim(),
+      format: 'text',
+    });
+    const directorAuto = await autoTranslateIfMissing({
+      es: String(body.director ?? '').trim() || '—',
+      en: String(body.directorEn ?? '').trim(),
+      format: 'text',
+    });
+    const durationAuto = await autoTranslateIfMissing({
+      es: String(body.duration ?? '—').trim(),
+      en: String(body.durationEn ?? '').trim(),
+      format: 'text',
+    });
+    const descriptionAuto = await autoTranslateIfMissing({
+      es: String(body.description ?? '').trim() || '—',
+      en: String(body.descriptionEn ?? '').trim(),
+      format: 'text',
+    });
+    const castAuto = await autoTranslateIfMissing({
+      es: String(body.castText ?? '').trim(),
+      en: String(body.castTextEn ?? '').trim(),
+      format: 'text',
+    });
+
     const publishFrom =
       typeof body.publishFrom === 'string' && body.publishFrom
         ? new Date(body.publishFrom)
         : null;
     const row = await prisma.film.create({
       data: {
-        title,
-        subtitle: strOrUndef(body.subtitle),
+        title: titleEnAuto.es,
+        subtitle: subtitleAuto.es ? subtitleAuto.es : undefined,
         year: num(body.year, new Date().getFullYear()),
-        director: String(body.director ?? '').trim() || '—',
+        director: directorAuto.es || '—',
         thumbnailUrl: String(body.thumbnailUrl ?? '').trim() || '',
         backdropUrl: String(body.backdropUrl ?? '').trim() || '',
         rating: String(body.rating ?? '—').trim(),
-        duration: String(body.duration ?? '—').trim(),
-        durationEn: strOrNull(body.durationEn),
+        duration: durationAuto.es || '—',
+        durationEn: durationAuto.en || null,
         genresJson: JSON.stringify(g),
         genresJsonEn: JSON.stringify(translateFilmGenresToEnglish(g)),
-        description: String(body.description ?? '').trim() || '—',
-        descriptionEn: String(body.descriptionEn ?? '').trim(),
-        castText: String(body.castText ?? '').trim(),
-        castTextEn: String(body.castTextEn ?? '').trim(),
-        titleEn: strOrNull(body.titleEn),
-        subtitleEn: strOrNull(body.subtitleEn),
-        directorEn: strOrNull(body.directorEn),
+        description: descriptionAuto.es || '—',
+        descriptionEn: descriptionAuto.en,
+        castText: castAuto.es,
+        castTextEn: castAuto.en,
+        titleEn: titleEnAuto.en || null,
+        subtitleEn: subtitleAuto.en || null,
+        directorEn: directorAuto.en || null,
         youtubeTrailerId: strOrUndef(body.youtubeTrailerId),
         videoUrl: strOrUndef(body.videoUrl),
         avgRating: num(body.avgRating, 4.5),

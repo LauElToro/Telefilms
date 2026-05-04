@@ -58,3 +58,17 @@ export async function cmsGetHomeFilmRows(
   const all = preloadedCatalog ?? (await cmsGetPublishedFilms(locale));
   return rowsFromCatalog(all);
 }
+
+/**
+ * Un solo carrusel en el home: primer bloque completo (tendencia → novedades → premiadas);
+ * si no hay bloques de 10, hasta {@link HOME_CAROUSEL_SIZE} títulos del catálogo en orden editorial.
+ */
+export function pickPrimaryHomeCarousel(
+  rows: HomeFilmRows,
+  catalog: Film[],
+): Film[] {
+  const chunk =
+    rows.trending[0] ?? rows.newReleases[0] ?? rows.awardWinning[0];
+  if (chunk && chunk.length > 0) return chunk;
+  return catalog.slice(0, Math.min(HOME_CAROUSEL_SIZE, catalog.length));
+}

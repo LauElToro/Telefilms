@@ -22,6 +22,7 @@ type Row = {
   externalUrl: string;
   externalUrlEn: string;
   published: boolean;
+  publishedAt: string;
   publishFrom: string | null;
 };
 
@@ -34,6 +35,14 @@ function toLocalInputValue(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(
     d.getMinutes(),
   )}`;
+}
+
+function localInputToIso(raw: string): string | null {
+  const s = raw.trim();
+  if (!s) return null;
+  const d = new Date(s);
+  if (!Number.isFinite(d.getTime())) return null;
+  return d.toISOString();
 }
 
 export default function PressEditorClient({ secret, articleId }: Props) {
@@ -60,6 +69,7 @@ export default function PressEditorClient({ secret, articleId }: Props) {
   const [imageUrl, setImageUrl] = useState('');
   const [authorImageUrl, setAuthorImageUrl] = useState('');
   const [published, setPublished] = useState(true);
+  const [publishedAt, setPublishedAt] = useState(() => toLocalInputValue(new Date()));
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [publishFrom, setPublishFrom] = useState('');
 
@@ -92,6 +102,10 @@ export default function PressEditorClient({ secret, articleId }: Props) {
         setImageUrl(item.imageUrl);
         setAuthorImageUrl(item.authorImageUrl ?? '');
         setPublished(item.published);
+        setPublishedAt(() => {
+          const d = new Date(item.publishedAt);
+          return Number.isFinite(d.getTime()) ? toLocalInputValue(d) : toLocalInputValue(new Date());
+        });
         setScheduleEnabled(Boolean(item.publishFrom));
         setPublishFrom(() => {
           if (!item.publishFrom) return '';
@@ -158,6 +172,13 @@ export default function PressEditorClient({ secret, articleId }: Props) {
       return;
     }
 
+    const publishedAtIso = localInputToIso(publishedAt);
+    if (!publishedAtIso) {
+      setMsg('Elegí una fecha/hora válida para la fecha de la nota.');
+      setSaving(false);
+      return;
+    }
+
     const ext = externalUrl.trim();
     const extEn = externalUrlEn.trim();
     const err =
@@ -185,6 +206,7 @@ export default function PressEditorClient({ secret, articleId }: Props) {
       externalUrl: ext,
       externalUrlEn: extEn,
       published,
+      publishedAt: publishedAtIso,
       publishFrom: scheduleEnabled ? publishFrom.trim() || null : null,
     };
 
@@ -416,6 +438,19 @@ export default function PressEditorClient({ secret, articleId }: Props) {
         />
         <span className="text-sm text-zinc-300">Publicada (visible en la web)</span>
       </label>
+
+      <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-3">
+        <span className={fieldLabel}>Fecha de la nota</span>
+        <input
+          type="datetime-local"
+          value={publishedAt}
+          onChange={(e) => setPublishedAt(e.target.value)}
+          className={`${fieldInput} mt-2 max-w-xs`}
+        />
+        <p className="mt-2 text-xs text-zinc-500">
+          Se muestra en la web como fecha de publicación de la nota.
+        </p>
+      </div>
 
       <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-3">
         <label className="flex cursor-pointer items-center gap-3">

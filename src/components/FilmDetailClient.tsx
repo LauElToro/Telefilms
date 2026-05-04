@@ -31,14 +31,14 @@ export default function FilmDetailClient({ film, footer }: Props) {
   const heroSideFade = 'bg-linear-to-r from-black/75 via-black/35 to-transparent';
 
   const titleClass =
-    'text-3xl font-bold tracking-tight text-white drop-shadow-md sm:text-4xl md:text-5xl lg:text-[2.75rem] lg:leading-tight';
+    'text-2xl font-bold leading-snug tracking-tight text-white drop-shadow-md sm:text-3xl md:text-4xl lg:text-[2.5rem]';
 
   const metaLine = 'text-white/90';
 
   const sectionHeading = 'text-lg font-bold text-white md:text-xl';
 
-  const trailerHeroTitle =
-    'text-2xl font-bold tracking-tight text-white drop-shadow-sm md:text-3xl';
+  const sectionBody =
+    'text-base leading-relaxed md:text-lg text-white/85';
 
   const trailerFrame =
     'rounded-2xl border border-white/15 bg-black/40 shadow-[0_28px_80px_-28px_rgba(0,0,0,0.65)] ring-1 ring-white/10';
@@ -123,7 +123,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
         />
       </div>
       {youtubeWatchUrl ? (
-        <p className={`text-sm ${muted}`}>
+        <p className={`mt-1 ${sectionBody}`}>
           <a
             href={youtubeWatchUrl}
             target="_blank"
@@ -136,7 +136,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
       ) : null}
     </div>
   ) : (
-    <p className={`text-sm ${muted}`}>{t('noTrailer')}</p>
+    <p className={sectionBody}>{t('noTrailer')}</p>
   );
 
   return (
@@ -210,15 +210,11 @@ export default function FilmDetailClient({ film, footer }: Props) {
             <div className="order-2 min-w-0 space-y-12 lg:col-span-9">
               <section>
                 <h2 className={sectionHeading}>{t('synopsisTitle')}</h2>
-                <p
-                  className={`mt-4 max-w-none text-base leading-relaxed md:text-lg ${muted} text-white/85`}
-                >
-                  {film.description}
-                </p>
+                <p className={`mt-4 max-w-none ${sectionBody}`}>{film.description}</p>
               </section>
 
               <section className="border-t border-white/10 pt-10 md:pt-12" aria-labelledby="film-trailer-heading">
-                <h2 id="film-trailer-heading" className={trailerHeroTitle}>
+                <h2 id="film-trailer-heading" className={sectionHeading}>
                   {t('trailerTitle')}
                 </h2>
                 {trailerMetaExtras}

@@ -75,7 +75,7 @@ export default function DashboardClient({ secret }: { secret: string }) {
           </div>
           <p className="mt-3 text-4xl font-bold tabular-nums tracking-tight text-white">{data.pageViews7d}</p>
           <p className="mt-2 text-xs leading-relaxed text-zinc-500">
-            Incluye URLs con filtros de Explorar cuando la barra de dirección los lleva.
+            Incluye URLs con filtros de Nuestro catálogo cuando la barra de dirección los lleva.
           </p>
         </div>
 
@@ -108,7 +108,7 @@ export default function DashboardClient({ secret }: { secret: string }) {
         <div className={card}>
           <div className="flex items-center gap-2 text-zinc-500">
             <Search className="h-4 w-4 shrink-0 text-brand-blue" aria-hidden />
-            <p className="text-xs font-semibold uppercase tracking-wider">Búsquedas en Explorar</p>
+            <p className="text-xs font-semibold uppercase tracking-wider">Búsquedas en Nuestro catálogo</p>
           </div>
           <p className="mt-1 text-xs text-zinc-500">Texto del filtro (7 días, muestra reciente).</p>
           {data.topBrowseQueries.length === 0 ? (
@@ -133,7 +133,7 @@ export default function DashboardClient({ secret }: { secret: string }) {
         <div className={card}>
           <div className="flex items-center gap-2 text-zinc-500">
             <Tags className="h-4 w-4 shrink-0 text-brand-blue" aria-hidden />
-            <p className="text-xs font-semibold uppercase tracking-wider">Géneros elegidos (Explorar)</p>
+            <p className="text-xs font-semibold uppercase tracking-wider">Géneros elegidos (Nuestro catálogo)</p>
           </div>
           <p className="mt-1 text-xs text-zinc-500">Parámetro <code className="text-zinc-400">genres</code> en la URL.</p>
           {data.topBrowseGenres.length === 0 ? (
@@ -186,7 +186,7 @@ export default function DashboardClient({ secret }: { secret: string }) {
             <div className="order-2 space-y-3 text-xs leading-relaxed text-zinc-500 lg:order-1 lg:max-w-md">
               <p>
                 Más azul = más clics en esa zona del viewport. Útil cuando la ruta es siempre la misma pantalla (por
-                ejemplo Explorar).
+                ejemplo Nuestro catálogo).
               </p>
               <p className="hidden sm:block">
                 Si rediseñás el sitio, compará ventanas cortas de tiempo: la grilla refleja la plantilla actual.

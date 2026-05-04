@@ -56,7 +56,7 @@ export function formatAnalyticsPathLabel(
   }
   if (isBrowsePath(path)) {
     const { q, genres } = parseBrowseParamsFromPath(path);
-    const parts: string[] = ['Explorar'];
+    const parts: string[] = ['Nuestro catálogo'];
     if (q) parts.push(`búsqueda «${q}»`);
     if (genres.length) parts.push(`géneros: ${genres.join(', ')}`);
     return {

@@ -20,7 +20,7 @@
     "contact": "Contact us",
     "searchAria": "Search",
     "searchHint": "Covers title, subtitle, director, and cast. Only titles with similarity ≥ 80% are listed.",
-    "searchDropdownHint": "Tap a title to open its page; Enter or the arrow searches in Explore.",
+    "searchDropdownHint": "Tap a title to open its page; Enter or the arrow searches Our catalog.",
     "searchNoHits": "No title reaches 80% similarity. Try different words.",
     "searchLoading": "Searching…",
     "searchPlaceholder": "e.g. Conclave, Damien Leone, Michelle Yeoh…",
@@ -45,12 +45,13 @@
   "hero": {
     "h1Sr": "Telefilms: movie streaming platform with trending films, new releases, curated collections, and editorial.",
     "principalBadge": "Featured",
-    "browseCatalogCta": "Browse catalog",
+    "browseCatalogCta": "Our catalog",
     "readMore": "Read more",
     "principalNavAria": "Hero: featured titles carousel",
     "carouselPrevAria": "Previous featured title",
     "carouselNextAria": "Next featured title",
     "carouselStatus": "Featured {current} of {total}",
+    "scrollDownAria": "Scroll down to see the film catalog",
     "scroll": "Scroll",
     "backdropAlt": "Background still from {title} ({year}), featured on Telefilms — movie streaming"
   },
@@ -72,7 +73,10 @@
     "home": {
       "aboutEyebrow": "About us",
       "aboutTitle": "Curated cinema, built for discovery",
-      "aboutBody": "Telefilms is a film streaming platform focused on curation: we organize movies into thematic collections and highlight picks so you can decide what to watch in minutes."
+      "aboutBody": "Telefilms is a film streaming platform focused on curation: we organize movies into thematic collections and highlight picks so you can decide what to watch in minutes.",
+      "contentEyebrow": "Content",
+      "pressEyebrow": "Press",
+      "pressSeeAll": "See all"
     },
     "terms": {
       "title": "Terms of use",
@@ -83,9 +87,9 @@
       "empty": "Privacy policy hasn't been added yet."
     },
     "browse": {
-      "metaTitle": "Browse",
+      "metaTitle": "Our catalog",
       "metaDescription": "Browse Telefilms’ catalog: use the header search icon for title, director, or cast; filter by genre on this page.",
-      "title": "Browse",
+      "title": "Our catalog",
       "lead": "Catalog grid. Search lives in the magnifying glass in the top bar; here you can filter by one or more genres.",
       "filterAll": "All",
       "results": "{count, plural, one {# title} other {# titles}}",
@@ -103,10 +107,9 @@
       "empty": "No collections are published yet. You can add them from the admin panel when they are ready."
     },
     "editorial": {
-      "metaTitle": "Editorial",
-      "metaDescription": "Film essays and analysis on Telefilms: context, directors, genres, and long reads to complement the catalog.",
-      "title": "Editorial",
-      "lead": "Background pieces, analysis, and recommendations to go deeper into the films on the platform.",
+      "metaTitle": "Press",
+      "metaDescription": "Press releases and news on Telefilms.",
+      "title": "Press",
       "empty": "No press articles are published yet. Check back soon or browse the catalog from the menu.",
       "searchLabel": "Search press",
       "searchPlaceholder": "Search by title, category, or author…",
@@ -114,7 +117,7 @@
       "searchCount": "{shown} of {total}"
     },
     "article": {
-      "backToEditorial": "Back to Editorial",
+      "backToEditorial": "Back to press",
       "notFoundMetaTitle": "Not found"
     },
     "film": {
@@ -126,21 +129,18 @@
       "genreLabel": "Genre",
       "durationLabel": "Runtime",
       "directorLabel": "Director",
-      "trailerTitle": "Preview",
+      "trailerTitle": "Trailer",
       "trailerLead": "Play the embedded clip (YouTube).",
       "trailerYoutubeLink": "Open the trailer link on YouTube",
-      "noTrailer": "No preview is available for this title yet."
+      "noTrailer": "No trailer is available for this title yet."
     },
     "contact": {
-      "metaTitle": "Contact us",
-      "metaDescription": "Email and address to get in touch with Telefilms.",
-      "title": "Let’s talk",
-      "eyebrow": "Contact",
-      "lead": "Write to us by email or visit us. We read every message and reply as soon as we can.",
+      "metaTitle": "Contact information",
+      "metaDescription": "Email to get in touch with Telefilms.",
+      "title": "Contact information",
+      "lead": "Email us and we’ll get back to you as soon as we can.",
       "emailLabel": "Email",
-      "emailHint": "Tap to open your mail app.",
-      "addressLabel": "Address (Uruguay)",
-      "addressBody": "Your street and number\nCity · Postal code\nUruguay"
+      "emailHint": "Tap to open your mail app."
     }
   }
 }

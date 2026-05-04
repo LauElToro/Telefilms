@@ -37,20 +37,23 @@ export function FilmCard({ film, index }: FilmCardProps) {
     film.genres.length > 1 ? ' · ' : '',
   );
   const metaLine = cardMetaLine(film);
-  const cardShell =
-    'group relative shrink-0 w-48 md:w-64 aspect-[2/3] cursor-pointer overflow-hidden rounded-xl bg-brand-black shadow-xl shadow-black/50 ring-1 ring-white/10 transition-all duration-300 ease-out will-change-transform';
+  const cardOuter =
+    'group relative flex w-40 shrink-0 cursor-pointer flex-col overflow-hidden rounded-lg bg-brand-black shadow-xl shadow-black/50 ring-1 ring-white/10 transition-all duration-300 ease-out will-change-transform sm:w-44 md:w-52 md:rounded-xl';
 
-  const overlay =
-    'pointer-events-none absolute inset-0 z-[4] flex flex-col justify-end bg-linear-to-t from-brand-black via-brand-black/48 to-transparent p-4';
+  const posterWrap =
+    'relative aspect-[2/3] w-full shrink-0 overflow-hidden bg-zinc-950';
+
+  const infoWrap =
+    'flex min-h-0 flex-col gap-1 border-t border-white/10 bg-brand-black p-2.5 md:gap-1.5 md:p-3';
 
   const badgeClass =
-    'rounded px-1.5 py-0.5 text-[10px] font-bold text-white bg-brand-blue';
+    'inline-flex w-fit rounded px-1.5 py-0.5 text-[10px] font-bold text-white bg-brand-blue';
 
   const clapperPill =
-    'mt-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white backdrop-blur-sm';
+    'pointer-events-none mt-1 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white';
 
   const hoverRim =
-    'pointer-events-none absolute inset-0 z-[6] rounded-[inherit] opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:shadow-[0_0_0_2px_rgba(0,114,206,0.75),0_0_42px_-8px_rgba(0,114,206,0.45)]';
+    'pointer-events-none absolute inset-0 z-[4] opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:shadow-[0_0_0_2px_rgba(0,114,206,0.75),0_0_42px_-8px_rgba(0,114,206,0.45)]';
 
   return (
     <motion.div
@@ -58,32 +61,41 @@ export function FilmCard({ film, index }: FilmCardProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-32px' }}
       transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3) }}
-      className={`${cardShell} group-hover:-translate-y-2`}
+      className={`${cardOuter} group-hover:-translate-y-2`}
       data-role="film-card"
     >
-      <Image
-        src={film.thumbnail}
-        alt={t('posterAlt', {
-          title: film.title,
-          year: formatFilmYear(film.year),
-          genres: genresShort,
-        })}
-        fill
-        sizes="(max-width: 768px) 192px, 256px"
-        className="z-0 object-cover transition-[transform,filter] duration-500 ease-out will-change-transform group-hover:scale-[1.09] group-hover:brightness-110"
-        referrerPolicy="no-referrer"
-      />
+      <div className={posterWrap}>
+        <Image
+          src={film.thumbnail}
+          alt={t('posterAlt', {
+            title: film.title,
+            year: formatFilmYear(film.year),
+            genres: genresShort,
+          })}
+          fill
+          sizes="(max-width: 640px) 160px, (max-width: 768px) 176px, 208px"
+          className="object-cover transition-[transform,filter] duration-500 ease-out will-change-transform group-hover:scale-[1.06] group-hover:brightness-110"
+          referrerPolicy="no-referrer"
+        />
+        <div className={hoverRim} aria-hidden />
+        <div
+          className="pointer-events-none absolute inset-0 z-[3] overflow-hidden"
+          aria-hidden
+        >
+          <div className="absolute inset-y-0 left-0 w-[55%] -translate-x-full skew-x-[-16deg] bg-linear-to-r from-transparent via-white/40 to-transparent opacity-0 transition-all duration-700 ease-out group-hover:translate-x-[220%] group-hover:opacity-100" />
+        </div>
+      </div>
 
-      <div className={overlay}>
+      <div className={infoWrap}>
         {hasDisplayableFilmMeta(film.rating) ? (
-          <div className="mb-2 flex items-center gap-2">
-            <span className={badgeClass}>{film.rating}</span>
-          </div>
+          <span className={badgeClass}>{film.rating}</span>
         ) : null}
-        <h3 className="mb-1 line-clamp-1 text-sm font-bold text-white md:text-base">
+        <h3 className="line-clamp-2 text-sm font-bold leading-snug text-white">
           {film.title}
         </h3>
-        <p className="mb-1 line-clamp-2 text-[10px] text-white/85">{metaLine}</p>
+        <p className="line-clamp-2 text-[11px] leading-snug text-white/80 md:text-xs">
+          {metaLine}
+        </p>
         <div className={clapperPill} data-role="film-card-cta">
           <Clapperboard className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
           <span>{t('viewSheet')}</span>
@@ -92,17 +104,9 @@ export function FilmCard({ film, index }: FilmCardProps) {
 
       <Link
         href={`/film/${film.id}`}
-        className="absolute inset-0 z-[5] rounded-[inherit]"
+        className="absolute inset-0 z-[10] rounded-[inherit]"
         aria-label={t('enterDetailAria', { title: film.title })}
       />
-
-      <div className={hoverRim} aria-hidden />
-      <div
-        className="pointer-events-none absolute inset-0 z-[6] overflow-hidden rounded-[inherit]"
-        aria-hidden
-      >
-        <div className="absolute inset-y-0 left-0 w-[55%] -translate-x-full skew-x-[-16deg] bg-linear-to-r from-transparent via-white/40 to-transparent opacity-0 transition-all duration-700 ease-out group-hover:translate-x-[220%] group-hover:opacity-100" />
-      </div>
     </motion.div>
   );
 }
@@ -123,8 +127,9 @@ function useCarouselScrollMetrics(
     const vp = viewportRef.current;
     if (!vp) return;
     const md = window.matchMedia('(min-width: 768px)').matches;
-    const cardW = md ? 256 : 192;
-    const gap = md ? 24 : 16;
+    const sm = window.matchMedia('(min-width: 640px)').matches;
+    const cardW = md ? 208 : sm ? 176 : 160;
+    const gap = md ? 20 : 12;
     const s = cardW + gap;
     const maxScroll = Math.max(0, vp.scrollWidth - vp.clientWidth);
     setContentFits(maxScroll <= 1);
@@ -205,7 +210,7 @@ export function FilmRow({ films }: FilmRowProps) {
     : 'scrollbar-none mx-0 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth pb-1 md:mx-12';
 
   return (
-    <section className="relative z-0 py-8 md:py-12">
+    <section className="relative z-0 py-6 md:py-9">
       <div
         className={`${PAGE_SHELL} relative`}
         onMouseEnter={() => setPaused(true)}
@@ -239,7 +244,7 @@ export function FilmRow({ films }: FilmRowProps) {
         <div ref={viewportRef} className={trackClass}>
           <div
             ref={innerRef}
-            className={`flex w-max gap-4 md:gap-6 ${contentFits ? '' : 'snap-x snap-mandatory'}`}
+            className={`flex w-max gap-3 md:gap-5 ${contentFits ? '' : 'snap-x snap-mandatory'}`}
           >
             {films.map((film, i) => (
               <div key={film.id} className={contentFits ? '' : 'snap-start'}>

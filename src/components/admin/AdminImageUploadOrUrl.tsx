@@ -40,6 +40,14 @@ export default function AdminImageUploadOrUrl({
     if (fileRef.current) fileRef.current.value = '';
   };
 
+  const removeImage = () => {
+    const ok = window.confirm('¿Eliminar esta imagen?');
+    if (!ok) return;
+    setMsg(null);
+    onValueChange('');
+    clearFileInput();
+  };
+
   const setUrlMode = () => {
     setMode('url');
     clearFileInput();
@@ -213,7 +221,17 @@ export default function AdminImageUploadOrUrl({
             className={`shrink-0 rounded-md border border-white/10 object-cover ${previewBox}`}
           />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium text-zinc-400">Vista previa</p>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <p className="text-xs font-medium text-zinc-400">Vista previa</p>
+              <button
+                type="button"
+                onClick={removeImage}
+                disabled={uploading}
+                className="rounded-md border border-red-500/45 bg-red-600/15 px-2 py-1 text-[11px] font-semibold text-red-100 transition-colors hover:border-red-400/70 hover:bg-red-600/30 hover:text-white disabled:opacity-50"
+              >
+                Eliminar
+              </button>
+            </div>
             <p className="mt-1 break-all font-mono text-[10px] leading-relaxed text-zinc-500">{value}</p>
           </div>
         </div>

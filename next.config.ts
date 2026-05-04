@@ -42,7 +42,12 @@ export default (phase: string) => {
   // `next build` usa otro distDir y no pisa el cache del `next dev`.
   // En Netlify, el plugin de Next.js espera el output en `.next`.
   const isNetlify = process.env.NETLIFY === 'true';
+  const isVercel = Boolean(process.env.VERCEL);
   const distDir =
-    phase === PHASE_PRODUCTION_BUILD ? (isNetlify ? '.next' : '.next-build') : '.next';
+    phase === PHASE_PRODUCTION_BUILD
+      ? isNetlify || isVercel
+        ? '.next'
+        : '.next-build'
+      : '.next';
   return withNextIntl({ ...baseConfig, distDir });
 };

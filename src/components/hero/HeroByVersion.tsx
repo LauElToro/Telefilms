@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { ChevronRight, Clapperboard, LayoutGrid } from 'lucide-react';
+import { ChevronDown, ChevronRight, Clapperboard, LayoutGrid } from 'lucide-react';
 import {
   motion,
   AnimatePresence,
@@ -10,8 +10,7 @@ import {
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import type { Film } from '@/types';
-import { PAGE_SHELL } from '@/constants/layout';
+import { HOME_CATALOG_ANCHOR_ID, PAGE_SHELL } from '@/constants/layout';
 import { formatFilmYear } from '@/lib/filmYear';
 import type { HeroSlide } from '@/lib/cms/films';
 
@@ -107,10 +106,10 @@ function HeroCtas({ slide }: { slide: Slide }) {
   const tFilm = useTranslations('film');
 
   const primary =
-    'inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-sm font-bold text-neutral-900 shadow-lg shadow-black/30 transition-colors duration-300 hover:bg-[#0072ce] hover:text-white';
+    'inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-neutral-900 shadow-lg shadow-black/30 transition-colors duration-300 hover:bg-[#0072ce] hover:text-white md:px-6 md:py-3';
 
   const secondary =
-    'inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-8 py-4 text-sm font-bold text-white backdrop-blur-md transition-colors hover:border-white/40 hover:bg-white/18';
+    'inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-bold text-white backdrop-blur-md transition-colors hover:border-white/40 hover:bg-white/18 md:px-6 md:py-3';
 
   const bannerLinkRaw = slide.kind === 'banner' ? (slide.banner.linkUrl ?? '').trim() : '';
   const bannerLink = (() => {
@@ -150,6 +149,44 @@ function HeroCtas({ slide }: { slide: Slide }) {
   );
 }
 
+function HeroScrollCue() {
+  const t = useTranslations('hero');
+  const reduceMotion = useReducedMotion();
+
+  const scrollToCatalog = useCallback(() => {
+    document.getElementById(HOME_CATALOG_ANCHOR_ID)?.scrollIntoView({
+      behavior: reduceMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  }, [reduceMotion]);
+
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[26] flex justify-center pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 md:pb-4 md:pt-8">
+      <motion.button
+        type="button"
+        onClick={scrollToCatalog}
+        whileHover={{ scale: 1.06 }}
+        whileTap={{ scale: 0.94 }}
+        className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/22 bg-black/40 text-white/95 shadow-lg shadow-black/40 backdrop-blur-md transition-colors hover:border-white/35 hover:bg-black/60 hover:text-white md:h-12 md:w-12"
+        aria-label={t('scrollDownAria')}
+      >
+        {reduceMotion ? (
+          <ChevronDown className="h-6 w-6 md:h-7 md:w-7" strokeWidth={2.25} aria-hidden />
+        ) : (
+          <motion.span
+            aria-hidden
+            className="flex items-center justify-center"
+            animate={{ y: [0, 5, 0] }}
+            transition={{ repeat: Infinity, duration: 2.1, ease: 'easeInOut' }}
+          >
+            <ChevronDown className="h-6 w-6 md:h-7 md:w-7" strokeWidth={2.25} />
+          </motion.span>
+        )}
+      </motion.button>
+    </div>
+  );
+}
+
 function HeroCinematic({ slides }: { slides: Slide[] }) {
   const t = useTranslations('hero');
   const reduceMotion = useReducedMotion();
@@ -157,7 +194,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
   const backdrop = slideBackdrop(slide);
 
   return (
-    <section data-role="hero" className="group/banner relative h-screen w-full overflow-hidden">
+    <section data-role="hero" className="group/banner relative w-full overflow-hidden">
       <div className="absolute inset-0">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -193,8 +230,8 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
 
       <div
         className={
-          `relative z-10 h-full ${PAGE_SHELL} flex flex-col justify-end ` +
-          `pb-24 pt-[10.5rem] max-[420px]:pt-[11.25rem] md:pb-36 md:pt-32`
+          `relative z-10 flex min-h-[100dvh] w-full flex-col justify-end ${PAGE_SHELL} ` +
+          `pb-28 pt-[9.5rem] max-[420px]:pt-[10rem] md:pb-32 md:pt-28 lg:pb-36`
         }
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -208,9 +245,9 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
           >
             <h1 className="sr-only">{t('h1Sr')}</h1>
             <div data-hero-text>
-              <div className="mb-4">
+              <div className="mb-2 md:mb-3">
                 {slide.kind === 'film' || slide.banner.year ? (
-                  <span className="text-sm font-medium text-white/90">
+                  <span className="text-xs font-medium text-white/90 md:text-sm">
                     {formatFilmYear(backdrop.year)}
                   </span>
                 ) : null}
@@ -218,20 +255,20 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
 
               {slideTitle(slide) ? (
                 <h2
-                  className="mb-4 max-w-[20ch] text-balance font-bold leading-[0.92] tracking-tighter text-white [font-size:clamp(2.4rem,5.6vw,5.25rem)] md:[font-size:clamp(2.85rem,5.6vw,5.75rem)] [overflow-wrap:anywhere] line-clamp-3"
+                  className="mb-3 max-w-[24ch] pb-[0.15em] text-balance font-bold leading-snug tracking-tight text-white [font-size:clamp(1.35rem,2.85vw,2.65rem)] md:[font-size:clamp(1.5rem,2.5vw,2.9rem)] [overflow-wrap:anywhere] line-clamp-3"
                 >
                   {slideTitle(slide)}
                 </h2>
               ) : null}
 
               {slideDescription(slide) ? (
-                <p className="mb-8 line-clamp-3 text-lg leading-relaxed text-white/90 md:text-xl">
+                <p className="mb-5 line-clamp-3 text-base leading-relaxed text-white/88 md:mb-6 md:text-lg">
                   {slideDescription(slide)}
                 </p>
               ) : null}
             </div>
 
-            <div className="mb-10 md:mb-14">
+            <div className="mb-2 md:mb-4">
               <HeroCtas slide={slide} />
             </div>
           </motion.div>
@@ -239,6 +276,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
       </div>
 
       <HeroPrincipalNav slides={slides} index={index} go={go} />
+      <HeroScrollCue />
     </section>
   );
 }

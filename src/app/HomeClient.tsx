@@ -5,30 +5,28 @@ import { useTranslations } from 'next-intl';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import { FilmRow } from '@/components/FilmRow';
-import { EditorialSection } from '@/components/Editorial';
+import EditorialPreviewCard from '@/components/EditorialPreviewCard';
 import type { Editorial, Film } from '@/types';
-import type { HomeFilmRows } from '@/lib/cms/homeRows';
 import type { HeroSlide } from '@/lib/cms/films';
+import { HOME_CATALOG_ANCHOR_ID, PAGE_SHELL } from '@/constants/layout';
+import { Link } from '@/i18n/navigation';
 
 type Props = {
   footer: ReactNode;
   heroSlides: HeroSlide[];
-  /** Filas del home: solo carruseles de 10 películas (el servidor omite bloques incompletos). */
-  homeRows: HomeFilmRows;
+  primaryCarouselFilms: Film[];
   editorials: Editorial[];
 };
 
 export default function HomeClient({
   footer,
   heroSlides,
-  homeRows,
+  primaryCarouselFilms,
   editorials,
 }: Props) {
   const t = useTranslations('pages.home');
   const shell =
     'min-h-screen bg-[#050505] text-white selection:bg-[#0072ce] selection:text-white transition-colors duration-500';
-
-  const { trending, newReleases, awardWinning } = homeRows;
 
   return (
     <div className={shell}>
@@ -37,18 +35,61 @@ export default function HomeClient({
       <main>
         <Hero slides={heroSlides} />
 
-        <div className="relative z-0 -mt-24 md:-mt-32">
-          {trending.map((chunk, i) => (
-            <FilmRow key={`home-trending-${i}`} films={chunk} />
-          ))}
-          {newReleases.map((chunk, i) => (
-            <FilmRow key={`home-new-${i}`} films={chunk} />
-          ))}
+        <div
+          id={HOME_CATALOG_ANCHOR_ID}
+          className="relative z-0 scroll-mt-24 md:scroll-mt-28"
+        >
+          <section aria-labelledby="home-content-heading">
+            <div className={`${PAGE_SHELL} pb-1 pt-8 md:pb-2 md:pt-10`}>
+              <h2
+                id="home-content-heading"
+                className="text-xs font-semibold uppercase tracking-[0.28em] text-brand-blue"
+              >
+                {t('contentEyebrow')}
+              </h2>
+            </div>
+            {primaryCarouselFilms.length > 0 ? (
+              <FilmRow films={primaryCarouselFilms} />
+            ) : null}
+          </section>
         </div>
+
+        {editorials.length > 0 ? (
+          <section
+            aria-labelledby="home-press-heading"
+            className="border-t border-white/10 pb-14 md:pb-20"
+          >
+            <div className={`${PAGE_SHELL} pt-10 md:pt-14`}>
+              <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4 md:mb-8">
+                <h2
+                  id="home-press-heading"
+                  className="text-xs font-semibold uppercase tracking-[0.28em] text-brand-blue"
+                >
+                  {t('pressEyebrow')}
+                </h2>
+                <Link
+                  href="/editorial"
+                  className="text-sm font-medium text-white/55 transition-colors hover:text-white"
+                >
+                  {t('pressSeeAll')}
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-5 md:gap-6 lg:grid-cols-3">
+                {editorials.map((editorial, index) => (
+                  <EditorialPreviewCard
+                    key={editorial.id}
+                    editorial={editorial}
+                    index={index}
+                  />
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null}
 
         <section
           aria-labelledby="home-about-heading"
-          className="relative border-y border-white/10 bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(0,114,206,0.18),transparent_55%)]"
+          className="relative border-t border-white/10 bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(0,114,206,0.18),transparent_55%)]"
         >
           <div className="mx-auto w-full max-w-6xl px-6 py-14 md:px-10 md:py-18">
             <div className="grid gap-8 md:grid-cols-12 md:items-center">
@@ -71,12 +112,6 @@ export default function HomeClient({
             </div>
           </div>
         </section>
-
-        {editorials[0] ? <EditorialSection editorial={editorials[0]} /> : null}
-
-        {awardWinning.map((chunk, i) => (
-          <FilmRow key={`home-award-${i}`} films={chunk} />
-        ))}
       </main>
 
       {footer}

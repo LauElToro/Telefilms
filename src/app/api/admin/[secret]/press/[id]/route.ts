@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
+import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { sanitizePressBodyForSave } from '@/lib/editorialHtml';
 import { getPrisma } from '@/lib/prisma';
 
@@ -35,6 +36,11 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
   }
 
+  // Traducción automática: para completar el idioma faltante, necesitamos tener ambos lados (ES/EN)
+  // o poder leer el estado actual de la fila.
+  const current = await prisma.pressArticle.findUnique({ where: { id } });
+  if (!current) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+
   const data: Record<string, unknown> = {};
   if (body.title != null) data.title = String(body.title).trim();
   if (body.subtitle != null) data.subtitle = String(body.subtitle).trim();
@@ -66,6 +72,44 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   }
 
   try {
+    const mergedTitle = {
+      es: typeof data.title === 'string' ? (data.title as string) : current.title,
+      en: typeof data.titleEn === 'string' ? (data.titleEn as string) : current.titleEn,
+    };
+    const mergedSubtitle = {
+      es: typeof data.subtitle === 'string' ? (data.subtitle as string) : current.subtitle,
+      en: typeof data.subtitleEn === 'string' ? (data.subtitleEn as string) : current.subtitleEn,
+    };
+    const mergedBody = {
+      es: typeof data.body === 'string' ? (data.body as string) : current.body,
+      en: typeof data.bodyEn === 'string' ? (data.bodyEn as string) : current.bodyEn,
+    };
+    const mergedCategory = {
+      es: typeof data.category === 'string' ? (data.category as string) : current.category,
+      en: typeof data.categoryEn === 'string' ? (data.categoryEn as string) : current.categoryEn,
+    };
+    const mergedAuthor = {
+      es: typeof data.author === 'string' ? (data.author as string) : current.author,
+      en: typeof data.authorEn === 'string' ? (data.authorEn as string) : current.authorEn,
+    };
+
+    const tTitle = await autoTranslateIfMissing({ es: mergedTitle.es, en: mergedTitle.en, format: 'text' });
+    const tSubtitle = await autoTranslateIfMissing({ es: mergedSubtitle.es, en: mergedSubtitle.en, format: 'text' });
+    const tBody = await autoTranslateIfMissing({ es: mergedBody.es, en: mergedBody.en, format: 'html' });
+    const tCategory = await autoTranslateIfMissing({ es: mergedCategory.es, en: mergedCategory.en, format: 'text' });
+    const tAuthor = await autoTranslateIfMissing({ es: mergedAuthor.es, en: mergedAuthor.en, format: 'text' });
+
+    data.title = tTitle.es;
+    data.titleEn = tTitle.en;
+    data.subtitle = tSubtitle.es;
+    data.subtitleEn = tSubtitle.en;
+    data.body = tBody.es;
+    data.bodyEn = tBody.en;
+    data.category = tCategory.es;
+    data.categoryEn = tCategory.en;
+    data.author = tAuthor.es;
+    data.authorEn = tAuthor.en;
+
     const row = await prisma.pressArticle.update({
       where: { id },
       data: data as object,

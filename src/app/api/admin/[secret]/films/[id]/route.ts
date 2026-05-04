@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
+import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
 import { getPrisma } from '@/lib/prisma';
 
@@ -34,6 +35,9 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   } catch {
     return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
   }
+
+  const current = await prisma.film.findUnique({ where: { id } });
+  if (!current) return NextResponse.json({ error: 'not_found' }, { status: 404 });
 
   const data: Record<string, unknown> = {};
   if (body.title != null) data.title = String(body.title).trim();
@@ -77,6 +81,51 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
         : Math.round(Number(body.bannerOrder));
   }
   try {
+    const mergedTitle = {
+      es: typeof data.title === 'string' ? (data.title as string) : current.title,
+      en: typeof data.titleEn === 'string' ? (data.titleEn as string) : (current.titleEn ?? ''),
+    };
+    const mergedSubtitle = {
+      es: typeof data.subtitle === 'string' ? (data.subtitle as string) : (current.subtitle ?? ''),
+      en: typeof data.subtitleEn === 'string' ? (data.subtitleEn as string) : (current.subtitleEn ?? ''),
+    };
+    const mergedDirector = {
+      es: typeof data.director === 'string' ? (data.director as string) : current.director,
+      en: typeof data.directorEn === 'string' ? (data.directorEn as string) : (current.directorEn ?? ''),
+    };
+    const mergedDuration = {
+      es: typeof data.duration === 'string' ? (data.duration as string) : current.duration,
+      en: typeof data.durationEn === 'string' ? (data.durationEn as string) : (current.durationEn ?? ''),
+    };
+    const mergedDescription = {
+      es: typeof data.description === 'string' ? (data.description as string) : current.description,
+      en: typeof data.descriptionEn === 'string' ? (data.descriptionEn as string) : (current.descriptionEn ?? ''),
+    };
+    const mergedCast = {
+      es: typeof data.castText === 'string' ? (data.castText as string) : (current.castText ?? ''),
+      en: typeof data.castTextEn === 'string' ? (data.castTextEn as string) : (current.castTextEn ?? ''),
+    };
+
+    const tTitle = await autoTranslateIfMissing({ es: mergedTitle.es, en: mergedTitle.en, format: 'text' });
+    const tSubtitle = await autoTranslateIfMissing({ es: mergedSubtitle.es, en: mergedSubtitle.en, format: 'text' });
+    const tDirector = await autoTranslateIfMissing({ es: mergedDirector.es, en: mergedDirector.en, format: 'text' });
+    const tDuration = await autoTranslateIfMissing({ es: mergedDuration.es, en: mergedDuration.en, format: 'text' });
+    const tDesc = await autoTranslateIfMissing({ es: mergedDescription.es, en: mergedDescription.en, format: 'text' });
+    const tCast = await autoTranslateIfMissing({ es: mergedCast.es, en: mergedCast.en, format: 'text' });
+
+    data.title = tTitle.es;
+    data.titleEn = tTitle.en || null;
+    data.subtitle = tSubtitle.es || null;
+    data.subtitleEn = tSubtitle.en || null;
+    data.director = tDirector.es || '—';
+    data.directorEn = tDirector.en || null;
+    data.duration = tDuration.es || '—';
+    data.durationEn = tDuration.en || null;
+    data.description = tDesc.es || '—';
+    data.descriptionEn = tDesc.en || '';
+    data.castText = tCast.es;
+    data.castTextEn = tCast.en;
+
     const row = await prisma.film.update({
       where: { id },
       data: data as object,

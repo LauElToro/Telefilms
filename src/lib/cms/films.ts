@@ -30,6 +30,10 @@ function trimText(s: string | null | undefined): string {
   return (s ?? '').trim();
 }
 
+function isEnLocale(locale: string): boolean {
+  return locale === 'en' || locale.toLowerCase().startsWith('en-');
+}
+
 /** Texto EN: prioridad CMS (`*En`), si vacío catálogo doc por trailer, si no español. */
 function pickEnLine(
   db: string | null | undefined,
@@ -83,7 +87,7 @@ function mapRow(f: PrismaFilm, locale: string): Film {
     avgRating: f.avgRating,
   };
 
-  if (locale !== 'en') return base;
+  if (!isEnLocale(locale)) return base;
 
   const doc = findDocFilmByTrailerRef(f.videoUrl, f.youtubeTrailerId);
 

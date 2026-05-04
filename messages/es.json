@@ -20,7 +20,7 @@
     "contact": "Contáctanos",
     "searchAria": "Buscar",
     "searchHint": "Incluye título, subtítulo, dirección y reparto. Solo se listan coincidencias con similitud ≥ 80 %.",
-    "searchDropdownHint": "Tocá un título para ir a la ficha; Enter o la flecha busca en Explorar.",
+    "searchDropdownHint": "Tocá un título para ir a la ficha; Enter o la flecha busca en Nuestro catálogo.",
     "searchNoHits": "Ningún título alcanza el 80 % de similitud. Probá otras palabras.",
     "searchLoading": "Buscando…",
     "searchPlaceholder": "Ej.: Conclave, Damien Leone, Michelle Yeoh…",
@@ -40,17 +40,18 @@
   "film": {
     "posterAlt": "Cartel de {title} ({year}), {genres} — catálogo Telefilms",
     "viewSheet": "Ver ficha",
-    "enterDetailAria": "Abrir ficha de {title}: género, duración y avance en vídeo"
+    "enterDetailAria": "Abrir ficha de {title}: género, duración y tráiler en vídeo"
   },
   "hero": {
     "h1Sr": "Telefilms: plataforma de streaming de cine con películas en tendencia, estrenos, colecciones curadas y editorial.",
     "principalBadge": "Principal",
-    "browseCatalogCta": "Explorar catálogo",
+    "browseCatalogCta": "Nuestro catálogo",
     "readMore": "Ver más",
     "principalNavAria": "Carrusel de títulos principales",
     "carouselPrevAria": "Título principal anterior",
     "carouselNextAria": "Siguiente título principal",
     "carouselStatus": "Principal {current} de {total}",
+    "scrollDownAria": "Bajar para ver el catálogo de películas",
     "scroll": "Desplazar",
     "backdropAlt": "Imagen de fondo de la película {title} ({year}), destacada en Telefilms — streaming de cine"
   },
@@ -72,7 +73,10 @@
     "home": {
       "aboutEyebrow": "Quiénes somos",
       "aboutTitle": "Cine curado, pensado para descubrir",
-      "aboutBody": "Telefilms es una plataforma dedicada al streaming de cine con foco en la curaduría: organizamos películas en colecciones temáticas y destacamos títulos para que encuentres qué ver en pocos minutos."
+      "aboutBody": "Telefilms es una plataforma dedicada al streaming de cine con foco en la curaduría: organizamos películas en colecciones temáticas y destacamos títulos para que encuentres qué ver en pocos minutos.",
+      "contentEyebrow": "Contenido",
+      "pressEyebrow": "Prensa",
+      "pressSeeAll": "Ver todas"
     },
     "terms": {
       "title": "Términos de uso",
@@ -83,9 +87,9 @@
       "empty": "Todavía no se cargó la política de privacidad."
     },
     "browse": {
-      "metaTitle": "Explorar",
+      "metaTitle": "Nuestro catálogo",
       "metaDescription": "Explora el catálogo de Telefilms: usá la lupa del menú para buscar (título, director, reparto) y filtrá por género en esta página.",
-      "title": "Explorar",
+      "title": "Nuestro catálogo",
       "filterAll": "Todos",
       "results": "{count, plural, one {# título} other {# títulos}}",
       "genresLabel": "Géneros",
@@ -102,10 +106,9 @@
       "empty": "Todavía no hay colecciones publicadas. Podés crearlas desde el panel de administración cuando estén disponibles."
     },
     "editorial": {
-      "metaTitle": "Editorial",
-      "metaDescription": "Ensayos y análisis sobre cine en Telefilms: contexto, directores, géneros y lecturas para acompañar el catálogo.",
-      "title": "Editorial",
-      "lead": "Textos de fondo, análisis y recomendaciones para profundizar en el cine que ves en la plataforma.",
+      "metaTitle": "Prensa",
+      "metaDescription": "Notas de prensa y comunicados en Telefilms.",
+      "title": "Prensa",
       "empty": "Todavía no hay notas de prensa publicadas. Volvé pronto o visitá el catálogo desde el menú.",
       "searchLabel": "Buscar en prensa",
       "searchPlaceholder": "Buscar por título, categoría o autor…",
@@ -113,11 +116,11 @@
       "searchCount": "{shown} de {total}"
     },
     "article": {
-      "backToEditorial": "Volver a editorial",
+      "backToEditorial": "Volver a prensa",
       "notFoundMetaTitle": "No encontrado"
     },
     "film": {
-      "metaDescription": "Ficha de título en Telefilms: género, datos y avance en vídeo.",
+      "metaDescription": "Ficha de título en Telefilms: género, datos y tráiler en vídeo.",
       "back": "Volver al catálogo",
       "synopsisTitle": "Sinopsis",
       "castTitle": "Reparto",
@@ -125,21 +128,18 @@
       "genreLabel": "Género",
       "durationLabel": "Duración",
       "directorLabel": "Dirección",
-      "trailerTitle": "Avance",
+      "trailerTitle": "Trailer",
       "trailerLead": "Reproduce el clip embebido (YouTube).",
       "trailerYoutubeLink": "Abrir el enlace del tráiler en YouTube",
-      "noTrailer": "Aún no hay avance para este título."
+      "noTrailer": "Aún no hay tráiler para este título."
     },
     "contact": {
-      "metaTitle": "Contáctanos",
-      "metaDescription": "Correo y dirección para contactar con Telefilms.",
-      "title": "Hablemos",
-      "eyebrow": "Contacto",
-      "lead": "Escribinos por correo o visitanos. Leemos todos los mensajes y respondemos cuando antes podamos.",
+      "metaTitle": "Información de contacto",
+      "metaDescription": "Correo para contactar con Telefilms.",
+      "title": "Información de contacto",
+      "lead": "Escribinos por correo, responderemos a la brevedad.",
       "emailLabel": "Correo electrónico",
-      "emailHint": "Tocá para abrir tu aplicación de correo.",
-      "addressLabel": "Dirección (Uruguay)",
-      "addressBody": "Calle y número\nCiudad · Código postal\nUruguay"
+      "emailHint": "Tocá para abrir tu aplicación de correo."
     }
   }
 }

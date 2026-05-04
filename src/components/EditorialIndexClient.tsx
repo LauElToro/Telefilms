@@ -1,7 +1,6 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import InnerLayout from '@/components/InnerLayout';
 import EditorialPreviewCard from '@/components/EditorialPreviewCard';
@@ -15,12 +14,9 @@ type Props = {
 
 export default function EditorialIndexClient({ footer, editorials }: Props) {
   const t = useTranslations('pages.editorial');
-  const visible = useMemo(() => editorials, [editorials]);
 
-  const h1 = 'text-4xl md:text-5xl font-bold tracking-tight text-white';
-
-  const lead =
-    'mt-4 max-w-2xl text-base leading-relaxed text-white/80 md:text-lg';
+  const h1 =
+    'text-3xl font-bold uppercase tracking-[0.08em] text-white md:text-4xl md:tracking-[0.06em]';
 
   return (
     <InnerLayout footer={footer}>
@@ -29,23 +25,22 @@ export default function EditorialIndexClient({ footer, editorials }: Props) {
           className={`${PAGE_SHELL} pb-8 pt-[10.5rem] max-[420px]:pt-[11rem] md:pb-10 md:pt-32`}
         >
           <h1 className={h1}>{t('title')}</h1>
-          <p className={lead}>{t('lead')}</p>
         </header>
-        <section
-          className={`${PAGE_SHELL} space-y-8 pb-16 md:space-y-10 md:pb-24`}
-        >
+        <section className={`${PAGE_SHELL} pb-14 md:pb-20`}>
           {editorials.length === 0 ? (
             <p className="rounded-xl border border-white/10 bg-white/[0.03] px-6 py-10 text-center text-base text-white/65">
               {t('empty')}
             </p>
           ) : (
-            visible.map((editorial, index) => (
-              <EditorialPreviewCard
-                key={editorial.id}
-                editorial={editorial}
-                index={index}
-              />
-            ))
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-5 md:gap-6 lg:grid-cols-3">
+              {editorials.map((editorial, index) => (
+                <EditorialPreviewCard
+                  key={editorial.id}
+                  editorial={editorial}
+                  index={index}
+                />
+              ))}
+            </div>
           )}
         </section>
       </main>
