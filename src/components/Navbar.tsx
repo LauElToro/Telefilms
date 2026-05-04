@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Search, Menu, X, ArrowRight, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -257,6 +258,11 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [menuPortalReady, setMenuPortalReady] = useState(false);
+
+  useEffect(() => {
+    setMenuPortalReady(true);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -265,6 +271,15 @@ export default function Navbar() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isMobileMenuOpen]);
 
   useEffect(() => {
     const read = () => {
@@ -298,69 +313,22 @@ export default function Navbar() {
 
   const mobilePanel =
     theme === 'light'
-      ? 'fixed inset-0 z-50 bg-white p-8 flex flex-col gap-8 text-slate-900'
-      : 'fixed inset-0 z-50 bg-brand-black p-8 flex flex-col gap-8 text-white';
+      ? 'fixed inset-0 z-[100] flex flex-col gap-8 p-8 pt-[calc(2rem+env(safe-area-inset-top,0px))] text-slate-900'
+      : 'fixed inset-0 z-[100] flex flex-col gap-8 p-8 pt-[calc(2rem+env(safe-area-inset-top,0px))] text-white';
 
   const mobileLinks =
     theme === 'light'
       ? 'flex flex-col gap-6 text-2xl font-medium text-slate-900'
       : 'flex flex-col gap-6 text-2xl font-medium text-white';
 
-  return (
-    <nav
-      data-role="navbar"
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out max-md:pt-[env(safe-area-inset-top,0px)] ${navShell}`}
-    >
-      <div className={`${PAGE_SHELL}`}>
-        {/* Móvil: solo logo + burger. El resto va dentro del panel. */}
-        <div className="flex items-center justify-between gap-3 md:hidden">
-          <Logo size="sm" priority className="min-w-0 hover:opacity-90 transition-opacity" />
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.92 }}
-            aria-label={t('menuAria')}
-            className={iconBtn}
-            onClick={() => setIsMobileMenuOpen(true)}
-          >
-            <Menu size={24} strokeWidth={2} />
-          </motion.button>
-        </div>
-
-        <div className="hidden items-center justify-between gap-3 md:flex">
-          <div className="flex min-w-0 flex-1 items-center gap-4 lg:gap-12">
-            <Logo size="md" priority className="hover:opacity-90 transition-opacity" />
-
-            <div className="hidden min-w-0 items-center gap-8 text-sm font-medium md:flex">
-              <Link href="/" className={linkClass}>
-                {t('home')}
-              </Link>
-              <Link href="/browse" className={linkClass}>
-                {t('content')}
-              </Link>
-              <Link href="/editorial" className={linkClass}>
-                {t('press')}
-              </Link>
-              <Link href="/contact" className={linkClass}>
-                {t('contact')}
-              </Link>
-            </div>
-          </div>
-
-          <div className="flex min-w-0 shrink-0 items-center justify-end gap-2 sm:gap-3">
-            <LocaleSwitcher />
-            <ThemeToggle />
-
-            <div className="group/navsearch isolate">
-              <NavSearchForm />
-            </div>
-          </div>
-        </div>
-      </div>
-
+  const mobileMenuPortal =
+    menuPortalReady &&
+    createPortal(
       <AnimatePresence>
-        {isMobileMenuOpen && (
+        {isMobileMenuOpen ? (
           <motion.div
+            key="mobile-nav-panel"
+            data-mobile-menu-panel
             initial={{ opacity: 0, x: '100%' }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: '100%' }}
@@ -408,8 +376,65 @@ export default function Navbar() {
               </Link>
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
-    </nav>
+        ) : null}
+      </AnimatePresence>,
+      document.body,
+    );
+
+  return (
+    <>
+      <nav
+        data-role="navbar"
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out max-md:pt-[env(safe-area-inset-top,0px)] ${navShell}`}
+      >
+        <div className={`${PAGE_SHELL}`}>
+          {/* Móvil: solo logo + burger. El resto va dentro del panel. */}
+          <div className="flex items-center justify-between gap-3 md:hidden">
+            <Logo size="sm" priority className="min-w-0 hover:opacity-90 transition-opacity" />
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
+              aria-label={t('menuAria')}
+              className={iconBtn}
+              onClick={() => setIsMobileMenuOpen(true)}
+            >
+              <Menu size={24} strokeWidth={2} />
+            </motion.button>
+          </div>
+
+          <div className="hidden items-center justify-between gap-3 md:flex">
+            <div className="flex min-w-0 flex-1 items-center gap-4 lg:gap-12">
+              <Logo size="md" priority className="hover:opacity-90 transition-opacity" />
+
+              <div className="hidden min-w-0 items-center gap-8 text-sm font-medium md:flex">
+                <Link href="/" className={linkClass}>
+                  {t('home')}
+                </Link>
+                <Link href="/browse" className={linkClass}>
+                  {t('content')}
+                </Link>
+                <Link href="/editorial" className={linkClass}>
+                  {t('press')}
+                </Link>
+                <Link href="/contact" className={linkClass}>
+                  {t('contact')}
+                </Link>
+              </div>
+            </div>
+
+            <div className="flex min-w-0 shrink-0 items-center justify-end gap-2 sm:gap-3">
+              <LocaleSwitcher />
+              <ThemeToggle />
+
+              <div className="group/navsearch isolate">
+                <NavSearchForm />
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+      {mobileMenuPortal}
+    </>
   );
 }

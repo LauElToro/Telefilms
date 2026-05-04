@@ -201,6 +201,16 @@
     border-color: rgb(15 23 42 / 0.16) !important;
   }
 
+  /* Menú móvil (portal en body): fondo opaco. Dentro del nav, backdrop-filter + scroll en
+     WebKit dejaban ver el contenido detrás; los overrides de nav tampoco deben tocar esto. */
+  [data-mobile-menu-panel] {
+    background-color: #050505 !important;
+  }
+
+  html[data-theme='light'] [data-mobile-menu-panel] {
+    background-color: #ffffff !important;
+  }
+
   /* Páginas legales en modo claro: papel blanco + texto negro */
   html[data-theme='light'] .legal-page-paper {
     background-color: rgb(255 255 255 / 0.96) !important;

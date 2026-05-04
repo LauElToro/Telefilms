@@ -35,25 +35,6 @@ export default function HomeClient({
       <main className="min-h-0 flex-1 flex flex-col">
         <Hero slides={heroSlides} />
 
-        <div
-          id={HOME_CATALOG_ANCHOR_ID}
-          className="relative z-0 scroll-mt-24 md:scroll-mt-28"
-        >
-          <section aria-labelledby="home-content-heading">
-            <div className={`${PAGE_SHELL} pb-1 pt-8 md:pb-2 md:pt-10`}>
-              <h2
-                id="home-content-heading"
-                className="text-xs font-semibold uppercase tracking-[0.28em] text-brand-blue"
-              >
-                {t('contentEyebrow')}
-              </h2>
-            </div>
-            {primaryCarouselFilms.length > 0 ? (
-              <FilmRow films={primaryCarouselFilms} />
-            ) : null}
-          </section>
-        </div>
-
         {editorials.length > 0 ? (
           <section
             aria-labelledby="home-press-heading"
@@ -86,6 +67,25 @@ export default function HomeClient({
             </div>
           </section>
         ) : null}
+
+        <div
+          id={HOME_CATALOG_ANCHOR_ID}
+          className={`relative z-0 scroll-mt-24 md:scroll-mt-28${editorials.length > 0 ? ' border-t border-white/10' : ''}`}
+        >
+          <section aria-labelledby="home-content-heading">
+            <div className={`${PAGE_SHELL} pb-1 pt-8 md:pb-2 md:pt-10`}>
+              <h2
+                id="home-content-heading"
+                className="text-xs font-semibold uppercase tracking-[0.28em] text-brand-blue"
+              >
+                {t('contentEyebrow')}
+              </h2>
+            </div>
+            {primaryCarouselFilms.length > 0 ? (
+              <FilmRow films={primaryCarouselFilms} />
+            ) : null}
+          </section>
+        </div>
 
         <section
           aria-labelledby="home-about-heading"
