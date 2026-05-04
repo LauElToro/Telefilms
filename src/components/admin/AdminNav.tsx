@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
+import { LOGO_HORIZONTAL_SRC } from '@/components/Logo';
 import ThemeToggle from '@/components/ThemeToggle';
 
 export default function AdminNav({ secret }: { secret: string }) {
@@ -30,16 +31,16 @@ export default function AdminNav({ secret }: { secret: string }) {
     <nav className="mb-8 flex flex-wrap items-center gap-2 border-b border-zinc-800 pb-4">
       <Link
         href="/"
-        className="mr-1 inline-flex items-center rounded-lg p-2 text-zinc-300 hover:bg-zinc-900 hover:text-white"
+        className="mr-1 inline-flex items-center rounded-lg px-2 py-1.5 text-zinc-300 hover:bg-zinc-900 hover:text-white"
         aria-label="Telefilms"
         title="Telefilms"
       >
         <Image
-          src="/telefilms-logo.webp"
+          src={LOGO_HORIZONTAL_SRC}
           alt="Telefilms"
-          width={40}
-          height={40}
-          className="h-10 w-10"
+          width={480}
+          height={120}
+          className="h-8 w-auto max-w-[min(100%,200px)] object-contain object-left sm:h-9 sm:max-w-[240px]"
           priority
         />
       </Link>

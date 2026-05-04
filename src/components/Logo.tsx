@@ -12,7 +12,7 @@ type LogoProps = {
 };
 
 /** Logo horizontal sin fondo (`public/LOGO_HORIZONTAL_TELEFILMS_FONDO_BLANCO_GRIS-removebg-preview.png`). */
-const LOGO_HORIZONTAL_SRC =
+export const LOGO_HORIZONTAL_SRC =
   '/LOGO_HORIZONTAL_TELEFILMS_FONDO_BLANCO_GRIS-removebg-preview.png';
 
 export default function Logo({

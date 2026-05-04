@@ -2,5 +2,5 @@
 export const PAGE_SHELL =
   'w-full max-w-[min(100%,1920px)] mx-auto px-5 sm:px-6 md:px-8';
 
-/** Ancla del bloque de carruseles en el home (scroll desde el hero). */
+/** Ancla post-hero en el home (scroll desde el hero → primera sección: quiénes somos). */
 export const HOME_CATALOG_ANCHOR_ID = 'home-catalog';
