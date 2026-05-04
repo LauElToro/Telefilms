@@ -29,16 +29,18 @@ function cardMetaLine(film: Film) {
 interface FilmCardProps {
   film: Film;
   index: number;
+  /** Carrusel con scroll: aplica snap al ítem. */
+  snapStart?: boolean;
 }
 
-export function FilmCard({ film, index }: FilmCardProps) {
+export function FilmCard({ film, index, snapStart = false }: FilmCardProps) {
   const t = useTranslations('film');
   const genresShort = film.genres.slice(0, 2).join(
     film.genres.length > 1 ? ' · ' : '',
   );
   const metaLine = cardMetaLine(film);
   const cardOuter =
-    'group relative flex h-full min-h-0 w-40 shrink-0 cursor-pointer flex-col overflow-hidden rounded-lg bg-brand-black shadow-xl shadow-black/50 ring-1 ring-white/10 transition-all duration-300 ease-out will-change-transform sm:w-44 md:w-52 md:rounded-xl';
+    'group relative flex min-h-0 w-40 shrink-0 cursor-pointer flex-col self-stretch overflow-hidden rounded-lg bg-brand-black shadow-xl shadow-black/50 ring-1 ring-white/10 transition-all duration-300 ease-out will-change-transform sm:w-44 md:w-52 md:rounded-xl';
 
   const posterWrap =
     'relative aspect-[2/3] w-full shrink-0 overflow-hidden bg-zinc-950';
@@ -61,7 +63,7 @@ export function FilmCard({ film, index }: FilmCardProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-32px' }}
       transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3) }}
-      className={`${cardOuter} group-hover:-translate-y-2`}
+      className={`${cardOuter} ${snapStart ? 'snap-start' : ''} group-hover:-translate-y-2`}
       data-role="film-card"
     >
       <div className={posterWrap}>
@@ -94,10 +96,10 @@ export function FilmCard({ film, index }: FilmCardProps) {
         </div>
         <div className="flex min-h-0 flex-1 flex-col justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <h3 className="line-clamp-2 text-sm font-bold leading-snug text-white">
+            <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug text-white">
               {film.title}
             </h3>
-            <p className="line-clamp-2 text-[11px] leading-snug text-white/80 md:text-xs">
+            <p className="line-clamp-2 min-h-[2rem] text-[11px] leading-snug text-white/80 md:min-h-[2.125rem] md:text-xs">
               {metaLine}
             </p>
           </div>
@@ -250,15 +252,15 @@ export function FilmRow({ films }: FilmRowProps) {
         <div ref={viewportRef} className={trackClass}>
           <div
             ref={innerRef}
-            className={`flex w-max gap-3 md:gap-5 ${contentFits ? '' : 'snap-x snap-mandatory'}`}
+            className={`flex w-max items-stretch gap-3 md:gap-5 ${contentFits ? '' : 'snap-x snap-mandatory'}`}
           >
             {films.map((film, i) => (
-              <div
+              <FilmCard
                 key={film.id}
-                className={`flex h-full min-h-0 ${contentFits ? '' : 'snap-start'}`}
-              >
-                <FilmCard film={film} index={i} />
-              </div>
+                film={film}
+                index={i}
+                snapStart={!contentFits}
+              />
             ))}
           </div>
         </div>

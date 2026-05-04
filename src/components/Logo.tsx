@@ -11,6 +11,10 @@ type LogoProps = {
   priority?: boolean;
 };
 
+/** Logo horizontal oficial (archivo en `public/` con espacios en el nombre). */
+const LOGO_HORIZONTAL_SRC =
+  '/LOGO_HORIZONTAL_TELEFILMS_FONDO%20BLANCO_GRIS.png';
+
 export default function Logo({
   size = 'md',
   className = '',
@@ -24,12 +28,12 @@ export default function Logo({
       style={{ height: h }}
     >
       <Image
-        src="/telefilms-logo.webp"
+        src={LOGO_HORIZONTAL_SRC}
         alt="Telefilms"
-        width={320}
-        height={140}
+        width={480}
+        height={120}
         priority={priority}
-        className="h-full w-auto max-w-[min(100%,320px)] object-contain object-left"
+        className="h-full w-auto max-w-[min(100%,min(85vw,280px))] object-contain object-left md:max-w-[min(100%,360px)]"
       />
     </Link>
   );
