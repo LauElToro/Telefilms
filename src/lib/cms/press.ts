@@ -32,11 +32,19 @@ function cleanSubtitle(s: string): string {
   return s === '—' ? '' : s;
 }
 
+function categoryForLocale(row: PressArticle, locale: string): string {
+  const picked = pickText(row.category, row.categoryEn, locale);
+  const esCat = row.category?.trim() ?? '';
+  const hasEn = Boolean(row.categoryEn?.trim());
+  if (isEnLocale(locale) && !hasEn && esCat === 'Prensa') return 'Press';
+  return picked;
+}
+
 function mapRow(row: PressArticle, locale: string): Editorial {
   const title = pickText(row.title, row.titleEn, locale);
   const subtitle = cleanSubtitle(pickText(row.subtitle, row.subtitleEn, locale));
   const bodyRaw = pickText(row.body, row.bodyEn, locale);
-  const categoryRaw = pickText(row.category, row.categoryEn, locale);
+  const categoryRaw = categoryForLocale(row, locale);
   const authorRaw = pickText(row.author, row.authorEn, locale);
   const extEs = row.externalUrl?.trim() ?? '';
   const extEn = row.externalUrlEn?.trim() ?? '';

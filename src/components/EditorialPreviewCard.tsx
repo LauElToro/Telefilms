@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { motion } from 'motion/react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { Editorial } from '@/types';
@@ -18,11 +18,14 @@ type Props = {
 
 export default function EditorialPreviewCard({ editorial, index }: Props) {
   const t = useTranslations('editorial');
+  const locale = useLocale();
   const external = isExternalEditorialLink(editorial);
   const hrefOut = external ? editorial.externalUrl!.trim() : null;
   const hrefIn = getEditorialInternalPath(editorial.id);
   const ctaLabel = external ? t('readMore') : t('readEssay');
-  const cat = editorial.category?.trim() || 'Prensa';
+  const rawCat = editorial.category?.trim();
+  const cat =
+    rawCat && locale === 'en' && rawCat === 'Prensa' ? t('defaultCategory') : rawCat || t('defaultCategory');
 
   const imgWrapClass =
     'relative block aspect-[3/2] w-full shrink-0 overflow-hidden sm:aspect-[16/10]';

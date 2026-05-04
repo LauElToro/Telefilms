@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { motion } from 'motion/react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { Editorial, Collection } from '@/types';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -19,11 +19,14 @@ interface EditorialSectionProps {
 
 export function EditorialSection({ editorial }: EditorialSectionProps) {
   const t = useTranslations('editorial');
+  const locale = useLocale();
   const external = isExternalEditorialLink(editorial);
   const hrefOut = external ? editorial.externalUrl!.trim() : null;
   const hrefIn = getEditorialInternalPath(editorial.id);
   const ctaLabel = external ? t('readMore') : t('readEssay');
-  const cat = editorial.category?.trim() || 'Prensa';
+  const rawCat = editorial.category?.trim();
+  const cat =
+    rawCat && locale === 'en' && rawCat === 'Prensa' ? t('defaultCategory') : rawCat || t('defaultCategory');
   const showAuthor = Boolean(editorial.author && editorial.author !== '—');
 
   const hasVideoBlock = Boolean(editorial.videoUrl || editorial.youtubeId);

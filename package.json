@@ -9,6 +9,7 @@
     "lint": "tsc --noEmit",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.mjs",
+    "db:backfill-press-en": "node --env-file=.env scripts/backfill-press-en.mjs",
     "sync-posters": "node --env-file=.env scripts/sync-posters-from-folder.mjs",
     "postinstall": "prisma generate"
   },

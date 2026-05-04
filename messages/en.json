@@ -60,7 +60,8 @@
     "authorPhotoAlt": "Portrait of {name}",
     "collectionsTitle": "Curated Collections",
     "collectionsSubtitle": "Thematic bundles curated by our editorial team.",
-    "filmsCount": "{count, plural, one {# film} other {# films}}"
+    "filmsCount": "{count, plural, one {# film} other {# films}}",
+    "defaultCategory": "Press"
   },
   "footer": {
     "copyright": "© {year} TELEFILMS",

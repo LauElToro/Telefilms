@@ -60,7 +60,8 @@
     "authorPhotoAlt": "Retrato de {name}",
     "collectionsTitle": "Colecciones curadas",
     "collectionsSubtitle": "Paquetes temáticos seleccionados por nuestro equipo editorial.",
-    "filmsCount": "{count, plural, one {# película} other {# películas}}"
+    "filmsCount": "{count, plural, one {# película} other {# películas}}",
+    "defaultCategory": "Prensa"
   },
   "footer": {
     "copyright": "© {year} TELEFILMS",

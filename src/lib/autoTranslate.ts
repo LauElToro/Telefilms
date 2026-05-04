@@ -62,11 +62,12 @@ export async function autoTranslateIfMissing(args: {
 
   if (!es && !en) return { es: '', en: '' };
 
-  // Sin traductor configurado: fallback seguro (copiar) para evitar vacíos.
+  // Sin traductor: no copiar ES→EN (ni EN→ES) para no “contaminar” columnas i18n;
+  // la web ya hace fallback en lectura (`pickText` / campos opcionales).
   if (!hasTranslateConfigured()) {
     return {
       es: es || en,
-      en: en || es,
+      en: en || '',
     };
   }
 
