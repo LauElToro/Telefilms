@@ -137,9 +137,6 @@ function NavSearchForm({
               ))}
             </ul>
           )}
-          <p className="border-t border-white/10 px-3 py-2 text-[11px] leading-snug text-white/40">
-            {t('searchDropdownHint')}
-          </p>
         </motion.div>
       ) : null}
     </AnimatePresence>
@@ -174,7 +171,6 @@ function NavSearchForm({
                 if (e.key === 'Escape') setFocused(false);
               }}
               placeholder={t('searchPlaceholder')}
-              title={t('searchHint')}
               className={inputClass}
               autoComplete="off"
               enterKeyHint="search"
@@ -220,7 +216,6 @@ function NavSearchForm({
         className={formInner}
         role="search"
         aria-label={t('searchAria')}
-        title={t('searchHint')}
       >
         <div className="flex w-10 shrink-0 items-center justify-center text-white/45 max-md:flex md:hidden">
           <Search size={17} strokeWidth={2.25} aria-hidden />
@@ -239,7 +234,6 @@ function NavSearchForm({
               if (e.key === 'Escape') setFocused(false);
             }}
             placeholder={t('searchPlaceholder')}
-            title={t('searchHint')}
             className={`${inputClass} md:min-w-[8.5rem]`}
             autoComplete="off"
             enterKeyHint="search"
@@ -397,8 +391,6 @@ export default function Navbar() {
                 compact
                 onSubmitted={() => setIsMobileMenuOpen(false)}
               />
-              <p className="mt-2 text-xs leading-relaxed text-white/45">{t('searchHint')}</p>
-              <p className="mt-1 text-xs leading-relaxed text-white/38">{t('searchDropdownHint')}</p>
             </div>
 
             <div className={mobileLinks}>

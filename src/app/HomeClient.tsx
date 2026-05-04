@@ -26,13 +26,13 @@ export default function HomeClient({
 }: Props) {
   const t = useTranslations('pages.home');
   const shell =
-    'min-h-screen bg-[#050505] text-white selection:bg-[#0072ce] selection:text-white transition-colors duration-500';
+    'flex min-h-dvh flex-col bg-[#050505] text-white selection:bg-[#0072ce] selection:text-white transition-colors duration-500';
 
   return (
     <div className={shell}>
       <Navbar />
 
-      <main>
+      <main className="min-h-0 flex-1 flex flex-col">
         <Hero slides={heroSlides} />
 
         <div
@@ -114,7 +114,7 @@ export default function HomeClient({
         </section>
       </main>
 
-      {footer}
+      <div className="shrink-0">{footer}</div>
     </div>
   );
 }

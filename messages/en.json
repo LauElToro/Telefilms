@@ -19,8 +19,6 @@
     "press": "Press",
     "contact": "Contact us",
     "searchAria": "Search",
-    "searchHint": "Covers title, subtitle, director, and cast. Only titles with similarity ≥ 80% are listed.",
-    "searchDropdownHint": "Tap a title to open its page; Enter or the arrow searches Our catalog.",
     "searchNoHits": "No title reaches 80% similarity. Try different words.",
     "searchLoading": "Searching…",
     "searchPlaceholder": "e.g. Conclave, Damien Leone, Michelle Yeoh…",
@@ -96,7 +94,6 @@
       "genresLabel": "Genres",
       "clearGenres": "Clear genres",
       "clearFilters": "Clear filters",
-      "fuzzyPreview": "Active filter: similarity ≥ {minPct}% vs «{q}» (title, subtitle, director, cast, and genres).",
       "empty": "No titles match these criteria. Try another search or relax the filters."
     },
     "collections": {

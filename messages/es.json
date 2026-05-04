@@ -19,8 +19,6 @@
     "press": "Prensa",
     "contact": "Contáctanos",
     "searchAria": "Buscar",
-    "searchHint": "Incluye título, subtítulo, dirección y reparto. Solo se listan coincidencias con similitud ≥ 80 %.",
-    "searchDropdownHint": "Tocá un título para ir a la ficha; Enter o la flecha busca en Nuestro catálogo.",
     "searchNoHits": "Ningún título alcanza el 80 % de similitud. Probá otras palabras.",
     "searchLoading": "Buscando…",
     "searchPlaceholder": "Ej.: Conclave, Damien Leone, Michelle Yeoh…",
@@ -95,7 +93,6 @@
       "genresLabel": "Géneros",
       "clearGenres": "Quitar géneros",
       "clearFilters": "Limpiar filtros",
-      "fuzzyPreview": "Filtro activo: similitud ≥ {minPct} % con «{q}» (título, subtítulo, director, reparto y géneros).",
       "empty": "No hay títulos que coincidan con estos criterios. Probá otra búsqueda o relajá los filtros."
     },
     "collections": {

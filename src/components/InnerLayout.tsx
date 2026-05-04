@@ -10,13 +10,13 @@ type Props = {
 
 export default function InnerLayout({ children, footer }: Props) {
   const shell =
-    'min-h-screen bg-[#050505] text-white selection:bg-[#0072ce] selection:text-white transition-colors duration-500';
+    'flex min-h-dvh flex-col bg-[#050505] text-white selection:bg-[#0072ce] selection:text-white transition-colors duration-500';
 
   return (
     <div className={shell}>
       <Navbar />
-      {children}
-      {footer}
+      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+      <div className="shrink-0">{footer}</div>
     </div>
   );
 }

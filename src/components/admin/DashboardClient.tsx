@@ -74,9 +74,6 @@ export default function DashboardClient({ secret }: { secret: string }) {
             <p className="text-xs font-semibold uppercase tracking-wider">Visitas · 7 días</p>
           </div>
           <p className="mt-3 text-4xl font-bold tabular-nums tracking-tight text-white">{data.pageViews7d}</p>
-          <p className="mt-2 text-xs leading-relaxed text-zinc-500">
-            Incluye URLs con filtros de Nuestro catálogo cuando la barra de dirección los lleva.
-          </p>
         </div>
 
         <div className={`${card} lg:col-span-8`}>
@@ -110,7 +107,6 @@ export default function DashboardClient({ secret }: { secret: string }) {
             <Search className="h-4 w-4 shrink-0 text-brand-blue" aria-hidden />
             <p className="text-xs font-semibold uppercase tracking-wider">Búsquedas en Nuestro catálogo</p>
           </div>
-          <p className="mt-1 text-xs text-zinc-500">Texto del filtro (7 días, muestra reciente).</p>
           {data.topBrowseQueries.length === 0 ? (
             <div className={`${emptyListBox} mt-3`}>
               Sin búsquedas con <code className="text-zinc-400">?q=</code> en la URL en ese período.
@@ -135,7 +131,6 @@ export default function DashboardClient({ secret }: { secret: string }) {
             <Tags className="h-4 w-4 shrink-0 text-brand-blue" aria-hidden />
             <p className="text-xs font-semibold uppercase tracking-wider">Géneros elegidos (Nuestro catálogo)</p>
           </div>
-          <p className="mt-1 text-xs text-zinc-500">Parámetro <code className="text-zinc-400">genres</code> en la URL.</p>
           {data.topBrowseGenres.length === 0 ? (
             <div className={`${emptyListBox} mt-3`}>Sin filtros por género en la muestra de esos días.</div>
           ) : (
@@ -156,17 +151,9 @@ export default function DashboardClient({ secret }: { secret: string }) {
 
       <div className={card}>
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-zinc-500">
-              <Map className="h-4 w-4 shrink-0 text-brand-blue" aria-hidden />
-              <h2 className="text-sm font-semibold uppercase tracking-wider">Mapa de calor · 7 días</h2>
-            </div>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">
-              Solo se muestran clics de la ruta con más actividad (así el patrón corresponde a una misma pantalla). Cada
-              celda es una zona del viewport: <strong className="text-zinc-300">horizontal</strong> de izquierda a derecha,{' '}
-              <strong className="text-zinc-300">vertical</strong> de arriba a abajo, según la posición del clic al momento
-              del evento.
-            </p>
+          <div className="flex items-center gap-2 text-zinc-500">
+            <Map className="h-4 w-4 shrink-0 text-brand-blue" aria-hidden />
+            <h2 className="text-sm font-semibold uppercase tracking-wider">Mapa de calor · 7 días</h2>
           </div>
           {data.heatmapPathClicks > 0 ? (
             <div className="flex items-center gap-2 rounded-lg border border-zinc-700/80 bg-zinc-950/60 px-3 py-2 text-xs text-zinc-400">
@@ -182,53 +169,39 @@ export default function DashboardClient({ secret }: { secret: string }) {
         {!grid ? (
           <p className="mt-6 text-sm text-zinc-500">Todavía no hay clics registrados en los últimos 7 días.</p>
         ) : (
-          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(14rem,0.42fr)_minmax(0,1fr)] lg:items-center">
-            <div className="order-2 space-y-3 text-xs leading-relaxed text-zinc-500 lg:order-1 lg:max-w-md">
-              <p>
-                Más azul = más clics en esa zona del viewport. Útil cuando la ruta es siempre la misma pantalla (por
-                ejemplo Nuestro catálogo).
-              </p>
-              <p className="hidden sm:block">
-                Si rediseñás el sitio, compará ventanas cortas de tiempo: la grilla refleja la plantilla actual.
-              </p>
-            </div>
-            <div className="order-1 flex w-full min-w-0 justify-center lg:order-2">
-              <div className="flex w-full max-w-[min(100%,44rem)] flex-col items-center gap-1">
-                <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-600">Arriba del viewport</span>
-                <div
-                  className="aspect-square min-h-0 w-full min-w-0 max-w-[min(100%,min(90vw,30rem))]"
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: `repeat(${grid[0]?.length ?? 0}, minmax(0, 1fr))`,
-                      gridTemplateRows: `repeat(${grid.length}, minmax(0, 1fr))`,
-                      gap: 1,
-                      padding: 4,
-                      borderRadius: 12,
-                      border: '1px solid rgba(63, 63, 70, 0.85)',
-                      backgroundColor: 'rgb(9 9 11)',
-                      boxShadow: 'inset 0 2px 8px rgb(0 0 0 / 0.35)',
-                    }}
-                  >
-                    {grid.flatMap((row, y) =>
-                      row.map((v, xi) => {
-                        const intensity = Math.min(1, v / max);
-                        const bg = `rgba(59,130,246,${0.12 + intensity * 0.88})`;
-                        return (
-                          <div
-                            key={`${y}-${xi}`}
-                            title={`${v} clic${v === 1 ? '' : 'es'} · columna ${xi + 1}/${row.length} · fila ${y + 1}/${grid.length}`}
-                            className="min-h-0 min-w-0"
-                            style={{ backgroundColor: bg }}
-                          />
-                        );
-                      }),
-                    )}
-                </div>
-                <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-600">Abajo del viewport</span>
-                <p className="text-center text-[10px] text-zinc-600">
-                  Eje horizontal: izquierda de la ventana → derecha
-                </p>
+          <div className="mt-6 flex w-full min-w-0 justify-center">
+            <div className="flex w-full max-w-[min(100%,44rem)] flex-col items-center gap-1">
+              <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-600">Arriba del viewport</span>
+              <div
+                className="aspect-square min-h-0 w-full min-w-0 max-w-[min(100%,min(90vw,30rem))]"
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: `repeat(${grid[0]?.length ?? 0}, minmax(0, 1fr))`,
+                  gridTemplateRows: `repeat(${grid.length}, minmax(0, 1fr))`,
+                  gap: 1,
+                  padding: 4,
+                  borderRadius: 12,
+                  border: '1px solid rgba(63, 63, 70, 0.85)',
+                  backgroundColor: 'rgb(9 9 11)',
+                  boxShadow: 'inset 0 2px 8px rgb(0 0 0 / 0.35)',
+                }}
+              >
+                {grid.flatMap((row, y) =>
+                  row.map((v, xi) => {
+                    const intensity = Math.min(1, v / max);
+                    const bg = `rgba(59,130,246,${0.12 + intensity * 0.88})`;
+                    return (
+                      <div
+                        key={`${y}-${xi}`}
+                        title={`${v} clic${v === 1 ? '' : 'es'} · columna ${xi + 1}/${row.length} · fila ${y + 1}/${grid.length}`}
+                        className="min-h-0 min-w-0"
+                        style={{ backgroundColor: bg }}
+                      />
+                    );
+                  }),
+                )}
               </div>
+              <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-600">Abajo del viewport</span>
             </div>
           </div>
         )}

@@ -8,7 +8,7 @@ import InnerLayout from '@/components/InnerLayout';
 import { FilmCard } from '@/components/FilmRow';
 import { PAGE_SHELL } from '@/constants/layout';
 import type { Film } from '@/types';
-import { BROWSE_FUZZY_MIN_SCORE, filmMatchesBrowseQuery } from '@/lib/filmSearch';
+import { filmMatchesBrowseQuery } from '@/lib/filmSearch';
 
 type Props = {
   footer: ReactNode;
@@ -140,14 +140,6 @@ export default function BrowsePageClient({ footer, films }: Props) {
           <p className={`mt-6 text-sm ${resultsMuted}`}>
             {t('results', { count: filtered.length })}
           </p>
-          {qFromUrl.trim().length > 0 ? (
-            <p className={`mt-3 max-w-3xl text-sm leading-relaxed ${resultsMuted}`}>
-              {t('fuzzyPreview', {
-                q: qFromUrl.trim(),
-                minPct: Math.round(BROWSE_FUZZY_MIN_SCORE * 100),
-              })}
-            </p>
-          ) : null}
         </header>
 
         <div className={`${PAGE_SHELL} pb-20 md:pb-28`}>
@@ -156,7 +148,7 @@ export default function BrowsePageClient({ footer, films }: Props) {
           ) : (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 md:gap-6 lg:grid-cols-5 xl:grid-cols-6">
               {filtered.map((film, index) => (
-                <div key={film.id} className="flex justify-center">
+                <div key={film.id} className="flex h-full min-h-0 justify-center">
                   <FilmCard film={film} index={index} />
                 </div>
               ))}

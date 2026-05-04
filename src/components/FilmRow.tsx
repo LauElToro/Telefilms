@@ -38,19 +38,19 @@ export function FilmCard({ film, index }: FilmCardProps) {
   );
   const metaLine = cardMetaLine(film);
   const cardOuter =
-    'group relative flex w-40 shrink-0 cursor-pointer flex-col overflow-hidden rounded-lg bg-brand-black shadow-xl shadow-black/50 ring-1 ring-white/10 transition-all duration-300 ease-out will-change-transform sm:w-44 md:w-52 md:rounded-xl';
+    'group relative flex h-full min-h-0 w-40 shrink-0 cursor-pointer flex-col overflow-hidden rounded-lg bg-brand-black shadow-xl shadow-black/50 ring-1 ring-white/10 transition-all duration-300 ease-out will-change-transform sm:w-44 md:w-52 md:rounded-xl';
 
   const posterWrap =
     'relative aspect-[2/3] w-full shrink-0 overflow-hidden bg-zinc-950';
 
   const infoWrap =
-    'flex min-h-0 flex-col gap-1 border-t border-white/10 bg-brand-black p-2.5 md:gap-1.5 md:p-3';
+    'flex min-h-0 flex-1 flex-col border-t border-white/10 bg-brand-black p-2.5 md:p-3';
 
   const badgeClass =
     'inline-flex w-fit rounded px-1.5 py-0.5 text-[10px] font-bold text-white bg-brand-blue';
 
   const clapperPill =
-    'pointer-events-none mt-1 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white';
+    'pointer-events-none inline-flex w-fit max-w-full shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white';
 
   const hoverRim =
     'pointer-events-none absolute inset-0 z-[4] opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:shadow-[0_0_0_2px_rgba(0,114,206,0.75),0_0_42px_-8px_rgba(0,114,206,0.45)]';
@@ -87,18 +87,24 @@ export function FilmCard({ film, index }: FilmCardProps) {
       </div>
 
       <div className={infoWrap}>
-        {hasDisplayableFilmMeta(film.rating) ? (
-          <span className={badgeClass}>{film.rating}</span>
-        ) : null}
-        <h3 className="line-clamp-2 text-sm font-bold leading-snug text-white">
-          {film.title}
-        </h3>
-        <p className="line-clamp-2 text-[11px] leading-snug text-white/80 md:text-xs">
-          {metaLine}
-        </p>
-        <div className={clapperPill} data-role="film-card-cta">
-          <Clapperboard className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
-          <span>{t('viewSheet')}</span>
+        <div className="flex min-h-[1.25rem] shrink-0 items-start">
+          {hasDisplayableFilmMeta(film.rating) ? (
+            <span className={badgeClass}>{film.rating}</span>
+          ) : null}
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col justify-between gap-2">
+          <div className="flex flex-col gap-1">
+            <h3 className="line-clamp-2 text-sm font-bold leading-snug text-white">
+              {film.title}
+            </h3>
+            <p className="line-clamp-2 text-[11px] leading-snug text-white/80 md:text-xs">
+              {metaLine}
+            </p>
+          </div>
+          <div className={clapperPill} data-role="film-card-cta">
+            <Clapperboard className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden />
+            <span>{t('viewSheet')}</span>
+          </div>
         </div>
       </div>
 
@@ -247,7 +253,10 @@ export function FilmRow({ films }: FilmRowProps) {
             className={`flex w-max gap-3 md:gap-5 ${contentFits ? '' : 'snap-x snap-mandatory'}`}
           >
             {films.map((film, i) => (
-              <div key={film.id} className={contentFits ? '' : 'snap-start'}>
+              <div
+                key={film.id}
+                className={`flex h-full min-h-0 ${contentFits ? '' : 'snap-start'}`}
+              >
                 <FilmCard film={film} index={i} />
               </div>
             ))}

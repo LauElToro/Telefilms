@@ -37,10 +37,7 @@ export default function LoginForm({ secret }: Props) {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
-      <h1 className="mb-2 text-2xl font-semibold tracking-tight text-white">Admin Telefilms</h1>
-      <p className="mb-8 text-sm text-zinc-400">
-        Acceso restringido. La URL incluye un identificador secreto; no hay registro de usuarios.
-      </p>
+      <h1 className="mb-8 text-2xl font-semibold tracking-tight text-white">Admin Telefilms</h1>
       <form onSubmit={onSubmit} className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/80 p-6">
         <div>
           <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-500">
@@ -76,10 +73,6 @@ export default function LoginForm({ secret }: Props) {
           {loading ? 'Entrando…' : 'Entrar'}
         </button>
       </form>
-      <p className="mt-6 text-center text-xs text-zinc-600">
-        Servidor: ADMIN_USERNAME, ADMIN_PASSWORD, ADMIN_PATH_SECRET, ADMIN_SESSION_SECRET, DATABASE_URL,
-        BLOB_READ_WRITE_TOKEN
-      </p>
     </div>
   );
 }
