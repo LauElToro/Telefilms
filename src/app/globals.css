@@ -99,10 +99,10 @@
     color: rgb(15 23 42 / 0.78) !important;
   }
 
-  /* Cards del catálogo: preservar texto blanco sobre overlays oscuros. */
-  html[data-theme='light'] [data-role='film-card'] [class*='text-white'],
-  html[data-theme='light'] [data-role='film-card'] [class*='text-white/'] {
-    color: rgb(255 255 255 / 0.92) !important;
+  /* Catálogo en modo claro: fondo claro → las reglas globales de `text-white` ya pasan a oscuro. */
+  /* Badge de rating (azul): mantener texto blanco. */
+  html[data-theme='light'] [data-role='film-card'] [class*='bg-brand-blue'] {
+    color: #ffffff !important;
   }
 
   /* CTA "Ver ficha" en modo claro: debe verse negro. */
