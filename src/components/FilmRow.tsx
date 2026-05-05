@@ -80,7 +80,7 @@ export function FilmCard({ film, index, snapStart = false, widthPx }: FilmCardPr
           })}
           fill
           sizes="(max-width: 640px) 160px, (max-width: 768px) 176px, 208px"
-          className="object-cover transition-[transform,filter] duration-500 ease-out will-change-transform group-hover:scale-[1.06] group-hover:brightness-110"
+          className="object-contain transition-[transform,filter] duration-500 ease-out will-change-transform group-hover:scale-[1.04] group-hover:brightness-110"
           referrerPolicy="no-referrer"
           unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
         />
@@ -268,17 +268,18 @@ export function FilmRow({ films }: FilmRowProps) {
       >
         {!contentFits && (
           <>
-            <motion.button
-              type="button"
-              aria-label={tRow('prevAria')}
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.94 }}
-              onClick={goPrev}
-              disabled={!canPrev}
-              className={`${arrowBtnClassLeft} hidden md:flex ${canPrev ? '' : 'pointer-events-none opacity-40'}`}
-            >
-              <ChevronLeft className={arrowIconClass} strokeWidth={2.25} />
-            </motion.button>
+            {canPrev ? (
+              <motion.button
+                type="button"
+                aria-label={tRow('prevAria')}
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.94 }}
+                onClick={goPrev}
+                className={`${arrowBtnClassLeft} hidden md:flex`}
+              >
+                <ChevronLeft className={arrowIconClass} strokeWidth={2.25} />
+              </motion.button>
+            ) : null}
             <motion.button
               type="button"
               aria-label={tRow('nextAria')}

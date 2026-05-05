@@ -29,24 +29,74 @@ export default function SmoothScrollProvider({
     const isCoarsePointer = window.matchMedia?.('(pointer: coarse)')?.matches;
     if (isCoarsePointer && !enableOnTouch) return;
 
-    const lenis = new Lenis({
-      lerp: 0.1,
-      duration: 1.1,
-      smoothWheel: true,
-      touchMultiplier: 1.5,
-      wheelMultiplier: 1,
-    });
+    let destroyed = false;
+    let lenis: Lenis | null = null;
 
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
+    const init = () => {
+      if (destroyed) return;
+
+      const hasScrollableAncestor = (node: HTMLElement) => {
+        let el: HTMLElement | null = node;
+        while (el && el !== document.documentElement) {
+          if (el.hasAttribute('data-lenis-prevent')) return true;
+          const style = window.getComputedStyle(el);
+          const oy = style.overflowY;
+          const ox = style.overflowX;
+          if (
+            oy === 'auto' ||
+            oy === 'scroll' ||
+            ox === 'auto' ||
+            ox === 'scroll'
+          ) {
+            return true;
+          }
+          el = el.parentElement;
+        }
+        return false;
+      };
+
+      // En Lenis: usar **lerp** o **duration**. Con lerp bajo se siente “lag”.
+      lenis = new Lenis({
+        smoothWheel: true,
+        lerp: 0.18,
+        wheelMultiplier: 1,
+        touchMultiplier: 1.25,
+        autoRaf: true,
+        anchors: true,
+        prevent: (node) => {
+          // Permite scrollers internos (carruseles / modales / dropdowns),
+          // incluso si el evento nace en un hijo.
+          return hasScrollableAncestor(node);
+        },
+      });
     };
-    rafId = window.requestAnimationFrame(raf);
+
+    // Dejar que el primer render/paint ocurra antes de enganchar el scroll.
+    const scheduleInit = () => {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => init());
+      });
+    };
+
+    if ('requestIdleCallback' in window) {
+      (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout?: number }) => number })
+        .requestIdleCallback(scheduleInit, { timeout: 1200 });
+    } else {
+      scheduleInit();
+    }
+
+    const onVis = () => {
+      if (!lenis) return;
+      if (document.visibilityState === 'hidden') lenis.stop();
+      else lenis.start();
+    };
+    document.addEventListener('visibilitychange', onVis);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
-      lenis.destroy();
+      destroyed = true;
+      document.removeEventListener('visibilitychange', onVis);
+      lenis?.destroy();
+      lenis = null;
     };
   }, [enableOnTouch]);
 

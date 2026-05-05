@@ -191,7 +191,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
         <div className={`${PAGE_SHELL} py-10 md:py-14`}>
           <div className="grid gap-10 md:gap-12 lg:grid-cols-12 lg:items-start lg:gap-x-8 lg:gap-y-10 xl:gap-x-10 xl:gap-y-12">
             <aside className="order-1 mx-auto w-full max-w-[300px] space-y-6 lg:sticky lg:top-28 lg:col-span-3 lg:mx-0 lg:max-w-none">
-              <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/15">
+              <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-zinc-950 shadow-2xl ring-1 ring-white/15">
                 <Image
                   src={film.thumbnail}
                   alt={tFilm('posterAlt', {
@@ -200,7 +200,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
                     genres: film.genres.slice(0, 2).join(' · '),
                   })}
                   fill
-                  className="object-cover"
+                  className="object-contain"
                   sizes="(max-width: 1280px) 300px, 18vw"
                   referrerPolicy="no-referrer"
                   unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
