@@ -15,6 +15,7 @@ import { Link } from '@/i18n/navigation';
 import type { Film } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
 import { formatFilmYear, hasDisplayableFilmMeta } from '@/lib/filmYear';
+import { shouldUnoptimizeRemoteImage } from '@/lib/remoteImagePolicy';
 
 function cardMetaLine(film: Film) {
   const y = formatFilmYear(film.year);
@@ -81,6 +82,7 @@ export function FilmCard({ film, index, snapStart = false, widthPx }: FilmCardPr
           sizes="(max-width: 640px) 160px, (max-width: 768px) 176px, 208px"
           className="object-cover transition-[transform,filter] duration-500 ease-out will-change-transform group-hover:scale-[1.06] group-hover:brightness-110"
           referrerPolicy="no-referrer"
+          unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
         />
         <div className={hoverRim} aria-hidden />
         <div

@@ -9,6 +9,7 @@ import { extractYoutubeVideoId, isLikelyYoutubeUrl } from '@/lib/youtube';
 import InnerLayout from '@/components/InnerLayout';
 import { PAGE_SHELL } from '@/constants/layout';
 import { formatFilmYear, hasDisplayableFilmMeta } from '@/lib/filmYear';
+import { shouldUnoptimizeRemoteImage } from '@/lib/remoteImagePolicy';
 
 type Props = {
   film: Film;
@@ -155,6 +156,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
               className="object-cover"
               sizes="100vw"
               referrerPolicy="no-referrer"
+              unoptimized={shouldUnoptimizeRemoteImage(film.backdrop)}
             />
             <div className={`absolute inset-0 ${heroOverlay}`} aria-hidden />
             <div
@@ -201,6 +203,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
                   className="object-cover"
                   sizes="(max-width: 1280px) 300px, 18vw"
                   referrerPolicy="no-referrer"
+                  unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
                 />
               </div>
               {posterMetaBlock}

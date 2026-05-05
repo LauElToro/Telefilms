@@ -7,6 +7,7 @@ import LocaleHtmlLang from '@/components/LocaleHtmlLang';
 import { LocaleTransitionProvider } from '@/components/LocaleTransitionProvider';
 import PublicAnalytics from '@/components/PublicAnalytics';
 import { SiteSettingsProvider } from '@/components/SiteSettingsProvider';
+import SmoothScrollProvider from '@/components/SmoothScrollProvider';
 import { cmsGetSiteSettings } from '@/lib/cms/siteSettings';
 
 /** Catálogo y CMS viven en SQLite; el seed corre al arrancar Docker, no en `next build`. Sin esto, el HTML queda vacío (SSG con BD de build). */
@@ -39,7 +40,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           <Suspense fallback={null}>
             <PublicAnalytics />
           </Suspense>
-          {children}
+          <SmoothScrollProvider>{children}</SmoothScrollProvider>
         </LocaleTransitionProvider>
       </SiteSettingsProvider>
     </NextIntlClientProvider>
