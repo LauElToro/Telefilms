@@ -43,9 +43,6 @@ export default function HomeClient({
           <div className="mx-auto w-full max-w-6xl px-6 py-14 md:px-10 md:py-18">
             <div className="grid gap-8 md:grid-cols-12 md:items-center">
               <div className="md:col-span-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-blue">
-                  {t('aboutEyebrow')}
-                </p>
                 <h2
                   id="home-about-heading"
                   className="mt-4 text-3xl font-bold tracking-tight text-white md:text-4xl"

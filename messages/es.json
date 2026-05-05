@@ -17,7 +17,7 @@
     "home": "Inicio",
     "content": "Contenido",
     "press": "Prensa",
-    "contact": "Contáctanos",
+    "contact": "Contacto",
     "searchAria": "Buscar",
     "searchNoHits": "Ningún título alcanza el 80 % de similitud. Probá otras palabras.",
     "searchLoading": "Buscando…",
@@ -65,12 +65,12 @@
   },
   "footer": {
     "copyright": "© {year} TELEFILMS",
+    "contact": "Contacto",
     "terms": "TÉRMINOS DE USO",
     "privacy": "POLÍTICA DE PRIVACIDAD"
   },
   "pages": {
     "home": {
-      "aboutEyebrow": "Quiénes somos",
       "aboutTitle": "Cine curado, pensado para descubrir",
       "aboutBody": "Telefilms es una plataforma dedicada al streaming de cine con foco en la curaduría: organizamos películas en colecciones temáticas y destacamos títulos para que encuentres qué ver en pocos minutos.",
       "contentEyebrow": "Contenido",
@@ -134,8 +134,6 @@
     "contact": {
       "metaTitle": "Información de contacto",
       "metaDescription": "Correo para contactar con Telefilms.",
-      "title": "Información de contacto",
-      "lead": "Escribinos por correo, responderemos a la brevedad.",
       "emailLabel": "Correo electrónico",
       "emailHint": "Tocá para abrir tu aplicación de correo."
     }

@@ -26,14 +26,7 @@ export default function ContactPageClient({ footer }: Props) {
             aria-hidden
           />
           <div className={`${PAGE_SHELL} relative py-14 md:py-20`}>
-            <h1 className="max-w-2xl text-lg font-semibold uppercase tracking-[0.12em] text-white/88 md:text-xl">
-              {t('title')}
-            </h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/60 md:mt-4 md:text-base">
-              {t('lead')}
-            </p>
-
-            <div className="mt-10 md:mt-12">
+            <div className="mt-2 md:mt-4">
               <a
                 href={mailHref}
                 className="group relative mx-auto flex max-w-xl flex-col justify-between rounded-2xl border border-white/12 bg-linear-to-br from-white/[0.09] to-white/[0.02] p-8 shadow-[0_24px_80px_-32px_rgba(0,0,0,0.85)] ring-1 ring-white/10 transition-all hover:border-brand-blue/40 hover:ring-brand-blue/25 md:min-h-[200px] md:p-10"

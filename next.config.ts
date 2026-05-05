@@ -23,6 +23,11 @@ const baseConfig: NextConfig = {
         hostname: '*.public.blob.vercel-storage.com',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'images.produ.com',
+        pathname: '/**',
+      },
       ...extraImageHosts.map((hostname) => ({
         protocol: 'https' as const,
         hostname,

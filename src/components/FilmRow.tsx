@@ -31,16 +31,18 @@ interface FilmCardProps {
   index: number;
   /** Carrusel con scroll: aplica snap al ítem. */
   snapStart?: boolean;
+  /** Ancho calculado para que entren cards completas. */
+  widthPx?: number;
 }
 
-export function FilmCard({ film, index, snapStart = false }: FilmCardProps) {
+export function FilmCard({ film, index, snapStart = false, widthPx }: FilmCardProps) {
   const t = useTranslations('film');
   const genresShort = film.genres.slice(0, 2).join(
     film.genres.length > 1 ? ' · ' : '',
   );
   const metaLine = cardMetaLine(film);
   const cardOuter =
-    'group relative flex min-h-0 w-40 shrink-0 cursor-pointer flex-col self-stretch overflow-hidden rounded-lg bg-brand-black shadow-xl shadow-black/50 ring-1 ring-white/10 transition-all duration-300 ease-out will-change-transform sm:w-44 md:w-52 md:rounded-xl';
+    'group relative flex min-h-0 shrink-0 cursor-pointer flex-col self-stretch overflow-hidden rounded-lg bg-brand-black shadow-xl shadow-black/50 ring-1 ring-white/10 transition-all duration-300 ease-out will-change-transform md:rounded-xl';
 
   const posterWrap =
     'relative aspect-[2/3] w-full shrink-0 overflow-hidden bg-zinc-950';
@@ -65,6 +67,7 @@ export function FilmCard({ film, index, snapStart = false }: FilmCardProps) {
       transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3) }}
       className={`${cardOuter} ${snapStart ? 'snap-start' : ''} group-hover:-translate-y-2`}
       data-role="film-card"
+      style={typeof widthPx === 'number' ? { width: `${widthPx}px` } : undefined}
     >
       <div className={posterWrap}>
         <Image
@@ -130,18 +133,39 @@ function useCarouselScrollMetrics(
 ) {
   const [step, setStep] = useState(208);
   const [contentFits, setContentFits] = useState(false);
+  const [cardWidthPx, setCardWidthPx] = useState<number | undefined>(undefined);
+  const [viewportWidthPx, setViewportWidthPx] = useState<number | undefined>(undefined);
 
   const measure = useCallback(() => {
     const vp = viewportRef.current;
     if (!vp) return;
     const md = window.matchMedia('(min-width: 768px)').matches;
     const sm = window.matchMedia('(min-width: 640px)').matches;
-    const cardW = md ? 208 : sm ? 176 : 160;
     const gap = md ? 20 : 12;
-    const s = cardW + gap;
+
+    // Objetivo: que el viewport muestre solo cards completas (sin "asomar" la siguiente).
+    // En lugar de fijar N por breakpoint, lo calculamos dinámicamente en base al ancho real.
+    const minCard = md ? 180 : sm ? 160 : 148;
+    const maxCard = md ? 224 : sm ? 208 : 180;
+
+    let cardsPerView = Math.max(2, Math.floor((vp.clientWidth + gap) / (minCard + gap)));
+    cardsPerView = Math.min(cardsPerView, Math.max(2, filmCount || 2));
+
+    // Ajuste: si la card queda demasiado grande, aumentamos N.
+    let cardInt = Math.floor((vp.clientWidth - gap * (cardsPerView - 1)) / cardsPerView);
+    while (cardsPerView < 10 && cardInt > maxCard) {
+      cardsPerView += 1;
+      cardInt = Math.floor((vp.clientWidth - gap * (cardsPerView - 1)) / cardsPerView);
+    }
+    cardInt = Math.max(1, Math.min(cardInt, maxCard));
+
+    const used = cardInt * cardsPerView + gap * (cardsPerView - 1);
+    const s = cardInt + gap;
     const maxScroll = Math.max(0, vp.scrollWidth - vp.clientWidth);
     setContentFits(maxScroll <= 1);
-    setStep(s);
+    setStep(cardInt + gap);
+    setCardWidthPx(cardInt);
+    setViewportWidthPx(Math.min(vp.clientWidth, used));
   }, [filmCount]);
 
   useLayoutEffect(() => {
@@ -161,7 +185,7 @@ function useCarouselScrollMetrics(
     };
   }, [measure, viewportRef, innerRef, filmCount]);
 
-  return { step, contentFits };
+  return { step, contentFits, cardWidthPx, viewportWidthPx };
 }
 
 export function FilmRow({ films }: FilmRowProps) {
@@ -170,11 +194,27 @@ export function FilmRow({ films }: FilmRowProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
-  const { step, contentFits } = useCarouselScrollMetrics(
+  const { step, contentFits, cardWidthPx, viewportWidthPx } = useCarouselScrollMetrics(
     viewportRef,
     innerRef,
     films.length,
   );
+
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const update = () => {
+      const max = Math.max(0, el.scrollWidth - el.clientWidth);
+      setCanPrev(el.scrollLeft > 2);
+      setCanNext(el.scrollLeft < max - 2);
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    return () => el.removeEventListener('scroll', update);
+  }, [films.length, contentFits, cardWidthPx]);
 
   const scrollByStep = useCallback((dir: -1 | 1) => {
     const el = viewportRef.current;
@@ -187,9 +227,9 @@ export function FilmRow({ films }: FilmRowProps) {
       } else {
         el.scrollBy({ left: step, behavior: 'smooth' });
       }
-    } else if (el.scrollLeft <= 2) {
-      el.scrollTo({ left: max, behavior: 'smooth' });
     } else {
+      // Prev NO hace wrap: solo vuelve si hay scroll real hacia atrás.
+      if (el.scrollLeft <= 2) return;
       el.scrollBy({ left: -step, behavior: 'smooth' });
     }
   }, [step]);
@@ -215,7 +255,7 @@ export function FilmRow({ films }: FilmRowProps) {
 
   const trackClass = contentFits
     ? 'mx-0 flex justify-center overflow-x-hidden px-1 pb-1'
-    : 'scrollbar-none mx-0 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth pb-1 md:mx-12';
+    : 'scrollbar-none mx-0 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth pb-1';
 
   return (
     <section className="relative z-0 py-6 md:py-9">
@@ -232,7 +272,8 @@ export function FilmRow({ films }: FilmRowProps) {
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.94 }}
               onClick={goPrev}
-              className={`${arrowBtnClassLeft} hidden md:flex`}
+              disabled={!canPrev}
+              className={`${arrowBtnClassLeft} hidden md:flex ${canPrev ? '' : 'pointer-events-none opacity-40'}`}
             >
               <ChevronLeft className={arrowIconClass} strokeWidth={2.25} />
             </motion.button>
@@ -249,7 +290,15 @@ export function FilmRow({ films }: FilmRowProps) {
           </>
         )}
 
-        <div ref={viewportRef} className={trackClass}>
+        <div
+          ref={viewportRef}
+          className={trackClass}
+          style={
+            !contentFits && typeof viewportWidthPx === 'number'
+              ? { maxWidth: `${viewportWidthPx}px`, marginLeft: 'auto', marginRight: 'auto' }
+              : undefined
+          }
+        >
           <div
             ref={innerRef}
             className={`flex w-max items-stretch gap-3 md:gap-5 ${contentFits ? '' : 'snap-x snap-mandatory'}`}
@@ -260,6 +309,7 @@ export function FilmRow({ films }: FilmRowProps) {
                 film={film}
                 index={i}
                 snapStart={!contentFits}
+                widthPx={!contentFits ? cardWidthPx : undefined}
               />
             ))}
           </div>

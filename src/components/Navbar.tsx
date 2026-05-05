@@ -371,9 +371,6 @@ export default function Navbar() {
               <Link href="/editorial" onClick={() => setIsMobileMenuOpen(false)}>
                 {t('press')}
               </Link>
-              <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)}>
-                {t('contact')}
-              </Link>
             </div>
           </motion.div>
         ) : null}
@@ -416,9 +413,6 @@ export default function Navbar() {
                 </Link>
                 <Link href="/editorial" className={linkClass}>
                   {t('press')}
-                </Link>
-                <Link href="/contact" className={linkClass}>
-                  {t('contact')}
                 </Link>
               </div>
             </div>

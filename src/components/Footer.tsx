@@ -7,6 +7,9 @@ import { Link } from '@/i18n/navigation';
 const legalClass =
   'text-[10px] font-semibold uppercase tracking-[0.14em] text-white/70 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/50';
 
+const contactClass =
+  'text-[10px] font-semibold tracking-[0.08em] text-white/70 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/50';
+
 export default function Footer() {
   const t = useTranslations('footer');
   const year = new Date().getFullYear();
@@ -19,6 +22,9 @@ export default function Footer() {
             {t('copyright', { year })}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-6 sm:shrink-0 sm:gap-7">
+            <Link href="/contact" className={contactClass}>
+              {t('contact')}
+            </Link>
             <Link href="/terms-of-use" className={legalClass}>
               {t('terms')}
             </Link>

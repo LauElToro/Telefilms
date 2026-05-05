@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { ChevronDown, ChevronRight, Clapperboard, LayoutGrid } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Clapperboard, LayoutGrid } from 'lucide-react';
 import {
   motion,
   AnimatePresence,
@@ -78,8 +78,8 @@ function HeroPrincipalNav({
   const t = useTranslations('hero');
   if (slides.length <= 1) return null;
 
-  const nextArrow =
-    'pointer-events-auto rounded-full border border-white/25 bg-black/55 p-2.5 text-white shadow-lg backdrop-blur-md transition-all hover:bg-black/75 md:opacity-0 md:group-hover/banner:opacity-100';
+  const arrowBtn =
+    'pointer-events-auto rounded-full border border-white/25 bg-black/55 p-2.5 text-white shadow-lg backdrop-blur-md transition-all hover:bg-black/75';
 
   return (
     <>
@@ -87,15 +87,29 @@ function HeroPrincipalNav({
         {t('carouselStatus', { current: index + 1, total: slides.length })}
       </span>
 
-      <div className="pointer-events-none absolute inset-y-0 left-0 right-0 z-[24] hidden items-center justify-end px-1 sm:px-3 md:flex md:px-5">
-        <button
-          type="button"
-          onClick={() => go(1)}
-          className={nextArrow}
-          aria-label={t('carouselNextAria')}
-        >
-          <ChevronRight size={24} strokeWidth={2.25} />
-        </button>
+      <div className="pointer-events-none absolute inset-y-0 left-0 right-0 z-[24] hidden md:block">
+        {/* Zonas de hover: solo se muestran flechas al pasar por los extremos */}
+        <div className="pointer-events-auto group/hero-prev absolute inset-y-0 left-0 flex w-[18%] items-center justify-start px-1 sm:px-3 md:px-5">
+          <button
+            type="button"
+            onClick={() => go(-1)}
+            className={`${arrowBtn} opacity-0 transition-opacity group-hover/hero-prev:opacity-100`}
+            aria-label={t('carouselPrevAria')}
+          >
+            <ChevronLeft size={24} strokeWidth={2.25} />
+          </button>
+        </div>
+
+        <div className="pointer-events-auto group/hero-next absolute inset-y-0 right-0 flex w-[18%] items-center justify-end px-1 sm:px-3 md:px-5">
+          <button
+            type="button"
+            onClick={() => go(1)}
+            className={`${arrowBtn} opacity-0 transition-opacity group-hover/hero-next:opacity-100`}
+            aria-label={t('carouselNextAria')}
+          >
+            <ChevronRight size={24} strokeWidth={2.25} />
+          </button>
+        </div>
       </div>
     </>
   );

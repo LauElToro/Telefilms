@@ -70,7 +70,6 @@
   },
   "pages": {
     "home": {
-      "aboutEyebrow": "About us",
       "aboutTitle": "Curated cinema, built for discovery",
       "aboutBody": "Telefilms is a film streaming platform focused on curation: we organize movies into thematic collections and highlight picks so you can decide what to watch in minutes.",
       "contentEyebrow": "Content",
@@ -135,8 +134,6 @@
     "contact": {
       "metaTitle": "Contact information",
       "metaDescription": "Email to get in touch with Telefilms.",
-      "title": "Contact information",
-      "lead": "Email us and we’ll get back to you as soon as we can.",
       "emailLabel": "Email",
       "emailHint": "Tap to open your mail app."
     }
