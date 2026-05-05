@@ -145,9 +145,10 @@ function useCarouselScrollMetrics(
     const gap = md ? 20 : 12;
 
     // Regla UX: en desktop, **máximo 5 cards completas** y nunca mostrar una 6ta “asomando”.
-    // Para lograrlo, en >=md fijamos 5 y calculamos el ancho de card para llenar el viewport.
-    // En mobile/tablet dejamos que entren 2–4 según ancho.
-    const minCard = md ? 220 : sm ? 160 : 148;
+    // Para lograrlo, en >=md fijamos 5 y calculamos el ancho de card.
+    // Además, ponemos un tope para que no queden “gigantes” en pantallas grandes.
+    const minCard = md ? 200 : sm ? 160 : 148;
+    const maxCard = md ? 210 : sm ? 208 : 180;
     let cardsPerView = md
       ? 5
       : Math.max(2, Math.floor((vp.clientWidth + gap) / (minCard + gap)));
@@ -155,10 +156,14 @@ function useCarouselScrollMetrics(
     cardsPerView = Math.min(cardsPerView, 5);
     cardsPerView = Math.min(cardsPerView, Math.max(2, filmCount || 2));
 
-    // Ancho exacto para que entren N cards completas (sin recortes).
+    // Ancho calculado para que entren N cards completas (sin recortes).
+    // Se limita por `maxCard` para mantener proporciones agradables.
     const cardInt = Math.max(
       1,
-      Math.floor((vp.clientWidth - gap * (cardsPerView - 1)) / cardsPerView),
+      Math.min(
+        Math.floor((vp.clientWidth - gap * (cardsPerView - 1)) / cardsPerView),
+        maxCard,
+      ),
     );
 
     const s = cardInt + gap;
@@ -246,16 +251,16 @@ export function FilmRow({ films }: FilmRowProps) {
   const goNext = () => scrollByStep(1);
 
   const arrowBtnClassLeft =
-    'absolute -left-4 sm:-left-5 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12';
+    'absolute left-2 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12';
 
   const arrowBtnClassRight =
-    'absolute -right-4 sm:-right-5 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12';
+    'absolute right-2 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12';
 
   const arrowIconClass = 'h-6 w-6 shrink-0 text-white';
 
   const trackClass = contentFits
     ? 'mx-0 flex justify-center overflow-x-hidden px-1 pb-1'
-    : 'scrollbar-none mx-0 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth pb-1';
+    : 'scrollbar-none mx-0 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth pb-1 md:px-14';
 
   return (
     <section className="relative z-0 py-6 md:py-9">
