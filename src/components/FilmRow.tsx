@@ -170,10 +170,9 @@ export function FilmRow({ films }: FilmRowProps) {
     const inner = contentInnerWidthPx(vp);
 
     /**
-     * Desktop: tamaño para **5 huecos visibles** si hay suficientes títulos.
-     * (No usar `Math.min(..., filmCount)` de forma que baje slots por error con listas grandes.)
+     * Desktop: **6 huecos visibles** (misma densidad que `xl:grid-cols-6` en /browse).
      */
-    const slotsMd = count >= 5 ? 5 : Math.max(1, count);
+    const slotsMd = count >= 6 ? 6 : Math.max(1, count);
 
     /** Mobile/tablet angosto: 2–5 según espacio útil */
     const slotsMb = Math.max(
@@ -191,14 +190,13 @@ export function FilmRow({ films }: FilmRowProps) {
       (inner - gap * Math.max(0, slots - 1)) / Math.max(1, slots),
     );
     if (md) {
-      cardW = Math.min(cardW, 190);
       cardW = Math.max(136, cardW);
     } else {
       cardW = Math.max(136, cardW);
     }
 
-    /** Gana hasta 1 px/slot más mientras siga entrando el bloque visible (respeta máximos en desktop). */
-    const mdMaxCard = md ? 190 : 560;
+    /** Gana hasta 1 px/slot más mientras siga entrando el bloque visible (sin tope bajo en desktop: como grid /browse). */
+    const mdMaxCard = 560;
     while (
       slots * (cardW + 1) + gap * Math.max(0, slots - 1) <= inner &&
       cardW < mdMaxCard
@@ -220,13 +218,13 @@ export function FilmRow({ films }: FilmRowProps) {
     /** Ancho físico total de todas las fichas sin comprimirlas */
     const stripW = count * cardW + gap * Math.max(0, count - 1);
     /**
-     * En desktop, si hay **más de 5** títulos, siempre carrusel aunque el monitor sea tan ancho
-     * que la tira entera “cabe” en `inner` (si no, se ven 10 a la vez sin scroll).
+     * En desktop, si hay **más de 6** títulos, siempre carrusel aunque el monitor sea tan ancho
+     * que la tira entera “cabe” en `inner`.
      */
     const overflowX =
-      (md && count > 5) ||
+      (md && count > 6) ||
       (!md && (stripW > inner + 1 || count > slotsMb)) ||
-      (md && count <= 5 && stripW > inner + 1);
+      (md && count <= 6 && stripW > inner + 1);
 
     setLayout({ cardW, gap, overflowX, slackPx });
   }, [films.length]);
@@ -289,12 +287,12 @@ export function FilmRow({ films }: FilmRowProps) {
     return () => window.clearInterval(id);
   }, [paused, layout.overflowX, films.length, scrollByStep]);
 
-  /** Columnas fuera del strip horizontal (desktop). */
+  /** Columnas fuera del strip horizontal (desktop). Mismas flechas que el carrusel del hero. */
   const arrowCol =
-    'hidden shrink-0 flex-col justify-center pb-px md:flex md:w-[3.35rem]';
+    'hidden shrink-0 flex-col justify-center pb-px md:flex md:w-12';
 
   const arrowBtn =
-    'flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-brand-black/90 text-white shadow-lg backdrop-blur-md transition-colors md:h-11 md:w-11 hover:bg-white/15';
+    'flex items-center justify-center rounded-full border border-white/25 bg-black/55 p-2.5 text-white shadow-lg backdrop-blur-md transition-all hover:bg-black/75';
 
   if (films.length === 0) return null;
 
@@ -305,23 +303,21 @@ export function FilmRow({ films }: FilmRowProps) {
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-center gap-2 px-2 sm:px-3 md:gap-5 md:px-4">
+        <div className="mx-auto flex w-full items-center justify-center gap-1 md:gap-3">
           {layout.overflowX ? (
             <div className={arrowCol}>
               {canPrev ? (
-                <m.button
+                <button
                   type="button"
                   aria-label={tRow('prevAria')}
-                  whileHover={{ scale: 1.06 }}
-                  whileTap={{ scale: 0.95 }}
                   onClick={() => scrollByStep(-1)}
                   className={arrowBtn}
                 >
-                  <ChevronLeft className="h-6 w-6" strokeWidth={2.25} />
-                </m.button>
+                  <ChevronLeft size={24} strokeWidth={2.25} />
+                </button>
               ) : (
                 <div
-                  className="invisible flex h-10 w-10 shrink-0 items-center justify-center md:h-11 md:w-11"
+                  className="invisible flex size-[2.75rem] shrink-0 items-center justify-center"
                   aria-hidden
                 />
               )}
@@ -367,16 +363,14 @@ export function FilmRow({ films }: FilmRowProps) {
 
           {layout.overflowX ? (
             <div className={arrowCol}>
-              <m.button
+              <button
                 type="button"
                 aria-label={tRow('nextAria')}
-                whileHover={{ scale: 1.06 }}
-                whileTap={{ scale: 0.95 }}
                 onClick={() => scrollByStep(1)}
                 className={arrowBtn}
               >
-                <ChevronRight className="h-6 w-6" strokeWidth={2.25} />
-              </m.button>
+                <ChevronRight size={24} strokeWidth={2.25} />
+              </button>
             </div>
           ) : null}
         </div>
