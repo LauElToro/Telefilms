@@ -9,7 +9,7 @@ import React, {
 } from 'react';
 import Image from 'next/image';
 import { Clapperboard, ChevronLeft, ChevronRight } from 'lucide-react';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Film } from '@/types';
@@ -70,7 +70,7 @@ export function FilmCard({ film, index, snapStart = false, widthPx }: FilmCardPr
       : undefined;
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-32px' }}
@@ -129,7 +129,7 @@ export function FilmCard({ film, index, snapStart = false, widthPx }: FilmCardPr
         className="absolute inset-0 z-[10] rounded-[inherit]"
         aria-label={t('enterDetailAria', { title: film.title })}
       />
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -309,7 +309,7 @@ export function FilmRow({ films }: FilmRowProps) {
           {layout.overflowX ? (
             <div className={arrowCol}>
               {canPrev ? (
-                <motion.button
+                <m.button
                   type="button"
                   aria-label={tRow('prevAria')}
                   whileHover={{ scale: 1.06 }}
@@ -318,7 +318,7 @@ export function FilmRow({ films }: FilmRowProps) {
                   className={arrowBtn}
                 >
                   <ChevronLeft className="h-6 w-6" strokeWidth={2.25} />
-                </motion.button>
+                </m.button>
               ) : (
                 <div
                   className="invisible flex h-10 w-10 shrink-0 items-center justify-center md:h-11 md:w-11"
@@ -367,7 +367,7 @@ export function FilmRow({ films }: FilmRowProps) {
 
           {layout.overflowX ? (
             <div className={arrowCol}>
-              <motion.button
+              <m.button
                 type="button"
                 aria-label={tRow('nextAria')}
                 whileHover={{ scale: 1.06 }}
@@ -376,7 +376,7 @@ export function FilmRow({ films }: FilmRowProps) {
                 className={arrowBtn}
               >
                 <ChevronRight className="h-6 w-6" strokeWidth={2.25} />
-              </motion.button>
+              </m.button>
             </div>
           ) : null}
         </div>

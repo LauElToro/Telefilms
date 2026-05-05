@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -68,7 +68,7 @@ export default function EditorialPreviewCard({ editorial, index }: Props) {
   );
 
   return (
-    <motion.article
+    <m.article
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -122,6 +122,6 @@ export default function EditorialPreviewCard({ editorial, index }: Props) {
         )}
         <div className="mt-auto pt-0.5">{cta}</div>
       </div>
-    </motion.article>
+    </m.article>
   );
 }

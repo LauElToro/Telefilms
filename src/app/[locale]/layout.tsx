@@ -6,8 +6,8 @@ import { routing } from '@/i18n/routing';
 import LocaleHtmlLang from '@/components/LocaleHtmlLang';
 import { LocaleTransitionProvider } from '@/components/LocaleTransitionProvider';
 import PublicAnalytics from '@/components/PublicAnalytics';
-import { SiteSettingsProvider } from '@/components/SiteSettingsProvider';
-import { cmsGetSiteSettings } from '@/lib/cms/siteSettings';
+import { SiteSettingsBoundary } from '@/components/SiteSettingsBoundary';
+import { MotionLazyProvider } from '@/components/MotionLazyProvider';
 
 /** Catálogo y CMS viven en SQLite; el seed corre al arrancar Docker, no en `next build`. Sin esto, el HTML queda vacío (SSG con BD de build). */
 export const dynamic = 'force-dynamic';
@@ -29,19 +29,20 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   setRequestLocale(locale);
   const messages = await getMessages();
-  const siteSettings = await cmsGetSiteSettings();
 
   return (
     <NextIntlClientProvider messages={messages}>
-      <SiteSettingsProvider value={siteSettings}>
-        <LocaleHtmlLang locale={locale} />
-        <LocaleTransitionProvider>
-          <Suspense fallback={null}>
-            <PublicAnalytics />
-          </Suspense>
-          {children}
-        </LocaleTransitionProvider>
-      </SiteSettingsProvider>
+      <SiteSettingsBoundary>
+        <MotionLazyProvider>
+          <LocaleHtmlLang locale={locale} />
+          <LocaleTransitionProvider>
+            <Suspense fallback={null}>
+              <PublicAnalytics />
+            </Suspense>
+            {children}
+          </LocaleTransitionProvider>
+        </MotionLazyProvider>
+      </SiteSettingsBoundary>
     </NextIntlClientProvider>
   );
 }

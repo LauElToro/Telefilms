@@ -9,9 +9,14 @@ const extraImageHosts =
     .map((h) => h.trim())
     .filter(Boolean) ?? [];
 
+const LONG_CACHE_IMMUTABLE =
+  'public, max-age=31536000, stale-while-revalidate=86400';
+
 const baseConfig: NextConfig = {
   output: 'standalone',
   images: {
+    /** Más tiempo en CDN / caché del optimizador (`/_next/image`). Máx. admitido por Next: 31 días. */
+    minimumCacheTTL: 60 * 60 * 24 * 31,
     remotePatterns: [
       // Permitir imágenes desde cualquier host (útil para CMS/URLs externas variables).
       // Nota: mantener en mente la superficie de riesgo si aceptás URLs arbitrarias desde usuarios.
@@ -46,6 +51,23 @@ const baseConfig: NextConfig = {
         pathname: '/**' as const,
       })),
     ],
+  },
+  async headers() {
+    return [
+      {
+        source: '/favicon.png',
+        headers: [{ key: 'Cache-Control', value: LONG_CACHE_IMMUTABLE }],
+      },
+      {
+        source: '/telefilms-logo.webp',
+        headers: [{ key: 'Cache-Control', value: LONG_CACHE_IMMUTABLE }],
+      },
+      {
+        source:
+          '/LOGO_HORIZONTAL_TELEFILMS_FONDO_BLANCO_GRIS-removebg-preview.png',
+        headers: [{ key: 'Cache-Control', value: LONG_CACHE_IMMUTABLE }],
+      },
+    ];
   },
   experimental: {
     serverActions: {

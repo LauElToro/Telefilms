@@ -2,14 +2,17 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import Image from 'next/image';
 import { Search, Menu, X, ArrowRight, Loader2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useLocale, useTranslations } from 'next-intl';
 import Logo from '@/components/Logo';
 import { Link, useRouter } from '@/i18n/navigation';
 import { PAGE_SHELL } from '@/constants/layout';
 import LocaleSwitcher from '@/components/LocaleSwitcher';
 import ThemeToggle from '@/components/ThemeToggle';
+import { shouldUnoptimizeRemoteImage } from '@/lib/remoteImagePolicy';
 
 type SearchHit = {
   id: string;
@@ -90,7 +93,7 @@ function NavSearchForm({
   const dropdownPanel = (
     <AnimatePresence>
       {dropdownOpen ? (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
@@ -124,11 +127,16 @@ function NavSearchForm({
                     }}
                     className="flex items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-white/10"
                   >
-                    <img
-                      src={h.thumbnail}
-                      alt=""
-                      className="h-14 w-10 shrink-0 rounded object-cover"
-                    />
+                    <span className="relative h-14 w-10 shrink-0 overflow-hidden rounded">
+                      <Image
+                        src={h.thumbnail}
+                        alt=""
+                        fill
+                        sizes="40px"
+                        className="object-cover"
+                        unoptimized={shouldUnoptimizeRemoteImage(h.thumbnail)}
+                      />
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium text-white">{h.title}</span>
                       <span className="text-xs text-white/45">{h.year}</span>
@@ -138,7 +146,7 @@ function NavSearchForm({
               ))}
             </ul>
           )}
-        </motion.div>
+        </m.div>
       ) : null}
     </AnimatePresence>
   );
@@ -326,7 +334,7 @@ export default function Navbar() {
     createPortal(
       <AnimatePresence>
         {isMobileMenuOpen ? (
-          <motion.div
+          <m.div
             key="mobile-nav-panel"
             data-mobile-menu-panel
             initial={{ opacity: 0, x: '100%' }}
@@ -372,7 +380,7 @@ export default function Navbar() {
                 {t('press')}
               </Link>
             </div>
-          </motion.div>
+          </m.div>
         ) : null}
       </AnimatePresence>,
       document.body,
@@ -388,7 +396,7 @@ export default function Navbar() {
           {/* Móvil: solo logo + burger. El resto va dentro del panel. */}
           <div className="flex items-center justify-between gap-3 md:hidden">
             <Logo size="sm" priority className="min-w-0 hover:opacity-90 transition-opacity" />
-            <motion.button
+            <m.button
               type="button"
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.92 }}
@@ -397,7 +405,7 @@ export default function Navbar() {
               onClick={() => setIsMobileMenuOpen(true)}
             >
               <Menu size={24} strokeWidth={2} />
-            </motion.button>
+            </m.button>
           </div>
 
           <div className="hidden items-center justify-between gap-3 md:flex">

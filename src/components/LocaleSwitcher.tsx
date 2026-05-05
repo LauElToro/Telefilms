@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useTransition } from 'react';
+import { useEffect, useTransition } from 'react';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { useLocaleTransitionOptional } from '@/components/LocaleTransitionProvider';
@@ -14,6 +14,14 @@ export default function LocaleSwitcher() {
   const localeTx = useLocaleTransitionOptional();
   const [fallbackPending, startFallbackTransition] = useTransition();
   const isPending = localeTx?.isPending ?? fallbackPending;
+
+  useEffect(() => {
+    for (const loc of routing.locales) {
+      if (loc !== locale) {
+        router.prefetch(pathname, { locale: loc });
+      }
+    }
+  }, [locale, pathname, router]);
 
   const shell =
     'flex items-center gap-1 rounded-full border border-white/20 bg-brand-black/40 px-1 py-0.5 text-xs font-medium text-white backdrop-blur-sm';

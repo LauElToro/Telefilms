@@ -2,11 +2,8 @@
 
 import Image from 'next/image';
 import { ChevronDown, ChevronLeft, ChevronRight, Clapperboard, LayoutGrid } from 'lucide-react';
-import {
-  motion,
-  AnimatePresence,
-  useReducedMotion,
-} from 'motion/react';
+import { AnimatePresence, useReducedMotion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
@@ -176,7 +173,7 @@ function HeroScrollCue() {
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[26] flex justify-center pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 md:pb-4 md:pt-8">
-      <motion.button
+      <m.button
         type="button"
         onClick={scrollToCatalog}
         whileHover={{ scale: 1.06 }}
@@ -187,16 +184,16 @@ function HeroScrollCue() {
         {reduceMotion ? (
           <ChevronDown className="h-6 w-6 md:h-7 md:w-7" strokeWidth={2.25} aria-hidden />
         ) : (
-          <motion.span
+          <m.span
             aria-hidden
             className="flex items-center justify-center"
             animate={{ y: [0, 5, 0] }}
             transition={{ repeat: Infinity, duration: 2.1, ease: 'easeInOut' }}
           >
             <ChevronDown className="h-6 w-6 md:h-7 md:w-7" strokeWidth={2.25} />
-          </motion.span>
+          </m.span>
         )}
-      </motion.button>
+      </m.button>
     </div>
   );
 }
@@ -211,7 +208,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
     <section data-role="hero" className="group/banner relative w-full overflow-hidden">
       <div className="absolute inset-0">
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+          <m.div
             key={slideKey(slide)}
             className="absolute inset-0 overflow-hidden"
             initial={{ opacity: 0 }}
@@ -223,12 +220,13 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
               src={backdrop.src}
               alt={t('backdropAlt', { title: backdrop.altTitle, year: formatFilmYear(backdrop.year) })}
               fill
-              priority
+              priority={index === 0}
+              fetchPriority={index === 0 ? 'high' : 'low'}
               sizes="100vw"
               className="object-cover scale-105 animate-pulse-slow"
               referrerPolicy="no-referrer"
             />
-          </motion.div>
+          </m.div>
         </AnimatePresence>
         <div className="absolute inset-0 bg-linear-to-t from-brand-black via-brand-black/40 to-transparent" />
         {/* Oscurece bajo la barra fija para que el backdrop no “pise” el header. */}
@@ -249,7 +247,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
         }
       >
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+          <m.div
             key={slideKey(slide)}
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -285,7 +283,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
             <div className="mb-2 md:mb-4">
               <HeroCtas slide={slide} />
             </div>
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
 

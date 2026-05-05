@@ -1,4 +1,8 @@
+import { unstable_cache } from 'next/cache';
+
 import { getPrisma } from '@/lib/prisma';
+
+export const CMS_SITE_SETTINGS_CACHE_TAG = 'cms-site-settings';
 
 export type PublicSiteSettings = {
   contactEmail: string;
@@ -18,7 +22,7 @@ export const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   privacyPolicyTextEn: '',
 };
 
-export async function cmsGetSiteSettings(): Promise<PublicSiteSettings> {
+async function cmsGetSiteSettingsFromDb(): Promise<PublicSiteSettings> {
   const prisma = getPrisma();
   if (!prisma) return DEFAULT_SITE_SETTINGS;
   const row = await prisma.siteSettings.findUnique({ where: { id: 1 } });
@@ -31,4 +35,15 @@ export async function cmsGetSiteSettings(): Promise<PublicSiteSettings> {
     privacyPolicyText: row.privacyPolicyText?.trim() ?? '',
     privacyPolicyTextEn: row.privacyPolicyTextEn?.trim() ?? '',
   };
+}
+
+const cmsGetSiteSettingsCached = unstable_cache(
+  cmsGetSiteSettingsFromDb,
+  ['cms-site-settings-public-v1'],
+  { revalidate: 300, tags: [CMS_SITE_SETTINGS_CACHE_TAG] },
+);
+
+export async function cmsGetSiteSettings(): Promise<PublicSiteSettings> {
+  if (!getPrisma()) return cmsGetSiteSettingsFromDb();
+  return cmsGetSiteSettingsCached();
 }

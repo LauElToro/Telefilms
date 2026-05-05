@@ -1,6 +1,8 @@
+import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
 import { sanitizeLegalForSave } from '@/lib/legalHtml';
+import { CMS_SITE_SETTINGS_CACHE_TAG } from '@/lib/cms/siteSettings';
 import { getPrisma } from '@/lib/prisma';
 
 export const runtime = 'nodejs';
@@ -74,6 +76,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
         socialJson: '{}',
       },
     });
+    revalidateTag(CMS_SITE_SETTINGS_CACHE_TAG);
     return NextResponse.json({ item: row });
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'update_failed';

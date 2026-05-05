@@ -31,6 +31,9 @@
     "switchToEn": "English",
     "language": "Idioma"
   },
+  "loading": {
+    "message": "Cargando contenido…"
+  },
   "filmRow": {
     "prevAria": "Anterior",
     "nextAria": "Siguiente"

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Editorial, Collection } from '@/types';
 import { ArrowRight } from 'lucide-react';
@@ -73,7 +73,7 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
     'overflow-hidden rounded-xl bg-brand-black shadow-2xl shadow-black/50 ring-1 ring-white/10';
 
   const imageBlock = () => (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -103,7 +103,7 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
         className="pointer-events-none absolute inset-0 opacity-0 shadow-[0_0_0_2px_rgba(0,114,206,0.55)] transition-opacity duration-300 group-hover:opacity-100 md:rounded-xl"
         aria-hidden
       />
-    </motion.div>
+    </m.div>
   );
 
   const authorBlock =
@@ -135,7 +135,7 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
     ) : null;
 
   const ctaBlock = external ? (
-    <motion.a
+    <m.a
       href={hrefOut!}
       target="_blank"
       rel="noopener noreferrer"
@@ -145,17 +145,17 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
     >
       <span>{ctaLabel}</span>
       <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/cta:translate-x-0.5" />
-    </motion.a>
+    </m.a>
   ) : (
     <Link href={hrefIn} className="inline-block">
-      <motion.span
+      <m.span
         whileHover={{ x: 3 }}
         whileTap={{ scale: 0.98 }}
         className={`${ctaPill} cursor-pointer`}
       >
         <span>{ctaLabel}</span>
         <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/cta:translate-x-0.5" />
-      </motion.span>
+      </m.span>
     </Link>
   );
 
@@ -167,7 +167,7 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
             className={`grid items-stretch gap-0 md:grid-cols-2 md:gap-0 ${cardShell} md:items-center`}
           >
             <div className="order-2 flex flex-col justify-center px-6 pb-6 pt-4 sm:px-8 sm:pb-8 md:order-1 md:px-10 md:pb-10 md:pt-8 lg:px-12 lg:pb-12">
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, x: -24 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
@@ -187,7 +187,7 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
                 {authorBlock}
                 {ctaBlock}
                 {bodyInCard}
-              </motion.div>
+              </m.div>
             </div>
 
             <div className="order-1 md:order-2 md:p-3 md:pl-0">
@@ -230,7 +230,7 @@ export function CollectionGrid({ collections, hideIntro = false }: CollectionGri
 
       <div className={`${PAGE_SHELL} grid md:grid-cols-3 gap-8`}>
         {collections.map((collection, index) => (
-          <motion.div
+          <m.div
             key={collection.id}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -257,7 +257,7 @@ export function CollectionGrid({ collections, hideIntro = false }: CollectionGri
                 {collection.description}
               </p>
             </div>
-          </motion.div>
+          </m.div>
         ))}
       </div>
     </section>
