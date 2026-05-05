@@ -149,11 +149,13 @@ function useCarouselScrollMetrics(
     const maxCard = md ? 224 : sm ? 208 : 180;
 
     let cardsPerView = Math.max(2, Math.floor((vp.clientWidth + gap) / (minCard + gap)));
+    // Pediste un máximo de 5 cards visibles.
+    cardsPerView = Math.min(cardsPerView, 5);
     cardsPerView = Math.min(cardsPerView, Math.max(2, filmCount || 2));
 
-    // Ajuste: si la card queda demasiado grande, aumentamos N.
+    // Ajuste: si la card queda demasiado grande, aumentamos N (hasta el máximo permitido).
     let cardInt = Math.floor((vp.clientWidth - gap * (cardsPerView - 1)) / cardsPerView);
-    while (cardsPerView < 10 && cardInt > maxCard) {
+    while (cardsPerView < 5 && cardInt > maxCard) {
       cardsPerView += 1;
       cardInt = Math.floor((vp.clientWidth - gap * (cardsPerView - 1)) / cardsPerView);
     }
