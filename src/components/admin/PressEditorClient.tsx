@@ -268,6 +268,7 @@ export default function PressEditorClient({ secret, articleId }: Props) {
         blobPrefix="press/img"
         label="Imagen"
         hint="Subí el archivo o pegá la URL. Misma imagen para /es y /en."
+        idealKind="press"
         value={imageUrl}
         onValueChange={setImageUrl}
         setMsg={setMsg}
@@ -280,6 +281,7 @@ export default function PressEditorClient({ secret, articleId }: Props) {
         blobPrefix="press/author"
         label="Foto del autor"
         hint="Opcional. Si queda vacía, en la web no se muestra ningún retrato (solo nombre y fecha si los cargás)."
+        idealKind="press"
         value={authorImageUrl}
         onValueChange={setAuthorImageUrl}
         setMsg={setMsg}

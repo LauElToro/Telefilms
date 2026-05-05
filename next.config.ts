@@ -13,6 +13,18 @@ const baseConfig: NextConfig = {
   output: 'standalone',
   images: {
     remotePatterns: [
+      // Permitir imágenes desde cualquier host (útil para CMS/URLs externas variables).
+      // Nota: mantener en mente la superficie de riesgo si aceptás URLs arbitrarias desde usuarios.
+      {
+        protocol: 'https',
+        hostname: '**',
+        pathname: '/**',
+      },
+      {
+        protocol: 'http',
+        hostname: '**',
+        pathname: '/**',
+      },
       {
         protocol: 'https',
         hostname: 'picsum.photos',

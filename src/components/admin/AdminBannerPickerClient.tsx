@@ -345,6 +345,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
               blobPrefix="banners/img"
               label="Imagen del banner"
               hint="Ideal: 16:9 o más ancho. Se optimiza a WebP al subir."
+              idealKind="banner"
               value={newImageUrl}
               onValueChange={setNewImageUrl}
               setMsg={setMsg}
@@ -606,6 +607,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
                           blobPrefix="banners/img"
                           label="Imagen del banner"
                           hint="Ideal: 16:9 o más ancho. Se optimiza a WebP al subir."
+                          idealKind="banner"
                           value={editImageUrl}
                           onValueChange={setEditImageUrl}
                           setMsg={setMsg}

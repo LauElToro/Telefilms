@@ -6,6 +6,8 @@ import { upload as blobUpload } from '@vercel/blob/client';
 
 type SourceMode = 'url' | 'upload';
 
+type IdealKind = 'poster' | 'banner' | 'press';
+
 type Props = {
   secret: string;
   /** Prefijo en Blob, ej. `films/img` o `press/img`. */
@@ -13,6 +15,8 @@ type Props = {
   label: string;
   /** Texto bajo el título del bloque. */
   hint?: string;
+  /** Muestra tamaños ideales según el tipo de imagen. */
+  idealKind?: IdealKind;
   value: string;
   onValueChange: (url: string) => void;
   setMsg: (m: string | null) => void;
@@ -20,11 +24,78 @@ type Props = {
   previewAspect?: 'poster' | 'wide';
 };
 
+function IdealSizes({ kind }: { kind: IdealKind }) {
+  if (kind === 'poster') {
+    return (
+      <div className="mt-3 rounded-lg border border-zinc-800 bg-zinc-950/40 p-3">
+        <p className="text-xs font-semibold text-zinc-300">Ideal de tamaños (poster vertical)</p>
+        <ul className="mt-2 space-y-1 text-xs text-zinc-500">
+          <li>
+            <span className="text-zinc-400">Principal (2:3 / 1:1.5)</span>: 1000×1500 px (mínimo 600×900 px)
+          </li>
+          <li>
+            <span className="text-zinc-400">Alta calidad</span>: 2000×3000 px (pantallas grandes/retina)
+          </li>
+          <li>
+            <span className="text-zinc-400">Opciones 2:3</span>: 1200×1800 px / 1600×2400 px
+          </li>
+        </ul>
+        <p className="mt-2 text-xs text-zinc-500">
+          Igual, casi cualquier imagen puede quedar bien si tiene buena resolución y una proporción similar.
+        </p>
+      </div>
+    );
+  }
+
+  if (kind === 'banner') {
+    return (
+      <div className="mt-3 rounded-lg border border-zinc-800 bg-zinc-950/40 p-3">
+        <p className="text-xs font-semibold text-zinc-300">Ideal de tamaños (banner / hero horizontal)</p>
+        <ul className="mt-2 space-y-1 text-xs text-zinc-500">
+          <li>
+            <span className="text-zinc-400">Hero desktop (16:9)</span>: 1920×1080 px (mínimo 1280×720 px)
+          </li>
+          <li>
+            <span className="text-zinc-400">Ultra-wide (21:9)</span>: 2560×1080 px (mínimo 1920×823 px aprox.)
+          </li>
+          <li>
+            <span className="text-zinc-400">Banner “card” (3:1)</span>: 1500×500 px o 1800×600 px
+          </li>
+        </ul>
+        <p className="mt-2 text-xs text-zinc-500">
+          Igual, casi cualquier imagen puede quedar bien si tiene buena resolución y una proporción similar.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-3 rounded-lg border border-zinc-800 bg-zinc-950/40 p-3">
+      <p className="text-xs font-semibold text-zinc-300">Ideal de tamaños (prensa)</p>
+      <ul className="mt-2 space-y-1 text-xs text-zinc-500">
+        <li>
+          <span className="text-zinc-400">Horizontal</span>: 1600×900 px (mínimo 1200×675 px)
+        </li>
+        <li>
+          <span className="text-zinc-400">Vertical</span>: 1350×1800 px (mínimo 900×1200 px)
+        </li>
+        <li>
+          <span className="text-zinc-400">Cuadrada (si aplica)</span>: 1200×1200 px
+        </li>
+      </ul>
+      <p className="mt-2 text-xs text-zinc-500">
+        Igual, casi cualquier imagen puede quedar bien si tiene buena resolución y una proporción similar.
+      </p>
+    </div>
+  );
+}
+
 export default function AdminImageUploadOrUrl({
   secret,
   blobPrefix,
   label,
   hint,
+  idealKind,
   value,
   onValueChange,
   setMsg,
@@ -126,6 +197,7 @@ export default function AdminImageUploadOrUrl({
       <div>
         <span className="text-sm font-medium text-zinc-200">{label}</span>
         {hint ? <p className="mt-1 text-xs leading-relaxed text-zinc-500">{hint}</p> : null}
+        {idealKind ? <IdealSizes kind={idealKind} /> : null}
       </div>
 
       <div

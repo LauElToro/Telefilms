@@ -604,6 +604,7 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
             blobPrefix="films/img"
             label="Portada (poster)"
             hint="Proporción típica 2:3. Se optimiza a WebP al subir."
+            idealKind="poster"
             value={thumbnailUrl}
             onValueChange={setThumbnailUrl}
             setMsg={setMsg}
@@ -615,6 +616,7 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
             blobPrefix="films/img"
             label="Fondo (backdrop)"
             hint="Imagen ancha para el hero; ideal 16:9 o similar."
+            idealKind="banner"
             value={backdropUrl}
             onValueChange={setBackdropUrl}
             setMsg={setMsg}

@@ -134,7 +134,6 @@ function useCarouselScrollMetrics(
   const [step, setStep] = useState(208);
   const [contentFits, setContentFits] = useState(false);
   const [cardWidthPx, setCardWidthPx] = useState<number | undefined>(undefined);
-  const [viewportWidthPx, setViewportWidthPx] = useState<number | undefined>(undefined);
 
   const measure = useCallback(() => {
     const vp = viewportRef.current;
@@ -167,7 +166,6 @@ function useCarouselScrollMetrics(
     setContentFits(maxScroll <= 1);
     setStep(cardInt + gap);
     setCardWidthPx(cardInt);
-    setViewportWidthPx(Math.min(vp.clientWidth, used));
   }, [filmCount]);
 
   useLayoutEffect(() => {
@@ -187,7 +185,7 @@ function useCarouselScrollMetrics(
     };
   }, [measure, viewportRef, innerRef, filmCount]);
 
-  return { step, contentFits, cardWidthPx, viewportWidthPx };
+  return { step, contentFits, cardWidthPx };
 }
 
 export function FilmRow({ films }: FilmRowProps) {
@@ -196,7 +194,7 @@ export function FilmRow({ films }: FilmRowProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
-  const { step, contentFits, cardWidthPx, viewportWidthPx } = useCarouselScrollMetrics(
+  const { step, contentFits, cardWidthPx } = useCarouselScrollMetrics(
     viewportRef,
     innerRef,
     films.length,
@@ -295,11 +293,6 @@ export function FilmRow({ films }: FilmRowProps) {
         <div
           ref={viewportRef}
           className={trackClass}
-          style={
-            !contentFits && typeof viewportWidthPx === 'number'
-              ? { maxWidth: `${viewportWidthPx}px`, marginLeft: 'auto', marginRight: 'auto' }
-              : undefined
-          }
         >
           <div
             ref={innerRef}
