@@ -43,7 +43,7 @@ export function FilmCard({ film, index, snapStart = false, widthPx }: FilmCardPr
   );
   const metaLine = cardMetaLine(film);
   const cardOuter =
-    'group relative flex min-h-0 shrink-0 cursor-pointer flex-col self-stretch overflow-hidden rounded-lg bg-brand-black shadow-xl shadow-black/50 ring-1 ring-white/10 transition-all duration-300 ease-out will-change-transform md:rounded-xl';
+    'group relative flex w-full min-h-0 cursor-pointer flex-col self-stretch overflow-hidden rounded-lg bg-brand-black shadow-xl shadow-black/50 ring-1 ring-white/10 transition-all duration-300 ease-out will-change-transform md:rounded-xl';
 
   const posterWrap =
     'relative aspect-[2/3] w-full shrink-0 overflow-hidden bg-zinc-950';
@@ -144,25 +144,23 @@ function useCarouselScrollMetrics(
     const sm = window.matchMedia('(min-width: 640px)').matches;
     const gap = md ? 20 : 12;
 
-    // Objetivo: que el viewport muestre solo cards completas (sin "asomar" la siguiente).
-    // En lugar de fijar N por breakpoint, lo calculamos dinámicamente en base al ancho real.
-    const minCard = md ? 180 : sm ? 160 : 148;
-    const maxCard = md ? 224 : sm ? 208 : 180;
+    // Regla UX: en desktop, **máximo 5 cards completas** y nunca mostrar una 6ta “asomando”.
+    // Para lograrlo, en >=md fijamos 5 y calculamos el ancho de card para llenar el viewport.
+    // En mobile/tablet dejamos que entren 2–4 según ancho.
+    const minCard = md ? 220 : sm ? 160 : 148;
+    let cardsPerView = md
+      ? 5
+      : Math.max(2, Math.floor((vp.clientWidth + gap) / (minCard + gap)));
 
-    let cardsPerView = Math.max(2, Math.floor((vp.clientWidth + gap) / (minCard + gap)));
-    // Pediste un máximo de 5 cards visibles.
     cardsPerView = Math.min(cardsPerView, 5);
     cardsPerView = Math.min(cardsPerView, Math.max(2, filmCount || 2));
 
-    // Ajuste: si la card queda demasiado grande, aumentamos N (hasta el máximo permitido).
-    let cardInt = Math.floor((vp.clientWidth - gap * (cardsPerView - 1)) / cardsPerView);
-    while (cardsPerView < 5 && cardInt > maxCard) {
-      cardsPerView += 1;
-      cardInt = Math.floor((vp.clientWidth - gap * (cardsPerView - 1)) / cardsPerView);
-    }
-    cardInt = Math.max(1, Math.min(cardInt, maxCard));
+    // Ancho exacto para que entren N cards completas (sin recortes).
+    const cardInt = Math.max(
+      1,
+      Math.floor((vp.clientWidth - gap * (cardsPerView - 1)) / cardsPerView),
+    );
 
-    const used = cardInt * cardsPerView + gap * (cardsPerView - 1);
     const s = cardInt + gap;
     const maxScroll = Math.max(0, vp.scrollWidth - vp.clientWidth);
     setContentFits(maxScroll <= 1);
@@ -248,10 +246,10 @@ export function FilmRow({ films }: FilmRowProps) {
   const goNext = () => scrollByStep(1);
 
   const arrowBtnClassLeft =
-    'absolute left-0 sm:left-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12';
+    'absolute -left-4 sm:-left-5 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12';
 
   const arrowBtnClassRight =
-    'absolute right-0 sm:right-1 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12';
+    'absolute -right-4 sm:-right-5 top-1/2 z-20 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-brand-black/80 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-white/15 md:h-12 md:w-12';
 
   const arrowIconClass = 'h-6 w-6 shrink-0 text-white';
 
