@@ -335,7 +335,8 @@ export function FilmRow({ films }: FilmRowProps) {
                 ? [
                     'scrollbar-none min-w-0 flex-1 touch-pan-x',
                     'snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth',
-                    'py-0.5',
+                    // Aire izquierdo + snap: sombra/ring y hover (-translate-y) no se recortan en el viewport.
+                    'scroll-pl-3 py-2 pl-3 md:scroll-pl-4 md:py-2.5 md:pl-4',
                   ].join(' ')
                 : 'min-w-0 flex-1 overflow-x-hidden py-0.5'
             }
