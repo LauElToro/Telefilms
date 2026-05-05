@@ -294,7 +294,7 @@ export function FilmRow({ films }: FilmRowProps) {
     'hidden shrink-0 flex-col justify-center pb-px md:flex md:w-[3.35rem]';
 
   const arrowBtn =
-    'flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-brand-black/90 text-white shadow-lg backdrop-blur-md transition-colors md:h-11 md:w-11 hover:bg-white/15 disabled:pointer-events-none';
+    'flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-brand-black/90 text-white shadow-lg backdrop-blur-md transition-colors md:h-11 md:w-11 hover:bg-white/15';
 
   if (films.length === 0) return null;
 
@@ -308,17 +308,23 @@ export function FilmRow({ films }: FilmRowProps) {
         <div className="mx-auto flex w-full max-w-6xl items-center justify-center gap-2 px-2 sm:px-3 md:gap-5 md:px-4">
           {layout.overflowX ? (
             <div className={arrowCol}>
-              <motion.button
-                type="button"
-                aria-label={tRow('prevAria')}
-                disabled={!canPrev}
-                whileHover={canPrev ? { scale: 1.06 } : undefined}
-                whileTap={canPrev ? { scale: 0.95 } : undefined}
-                onClick={() => scrollByStep(-1)}
-                className={`${arrowBtn} ${canPrev ? 'opacity-100' : 'opacity-35'}`}
-              >
-                <ChevronLeft className="h-6 w-6" strokeWidth={2.25} />
-              </motion.button>
+              {canPrev ? (
+                <motion.button
+                  type="button"
+                  aria-label={tRow('prevAria')}
+                  whileHover={{ scale: 1.06 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => scrollByStep(-1)}
+                  className={arrowBtn}
+                >
+                  <ChevronLeft className="h-6 w-6" strokeWidth={2.25} />
+                </motion.button>
+              ) : (
+                <div
+                  className="invisible flex h-10 w-10 shrink-0 items-center justify-center md:h-11 md:w-11"
+                  aria-hidden
+                />
+              )}
             </div>
           ) : null}
 

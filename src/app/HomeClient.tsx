@@ -62,12 +62,20 @@ export default function HomeClient({
         <div className="relative z-0 border-t border-white/10">
           <section aria-labelledby="home-content-heading">
             <div className={`${PAGE_SHELL} pb-1 pt-8 md:pb-2 md:pt-10`}>
-              <h2
-                id="home-content-heading"
-                className="text-xs font-semibold uppercase tracking-[0.28em] text-brand-blue"
-              >
-                {t('contentEyebrow')}
-              </h2>
+              <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4 md:mb-8">
+                <h2
+                  id="home-content-heading"
+                  className="text-xs font-semibold uppercase tracking-[0.28em] text-brand-blue"
+                >
+                  {t('contentEyebrow')}
+                </h2>
+                <Link
+                  href="/browse"
+                  className="text-sm font-medium text-white/55 transition-colors hover:text-white"
+                >
+                  {t('contentSeeAll')}
+                </Link>
+              </div>
             </div>
             {primaryCarouselFilms.length > 0 ? (
               <FilmRow films={primaryCarouselFilms} />
