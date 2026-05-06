@@ -2,8 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import Image from 'next/image';
-import { LOGO_HORIZONTAL_SRC } from '@/components/Logo';
+import Logo from '@/components/Logo';
 import ThemeToggle from '@/components/ThemeToggle';
 
 export default function AdminNav({ secret }: { secret: string }) {
@@ -29,21 +28,13 @@ export default function AdminNav({ secret }: { secret: string }) {
 
   return (
     <nav className="mb-8 flex flex-wrap items-center gap-2 border-b border-zinc-800 pb-4">
-      <Link
-        href="/"
-        className="mr-1 inline-flex items-center rounded-lg px-2 py-1.5 text-zinc-300 hover:bg-zinc-900 hover:text-white"
-        aria-label="Telefilms"
-        title="Telefilms"
-      >
-        <Image
-          src={LOGO_HORIZONTAL_SRC}
-          alt="Telefilms"
-          width={480}
-          height={120}
-          className="h-8 w-auto max-w-[min(100%,200px)] object-contain object-left sm:h-9 sm:max-w-[240px]"
+      <div className="mr-1 inline-flex items-center rounded-lg px-2 py-1.5 text-zinc-300 hover:bg-zinc-900 hover:text-white">
+        <Logo
+          size="xs"
           priority
+          className="max-w-[min(100%,200px)] sm:max-w-[240px]"
         />
-      </Link>
+      </div>
       <Link href={b} className={isActive(b) ? active : link}>
         Panel
       </Link>
