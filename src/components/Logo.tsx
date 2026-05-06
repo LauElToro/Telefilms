@@ -3,7 +3,8 @@
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 
-const heightPx = { xs: 32, sm: 36, md: 44, lg: 56 } as const;
+/** Alturas pensadas para navbar / cabecera (logo horizontal ~4:1). */
+const heightPx = { xs: 28, sm: 30, md: 34, lg: 42 } as const;
 
 /** Modo oscuro: texto blanco */
 export const LOGO_TELEFILMS_BLANCO = '/LOGOTELEFILMS_BLANCO.png';
@@ -21,7 +22,7 @@ type LogoProps = {
 };
 
 const imgSizing =
-  'h-full w-auto max-w-[min(100%,min(85vw,280px))] object-contain object-left md:max-w-[min(100%,360px)]';
+  'block h-full w-auto max-h-full max-w-[min(100%,168px)] object-contain object-left sm:max-w-[min(100%,184px)] md:max-w-[min(100%,200px)]';
 
 export default function Logo({
   size = 'md',
