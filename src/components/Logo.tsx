@@ -35,7 +35,7 @@ export default function Logo({
       className={`relative inline-flex items-center shrink-0 ${className}`}
       style={{ height: h }}
     >
-      <span className="relative inline-flex h-full min-h-0 w-max max-w-full items-center">
+      <span className="tf-logo-stack relative h-full min-h-0 max-w-full">
         <Image
           src={LOGO_TELEFILMS_BLANCO}
           alt="Telefilms"

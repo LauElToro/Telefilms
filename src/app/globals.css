@@ -54,9 +54,13 @@
     color-scheme: dark;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
+  @supports (scroll-behavior: smooth) {
+    @media (prefers-reduced-motion: no-preference) {
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 4.75rem);
+        scroll-padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
     }
   }
 
@@ -283,12 +287,23 @@
 }
 
 @layer components {
-  /* Logo navbar: PNG distinto en claro/oscuro (lectura desde script inicial + CSS, sin flash). */
+  /*
+   * Logo navbar: dos PNG según tema. Ambas en la misma celda de grid para que la visible
+   * siga definiendo ancho/alto (con display:none + absolute la caja colapsaba en claro).
+   */
+  .tf-logo-stack {
+    display: inline-grid;
+    height: 100%;
+    align-items: center;
+    justify-items: start;
+  }
+
+  .tf-logo-stack > .tf-logo-img {
+    grid-area: 1 / 1;
+  }
+
   .tf-logo-img--light {
     display: none;
-    position: absolute;
-    left: 0;
-    top: 0;
   }
 
   html[data-theme='light'] .tf-logo-img--dark {
