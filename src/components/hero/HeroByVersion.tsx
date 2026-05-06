@@ -253,7 +253,9 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: reduceMotion ? 0 : 0.45 }}
-            className="max-w-2xl"
+            className={
+              slides.length > 1 ? 'max-w-2xl md:ml-12 lg:ml-14' : 'max-w-2xl'
+            }
           >
             <h1 className="sr-only">{t('h1Sr')}</h1>
             <div data-hero-text>
