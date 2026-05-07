@@ -86,7 +86,7 @@ function HeroPrincipalNav({
 
       <div className="pointer-events-none absolute inset-y-0 left-0 right-0 z-[24] hidden md:block">
         {/* Zonas de hover: solo se muestran flechas al pasar por los extremos */}
-        <div className="pointer-events-auto group/hero-prev absolute inset-y-0 left-0 flex w-[18%] items-center justify-start px-1 sm:px-3 md:px-5">
+        <div className="pointer-events-auto group/hero-prev absolute inset-y-0 left-0 flex w-16 items-center justify-start px-1 sm:w-20 sm:px-3 md:w-24 md:px-5 lg:w-28">
           <button
             type="button"
             onClick={() => go(-1)}
@@ -97,7 +97,7 @@ function HeroPrincipalNav({
           </button>
         </div>
 
-        <div className="pointer-events-auto group/hero-next absolute inset-y-0 right-0 flex w-[18%] items-center justify-end px-1 sm:px-3 md:px-5">
+        <div className="pointer-events-auto group/hero-next absolute inset-y-0 right-0 flex w-16 items-center justify-end px-1 sm:w-20 sm:px-3 md:w-24 md:px-5 lg:w-28">
           <button
             type="button"
             onClick={() => go(1)}
