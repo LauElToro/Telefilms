@@ -75,7 +75,7 @@ export function FilmCard({ film, index, snapStart = false, widthPx }: FilmCardPr
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-32px' }}
       transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3) }}
-      className={`${cardOuter} ${snapStart ? 'snap-start' : ''} group-hover:-translate-y-2`}
+      className={`${cardOuter} ${snapStart ? 'snap-start' : ''} hover:-translate-y-2`}
       data-role="film-card"
       style={fixedStyle}
     >
@@ -126,9 +126,11 @@ export function FilmCard({ film, index, snapStart = false, widthPx }: FilmCardPr
 
       <Link
         href={`/film/${film.id}`}
-        className="absolute inset-0 z-[10] rounded-[inherit]"
+        className="absolute inset-0 z-[10] rounded-[inherit] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/80 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-black"
         aria-label={t('enterDetailAria', { title: film.title })}
-      />
+      >
+        <span className="sr-only">{t('viewSheet')}</span>
+      </Link>
     </m.div>
   );
 }

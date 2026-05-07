@@ -2,11 +2,34 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
-/** Logo simple para /admin (sin next-intl). */
-const LOGO_SRC = '/LOGOTELEFILMS_BLANCO.png';
+/** Modo oscuro: texto blanco */
+export const LOGO_TELEFILMS_BLANCO = '/LOGOTELEFILMS_BLANCO.png';
+
+/** Modo claro: texto gris */
+export const LOGO_TELEFILMS_GRIS = '/LOGOTELEFILMS_GRIS.png';
+
+type Theme = 'dark' | 'light';
+
+function getTheme(): Theme {
+  const t = document.documentElement.dataset.theme;
+  return t === 'light' ? 'light' : 'dark';
+}
 
 export default function AdminLogo({ className = '' }: { className?: string }) {
+  const [theme, setTheme] = useState<Theme>('dark');
+
+  useEffect(() => {
+    const read = () => setTheme(getTheme());
+    read();
+    const obs = new MutationObserver(read);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => obs.disconnect();
+  }, []);
+
+  const src = theme === 'light' ? LOGO_TELEFILMS_GRIS : LOGO_TELEFILMS_BLANCO;
+
   return (
     <Link
       href="/"
@@ -15,7 +38,7 @@ export default function AdminLogo({ className = '' }: { className?: string }) {
       aria-label="Telefilms"
     >
       <Image
-        src={LOGO_SRC}
+        src={src}
         alt="Telefilms"
         width={480}
         height={120}
