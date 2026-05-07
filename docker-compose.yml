@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16
+    container_name: telefilms_db
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-telefilms}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-telefilms}"
+      POSTGRES_DB: "${POSTGRES_DB:-telefilms}"
+    volumes:
+      - telefilms_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  # Base de datos "destino" para clonar/exportar datos localmente.
+  # Corre en 5433 para no chocar con `db`.
+  db_clone:
+    image: postgres:16
+    container_name: telefilms_db_clone
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-telefilms}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-telefilms}"
+      POSTGRES_DB: "${POSTGRES_DB:-telefilms_clone}"
+    volumes:
+      - telefilms_db_clone_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+volumes:
+  telefilms_db_data:
+  telefilms_db_clone_data:
+

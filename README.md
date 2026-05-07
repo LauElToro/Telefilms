@@ -1,6 +1,6 @@
-# Telefilms — frontend
+# Telefilms — sitio + admin (Next.js + Prisma + Postgres)
 
-Front-end de la plataforma **Telefilms** (colecciones, catálogo y editorial), construido con [Next.js](https://nextjs.org/) (App Router) y preparado para desplegar en [Netlify](https://www.netlify.com/).
+Sitio público + panel admin (CMS) para **Telefilms** (catálogo, banners, press y settings), construido con [Next.js](https://nextjs.org/) (App Router) y Prisma.
 
 ## Stack
 
@@ -13,6 +13,33 @@ Front-end de la plataforma **Telefilms** (colecciones, catálogo y editorial), c
 | Animación | [Motion](https://motion.dev/) (antes Framer Motion) |
 | Iconos | [lucide-react](https://lucide.dev/) |
 | Despliegue | `@netlify/plugin-nextjs` |
+| DB | Postgres (local con Docker), Prisma |
+
+## Levantar el proyecto (un comando)
+
+Requisitos:
+
+- Node.js 20+
+- Docker Desktop (con `docker compose`)
+
+Pasos:
+
+```bash
+npm install
+copy .env.example .env
+npm run setup
+npm run dev
+```
+
+- Sitio: `http://localhost:3000`
+- Admin: `http://localhost:3000/admin/<ADMIN_PATH_SECRET>/login` (el secret está en `.env`)
+
+`npm run setup` hace:
+
+- Levanta Postgres con `docker compose`
+- Aplica schema con Prisma (`db push`)
+- Ejecuta seed (`prisma/seed.mjs`)
+- Intenta sincronizar imágenes locales (si existen) con `sync-posters`
 
 ## Estructura del proyecto
 
@@ -95,17 +122,78 @@ npm run dev      # http://localhost:3000
 npm run build
 npm start
 npm run lint     # tsc --noEmit
+npm run setup    # levanta db + prisma + seed + sync imágenes (si hay)
+npm run db:clone # exporta todo lo cargado a otra base local (db_clone)
 ```
 
 ## Requisitos
 
 - Node.js 20 o superior
+- Docker Desktop (para la DB local)
 
 ## Variables de entorno
 
-Copia `.env.example` a `.env.local` si necesitas:
+Copia `.env.example` a `.env` (recomendado para scripts Node con `--env-file=.env`) o a `.env.local` (Next) si preferís.
+
+Variables principales:
+
+- **`DATABASE_URL` / `PRISMA_DATABASE_URL`**: conexión Postgres (local o remota).
+- **`ADMIN_PATH_SECRET`**: segmento secreto de la URL del admin.
+- **`ADMIN_USERNAME` / `ADMIN_PASSWORD`**: credenciales fijas del panel.
+- **`BLOB_READ_WRITE_TOKEN`**: opcional, para subir imágenes a Vercel Blob desde el admin (en local podés usar URLs o sync local).
 
 - **`NEXT_PUBLIC_SITE_URL`** — URL canónica del sitio (producción o preview en Netlify) para sitemap y enlaces absolutos.
+
+## Base de datos (local)
+
+La DB local se levanta con:
+
+```bash
+docker compose up -d db
+```
+
+Y Prisma se aplica con:
+
+```bash
+npx prisma db push
+npx prisma db seed
+```
+
+## Seed de imágenes “ya existentes” (local, sin Blob)
+
+Si tenés posters/backdrops en una carpeta local, podés hacer que el proyecto los copie a `public/uploads` y actualice la DB para apuntar a esas rutas.
+
+Convención esperada:
+
+```
+seed-assets/
+  films/
+    posters/
+      <slug>.jpg|png|webp
+    backdrops/
+      <slug>.jpg|png|webp
+```
+
+Luego:
+
+```bash
+npm run sync-posters
+```
+
+Notas:
+
+- El **slug se deriva del título** (normaliza a minúsculas y guiones). Si no matchea, renombrá los archivos o ajustá `scripts/sync-posters-from-folder.mjs`.
+- Las URLs quedan como `/uploads/films/posters/...` y `/uploads/films/backdrops/...`.
+
+## Exportar lo que ya está cargado a otra DB (clonar)
+
+Para clonar *todos los datos* desde `db` a `db_clone` (otra instancia Postgres local en el puerto 5433):
+
+```bash
+npm run db:clone
+```
+
+Con esto queda una segunda DB lista para usar/exportar (por ejemplo para tests, migraciones o backups locales).
 
 ## Despliegue en Netlify
 
