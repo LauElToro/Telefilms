@@ -17,12 +17,19 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
 
-  const row = await prisma.siteSettings.upsert({
-    where: { id: 1 },
-    create: { id: 1 },
-    update: {},
-  });
-  return NextResponse.json({ item: row });
+  try {
+    const row = await prisma.siteSettings.upsert({
+      where: { id: 1 },
+      create: { id: 1 },
+      update: {},
+    });
+    return NextResponse.json({ item: row });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'db_error';
+    const status =
+      typeof msg === 'string' && (msg.includes('P6001') || msg.includes('P2021')) ? 503 : 500;
+    return NextResponse.json({ error: 'db_error', detail: msg }, { status });
+  }
 }
 
 export async function PATCH(req: NextRequest, ctx: Ctx) {
