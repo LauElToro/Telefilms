@@ -1,5 +1,4 @@
 import type { NextConfig } from 'next';
-import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
@@ -76,17 +75,4 @@ const baseConfig: NextConfig = {
   },
 };
 
-export default (phase: string) => {
-  // Evita corrupción de chunks/manifests cuando se corre `dev` y `build` alternados:
-  // `next build` usa otro distDir y no pisa el cache del `next dev`.
-  // En Netlify, el plugin de Next.js espera el output en `.next`.
-  const isNetlify = process.env.NETLIFY === 'true';
-  const isVercel = Boolean(process.env.VERCEL);
-  const distDir =
-    phase === PHASE_PRODUCTION_BUILD
-      ? isNetlify || isVercel
-        ? '.next'
-        : '.next-build'
-      : '.next';
-  return withNextIntl({ ...baseConfig, distDir });
-};
+export default withNextIntl(baseConfig);
