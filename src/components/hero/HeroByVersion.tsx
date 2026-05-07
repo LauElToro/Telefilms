@@ -228,14 +228,27 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
             />
           </m.div>
         </AnimatePresence>
-        <div className="absolute inset-0 bg-linear-to-t from-brand-black via-brand-black/40 to-transparent" />
-        {/* Oscurece bajo la barra fija para que el backdrop no “pise” el header. */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[21] h-28 bg-linear-to-b from-brand-black from-[42%] to-transparent md:h-36" />
+        {/* Velado negro-azulado (más claro que #050505 + algo de azul). Opacidades medias: menos pesado que el original, sin desaparecer. */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(to top, rgba(12, 16, 32, 0.84) 0%, rgba(12, 16, 32, 0.44) 44%, rgba(12, 16, 32, 0.14) 72%, transparent 100%)',
+          }}
+        />
+        {/* Banda superior bajo el header (misma familia cromática, un poco más suave que antes). */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 z-[21] h-28 md:h-36"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(12, 16, 32, 0.72) 0%, rgba(12, 16, 32, 0.26) 52%, transparent 100%)',
+          }}
+        />
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'linear-gradient(90deg, rgba(5,5,5,0.55) 0%, rgba(5,5,5,0.2) 32%, transparent 58%)',
+              'linear-gradient(90deg, rgba(12, 16, 32, 0.5) 0%, rgba(12, 16, 32, 0.2) 32%, transparent 58%)',
           }}
         />
       </div>
