@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation';
 import { isAdminPathSecretValid } from '@/lib/adminEnv';
 
+export const runtime = 'nodejs';
+
 type Props = {
   children: React.ReactNode;
   params: Promise<{ secret: string }>;
