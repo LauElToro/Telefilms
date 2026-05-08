@@ -41,8 +41,8 @@ export default function HomeClient({
           className="relative z-0 scroll-mt-24 border-t border-white/10 bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(0,114,206,0.18),transparent_55%)] md:scroll-mt-28"
         >
           <div className={`${PAGE_SHELL} py-12 md:py-14 lg:py-16`}>
-            <div className="flex flex-col gap-8 md:flex-row md:items-start md:gap-6 lg:gap-8">
-              <div className="shrink-0 pt-1 pl-4 sm:pl-5 md:w-[32%] md:max-w-[17.5rem] md:pl-6 lg:pl-8 md:pr-5 lg:pr-6">
+            <div className="flex flex-col gap-8 md:flex-row md:items-center md:gap-6 lg:gap-8">
+              <div className="shrink-0 pt-1 pl-4 sm:pl-5 md:w-[32%] md:max-w-[17.5rem] md:pt-0 md:pl-6 lg:pl-8 md:pr-5 lg:pr-6">
                 <h2
                   id="home-about-heading"
                   className="m-0 text-balance text-3xl font-bold leading-[1.15] tracking-tight text-white md:text-4xl lg:text-[2.5rem]"
