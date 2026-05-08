@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
@@ -50,16 +50,21 @@ export default function HomeClient({
                   {t('aboutTitle')}
                 </h2>
               </div>
-              <div className="min-w-0 flex-1 space-y-[1.75em] md:border-l md:border-white/10 md:pl-8 lg:pl-10">
+              <div className="flex min-w-0 flex-1 flex-col md:border-l md:border-white/10 md:pl-8 lg:pl-10">
                 {t('aboutBody')
                   .split('\n\n')
-                  .map((paragraph, index) => (
-                    <p
-                      key={index}
-                      className="m-0 text-base leading-[1.75] text-white/75 md:text-lg md:leading-[1.75]"
-                    >
-                      {paragraph}
-                    </p>
+                  .map((paragraph, index, paragraphs) => (
+                    <Fragment key={index}>
+                      <p className="m-0 text-base leading-[1.75] text-white/75 md:text-lg md:leading-[1.75]">
+                        {paragraph}
+                      </p>
+                      {index < paragraphs.length - 1 ? (
+                        <div
+                          aria-hidden
+                          className="min-h-[2rem] shrink-0 md:min-h-[2.25rem]"
+                        />
+                      ) : null}
+                    </Fragment>
                   ))}
               </div>
             </div>
