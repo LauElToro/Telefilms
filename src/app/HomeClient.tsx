@@ -40,17 +40,17 @@ export default function HomeClient({
           aria-labelledby="home-about-heading"
           className="relative z-0 scroll-mt-24 border-t border-white/10 bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(0,114,206,0.18),transparent_55%)] md:scroll-mt-28"
         >
-          <div className="mx-auto w-full max-w-6xl px-6 py-14 md:px-10 md:py-18">
-            <div className="grid gap-8 md:grid-cols-12 md:items-center">
-              <div className="md:col-span-5">
+          <div className={`${PAGE_SHELL} py-12 md:py-14 lg:py-16`}>
+            <div className="grid gap-8 md:grid-cols-12 md:items-start md:gap-10 lg:gap-12">
+              <div className="md:col-span-4 lg:col-span-4">
                 <h2
                   id="home-about-heading"
-                  className="mt-4 text-3xl font-bold tracking-tight text-white md:text-4xl"
+                  className="text-3xl font-bold tracking-tight text-white md:text-4xl lg:text-[2.5rem] lg:leading-tight"
                 >
                   {t('aboutTitle')}
                 </h2>
               </div>
-              <div className="md:col-span-7 space-y-4">
+              <div className="md:col-span-8 lg:col-span-8 space-y-3 md:space-y-4">
                 {t('aboutBody')
                   .split('\n\n')
                   .map((paragraph, index) => (
