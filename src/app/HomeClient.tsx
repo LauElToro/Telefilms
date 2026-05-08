@@ -50,10 +50,17 @@ export default function HomeClient({
                   {t('aboutTitle')}
                 </h2>
               </div>
-              <div className="md:col-span-7">
-                <p className="text-base leading-relaxed text-white/75 md:text-lg">
-                  {t('aboutBody')}
-                </p>
+              <div className="md:col-span-7 space-y-4">
+                {t('aboutBody')
+                  .split('\n\n')
+                  .map((paragraph, index) => (
+                    <p
+                      key={index}
+                      className="text-base leading-relaxed text-white/75 md:text-lg"
+                    >
+                      {paragraph}
+                    </p>
+                  ))}
               </div>
             </div>
           </div>
