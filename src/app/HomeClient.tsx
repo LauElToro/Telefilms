@@ -50,7 +50,7 @@ export default function HomeClient({
                   {t('aboutTitle')}
                 </h2>
               </div>
-              <div className="min-w-0 flex-1 space-y-5 md:space-y-6 md:border-l md:border-white/10 md:pl-8 lg:pl-10">
+              <div className="min-w-0 flex-1 space-y-[1.75em] md:border-l md:border-white/10 md:pl-8 lg:pl-10">
                 {t('aboutBody')
                   .split('\n\n')
                   .map((paragraph, index) => (
