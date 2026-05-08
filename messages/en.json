@@ -1,11 +1,11 @@
 {
   "meta": {
-    "title": "Telefilms — Curated movie streaming & collections",
+    "title": "Telefilms Group",
     "ogImageAlt": "Telefilms logo",
-    "description": "Telefilms is your streaming platform for trending films, new releases, themed collections, and film editorial. Explore the catalog and save your favorites.",
+    "description": "Telefilms is a curated film catalog with trending titles, new releases, themed collections, and film editorial. Explore the catalog and save your favorites.",
     "keywords": [
       "Telefilms",
-      "movie streaming",
+      "film catalog",
       "films online",
       "curated collections",
       "film catalog",
@@ -44,7 +44,7 @@
     "enterDetailAria": "Open details for {title}: genre, runtime, and video preview"
   },
   "hero": {
-    "h1Sr": "Telefilms: movie streaming platform with trending films, new releases, curated collections, and editorial.",
+    "h1Sr": "Telefilms: curated film catalog with trending titles, new releases, curated collections, and editorial.",
     "principalBadge": "Featured",
     "browseCatalogCta": "Our catalog",
     "readMore": "Read more",
@@ -54,7 +54,7 @@
     "carouselStatus": "Featured {current} of {total}",
     "scrollDownAria": "Scroll down to see the film catalog",
     "scroll": "Scroll",
-    "backdropAlt": "Background still from {title} ({year}), featured on Telefilms — movie streaming"
+    "backdropAlt": "Background still from {title} ({year}), featured on Telefilms — curated film catalog"
   },
   "editorial": {
     "readEssay": "Read the Essay",
@@ -68,14 +68,14 @@
   },
   "footer": {
     "copyright": "© {year} TELEFILMS",
-    "contact": "CONTACT",
+    "contact": "CONTACT US",
     "terms": "TERMS OF USE",
     "privacy": "PRIVACY POLICY"
   },
   "pages": {
     "home": {
       "aboutTitle": "Curated cinema, built for discovery",
-      "aboutBody": "Telefilms is a film streaming platform focused on curation: we organize movies into thematic collections and highlight picks so you can decide what to watch in minutes.",
+      "aboutBody": "Telefilms is a curated film platform focused on discovery: we organize movies into thematic collections and highlight picks so you can decide what to watch in minutes.",
       "contentEyebrow": "Content",
       "contentSeeAll": "See all",
       "pressEyebrow": "Press",

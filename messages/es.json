@@ -1,11 +1,11 @@
 {
   "meta": {
-    "title": "Telefilms — Streaming de cine y colecciones curadas",
+    "title": "Telefilms Group",
     "ogImageAlt": "Logotipo de Telefilms",
-    "description": "Telefilms es tu plataforma de streaming con películas en tendencia, estrenos, colecciones temáticas y editorial de cine. Explora el catálogo y guarda tus favoritos.",
+    "description": "Telefilms es un catálogo curado de cine con películas en tendencia, estrenos, colecciones temáticas y editorial. Explorá el catálogo y guardá tus favoritos.",
     "keywords": [
       "Telefilms",
-      "streaming cine",
+      "catálogo de cine",
       "películas online",
       "colecciones cine",
       "catálogo películas",
@@ -44,7 +44,7 @@
     "enterDetailAria": "Abrir ficha de {title}: género, duración y tráiler en vídeo"
   },
   "hero": {
-    "h1Sr": "Telefilms: plataforma de streaming de cine con películas en tendencia, estrenos, colecciones curadas y editorial.",
+    "h1Sr": "Telefilms: catálogo curado de cine con películas en tendencia, estrenos, colecciones curadas y editorial.",
     "principalBadge": "Principal",
     "browseCatalogCta": "Nuestro catálogo",
     "readMore": "Ver más",
@@ -54,7 +54,7 @@
     "carouselStatus": "Principal {current} de {total}",
     "scrollDownAria": "Bajar para ver el catálogo de películas",
     "scroll": "Desplazar",
-    "backdropAlt": "Imagen de fondo de la película {title} ({year}), destacada en Telefilms — streaming de cine"
+    "backdropAlt": "Imagen de fondo de la película {title} ({year}), destacada en Telefilms — catálogo curado de cine"
   },
   "editorial": {
     "readEssay": "Leer el ensayo",
@@ -68,14 +68,14 @@
   },
   "footer": {
     "copyright": "© {year} TELEFILMS",
-    "contact": "Contacto",
+    "contact": "CONTACTO" ,
     "terms": "TÉRMINOS DE USO",
     "privacy": "POLÍTICA DE PRIVACIDAD"
   },
   "pages": {
     "home": {
       "aboutTitle": "Cine curado, pensado para descubrir",
-      "aboutBody": "Telefilms es una plataforma dedicada al streaming de cine con foco en la curaduría: organizamos películas en colecciones temáticas y destacamos títulos para que encuentres qué ver en pocos minutos.",
+      "aboutBody": "Telefilms es una plataforma de cine con foco en la curaduría: organizamos películas en colecciones temáticas y destacamos títulos para que encuentres qué ver en pocos minutos.",
       "contentEyebrow": "Contenido",
       "contentSeeAll": "Ver todo",
       "pressEyebrow": "Prensa",
