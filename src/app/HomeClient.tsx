@@ -41,22 +41,22 @@ export default function HomeClient({
           className="relative z-0 scroll-mt-24 border-t border-white/10 bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(0,114,206,0.18),transparent_55%)] md:scroll-mt-28"
         >
           <div className={`${PAGE_SHELL} py-12 md:py-14 lg:py-16`}>
-            <div className="grid gap-8 md:grid-cols-12 md:items-start md:gap-10 lg:gap-12">
-              <div className="md:col-span-4 lg:col-span-4">
+            <div className="flex flex-col gap-8 md:flex-row md:items-start md:gap-10 lg:gap-14">
+              <div className="shrink-0 md:w-[38%] lg:max-w-md lg:pr-2">
                 <h2
                   id="home-about-heading"
-                  className="text-3xl font-bold tracking-tight text-white md:text-4xl lg:text-[2.5rem] lg:leading-tight"
+                  className="m-0 text-balance text-3xl font-bold leading-[1.15] tracking-tight text-white md:text-4xl lg:text-[2.5rem]"
                 >
                   {t('aboutTitle')}
                 </h2>
               </div>
-              <div className="md:col-span-8 lg:col-span-8 space-y-3 md:space-y-4">
+              <div className="min-w-0 flex-1 space-y-3 border-white/10 pt-1 md:space-y-4 md:border-l md:pl-10 md:pt-0 lg:pl-12">
                 {t('aboutBody')
                   .split('\n\n')
                   .map((paragraph, index) => (
                     <p
                       key={index}
-                      className="text-base leading-relaxed text-white/75 md:text-lg"
+                      className="m-0 text-base leading-relaxed text-white/75 md:text-lg md:leading-[1.65]"
                     >
                       {paragraph}
                     </p>
