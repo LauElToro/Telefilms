@@ -41,8 +41,8 @@ export default function HomeClient({
           className="relative z-0 scroll-mt-24 border-t border-white/10 bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(0,114,206,0.18),transparent_55%)] md:scroll-mt-28"
         >
           <div className={`${PAGE_SHELL} py-12 md:py-14 lg:py-16`}>
-            <div className="flex flex-col gap-8 md:flex-row md:items-start md:gap-10 lg:gap-14">
-              <div className="shrink-0 md:w-[38%] lg:max-w-md lg:pr-2">
+            <div className="flex flex-col gap-8 md:flex-row md:items-start md:gap-6 lg:gap-8">
+              <div className="shrink-0 pt-1 pl-4 sm:pl-5 md:w-[32%] md:max-w-[17.5rem] md:pl-6 lg:pl-8 md:pr-5 lg:pr-6">
                 <h2
                   id="home-about-heading"
                   className="m-0 text-balance text-3xl font-bold leading-[1.15] tracking-tight text-white md:text-4xl lg:text-[2.5rem]"
@@ -50,13 +50,13 @@ export default function HomeClient({
                   {t('aboutTitle')}
                 </h2>
               </div>
-              <div className="min-w-0 flex-1 space-y-3 border-white/10 pt-1 md:space-y-4 md:border-l md:pl-10 md:pt-0 lg:pl-12">
+              <div className="min-w-0 flex-1 space-y-5 md:space-y-6 md:border-l md:border-white/10 md:pl-8 lg:pl-10">
                 {t('aboutBody')
                   .split('\n\n')
                   .map((paragraph, index) => (
                     <p
                       key={index}
-                      className="m-0 text-base leading-relaxed text-white/75 md:text-lg md:leading-[1.65]"
+                      className="m-0 text-base leading-[1.75] text-white/75 md:text-lg md:leading-[1.75]"
                     >
                       {paragraph}
                     </p>
