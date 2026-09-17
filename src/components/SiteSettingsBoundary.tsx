@@ -3,12 +3,24 @@ import { Suspense, type ReactNode } from 'react';
 import { SiteSettingsProvider } from '@/components/SiteSettingsProvider';
 import { cmsGetSiteSettings, DEFAULT_SITE_SETTINGS } from '@/lib/cms/siteSettings';
 
-async function SiteSettingsResolved({ children }: { children: ReactNode }) {
-  const value = await cmsGetSiteSettings();
+async function SiteSettingsResolved({
+  children,
+  country,
+}: {
+  children: ReactNode;
+  country?: string;
+}) {
+  const value = await cmsGetSiteSettings(country);
   return <SiteSettingsProvider value={value}>{children}</SiteSettingsProvider>;
 }
 
-export function SiteSettingsBoundary({ children }: { children: ReactNode }) {
+export function SiteSettingsBoundary({
+  children,
+  country,
+}: {
+  children: ReactNode;
+  country?: string;
+}) {
   return (
     <Suspense
       fallback={
@@ -17,7 +29,7 @@ export function SiteSettingsBoundary({ children }: { children: ReactNode }) {
         </SiteSettingsProvider>
       }
     >
-      <SiteSettingsResolved>{children}</SiteSettingsResolved>
+      <SiteSettingsResolved country={country}>{children}</SiteSettingsResolved>
     </Suspense>
   );
 }

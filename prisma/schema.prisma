@@ -8,107 +8,188 @@ datasource db {
 }
 
 model Film {
-  id                 String   @id @default(cuid())
-  title              String
-  subtitle           String?
-  year               Int
-  director           String
-  thumbnailUrl       String
-  backdropUrl        String
-  rating             String
-  duration           String
-  genresJson         String
-  /** Géneros mostrados en `/en`; vacío `[]` = mismos que `genresJson` o catálogo doc si aplica. */
-  genresJsonEn       String   @default("[]")
-  description        String
-  descriptionEn      String   @default("")
-  /** Reparto (texto libre), separado de la sinopsis en ficha y admin. */
-  castText           String   @default("")
-  castTextEn         String   @default("")
-  titleEn            String?
-  subtitleEn         String?
-  directorEn         String?
-  ratingEn           String?
-  durationEn         String?
-  youtubeTrailerId   String?
-  videoUrl           String?
-  /** JSON: filas de la home (`trending`, `newReleases`, `awardWinning`, `becauseYouWatched`). Vacío = reparto automático. */
-  homeSectionsJson   String   @default("[]")
-  avgRating          Float    @default(4.5)
-  published          Boolean  @default(true)
-  /** Si está seteado, se muestra en la web desde esta fecha/hora (además de `published=true`). */
-  publishFrom        DateTime?
-  bannerOrder        Int?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  id               String   @id @default(cuid())
+  title            String
+  subtitle         String?
+  year             Int
+  director         String
+  thumbnailUrl     String
+  backdropUrl      String
+  rating           String
+  duration         String
+  genresJson       String
+  genresJsonEn     String   @default("[]")
+  description      String
+  descriptionEn    String   @default("")
+  castText         String   @default("")
+  castTextEn       String   @default("")
+  titleEn          String?
+  subtitleEn       String?
+  directorEn       String?
+  ratingEn         String?
+  durationEn       String?
+  youtubeTrailerId String?
+  videoUrl         String?
+  homeSectionsJson String   @default("[]")
+  avgRating        Float    @default(4.5)
+  published        Boolean  @default(true)
+  publishFrom      DateTime?
+  publishTo        DateTime?
+  bannerOrder      Int?
+  /** LATAM | EU — no se cruzan. */
+  region           String   @default("LATAM")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  countryOverrides FilmCountryOverride[]
+  gallery          FilmImage[]
 }
 
-/** Fila única (id=1): contacto y redes para el sitio público. */
+model FilmCountryOverride {
+  id               String   @id @default(cuid())
+  filmId           String
+  country          String
+  title            String?
+  subtitle         String?
+  thumbnailUrl     String?
+  backdropUrl      String?
+  description      String?
+  castText         String?
+  director         String?
+  duration         String?
+  genresJson       String?
+  youtubeTrailerId String?
+  videoUrl         String?
+  hidden           Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  film             Film     @relation(fields: [filmId], references: [id], onDelete: Cascade)
+
+  @@unique([filmId, country])
+}
+
+model FilmImage {
+  id        String @id @default(cuid())
+  filmId    String
+  url       String
+  sortOrder Int    @default(0)
+  film      Film   @relation(fields: [filmId], references: [id], onDelete: Cascade)
+}
+
 model SiteSettings {
-  id              Int      @id @default(1)
-  contactEmail    String   @default("info@diamondfilms.com")
-  /** Dirección física (texto multilínea) para la página de contacto. */
-  contactAddress  String   @default("")
-  /** Texto legal (plano) para /terms-of-use */
-  termsOfUseText  String   @default("")
-  /** Texto legal (plano) para /en/terms-of-use */
-  termsOfUseTextEn String  @default("")
-  /** Texto legal (plano) para /privacy-policy */
-  privacyPolicyText String @default("")
-  /** Texto legal (plano) para /en/privacy-policy */
-  privacyPolicyTextEn String @default("")
-  /** Legacy; ya no se edita desde el admin. */
-  socialJson      String   @default("{}")
-  updatedAt       DateTime @updatedAt
+  id                  Int      @id @default(autoincrement())
+  /** ISO de país, o _LATAM / _EU como default regional. */
+  country             String   @unique @default("_LATAM")
+  contactEmail        String   @default("info@diamondfilms.com")
+  contactPhone        String   @default("")
+  contactAddress      String   @default("")
+  aboutBody           String   @default("")
+  termsOfUseText      String   @default("")
+  termsOfUseTextEn    String   @default("")
+  privacyPolicyText   String   @default("")
+  privacyPolicyTextEn String   @default("")
+  socialJson          String   @default("{}")
+  updatedAt           DateTime @updatedAt
 }
 
 model PressArticle {
-  id           String   @id @default(cuid())
-  title        String
-  subtitle     String
-  body         String   @default("")
-  category     String
-  author       String
-  /** Contenido mostrado en `/en` si hay texto; si vacío, se usa la versión en español. */
-  titleEn      String   @default("")
-  subtitleEn   String   @default("")
-  bodyEn       String   @default("")
-  categoryEn   String   @default("")
-  authorEn     String   @default("")
-  /** Foto del autor (URL/blob); vacío = no mostrar avatar en la web. */
-  authorImageUrl String @default("")
-  publishedAt  DateTime @default(now())
-  /** Si está seteado, se muestra en la web desde esta fecha/hora (además de `published=true`). */
-  publishFrom  DateTime?
-  imageUrl     String
-  /** Nota externa: "Ver más" abre esta URL en nueva pestaña (ej. sitio de prensa). */
-  externalUrl  String   @default("")
-  /** Enlace externo para la versión en inglés; vacío = mismo que `externalUrl`. */
-  externalUrlEn String  @default("")
-  videoUrl     String?
-  youtubeId    String?
-  published    Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id             String   @id @default(cuid())
+  title          String
+  subtitle       String
+  body           String   @default("")
+  category       String
+  author         String
+  titleEn        String   @default("")
+  subtitleEn     String   @default("")
+  bodyEn         String   @default("")
+  categoryEn     String   @default("")
+  authorEn       String   @default("")
+  authorImageUrl String   @default("")
+  publishedAt    DateTime @default(now())
+  publishFrom    DateTime?
+  publishTo      DateTime?
+  imageUrl       String
+  externalUrl    String   @default("")
+  externalUrlEn  String   @default("")
+  videoUrl       String?
+  youtubeId      String?
+  published      Boolean  @default(true)
+  featuredOnHome Boolean  @default(false)
+  region         String   @default("LATAM")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  countryOverrides PressCountryOverride[]
+}
+
+model PressCountryOverride {
+  id          String       @id @default(cuid())
+  articleId   String
+  country     String
+  title       String?
+  subtitle    String?
+  body        String?
+  imageUrl    String?
+  externalUrl String?
+  hidden      Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  article     PressArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, country])
 }
 
 model HomeBanner {
   id          String   @id @default(cuid())
   imageUrl    String
   linkUrl     String   @default("")
-  /** Título opcional mostrado sobre el carrusel (si vacío, no se renderiza). */
   title       String   @default("")
-  /** Subtítulo opcional mostrado sobre el carrusel (si vacío, no se renderiza). */
   subtitle    String   @default("")
-  /** Año opcional mostrado junto al título (si null, no se renderiza). */
   year        Int?
   published   Boolean  @default(true)
-  /** Si está seteado, se muestra en la web desde esta fecha/hora (además de `published=true`). */
   publishFrom DateTime?
-  /** Posición en el carrusel principal (1..5). */
+  publishTo   DateTime?
   bannerOrder Int?
+  region      String   @default("LATAM")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  countryOverrides BannerCountryOverride[]
+}
+
+model BannerCountryOverride {
+  id        String     @id @default(cuid())
+  bannerId  String
+  country   String
+  imageUrl  String?
+  title     String?
+  subtitle  String?
+  linkUrl   String?
+  hidden    Boolean    @default(false)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  banner    HomeBanner @relation(fields: [bannerId], references: [id], onDelete: Cascade)
+
+  @@unique([bannerId, country])
+}
+
+model AdminUser {
+  id                   String   @id @default(cuid())
+  username             String   @unique
+  passwordHash         String
+  /** SUPERADMIN | REGIONAL | EU | COUNTRY */
+  scope                String
+  country              String?
+  modulesJson          String   @default("[\"films\",\"press\",\"home\",\"site\"]")
+  fieldPermissionsJson String   @default("[]")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model NewsletterLead {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  country   String
+  age       Int
+  createdAt DateTime @default(now())
 }
 
 model PageView {

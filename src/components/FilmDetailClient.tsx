@@ -216,6 +216,26 @@ export default function FilmDetailClient({ film, footer }: Props) {
                 <p className={`mt-4 max-w-none ${sectionBody}`}>{film.description}</p>
               </section>
 
+              {film.gallery && film.gallery.length > 0 ? (
+                <section className="border-t border-white/10 pt-10 md:pt-12">
+                  <h2 className={sectionHeading}>{t('galleryTitle')}</h2>
+                  <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
+                    {film.gallery.map((src) => (
+                      <div key={src} className="relative aspect-video overflow-hidden rounded-xl bg-black/40">
+                        <Image
+                          src={src}
+                          alt=""
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 50vw, 25vw"
+                          unoptimized={shouldUnoptimizeRemoteImage(src)}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+
               <section className="border-t border-white/10 pt-10 md:pt-12" aria-labelledby="film-trailer-heading">
                 <h2 id="film-trailer-heading" className={sectionHeading}>
                   {t('trailerTitle')}

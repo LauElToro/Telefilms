@@ -1,52 +1,57 @@
 import { createHmac, timingSafeEqual as nodeTimingSafeEqual } from 'crypto';
 import { cookies } from 'next/headers';
 import { getAdminSessionSecret } from '@/lib/adminEnv';
+import { toAdminSessionUser, type AdminSessionUser } from '@/lib/adminAuth';
+import { getPrisma } from '@/lib/prisma';
 
-const COOKIE = 'tf_admin_sess';
-const MAX_AGE_S = 60 * 60 * 24 * 7; // 7 días
+const COOKIE = 'df_admin_sess';
+const MAX_AGE_S = 60 * 60 * 24 * 7;
 
-type Payload = { v: 1; exp: number };
+type Payload = { v: 2; exp: number; userId: string };
 
 function sign(payloadJson: string): string {
   const secret = getAdminSessionSecret();
   return createHmac('sha256', secret).update(payloadJson).digest('base64url');
 }
 
-export function createAdminSessionToken(): string {
+export function createAdminSessionToken(userId: string): string {
   const payload: Payload = {
-    v: 1,
+    v: 2,
+    userId,
     exp: Math.floor(Date.now() / 1000) + MAX_AGE_S,
   };
   const body = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
-  const sig = sign(body);
-  return `${body}.${sig}`;
+  return `${body}.${sign(body)}`;
 }
 
-export function verifyAdminSessionToken(token: string | undefined): boolean {
-  if (!token || typeof token !== 'string') return false;
+export function readAdminSessionUserId(token: string | undefined): string | null {
+  if (!token || typeof token !== 'string') return null;
   const i = token.lastIndexOf('.');
-  if (i <= 0) return false;
+  if (i <= 0) return null;
   const body = token.slice(0, i);
   const sig = token.slice(i + 1);
   const expected = sign(body);
   const a = Buffer.from(sig);
   const b = Buffer.from(expected);
-  if (a.length !== b.length) return false;
-  if (!nodeTimingSafeEqual(a, b)) return false;
+  if (a.length !== b.length) return null;
+  if (!nodeTimingSafeEqual(a, b)) return null;
   try {
-    const json = Buffer.from(body, 'base64url').toString('utf8');
-    const p = JSON.parse(json) as Payload;
-    if (p.v !== 1 || typeof p.exp !== 'number') return false;
-    if (p.exp < Math.floor(Date.now() / 1000)) return false;
-    return true;
+    const p = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as Payload;
+    if (p.v !== 2 || typeof p.exp !== 'number' || !p.userId) return null;
+    if (p.exp < Math.floor(Date.now() / 1000)) return null;
+    return p.userId;
   } catch {
-    return false;
+    return null;
   }
 }
 
-export async function setAdminSessionCookie() {
+export function verifyAdminSessionToken(token: string | undefined): boolean {
+  return Boolean(readAdminSessionUserId(token));
+}
+
+export async function setAdminSessionCookie(userId: string) {
   const jar = await cookies();
-  jar.set(COOKIE, createAdminSessionToken(), {
+  jar.set(COOKIE, createAdminSessionToken(userId), {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
@@ -66,6 +71,16 @@ export async function readAdminSessionCookie(): Promise<string | undefined> {
 }
 
 export async function isAdminAuthenticated(): Promise<boolean> {
+  const user = await getAdminSessionUser();
+  return Boolean(user);
+}
+
+export async function getAdminSessionUser(): Promise<AdminSessionUser | null> {
   const raw = await readAdminSessionCookie();
-  return verifyAdminSessionToken(raw);
+  const userId = readAdminSessionUserId(raw);
+  if (!userId) return null;
+  const prisma = getPrisma();
+  if (!prisma) return null;
+  const row = await prisma.adminUser.findUnique({ where: { id: userId } });
+  return row ? toAdminSessionUser(row) : null;
 }

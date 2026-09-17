@@ -49,8 +49,15 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
   const contactEmail =
     body.contactEmail != null ? String(body.contactEmail).trim() : undefined;
+  const contactPhone =
+    body.contactPhone != null ? String(body.contactPhone).trim() : undefined;
   const contactAddress =
     body.contactAddress != null ? String(body.contactAddress).trim() : undefined;
+  const aboutBody = body.aboutBody != null ? String(body.aboutBody) : undefined;
+  const socialJson =
+    body.social && typeof body.social === 'object'
+      ? JSON.stringify(body.social)
+      : undefined;
   const termsOfUseText =
     body.termsOfUseText != null ? sanitizeLegalForSave(String(body.termsOfUseText)) : undefined;
   const termsOfUseTextEn =
@@ -66,21 +73,25 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
       create: {
         id: 1,
         contactEmail: contactEmail ?? 'info@diamondfilms.com',
+        contactPhone: contactPhone ?? '',
         contactAddress: contactAddress ?? '',
+        aboutBody: aboutBody ?? '',
         termsOfUseText: termsOfUseText ?? '',
         termsOfUseTextEn: termsOfUseTextEn ?? '',
         privacyPolicyText: privacyPolicyText ?? '',
         privacyPolicyTextEn: privacyPolicyTextEn ?? '',
-        socialJson: '{}',
+        socialJson: socialJson ?? '{}',
       },
       update: {
         ...(contactEmail !== undefined ? { contactEmail } : {}),
+        ...(contactPhone !== undefined ? { contactPhone } : {}),
         ...(contactAddress !== undefined ? { contactAddress } : {}),
+        ...(aboutBody !== undefined ? { aboutBody } : {}),
         ...(termsOfUseText !== undefined ? { termsOfUseText } : {}),
         ...(termsOfUseTextEn !== undefined ? { termsOfUseTextEn } : {}),
         ...(privacyPolicyText !== undefined ? { privacyPolicyText } : {}),
         ...(privacyPolicyTextEn !== undefined ? { privacyPolicyTextEn } : {}),
-        socialJson: '{}',
+        ...(socialJson !== undefined ? { socialJson } : {}),
       },
     });
     revalidateTag(CMS_SITE_SETTINGS_CACHE_TAG);

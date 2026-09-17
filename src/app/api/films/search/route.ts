@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
     const results: SearchHit[] = films
       .map((f) => ({ film: f, score: filmSearchScore(f, q) }))
       .filter((x) => x.score >= min)
-      .sort((a, b) => b.score - a.score || a.film.title.localeCompare(b.film.title, locale))
+      .sort((a, b) => b.score - a.score || a.film.title.localeCompare(b.film.title, 'es'))
       .slice(0, 8)
       .map(({ film, score }) => ({
         id: film.id,

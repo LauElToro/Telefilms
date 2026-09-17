@@ -19,6 +19,7 @@ export interface Film {
   avgRating?: number;
   /** Nombres de reparto (texto plano), si viene del CMS o del catálogo doc. */
   cast?: string;
+  gallery?: string[];
 }
 
 export interface Collection {

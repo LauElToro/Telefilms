@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: t('notFoundMetaTitle') };
   }
 
-  const mod = await import(`../../../../../messages/${locale}.json`);
+  const mod = await import(`../../../../../messages/es.json`);
   const base = getSiteUrl();
   const path = `/editorial/${id}`;
   const pageUrl = `${base}/${locale}${path}`;

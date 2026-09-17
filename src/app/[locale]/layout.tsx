@@ -6,6 +6,8 @@ import { routing } from '@/i18n/routing';
 import LocaleHtmlLang from '@/components/LocaleHtmlLang';
 import { LocaleTransitionProvider } from '@/components/LocaleTransitionProvider';
 import PublicAnalytics from '@/components/PublicAnalytics';
+import CookieConsent from '@/components/CookieConsent';
+import NewsletterPopup from '@/components/NewsletterPopup';
 import { SiteSettingsBoundary } from '@/components/SiteSettingsBoundary';
 import { MotionLazyProvider } from '@/components/MotionLazyProvider';
 
@@ -23,7 +25,7 @@ export function generateStaticParams() {
 
 export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params;
-  if (!routing.locales.includes(locale as 'es' | 'en')) {
+  if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
     notFound();
   }
 
@@ -32,13 +34,15 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     <NextIntlClientProvider messages={messages}>
-      <SiteSettingsBoundary>
+      <SiteSettingsBoundary country={locale}>
         <MotionLazyProvider>
           <LocaleHtmlLang locale={locale} />
           <LocaleTransitionProvider>
             <Suspense fallback={null}>
               <PublicAnalytics />
             </Suspense>
+            <NewsletterPopup />
+            <CookieConsent />
             {children}
           </LocaleTransitionProvider>
         </MotionLazyProvider>

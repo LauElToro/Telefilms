@@ -8,7 +8,7 @@ export function hreflangAlternates(pathSuffix: string) {
     'x-default': `${base}/${routing.defaultLocale}${pathSuffix}`,
   };
   for (const locale of routing.locales) {
-    languages[locale] = `${base}/${locale}${pathSuffix}`;
+    languages[`es-${locale}`] = `${base}/${locale}${pathSuffix}`;
   }
   return { languages };
 }

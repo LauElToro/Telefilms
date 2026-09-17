@@ -1,8 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Mail } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import InnerLayout from '@/components/InnerLayout';
 import { PAGE_SHELL } from '@/constants/layout';
 import { useSiteSettings } from '@/components/SiteSettingsProvider';
@@ -13,7 +13,36 @@ type Props = {
 
 export default function ContactPageClient({ footer }: Props) {
   const t = useTranslations('pages.contact');
-  const { contactEmail } = useSiteSettings();
+  const locale = useLocale();
+  const { contactEmail, contactPhone } = useSiteSettings();
+  const [name, setName] = useState('');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [status, setStatus] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function send(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setStatus(null);
+    const fd = new FormData();
+    fd.set('name', name);
+    fd.set('subject', subject);
+    fd.set('message', message);
+    fd.set('locale', 'es');
+    fd.set('country', locale);
+    try {
+      const res = await fetch('/api/contact', { method: 'POST', body: fd });
+      setStatus(res.ok ? t('formOk') : t('formError'));
+      if (res.ok) {
+        setName('');
+        setSubject('');
+        setMessage('');
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const mailHref = `mailto:${contactEmail}`;
 
@@ -42,8 +71,18 @@ export default function ContactPageClient({ footer }: Props) {
                     {contactEmail}
                   </p>
                   <p className="mt-3 text-sm text-white/55">{t('emailHint')}</p>
+                  {contactPhone ? <p className="mt-2 text-sm text-white/70">{contactPhone}</p> : null}
                 </div>
               </a>
+              <form onSubmit={send} className="mx-auto mt-10 grid max-w-xl gap-3">
+                <input required className="rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm" placeholder={t('formName')} value={name} onChange={(e) => setName(e.target.value)} />
+                <input required className="rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm" placeholder={t('formSubject')} value={subject} onChange={(e) => setSubject(e.target.value)} />
+                <textarea required className="min-h-32 rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm" placeholder={t('formMessage')} value={message} onChange={(e) => setMessage(e.target.value)} />
+                <button type="submit" disabled={busy} className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-50">
+                  {t('formSend')}
+                </button>
+                {status ? <p className="text-sm text-white/70">{status}</p> : null}
+              </form>
             </div>
           </div>
         </div>

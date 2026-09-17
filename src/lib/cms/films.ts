@@ -5,12 +5,11 @@ import {
   getMockFilms,
   getPrincipalBannerFilms as getMockPrincipalBannerFilms,
 } from '@/data/mockData';
-import { findDocFilmByTrailerRef } from '@/lib/docFilmsI18n';
-import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
 import { getPrisma } from '@/lib/prisma';
-import type { Film as PrismaFilm } from '@prisma/client';
+import type { Film as PrismaFilm, FilmCountryOverride } from '@prisma/client';
+import { publicRegionWhere } from '@/lib/visibility';
+import { isHidden } from '@/lib/visibility';
 
-/** Descripciones viejas: `Reparto: …\n\n…` o `Cast: …` mezclado en un solo campo. */
 function splitLegacyDescriptionAndCast(
   description: string,
   castFromDb: string | null | undefined,
@@ -26,40 +25,33 @@ function splitLegacyDescriptionAndCast(
   return { description };
 }
 
-function trimText(s: string | null | undefined): string {
-  return (s ?? '').trim();
+function applyFilmOverride(row: PrismaFilm, override?: FilmCountryOverride | null): PrismaFilm | null {
+  if (!override) return row;
+  if (isHidden(override)) return null;
+  return {
+    ...row,
+    title: override.title?.trim() || row.title,
+    subtitle: override.subtitle ?? row.subtitle,
+    thumbnailUrl: override.thumbnailUrl?.trim() || row.thumbnailUrl,
+    backdropUrl: override.backdropUrl?.trim() || row.backdropUrl,
+    description: override.description?.trim() || row.description,
+    castText: override.castText ?? row.castText,
+    director: override.director?.trim() || row.director,
+    duration: override.duration?.trim() || row.duration,
+    genresJson: override.genresJson?.trim() || row.genresJson,
+    youtubeTrailerId: override.youtubeTrailerId ?? row.youtubeTrailerId,
+    videoUrl: override.videoUrl ?? row.videoUrl,
+  };
 }
 
-function isEnLocale(locale: string): boolean {
-  return locale === 'en' || locale.toLowerCase().startsWith('en-');
+function pickOverride(
+  overrides: FilmCountryOverride[] | undefined,
+  country: string,
+): FilmCountryOverride | undefined {
+  return overrides?.find((o) => o.country === country);
 }
 
-/** Texto EN: prioridad CMS (`*En`), si vacío catálogo doc por trailer, si no español. */
-function pickEnLine(
-  db: string | null | undefined,
-  doc: string | undefined,
-  es: string,
-): string {
-  const a = trimText(db);
-  if (a) return (db as string).trim();
-  const b = trimText(doc);
-  if (b) return b;
-  return es;
-}
-
-function pickEnOptional(
-  db: string | null | undefined,
-  doc: string | undefined,
-  es: string | undefined,
-): string | undefined {
-  const a = trimText(db);
-  if (a) return (db as string).trim();
-  const b = trimText(doc);
-  if (b) return b;
-  return es && trimText(es) ? es : undefined;
-}
-
-function mapRow(f: PrismaFilm, locale: string): Film {
+function mapRow(f: PrismaFilm): Film {
   let genres: string[] = [];
   try {
     genres = JSON.parse(f.genresJson) as string[];
@@ -69,7 +61,7 @@ function mapRow(f: PrismaFilm, locale: string): Film {
   }
 
   const split = splitLegacyDescriptionAndCast(f.description, f.castText);
-  const base: Film = {
+  return {
     id: f.id,
     title: f.title,
     subtitle: f.subtitle ?? undefined,
@@ -86,87 +78,72 @@ function mapRow(f: PrismaFilm, locale: string): Film {
     videoUrl: f.videoUrl ?? undefined,
     avgRating: f.avgRating,
   };
-
-  if (!isEnLocale(locale)) return base;
-
-  const doc = findDocFilmByTrailerRef(f.videoUrl, f.youtubeTrailerId);
-
-  /** Una sola lista en ES en CMS; en EN se traducen. Si solo hay doc (sin fila CMS), respetar `genresEn` del doc. */
-  const genresForEn =
-    genres.length > 0
-      ? translateFilmGenresToEnglish(genres)
-      : doc?.genresEn?.length
-        ? doc.genresEn
-        : genres;
-
-  const castEs = split.cast ?? '';
-
-  return {
-    ...base,
-    title: pickEnLine(f.titleEn, doc?.titleEn, f.title),
-    subtitle: pickEnOptional(f.subtitleEn, doc?.subtitleEn, f.subtitle ?? undefined),
-    director: pickEnLine(f.directorEn, undefined, f.director),
-    duration: pickEnLine(f.durationEn, doc?.durationEn, f.duration),
-    genres: genresForEn,
-    description: pickEnLine(f.descriptionEn, doc?.descriptionEn, split.description),
-    cast: pickEnLine(f.castTextEn, undefined, castEs),
-  };
 }
 
-export async function cmsGetPublishedFilms(locale: string): Promise<Film[]> {
+type FilmWithOverrides = PrismaFilm & {
+  countryOverrides?: FilmCountryOverride[];
+  gallery?: { url: string; sortOrder: number }[];
+};
+
+function toPublicFilm(row: FilmWithOverrides, country: string): Film | null {
+  const merged = applyFilmOverride(row, pickOverride(row.countryOverrides, country));
+  if (!merged) return null;
+  const film = mapRow(merged);
+  film.gallery = (row.gallery ?? [])
+    .slice()
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((g) => g.url)
+    .filter(Boolean);
+  return film;
+}
+
+export async function cmsGetPublishedFilms(country: string): Promise<Film[]> {
   const prisma = getPrisma();
-  if (!prisma) return getMockFilms(locale);
-  const now = new Date();
+  if (!prisma) return getMockFilms('es');
   const rows = await prisma.film.findMany({
-    where: {
-      published: true,
-      OR: [{ publishFrom: null }, { publishFrom: { lte: now } }],
-    },
+    where: publicRegionWhere(country),
+    include: { countryOverrides: { where: { country } }, gallery: true },
     orderBy: { createdAt: 'desc' },
   });
-  return rows.map((r) => mapRow(r, locale));
+  return rows.map((r) => toPublicFilm(r, country)).filter((x): x is Film => Boolean(x));
 }
 
-export async function cmsGetFilmById(id: string, locale: string): Promise<Film | undefined> {
+export async function cmsGetFilmById(id: string, country: string): Promise<Film | undefined> {
   const prisma = getPrisma();
-  if (!prisma) return getMockFilmById(id, locale);
-  const now = new Date();
+  if (!prisma) return getMockFilmById(id, 'es');
   const row = await prisma.film.findFirst({
-    where: { id, published: true, OR: [{ publishFrom: null }, { publishFrom: { lte: now } }] },
+    where: { id, ...publicRegionWhere(country) },
+    include: { countryOverrides: { where: { country } }, gallery: true },
   });
-  return row ? mapRow(row, locale) : undefined;
+  if (!row) return undefined;
+  return toPublicFilm(row, country) ?? undefined;
 }
 
-export async function cmsGetAllFilmIds(): Promise<string[]> {
+export async function cmsGetAllFilmIds(country?: string): Promise<string[]> {
   const prisma = getPrisma();
   if (!prisma) return [...FILM_IDS];
-  const now = new Date();
   const rows = await prisma.film.findMany({
-    where: { published: true, OR: [{ publishFrom: null }, { publishFrom: { lte: now } }] },
-    select: { id: true },
+    where: country ? publicRegionWhere(country) : { published: true },
+    select: { id: true, countryOverrides: country ? { where: { country } } : false },
   });
-  return rows.map((r) => r.id);
+  if (!country) return rows.map((r) => r.id);
+  return rows
+    .filter((r) => !r.countryOverrides?.some((o) => o.hidden))
+    .map((r) => r.id);
 }
 
-export async function cmsGetPrincipalBannerFilms(locale: string): Promise<Film[]> {
+export async function cmsGetPrincipalBannerFilms(country: string): Promise<Film[]> {
   const prisma = getPrisma();
-  if (!prisma) return getMockPrincipalBannerFilms(locale);
-  const now = new Date();
+  if (!prisma) return getMockPrincipalBannerFilms('es');
+  const where = { ...publicRegionWhere(country), bannerOrder: { not: null } };
   const rows = await prisma.film.findMany({
-    where: {
-      published: true,
-      bannerOrder: { not: null },
-      OR: [{ publishFrom: null }, { publishFrom: { lte: now } }],
-    },
+    where,
+    include: { countryOverrides: { where: { country } } },
     orderBy: { bannerOrder: 'asc' },
   });
-  if (rows.length > 0) return rows.map((r) => mapRow(r, locale));
-  const fallback = await prisma.film.findMany({
-    where: { published: true, OR: [{ publishFrom: null }, { publishFrom: { lte: now } }] },
-    take: 5,
-    orderBy: { createdAt: 'desc' },
-  });
-  return fallback.map((r) => mapRow(r, locale));
+  const mapped = rows.map((r) => toPublicFilm(r, country)).filter((x): x is Film => Boolean(x));
+  if (mapped.length > 0) return mapped;
+  return (await cmsGetPublishedFilms(country)).slice(0, 5);
 }
 
 export type HeroSlide =
@@ -183,43 +160,51 @@ export type HeroSlide =
       };
     };
 
-export async function cmsGetPrincipalHeroSlides(locale: string): Promise<HeroSlide[]> {
+export async function cmsGetPrincipalHeroSlides(country: string): Promise<HeroSlide[]> {
   const prisma = getPrisma();
-  if (!prisma) return cmsGetPrincipalBannerFilms(locale).then((films) => films.map((f) => ({ kind: 'film', film: f })));
+  if (!prisma) {
+    return cmsGetPrincipalBannerFilms(country).then((films) => films.map((f) => ({ kind: 'film' as const, film: f })));
+  }
 
-  const now = new Date();
+  const where = publicRegionWhere(country);
   const [films, banners] = await Promise.all([
     prisma.film.findMany({
-      where: {
-        published: true,
-        bannerOrder: { not: null },
-        OR: [{ publishFrom: null }, { publishFrom: { lte: now } }],
-      },
+      where: { ...where, bannerOrder: { not: null } },
+      include: { countryOverrides: { where: { country } } },
       orderBy: { bannerOrder: 'asc' },
     }),
     prisma.homeBanner.findMany({
-      where: {
-        published: true,
-        bannerOrder: { not: null },
-        OR: [{ publishFrom: null }, { publishFrom: { lte: now } }],
-      },
+      where: { ...where, bannerOrder: { not: null } },
+      include: { countryOverrides: { where: { country } } },
       orderBy: { bannerOrder: 'asc' },
     }),
   ]);
 
-  const filmSlides = films.map((r) => ({ kind: 'film' as const, order: r.bannerOrder ?? 999, film: mapRow(r, locale) }));
-  const bannerSlides = banners.map((b) => ({
-    kind: 'banner' as const,
-    order: b.bannerOrder ?? 999,
-    banner: {
-      id: b.id,
-      imageUrl: b.imageUrl,
-      linkUrl: b.linkUrl.trim() || undefined,
-      title: b.title.trim() || undefined,
-      subtitle: b.subtitle.trim() || undefined,
-      year: b.year ?? undefined,
-    },
-  }));
+  const filmSlides = films
+    .map((r) => {
+      const film = toPublicFilm(r, country);
+      return film ? { kind: 'film' as const, order: r.bannerOrder ?? 999, film } : null;
+    })
+    .filter((x): x is { kind: 'film'; order: number; film: Film } => Boolean(x));
+
+  const bannerSlides = banners
+    .map((b) => {
+      const ov = b.countryOverrides.find((o) => o.country === country);
+      if (ov?.hidden) return null;
+      return {
+        kind: 'banner' as const,
+        order: b.bannerOrder ?? 999,
+        banner: {
+          id: b.id,
+          imageUrl: ov?.imageUrl?.trim() || b.imageUrl,
+          linkUrl: (ov?.linkUrl ?? b.linkUrl).trim() || undefined,
+          title: (ov?.title ?? b.title).trim() || undefined,
+          subtitle: (ov?.subtitle ?? b.subtitle).trim() || undefined,
+          year: b.year ?? undefined,
+        },
+      };
+    })
+    .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
   return [...filmSlides, ...bannerSlides]
     .sort((a, b) => a.order - b.order)

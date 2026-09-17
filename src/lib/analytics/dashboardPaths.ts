@@ -1,6 +1,6 @@
-/** `/es/film/cuid` o `/en/film/cuid` → id */
+/** `/AR/film/cuid` o legado `/es/film/cuid` → id */
 export function extractFilmIdFromAnalyticsPath(path: string): string | null {
-  const m = /\/(?:es|en)\/film\/([^/?#]+)/.exec(path);
+  const m = /\/(?:[A-Z]{2}|es|en)\/film\/([^/?#]+)/.exec(path);
   return m?.[1]?.trim() || null;
 }
 
@@ -27,7 +27,7 @@ export function parseBrowseParamsFromPath(path: string): {
 }
 
 export function isBrowsePath(path: string): boolean {
-  return /\/(?:es|en)\/browse/.test(path);
+  return /\/(?:[A-Z]{2}|es|en)\/browse/.test(path);
 }
 
 export function collectFilmIdsFromPaths(paths: string[]): string[] {
@@ -65,8 +65,11 @@ export function formatAnalyticsPathLabel(
     };
   }
   const base = path.split('?')[0] ?? path;
-  if (base === '/es' || base === '/en') {
-    return { title: base === '/es' ? 'Inicio (ES)' : 'Inicio (EN)', detail: base };
+  if (/^\/[A-Z]{2}$/.test(base) || base === '/es' || base === '/en') {
+    return { title: `Inicio (${base.slice(1)})`, detail: base };
   }
-  return { title: base.replace(/^\/(es|en)\//, ''), detail: path.length > 88 ? `${path.slice(0, 85)}…` : path };
+  return {
+    title: base.replace(/^\/(?:[A-Z]{2}|es|en)\//, ''),
+    detail: path.length > 88 ? `${path.slice(0, 85)}…` : path,
+  };
 }

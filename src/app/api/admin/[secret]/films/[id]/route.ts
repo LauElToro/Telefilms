@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { assertAdminApi } from '@/lib/adminApiGuard';
+import { requireAdminApi } from '@/lib/adminApiGuard';
+import {
+  canAccessRegion,
+  canEditField,
+  canMutateCanonical,
+  FIELD_TO_FILM_KEYS,
+} from '@/lib/adminAuth';
+import type { FieldPermission } from '@/lib/countries';
 import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
@@ -11,21 +18,32 @@ type Ctx = { params: Promise<{ secret: string; id: string }> };
 
 export async function GET(_req: NextRequest, ctx: Ctx) {
   const { secret, id } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireAdminApi(secret);
+  if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
 
-  const row = await prisma.film.findUnique({ where: { id } });
+  const row = await prisma.film.findUnique({
+    where: { id },
+    include: {
+      gallery: { orderBy: { sortOrder: 'asc' } },
+      ...(auth.user.scope === 'COUNTRY' && auth.user.country
+        ? { countryOverrides: { where: { country: auth.user.country } } }
+        : {}),
+    },
+  });
   if (!row) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  return NextResponse.json({ item: row });
+  if (!canAccessRegion(auth.user, row.region)) {
+    return NextResponse.json({ error: 'forbidden_region' }, { status: 403 });
+  }
+  return NextResponse.json({ item: row, me: auth.user });
 }
 
 export async function PATCH(req: NextRequest, ctx: Ctx) {
   const { secret, id } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireAdminApi(secret);
+  if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
@@ -39,6 +57,44 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
   const current = await prisma.film.findUnique({ where: { id } });
   if (!current) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  if (!canAccessRegion(auth.user, current.region)) {
+    return NextResponse.json({ error: 'forbidden_region' }, { status: 403 });
+  }
+
+  if (auth.user.scope === 'COUNTRY' && auth.user.country) {
+    const allowed = new Set(
+      (Object.keys(FIELD_TO_FILM_KEYS) as FieldPermission[]).filter((f) => canEditField(auth.user, f)),
+    );
+    const ov: Record<string, unknown> = {};
+    if (allowed.has('title') && body.title != null) ov.title = String(body.title).trim();
+    if (allowed.has('subtitle') && body.subtitle !== undefined) ov.subtitle = strOrNull(body.subtitle);
+    if (allowed.has('image') && body.thumbnailUrl != null) ov.thumbnailUrl = String(body.thumbnailUrl).trim();
+    if (allowed.has('backdrop') && body.backdropUrl != null) ov.backdropUrl = String(body.backdropUrl).trim();
+    if (allowed.has('description') && body.description != null) ov.description = String(body.description).trim();
+    if (allowed.has('cast') && body.castText !== undefined) ov.castText = String(body.castText ?? '').trim();
+    if (allowed.has('director') && body.director != null) ov.director = String(body.director).trim();
+    if (allowed.has('duration') && body.duration != null) ov.duration = String(body.duration).trim();
+    if (allowed.has('genres') && Array.isArray(body.genres)) {
+      ov.genresJson = JSON.stringify(
+        (body.genres as unknown[]).map((g) => String(g).trim()).filter(Boolean),
+      );
+    }
+    if (allowed.has('trailer')) {
+      if (body.youtubeTrailerId !== undefined) ov.youtubeTrailerId = strOrNull(body.youtubeTrailerId);
+      if (body.videoUrl !== undefined) ov.videoUrl = strOrNull(body.videoUrl);
+    }
+    if (allowed.has('visibility') && body.hidden != null) ov.hidden = Boolean(body.hidden);
+    const item = await prisma.filmCountryOverride.upsert({
+      where: { filmId_country: { filmId: id, country: auth.user.country } },
+      create: { filmId: id, country: auth.user.country, ...ov },
+      update: ov,
+    });
+    return NextResponse.json({ item, override: true });
+  }
+
+  if (!canMutateCanonical(auth.user)) {
+    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  }
 
   const data: Record<string, unknown> = {};
   if (body.title != null) data.title = String(body.title).trim();
@@ -67,6 +123,14 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   if (body.videoUrl !== undefined) data.videoUrl = strOrNull(body.videoUrl);
   if (body.avgRating != null) data.avgRating = Number(body.avgRating);
   if (body.published != null) data.published = Boolean(body.published);
+  if (body.publishTo !== undefined) {
+    if (typeof body.publishTo === 'string' && body.publishTo) {
+      const d = new Date(body.publishTo);
+      data.publishTo = Number.isFinite(d.getTime()) ? d : null;
+    } else {
+      data.publishTo = null;
+    }
+  }
   if (body.publishFrom !== undefined) {
     if (typeof body.publishFrom === 'string' && body.publishFrom) {
       const d = new Date(body.publishFrom);
@@ -127,9 +191,20 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     data.castText = tCast.es;
     data.castTextEn = tCast.en;
 
+    if (Array.isArray(body.gallery)) {
+      const urls = body.gallery.map((u) => String(u).trim()).filter(Boolean);
+      await prisma.filmImage.deleteMany({ where: { filmId: id } });
+      if (urls.length) {
+        await prisma.filmImage.createMany({
+          data: urls.map((url, sortOrder) => ({ filmId: id, url, sortOrder })),
+        });
+      }
+    }
+
     const row = await prisma.film.update({
       where: { id },
       data: data as object,
+      include: { gallery: { orderBy: { sortOrder: 'asc' } } },
     });
     await purgeAfterMediaOrCatalogUpdate({
       mediaPathsOrUrls: [
@@ -150,8 +225,11 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
 export async function DELETE(_req: NextRequest, ctx: Ctx) {
   const { secret, id } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireAdminApi(secret);
+  if (auth.denied) return auth.denied;
+  if (!canMutateCanonical(auth.user)) {
+    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  }
 
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });

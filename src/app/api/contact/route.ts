@@ -3,7 +3,7 @@ import {
   getContactEmailLabels,
   parseContactLocale,
 } from '@/lib/contactEmailLocale';
-import { getPrisma } from '@/lib/prisma';
+import { cmsGetSiteSettings } from '@/lib/cms/siteSettings';
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
@@ -25,21 +25,19 @@ function escapeHtml(s: string) {
 
 export async function POST(req: NextRequest) {
   const apiKey = process.env.RESEND_API_KEY;
-  let to = process.env.CONTACT_EMAIL_TO?.trim();
-  if (!to) {
-    const prisma = getPrisma();
-    if (prisma) {
-      const row = await prisma.siteSettings.findUnique({ where: { id: 1 } });
-      const fromDb = row?.contactEmail?.trim();
-      if (fromDb) to = fromDb;
-    }
-  }
 
   let formData: FormData;
   try {
     formData = await req.formData();
   } catch {
     return NextResponse.json({ error: 'invalid_form' }, { status: 400 });
+  }
+
+  let to = process.env.CONTACT_EMAIL_TO?.trim();
+  if (!to) {
+    const country = String(formData.get('country') ?? '').trim();
+    const settings = await cmsGetSiteSettings(country || undefined);
+    to = settings.contactEmail?.trim() || undefined;
   }
 
   const name = String(formData.get('name') ?? '').trim();

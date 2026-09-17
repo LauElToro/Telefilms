@@ -67,7 +67,7 @@ export default function LocaleSwitcher() {
           } ${isPending ? 'cursor-wait opacity-80' : ''} disabled:cursor-wait`}
           aria-pressed={locale === loc}
           aria-busy={isPending}
-          aria-label={loc === 'es' ? t('switchToEs') : t('switchToEn')}
+          aria-label={loc}
         >
           {loc}
         </button>

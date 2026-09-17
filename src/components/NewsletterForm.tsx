@@ -1,0 +1,135 @@
+'use client';
+
+import { useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { COUNTRIES, COUNTRY_LABELS, type CountryCode } from '@/lib/countries';
+
+type Props = {
+  onSuccess?: () => void;
+};
+
+export default function NewsletterForm({ onSuccess }: Props) {
+  const t = useTranslations('pages.newsletter');
+  const locale = useLocale();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [country, setCountry] = useState(locale);
+  const [age, setAge] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, country, age: Number(age) }),
+      });
+      if (res.ok) {
+        onSuccess?.();
+        return;
+      }
+      setError(t('error'));
+    } catch {
+      setError(t('error'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const field =
+    'w-full appearance-none rounded-xl border border-white/12 bg-[#0a0a0a] px-3.5 py-2.5 text-sm text-white outline-none ' +
+    'placeholder:text-white/28 transition-colors hover:border-white/22 ' +
+    'focus:border-brand-blue/70 focus:ring-2 focus:ring-brand-blue/25 ' +
+    '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
+
+  return (
+    <form onSubmit={onSubmit} className="grid gap-3">
+      <label className="grid gap-1.5">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
+          {t('name')}
+        </span>
+        <input
+          className={field}
+          required
+          autoComplete="name"
+          name="name"
+          placeholder={t('name')}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </label>
+      <label className="grid gap-1.5">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
+          {t('email')}
+        </span>
+        <input
+          className={field}
+          required
+          type="email"
+          autoComplete="email"
+          name="email"
+          placeholder="nombre@correo.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      </label>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="grid gap-1.5">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
+            {t('country')}
+          </span>
+          <select
+            className={field}
+            value={country}
+            name="country"
+            autoComplete="country"
+            onChange={(e) => setCountry(e.target.value)}
+          >
+            {COUNTRIES.map((c) => (
+              <option key={c} value={c} className="bg-[#111] text-white">
+                {COUNTRY_LABELS[c as CountryCode]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="grid gap-1.5">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
+            {t('age')}
+          </span>
+          <input
+            className={field}
+            required
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={120}
+            name="age"
+            placeholder="18"
+            value={age}
+            onChange={(e) => setAge(e.target.value)}
+          />
+        </label>
+      </div>
+      <div className="sticky bottom-0 -mx-1 bg-[#111111] pt-2">
+        <button
+          type="submit"
+          disabled={busy}
+          className="h-11 w-full rounded-full bg-white text-sm font-semibold tracking-wide text-black transition hover:bg-white/90 active:scale-[0.99] disabled:opacity-50"
+        >
+          {busy ? t('submitting') : t('submit')}
+        </button>
+        {error ? (
+          <p className="mt-2 text-center text-sm text-red-300/90" role="alert">
+            {error}
+          </p>
+        ) : (
+          <p className="mt-2 text-center text-[11px] leading-relaxed text-white/40">{t('privacy')}</p>
+        )}
+      </div>
+    </form>
+  );
+}

@@ -1,14 +1,23 @@
 import { NextResponse } from 'next/server';
 import { isAdminPathSecretValid } from '@/lib/adminEnv';
-import { readAdminSessionCookie, verifyAdminSessionToken } from '@/lib/adminSession';
+import type { AdminSessionUser } from '@/lib/adminAuth';
+import { getAdminSessionUser } from '@/lib/adminSession';
 
-export async function assertAdminApi(secret: string): Promise<NextResponse | null> {
+export async function requireAdminApi(
+  secret: string,
+): Promise<{ denied: NextResponse; user?: undefined } | { denied: null; user: AdminSessionUser }> {
   if (!isAdminPathSecretValid(secret)) {
-    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+    return { denied: NextResponse.json({ error: 'forbidden' }, { status: 403 }) };
   }
-  const raw = await readAdminSessionCookie();
-  if (!verifyAdminSessionToken(raw)) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  const user = await getAdminSessionUser();
+  if (!user) {
+    return { denied: NextResponse.json({ error: 'unauthorized' }, { status: 401 }) };
   }
-  return null;
+  return { denied: null, user };
+}
+
+/** Compat: solo valida secret + sesión. Preferir `requireAdminApi`. */
+export async function assertAdminApi(secret: string): Promise<NextResponse | null> {
+  const auth = await requireAdminApi(secret);
+  return auth.denied ?? null;
 }

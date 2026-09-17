@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { assertAdminApi } from '@/lib/adminApiGuard';
+import { requireAdminApi } from '@/lib/adminApiGuard';
+import { contentRegionForUser } from '@/lib/adminAuth';
 import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { sanitizePressBodyForSave } from '@/lib/editorialHtml';
@@ -11,20 +12,24 @@ type Ctx = { params: Promise<{ secret: string }> };
 
 export async function GET(_req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireAdminApi(secret);
+  if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
 
-  const rows = await prisma.pressArticle.findMany({ orderBy: { updatedAt: 'desc' } });
+  const region = contentRegionForUser(auth.user);
+  const rows = await prisma.pressArticle.findMany({
+    where: region ? { region } : {},
+    orderBy: { updatedAt: 'desc' },
+  });
   return NextResponse.json({ items: rows });
 }
 
 export async function POST(req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireAdminApi(secret);
+  if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
@@ -100,6 +105,12 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         videoUrl: null,
         youtubeId: null,
         published: body.published !== false,
+        featuredOnHome: body.featuredOnHome === true,
+        publishTo:
+          typeof body.publishTo === 'string' && body.publishTo
+            ? new Date(body.publishTo)
+            : null,
+        region: contentRegionForUser(auth.user) ?? 'LATAM',
       },
     });
     await purgeAfterMediaOrCatalogUpdate({

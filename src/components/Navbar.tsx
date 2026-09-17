@@ -8,10 +8,16 @@ import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useLocale, useTranslations } from 'next-intl';
 import Logo from '@/components/Logo';
-import { Link, useRouter } from '@/i18n/navigation';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
+
+const MENU_LINKS = [
+  { href: '/', key: 'home' },
+  { href: '/browse', key: 'content' },
+  { href: '/editorial', key: 'press' },
+  { href: '/about', key: 'about' },
+  { href: '/contact', key: 'contact' },
+] as const;
 import { PAGE_SHELL } from '@/constants/layout';
-import LocaleSwitcher from '@/components/LocaleSwitcher';
-import ThemeToggle from '@/components/ThemeToggle';
 import { shouldUnoptimizeRemoteImage } from '@/lib/remoteImagePolicy';
 
 type SearchHit = {
@@ -263,6 +269,8 @@ function NavSearchForm({
 
 export default function Navbar() {
   const t = useTranslations('nav');
+  const pathname = usePathname();
+  const router = useRouter();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -271,6 +279,10 @@ export default function Navbar() {
   useEffect(() => {
     setMenuPortalReady(true);
   }, []);
+
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -309,11 +321,6 @@ export default function Navbar() {
         ? 'bg-brand-black/80 backdrop-blur-xl border-b border-white/5 py-3 md:py-4'
         : 'bg-transparent py-3 md:py-6';
 
-  const linkClass =
-    theme === 'light'
-      ? 'nav-link-underline py-1 text-slate-900 hover:text-brand-blue transition-colors'
-      : 'nav-link-underline py-1 text-white hover:text-brand-blue transition-colors';
-
   const iconBtn =
     theme === 'light'
       ? 'rounded-full p-2 text-slate-900 hover:text-brand-blue transition-colors'
@@ -321,8 +328,8 @@ export default function Navbar() {
 
   const mobilePanel =
     theme === 'light'
-      ? 'fixed inset-0 z-[100] flex flex-col gap-8 p-8 pt-[calc(2rem+env(safe-area-inset-top,0px))] text-slate-900'
-      : 'fixed inset-0 z-[100] flex flex-col gap-8 p-8 pt-[calc(2rem+env(safe-area-inset-top,0px))] text-white';
+      ? 'fixed inset-0 z-[100] flex flex-col gap-8 bg-white p-8 pt-[calc(2rem+env(safe-area-inset-top,0px))] text-slate-900'
+      : 'fixed inset-0 z-[100] flex flex-col gap-8 bg-[#050505] p-8 pt-[calc(2rem+env(safe-area-inset-top,0px))] text-white';
 
   const mobileLinks =
     theme === 'light'
@@ -346,8 +353,6 @@ export default function Navbar() {
             <div className="flex justify-between items-center gap-4">
               <Logo size="sm" />
               <div className="flex flex-wrap items-center justify-end gap-2">
-                <LocaleSwitcher />
-                <ThemeToggle />
                 <button
                   type="button"
                   onClick={() => setIsMobileMenuOpen(false)}
@@ -370,15 +375,19 @@ export default function Navbar() {
             </div>
 
             <div className={mobileLinks}>
-              <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>
-                {t('home')}
-              </Link>
-              <Link href="/browse" onClick={() => setIsMobileMenuOpen(false)}>
-                {t('content')}
-              </Link>
-              <Link href="/editorial" onClick={() => setIsMobileMenuOpen(false)}>
-                {t('press')}
-              </Link>
+              {MENU_LINKS.map((item) => (
+                <button
+                  key={item.href}
+                  type="button"
+                  className="text-left"
+                  onClick={() => {
+                    router.push(item.href);
+                    setIsMobileMenuOpen(false);
+                  }}
+                >
+                  {t(item.key)}
+                </button>
+              ))}
             </div>
           </m.div>
         ) : null}
@@ -394,44 +403,23 @@ export default function Navbar() {
       >
         <div className={`${PAGE_SHELL}`}>
           {/* Móvil: solo logo + burger. El resto va dentro del panel. */}
-          <div className="flex items-center justify-between gap-3 md:hidden">
-            <Logo size="sm" priority className="min-w-0 hover:opacity-90 transition-opacity" />
-            <m.button
-              type="button"
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.92 }}
-              aria-label={t('menuAria')}
-              className={iconBtn}
-              onClick={() => setIsMobileMenuOpen(true)}
-            >
-              <Menu size={24} strokeWidth={2} />
-            </m.button>
-          </div>
-
-          <div className="hidden items-center justify-between gap-3 md:flex">
-            <div className="flex min-w-0 flex-1 items-center gap-4 lg:gap-12">
-              <Logo size="md" priority className="hover:opacity-90 transition-opacity" />
-
-              <div className="hidden min-w-0 items-center gap-8 text-sm font-medium md:flex">
-                <Link href="/" className={linkClass}>
-                  {t('home')}
-                </Link>
-                <Link href="/browse" className={linkClass}>
-                  {t('content')}
-                </Link>
-                <Link href="/editorial" className={linkClass}>
-                  {t('press')}
-                </Link>
-              </div>
-            </div>
-
-            <div className="flex min-w-0 shrink-0 items-center justify-end gap-2 sm:gap-3">
-              <LocaleSwitcher />
-              <ThemeToggle />
-
-              <div className="group/navsearch isolate">
+          <div className="flex items-center justify-between gap-3">
+            <Logo size="sm" priority className="min-w-0 hover:opacity-90 transition-opacity md:hidden" />
+            <Logo size="md" priority className="hidden hover:opacity-90 transition-opacity md:inline-flex" />
+            <div className="flex items-center gap-2">
+              <div className="hidden group/navsearch isolate md:block">
                 <NavSearchForm />
               </div>
+              <m.button
+                type="button"
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.92 }}
+                aria-label={t('menuAria')}
+                className={iconBtn}
+                onClick={() => setIsMobileMenuOpen(true)}
+              >
+                <Menu size={24} strokeWidth={2} />
+              </m.button>
             </div>
           </div>
         </div>

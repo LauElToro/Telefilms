@@ -7,7 +7,10 @@ import PressRichBodyEditor from '@/components/admin/PressRichBodyEditor';
 type Row = {
   id: number;
   contactEmail: string;
+  contactPhone?: string;
   contactAddress: string;
+  aboutBody?: string;
+  socialJson?: string;
   termsOfUseText: string;
   termsOfUseTextEn: string;
   privacyPolicyText: string;
@@ -60,6 +63,11 @@ export default function SiteSettingsClient({ secret }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   const [contactEmail, setContactEmail] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [aboutBody, setAboutBody] = useState('');
+  const [instagram, setInstagram] = useState('');
+  const [facebook, setFacebook] = useState('');
+  const [youtube, setYoutube] = useState('');
   const [contactAddress, setContactAddress] = useState('');
   const [termsOfUseText, setTermsOfUseText] = useState('');
   const [termsOfUseTextEn, setTermsOfUseTextEn] = useState('');
@@ -80,6 +88,16 @@ export default function SiteSettingsClient({ secret }: Props) {
         if (cancelled) return;
         baseline.current = item;
         setContactEmail(item.contactEmail ?? '');
+        setContactPhone(item.contactPhone ?? '');
+        setAboutBody(item.aboutBody ?? '');
+        try {
+          const s = JSON.parse(item.socialJson || '{}') as Record<string, string>;
+          setInstagram(s.instagram ?? '');
+          setFacebook(s.facebook ?? '');
+          setYoutube(s.youtube ?? '');
+        } catch {
+          /* ignore */
+        }
         setContactAddress(item.contactAddress ?? '');
         setTermsOfUseText(item.termsOfUseText ?? '');
         setTermsOfUseTextEn(item.termsOfUseTextEn ?? '');
@@ -119,6 +137,8 @@ export default function SiteSettingsClient({ secret }: Props) {
     const b = baseline.current;
     return (
       (b.contactEmail ?? '') !== contactEmail ||
+      (b.contactPhone ?? '') !== contactPhone ||
+      (b.aboutBody ?? '') !== aboutBody ||
       (b.contactAddress ?? '') !== contactAddress ||
       (b.termsOfUseText ?? '') !== termsOfUseText ||
       (b.termsOfUseTextEn ?? '') !== termsOfUseTextEn ||
@@ -127,6 +147,8 @@ export default function SiteSettingsClient({ secret }: Props) {
     );
   }, [
     contactEmail,
+    contactPhone,
+    aboutBody,
     contactAddress,
     privacyPolicyText,
     privacyPolicyTextEn,
@@ -144,7 +166,10 @@ export default function SiteSettingsClient({ secret }: Props) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contactEmail,
+        contactPhone,
         contactAddress,
+        aboutBody,
+        social: { instagram, facebook, youtube },
         termsOfUseText,
         termsOfUseTextEn,
         privacyPolicyText,
@@ -290,6 +315,26 @@ export default function SiteSettingsClient({ secret }: Props) {
               <p className="mt-2 text-xs text-zinc-500">
                 Tip: usá el correo corporativo (no contacto@).
               </p>
+            </div>
+            <div>
+              <label className={label}>Teléfono</label>
+              <input className={input} value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
+            </div>
+            <div className="md:col-span-2">
+              <label className={label}>Quiénes somos</label>
+              <textarea className={input} rows={4} value={aboutBody} onChange={(e) => setAboutBody(e.target.value)} />
+            </div>
+            <div>
+              <label className={label}>Instagram</label>
+              <input className={input} value={instagram} onChange={(e) => setInstagram(e.target.value)} />
+            </div>
+            <div>
+              <label className={label}>Facebook</label>
+              <input className={input} value={facebook} onChange={(e) => setFacebook(e.target.value)} />
+            </div>
+            <div>
+              <label className={label}>YouTube</label>
+              <input className={input} value={youtube} onChange={(e) => setYoutube(e.target.value)} />
             </div>
             <div>
               <label htmlFor="site-address" className={label}>

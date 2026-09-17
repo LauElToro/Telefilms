@@ -6,16 +6,21 @@ import LegalDocument from '@/components/LegalDocument';
 import { PAGE_SHELL } from '@/constants/layout';
 import { cmsGetSiteSettings } from '@/lib/cms/siteSettings';
 
-export const metadata: Metadata = {
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'pages.privacy' });
+  return {
+    title: t('title'),
+    robots: { index: false, follow: false },
+  };
+}
 
 type Props = { params: Promise<{ locale: string }> };
 
 export default async function PrivacyPolicyPage({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations('pages.privacy');
-  const site = await cmsGetSiteSettings();
+  const site = await cmsGetSiteSettings(locale);
   const bodyRaw =
     locale === 'en'
       ? site.privacyPolicyTextEn?.trim() || site.privacyPolicyText?.trim()

@@ -14,7 +14,7 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
-  const mod = await import(`../../../messages/${locale}.json`);
+  const mod = await import(`../../../messages/es.json`);
   const base = getSiteUrl();
   const pageUrl = `${base}/${locale}`;
 
@@ -26,9 +26,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: `/${locale}`,
       languages: {
-        es: `${base}/es`,
-        en: `${base}/en`,
-        'x-default': `${base}/es`,
+        'es-AR': `${base}/AR`,
+        'es-MX': `${base}/MX`,
+        'es-ES': `${base}/ES`,
+        'x-default': `${base}/${routing.defaultLocale}`,
       },
     },
     robots: {
@@ -58,11 +59,15 @@ export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [catalogFilms, heroSlides, editorials] = await Promise.all([
+  const [catalogFilms, heroSlides, featured] = await Promise.all([
     cmsGetPublishedFilms(locale),
     cmsGetPrincipalHeroSlides(locale),
-    cmsGetPublishedEditorials(locale, { limit: 3 }),
+    cmsGetPublishedEditorials(locale, { limit: 3, featuredOnly: true }),
   ]);
+  const editorials =
+    featured.length > 0
+      ? featured
+      : await cmsGetPublishedEditorials(locale, { limit: 3 });
   const homeRows = await cmsGetHomeFilmRows(locale, catalogFilms);
   const primaryCarouselFilms = pickPrimaryHomeCarousel(homeRows, catalogFilms);
 

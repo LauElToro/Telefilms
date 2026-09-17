@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const tFilm = await getTranslations({ locale, namespace: 'pages.film' });
-  const mod = await import(`../../../../../messages/${locale}.json`);
+  const mod = await import(`../../../../../messages/es.json`);
   const base = getSiteUrl();
   const path = `/film/${id}`;
   const pageUrl = `${base}/${locale}${path}`;

@@ -2,7 +2,8 @@ import type { Editorial } from '@/types';
 import { EDITORIALS, getEditorialById as mockGetEditorialById } from '@/data/mockData';
 import { editorialBodyForDisplay } from '@/lib/editorialHtml';
 import { getPrisma } from '@/lib/prisma';
-import type { PressArticle } from '@prisma/client';
+import type { PressArticle, PressCountryOverride } from '@prisma/client';
+import { isHidden, publicRegionWhere } from '@/lib/visibility';
 
 function formatDate(d: Date, locale: string): string {
   try {
@@ -68,9 +69,22 @@ function mapRow(row: PressArticle, locale: string): Editorial {
   };
 }
 
+function applyPressOverride(row: PressArticle, override?: PressCountryOverride | null): PressArticle | null {
+  if (!override) return row;
+  if (isHidden(override)) return null;
+  return {
+    ...row,
+    title: override.title?.trim() || row.title,
+    subtitle: override.subtitle?.trim() || row.subtitle,
+    body: override.body?.trim() || row.body,
+    imageUrl: override.imageUrl?.trim() || row.imageUrl,
+    externalUrl: override.externalUrl ?? row.externalUrl,
+  };
+}
+
 export async function cmsGetPublishedEditorials(
   locale: string,
-  opts?: { limit?: number },
+  opts?: { limit?: number; featuredOnly?: boolean },
 ): Promise<Editorial[]> {
   const limit = opts?.limit;
   const prisma = getPrisma();
@@ -81,13 +95,21 @@ export async function cmsGetPublishedEditorials(
     }));
     return typeof limit === 'number' ? list.slice(0, limit) : list;
   }
-  const now = new Date();
   const rows = await prisma.pressArticle.findMany({
-    where: { published: true, OR: [{ publishFrom: null }, { publishFrom: { lte: now } }] },
+    where: {
+      ...publicRegionWhere(locale),
+      ...(opts?.featuredOnly ? { featuredOnHome: true } : {}),
+    },
+    include: { countryOverrides: { where: { country: locale } } },
     orderBy: { publishedAt: 'desc' },
     ...(typeof limit === 'number' ? { take: limit } : {}),
   });
-  return rows.map((r) => mapRow(r, locale));
+  return rows
+    .map((r) => {
+      const merged = applyPressOverride(r, r.countryOverrides[0]);
+      return merged ? mapRow(merged, 'es') : null;
+    })
+    .filter((x): x is Editorial => Boolean(x));
 }
 
 export async function cmsGetEditorialById(
@@ -103,19 +125,20 @@ export async function cmsGetEditorialById(
       body: e.body ? editorialBodyForDisplay(e.body) : undefined,
     };
   }
-  const now = new Date();
   const row = await prisma.pressArticle.findFirst({
-    where: { id, published: true, OR: [{ publishFrom: null }, { publishFrom: { lte: now } }] },
+    where: { id, ...publicRegionWhere(locale) },
+    include: { countryOverrides: { where: { country: locale } } },
   });
-  return row ? mapRow(row, locale) : undefined;
+  if (!row) return undefined;
+  const merged = applyPressOverride(row, row.countryOverrides[0]);
+  return merged ? mapRow(merged, 'es') : undefined;
 }
 
 export async function cmsGetAllEditorialIds(): Promise<string[]> {
   const prisma = getPrisma();
   if (!prisma) return EDITORIALS.map((e) => e.id);
-  const now = new Date();
   const rows = await prisma.pressArticle.findMany({
-    where: { published: true, OR: [{ publishFrom: null }, { publishFrom: { lte: now } }] },
+    where: { published: true },
     select: { id: true },
   });
   return rows.map((r) => r.id);

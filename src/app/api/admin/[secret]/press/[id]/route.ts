@@ -63,6 +63,15 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   if (typeof body.publishedAt === 'string' && body.publishedAt) {
     data.publishedAt = new Date(body.publishedAt);
   }
+  if (body.featuredOnHome != null) data.featuredOnHome = Boolean(body.featuredOnHome);
+  if (body.publishTo !== undefined) {
+    if (typeof body.publishTo === 'string' && body.publishTo) {
+      const d = new Date(body.publishTo);
+      data.publishTo = Number.isFinite(d.getTime()) ? d : null;
+    } else {
+      data.publishTo = null;
+    }
+  }
   if (body.publishFrom !== undefined) {
     if (typeof body.publishFrom === 'string' && body.publishFrom) {
       const d = new Date(body.publishFrom);

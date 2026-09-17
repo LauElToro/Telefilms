@@ -57,6 +57,8 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
   const [newTitle, setNewTitle] = useState('');
   const [newSubtitle, setNewSubtitle] = useState('');
   const [newYear, setNewYear] = useState('');
+  const [newPublishFrom, setNewPublishFrom] = useState('');
+  const [newPublishTo, setNewPublishTo] = useState('');
   const publishedFilms = useMemo(
     () => films.filter((f) => f.published).sort((a, b) => a.title.localeCompare(b.title)),
     [films],
@@ -213,6 +215,8 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
           title: newTitle,
           subtitle: newSubtitle,
           year: newYear,
+          publishFrom: newPublishFrom || null,
+          publishTo: newPublishTo || null,
         }),
       });
       const j = (await res.json().catch(() => ({}))) as { error?: string; item?: Props['banners'][number] };
@@ -226,11 +230,13 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
       setNewTitle('');
       setNewSubtitle('');
       setNewYear('');
+      setNewPublishFrom('');
+      setNewPublishTo('');
       setAdding(false);
     } finally {
       setSaving(false);
     }
-  }, [secret, newImageUrl, newLinkUrl, newTitle, newSubtitle, newYear]);
+  }, [secret, newImageUrl, newLinkUrl, newTitle, newSubtitle, newYear, newPublishFrom, newPublishTo]);
 
   const startEdit = (b: Props['banners'][number]) => {
     setMsg(null);
@@ -390,6 +396,26 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
                 className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-brand-blue/50 focus:outline-none focus:ring-1 focus:ring-brand-blue/30"
               />
             </label>
+            <div className="grid gap-4 md:grid-cols-2">
+              <label className="block">
+                <span className="text-xs font-medium text-zinc-400">Visible desde</span>
+                <input
+                  type="datetime-local"
+                  value={newPublishFrom}
+                  onChange={(e) => setNewPublishFrom(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white"
+                />
+              </label>
+              <label className="block">
+                <span className="text-xs font-medium text-zinc-400">Visible hasta</span>
+                <input
+                  type="datetime-local"
+                  value={newPublishTo}
+                  onChange={(e) => setNewPublishTo(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white"
+                />
+              </label>
+            </div>
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"

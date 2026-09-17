@@ -24,6 +24,8 @@ type Row = {
   published: boolean;
   publishedAt: string;
   publishFrom: string | null;
+  publishTo?: string | null;
+  featuredOnHome?: boolean;
 };
 
 type Props = { secret: string; articleId?: string };
@@ -72,6 +74,8 @@ export default function PressEditorClient({ secret, articleId }: Props) {
   const [publishedAt, setPublishedAt] = useState(() => toLocalInputValue(new Date()));
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [publishFrom, setPublishFrom] = useState('');
+  const [publishTo, setPublishTo] = useState('');
+  const [featuredOnHome, setFeaturedOnHome] = useState(false);
 
   useEffect(() => {
     if (!articleId) return;
@@ -106,10 +110,16 @@ export default function PressEditorClient({ secret, articleId }: Props) {
           const d = new Date(item.publishedAt);
           return Number.isFinite(d.getTime()) ? toLocalInputValue(d) : toLocalInputValue(new Date());
         });
-        setScheduleEnabled(Boolean(item.publishFrom));
+        setFeaturedOnHome(Boolean(item.featuredOnHome));
+        setScheduleEnabled(Boolean(item.publishFrom || item.publishTo));
         setPublishFrom(() => {
           if (!item.publishFrom) return '';
           const d = new Date(item.publishFrom);
+          return Number.isFinite(d.getTime()) ? toLocalInputValue(d) : '';
+        });
+        setPublishTo(() => {
+          if (!item.publishTo) return '';
+          const d = new Date(item.publishTo);
           return Number.isFinite(d.getTime()) ? toLocalInputValue(d) : '';
         });
       } finally {
@@ -208,6 +218,8 @@ export default function PressEditorClient({ secret, articleId }: Props) {
       published,
       publishedAt: publishedAtIso,
       publishFrom: scheduleEnabled ? publishFrom.trim() || null : null,
+      publishTo: scheduleEnabled ? publishTo.trim() || null : null,
+      featuredOnHome,
     };
 
     const url = articleId
@@ -441,6 +453,16 @@ export default function PressEditorClient({ secret, articleId }: Props) {
         <span className="text-sm text-zinc-300">Publicada (visible en la web)</span>
       </label>
 
+      <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-3">
+        <input
+          type="checkbox"
+          checked={featuredOnHome}
+          onChange={(e) => setFeaturedOnHome(e.target.checked)}
+          className="h-4 w-4 rounded border-zinc-600 text-brand-blue focus:ring-brand-blue/40"
+        />
+        <span className="text-sm text-zinc-300">Destacar en home (Noticias relevantes)</span>
+      </label>
+
       <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-3">
         <span className={fieldLabel}>Fecha de la nota</span>
         <input
@@ -470,18 +492,25 @@ export default function PressEditorClient({ secret, articleId }: Props) {
           <span className="text-sm text-zinc-300">Programar publicación</span>
         </label>
         {scheduleEnabled ? (
-          <div className="mt-3">
-            <span className={fieldLabel}>Fecha y hora</span>
-            <input
-              type="datetime-local"
-              value={publishFrom}
-              onChange={(e) => setPublishFrom(e.target.value)}
-              className={`${fieldInput} max-w-xs`}
-            />
-            <p className="mt-2 text-xs text-zinc-500">
-              Si está activado, la nota se mostrará en la web a partir de ese momento. Si está desactivado, se publica
-              de forma inmediata.
-            </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div>
+              <span className={fieldLabel}>Visible desde</span>
+              <input
+                type="datetime-local"
+                value={publishFrom}
+                onChange={(e) => setPublishFrom(e.target.value)}
+                className={`${fieldInput} max-w-xs`}
+              />
+            </div>
+            <div>
+              <span className={fieldLabel}>Visible hasta</span>
+              <input
+                type="datetime-local"
+                value={publishTo}
+                onChange={(e) => setPublishTo(e.target.value)}
+                className={`${fieldInput} max-w-xs`}
+              />
+            </div>
           </div>
         ) : (
           <p className="mt-2 text-xs text-zinc-500">Desactivado: se publica de forma inmediata.</p>

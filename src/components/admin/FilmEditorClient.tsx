@@ -225,6 +225,8 @@ type FilmRow = {
   videoUrl: string | null;
   published: boolean;
   publishFrom: string | null;
+  publishTo: string | null;
+  gallery?: { url: string }[];
 };
 
 type Props = { secret: string; filmId?: string };
@@ -265,6 +267,9 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
   const [published, setPublished] = useState(true);
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [publishFrom, setPublishFrom] = useState('');
+  const [publishTo, setPublishTo] = useState('');
+  const [gallery, setGallery] = useState<string[]>([]);
+  const [galleryDraft, setGalleryDraft] = useState('');
   const [textLocale, setTextLocale] = useState<'es' | 'en'>('es');
 
   useEffect(() => {
@@ -308,12 +313,18 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
         setDurationEn(item.durationEn ?? '');
         setVideoUrl(item.videoUrl ?? '');
         setPublished(item.published);
-        setScheduleEnabled(Boolean(item.publishFrom));
+        setScheduleEnabled(Boolean(item.publishFrom || item.publishTo));
         setPublishFrom(() => {
           if (!item.publishFrom) return '';
           const d = new Date(item.publishFrom);
           return Number.isFinite(d.getTime()) ? toLocalInputValue(d) : '';
         });
+        setPublishTo(() => {
+          if (!item.publishTo) return '';
+          const d = new Date(item.publishTo);
+          return Number.isFinite(d.getTime()) ? toLocalInputValue(d) : '';
+        });
+        setGallery((item.gallery ?? []).map((g) => g.url).filter(Boolean));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -375,6 +386,8 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
       videoUrl: videoUrl || undefined,
       published,
       publishFrom: scheduleEnabled ? publishFrom.trim() || null : null,
+      publishTo: scheduleEnabled ? publishTo.trim() || null : null,
+      gallery,
     };
 
     const url = filmId
@@ -661,23 +674,65 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
           <span className="text-sm text-zinc-300">Programar publicación</span>
         </label>
         {scheduleEnabled ? (
-          <div className="mt-3">
-            <span className={fieldLabel}>Fecha y hora</span>
-            <input
-              type="datetime-local"
-              value={publishFrom}
-              onChange={(e) => setPublishFrom(e.target.value)}
-              className={`${fieldInput} max-w-xs`}
-            />
-            <p className="mt-2 text-xs text-zinc-500">
-              Si está activado, la película se mostrará en la web a partir de ese momento. Si está desactivado, se
-              publica de forma inmediata.
-            </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div>
+              <span className={fieldLabel}>Visible desde</span>
+              <input
+                type="datetime-local"
+                value={publishFrom}
+                onChange={(e) => setPublishFrom(e.target.value)}
+                className={`${fieldInput} max-w-xs`}
+              />
+            </div>
+            <div>
+              <span className={fieldLabel}>Visible hasta</span>
+              <input
+                type="datetime-local"
+                value={publishTo}
+                onChange={(e) => setPublishTo(e.target.value)}
+                className={`${fieldInput} max-w-xs`}
+              />
+            </div>
           </div>
         ) : (
           <p className="mt-2 text-xs text-zinc-500">Desactivado: se publica de forma inmediata.</p>
         )}
       </div>
+
+      <section className="space-y-3 rounded-lg border border-zinc-800 p-4">
+        <p className="text-sm font-semibold text-white">Galería</p>
+        <AdminImageUploadOrUrl
+          secret={secret}
+          blobPrefix="films/img"
+          label="Nueva foto"
+          value={galleryDraft}
+          onValueChange={setGalleryDraft}
+          setMsg={setMsg}
+          previewAspect="wide"
+        />
+        <button
+          type="button"
+          className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-200"
+          onClick={() => {
+            const url = galleryDraft.trim();
+            if (!url) return;
+            setGallery((prev) => [...prev, url]);
+            setGalleryDraft('');
+          }}
+        >
+          Agregar a la galería
+        </button>
+        <ul className="grid gap-2 sm:grid-cols-3">
+          {gallery.map((url) => (
+            <li key={url} className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+              <span className="truncate">{url}</span>
+              <button type="button" className="text-red-300" onClick={() => setGallery((p) => p.filter((u) => u !== url))}>
+                Quitar
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {msg ? <p className="text-sm text-red-400">{msg}</p> : null}
 

@@ -324,9 +324,47 @@ Users are advised to review this Policy periodically to stay informed about poss
 async function main() {
   await prisma.siteSettings.upsert({
     where: { id: 1 },
-    create: { id: 1 },
-    update: {},
+    create: { id: 1, country: '_LATAM' },
+    update: { country: '_LATAM' },
   });
+  await prisma.film.updateMany({ data: { region: 'LATAM' } });
+  await prisma.pressArticle.updateMany({ data: { region: 'LATAM' } });
+  await prisma.homeBanner.updateMany({ data: { region: 'LATAM' } });
+
+  const adminUser = process.env.ADMIN_USERNAME?.trim() || 'admin';
+  const adminPass = process.env.ADMIN_PASSWORD?.trim() || 'cambia-esto';
+  const existingAdmin = await prisma.adminUser.findUnique({ where: { username: adminUser } });
+  if (!existingAdmin) {
+    const { randomBytes, scrypt } = await import('node:crypto');
+    const { promisify } = await import('node:util');
+    const scryptAsync = promisify(scrypt);
+    const salt = randomBytes(16).toString('hex');
+    const derived = await scryptAsync(adminPass, salt, 64);
+    const passwordHash = `${salt}:${Buffer.from(derived).toString('hex')}`;
+    await prisma.adminUser.create({
+      data: {
+        username: adminUser,
+        passwordHash,
+        scope: 'SUPERADMIN',
+        modulesJson: JSON.stringify(['films', 'press', 'home', 'site', 'newsletter', 'users']),
+        fieldPermissionsJson: JSON.stringify([
+          'title',
+          'subtitle',
+          'image',
+          'backdrop',
+          'description',
+          'cast',
+          'director',
+          'duration',
+          'genres',
+          'trailer',
+          'gallery',
+          'visibility',
+        ]),
+      },
+    });
+    console.log('[seed] Superadmin creado:', adminUser);
+  }
 
   const currentSite = await prisma.siteSettings.findUnique({ where: { id: 1 } });
   if (currentSite) {
@@ -349,8 +387,11 @@ async function main() {
       patch.privacyPolicyText = rebrandLegal(currentSite.privacyPolicyText);
     }
     if (!currentSite.privacyPolicyTextEn?.trim()) patch.privacyPolicyTextEn = PRIVACY_EN;
-    else if (currentSite.privacyPolicyTextEn.includes('Telefilms')) {
+    else     if (currentSite.privacyPolicyTextEn.includes('Telefilms')) {
       patch.privacyPolicyTextEn = rebrandLegal(currentSite.privacyPolicyTextEn);
+    }
+    if (/telefilms/i.test(currentSite.contactEmail ?? '')) {
+      patch.contactEmail = 'info@diamondfilms.com';
     }
     if (Object.keys(patch).length) {
       await prisma.siteSettings.update({ where: { id: 1 }, data: patch });

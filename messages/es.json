@@ -16,7 +16,8 @@
   "nav": {
     "home": "Inicio",
     "content": "Contenido",
-    "press": "Prensa",
+    "press": "Noticias",
+    "about": "Quiénes somos",
     "contact": "Contacto",
     "searchAria": "Buscar",
     "searchNoHits": "Ningún título alcanza el 80 % de similitud. Probá otras palabras.",
@@ -75,10 +76,10 @@
   "pages": {
     "home": {
       "aboutTitle": "Directo desde el corazón de Hollywood",
-      "aboutBody": "Diamond Films es líder en la industria audiovisual, con una reconocida trayectoria y acceso directo al corazón de Hollywood.\n\nSomos el distribuidor de cine independiente más importante en Latinoamérica, con presencia en Argentina, Brasil, Chile, Bolivia, Perú, México, Colombia, además de España y Sudáfrica.\n\nNuestro equipo ha gestionado con gran experiencia y solidez los derechos de una amplia variedad de contenido de alto perfil para la región, incluyendo películas y series de gran reconocimiento internacional.\n\nEste recorrido nos posiciona como un socio estratégico confiable para el desarrollo y la distribución de contenidos de alto valor comercial.",
+      "aboutBody": "Diamond Films es líder en la industria audiovisual, con una reconocida trayectoria y acceso directo al corazón de Hollywood.\n\nSomos el distribuidor de cine independiente más importante en Latinoamérica, con presencia en Argentina, México, Chile, Perú, Colombia, Bolivia, Uruguay, Paraguay, Ecuador y España.\n\nNuestro equipo ha gestionado con gran experiencia y solidez los derechos de una amplia variedad de contenido de alto perfil para la región, incluyendo películas y series de gran reconocimiento internacional.\n\nEste recorrido nos posiciona como un socio estratégico confiable para el desarrollo y la distribución de contenidos de alto valor comercial.",
       "contentEyebrow": "Contenido",
       "contentSeeAll": "Ver todo",
-      "pressEyebrow": "Prensa",
+      "pressEyebrow": "Noticias",
       "pressSeeAll": "Ver todas"
     },
     "terms": {
@@ -108,17 +109,17 @@
       "empty": "Todavía no hay colecciones publicadas. Podés crearlas desde el panel de administración cuando estén disponibles."
     },
     "editorial": {
-      "metaTitle": "Prensa",
-      "metaDescription": "Notas de prensa y comunicados en Diamond Films.",
-      "title": "Prensa",
-      "empty": "Todavía no hay notas de prensa publicadas. Volvé pronto o visitá el catálogo desde el menú.",
-      "searchLabel": "Buscar en prensa",
+      "metaTitle": "Noticias",
+      "metaDescription": "Noticias e información institucional de Diamond Films.",
+      "title": "Noticias",
+      "empty": "Todavía no hay noticias publicadas. Volvé pronto o visitá el catálogo desde el menú.",
+      "searchLabel": "Buscar en noticias",
       "searchPlaceholder": "Buscar por título, categoría o autor…",
       "searchEmpty": "No hay resultados para esa búsqueda.",
       "searchCount": "{shown} de {total}"
     },
     "article": {
-      "backToEditorial": "Volver a prensa",
+      "backToEditorial": "Volver a noticias",
       "notFoundMetaTitle": "No encontrado"
     },
     "film": {
@@ -133,13 +134,42 @@
       "trailerTitle": "Trailer",
       "trailerLead": "Reproduce el clip embebido (YouTube).",
       "trailerYoutubeLink": "Abrir el enlace del tráiler en YouTube",
-      "noTrailer": "Aún no hay tráiler para este título."
+      "noTrailer": "Aún no hay tráiler para este título.",
+      "galleryTitle": "Galería"
     },
     "contact": {
       "metaTitle": "Información de contacto",
-      "metaDescription": "Correo para contactar con Diamond Films.",
+      "metaDescription": "Correo y formulario para contactar con Diamond Films.",
       "emailLabel": "Correo electrónico",
-      "emailHint": "Tocá para abrir tu aplicación de correo."
+      "emailHint": "Tocá para abrir tu aplicación de correo.",
+      "formName": "Nombre",
+      "formSubject": "Asunto",
+      "formMessage": "Mensaje",
+      "formSend": "Enviar",
+      "formOk": "Mensaje enviado. Te vamos a responder a la brevedad.",
+      "formError": "No se pudo enviar. Probá de nuevo o usá el correo."
+    },
+    "newsletter": {
+      "title": "Quedate cerca de los estrenos",
+      "lead": "Noticias y novedades de Diamond Films. Sin ruido.",
+      "eyebrow": "Newsletter",
+      "name": "Nombre",
+      "email": "Correo",
+      "country": "País",
+      "age": "Edad",
+      "submit": "Suscribirme",
+      "submitting": "Enviando…",
+      "ok": "Listo, ya estás en la lista.",
+      "okLead": "Te vamos a escribir cuando haya un estreno o una novedad.",
+      "error": "No se pudo guardar. Probá de nuevo.",
+      "close": "Cerrar",
+      "privacy": "Sin spam. Podés darte de baja cuando quieras."
+    },
+    "cookies": {
+      "title": "Cookies",
+      "body": "Usamos cookies técnicas y de medición para operar el sitio. En España el consentimiento es obligatorio antes de activar analítica.",
+      "accept": "Aceptar",
+      "reject": "Rechazar"
     }
   }
 }

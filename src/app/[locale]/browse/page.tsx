@@ -12,7 +12,7 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'pages.browse' });
-  const mod = await import(`../../../../messages/${locale}.json`);
+  const mod = await import(`../../../../messages/es.json`);
   const base = getSiteUrl();
   const path = '/browse';
   const pageUrl = `${base}/${locale}${path}`;

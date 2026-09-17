@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { assertAdminApi } from '@/lib/adminApiGuard';
+import { requireAdminApi } from '@/lib/adminApiGuard';
+import { canMutateCanonical, contentRegionForUser } from '@/lib/adminAuth';
 import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
@@ -11,22 +12,33 @@ type Ctx = { params: Promise<{ secret: string }> };
 
 export async function GET(_req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireAdminApi(secret);
+  if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
   if (!prisma) {
     return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
   }
 
-  const rows = await prisma.film.findMany({ orderBy: { updatedAt: 'desc' } });
-  return NextResponse.json({ items: rows });
+  const region = contentRegionForUser(auth.user);
+  const rows = await prisma.film.findMany({
+    where: region ? { region } : {},
+    include:
+      auth.user.scope === 'COUNTRY' && auth.user.country
+        ? { countryOverrides: { where: { country: auth.user.country } } }
+        : undefined,
+    orderBy: { updatedAt: 'desc' },
+  });
+  return NextResponse.json({ items: rows, me: auth.user });
 }
 
 export async function POST(req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireAdminApi(secret);
+  if (auth.denied) return auth.denied;
+  if (!canMutateCanonical(auth.user)) {
+    return NextResponse.json({ error: 'forbidden_country_create' }, { status: 403 });
+  }
 
   const prisma = getPrisma();
   if (!prisma) {
@@ -115,8 +127,21 @@ export async function POST(req: NextRequest, ctx: Ctx) {
           return Number.isFinite(n) ? n : null;
         })(),
         homeSectionsJson: '[]',
+        region: contentRegionForUser(auth.user) ?? 'LATAM',
+        publishTo:
+          typeof body.publishTo === 'string' && body.publishTo
+            ? new Date(body.publishTo)
+            : null,
       },
     });
+    if (Array.isArray(body.gallery)) {
+      const urls = body.gallery.map((u) => String(u).trim()).filter(Boolean);
+      if (urls.length) {
+        await prisma.filmImage.createMany({
+          data: urls.map((url, sortOrder) => ({ filmId: row.id, url, sortOrder })),
+        });
+      }
+    }
     await purgeAfterMediaOrCatalogUpdate({
       mediaPathsOrUrls: [
         String(body.thumbnailUrl ?? '').trim(),

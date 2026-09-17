@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import AdminLogo from '@/components/admin/AdminLogo';
-import ThemeToggle from '@/components/ThemeToggle';
 
 export default function AdminNav({ secret }: { secret: string }) {
   const b = `/admin/${secret}`;
@@ -38,12 +37,15 @@ export default function AdminNav({ secret }: { secret: string }) {
         Películas
       </Link>
       <Link href={`${b}/press`} className={isActive(`${b}/press`) ? active : link}>
-        Prensa
+        Noticias
       </Link>
       <Link href={`${b}/site`} className={isActive(`${b}/site`) ? active : link}>
         Sitio web
       </Link>
-      <ThemeToggle className="ml-auto" />
+      <Link href={`${b}/users`} className={isActive(`${b}/users`) ? active : link}>
+        Usuarios
+      </Link>
+      <span className="ml-auto" />
       <button
         type="button"
         onClick={() => void logout()}

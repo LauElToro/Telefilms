@@ -54,6 +54,15 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       year: yearRaw ? year : null,
       published: body.published !== false,
       bannerOrder: null,
+      region: 'LATAM',
+      publishFrom:
+        typeof body.publishFrom === 'string' && body.publishFrom
+          ? new Date(body.publishFrom)
+          : null,
+      publishTo:
+        typeof body.publishTo === 'string' && body.publishTo
+          ? new Date(body.publishTo)
+          : null,
     },
   });
 
@@ -115,6 +124,18 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   }
 
   if ('published' in body) patch.published = body.published !== false;
+  if ('publishFrom' in body) {
+    patch.publishFrom =
+      typeof body.publishFrom === 'string' && body.publishFrom
+        ? new Date(body.publishFrom)
+        : null;
+  }
+  if ('publishTo' in body) {
+    patch.publishTo =
+      typeof body.publishTo === 'string' && body.publishTo
+        ? new Date(body.publishTo)
+        : null;
+  }
 
   const row = await prisma.homeBanner.update({ where: { id }, data: patch }).catch(() => null);
   if (!row) return NextResponse.json({ error: 'not_found' }, { status: 404 });

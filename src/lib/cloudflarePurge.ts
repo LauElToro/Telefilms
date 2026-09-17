@@ -1,4 +1,5 @@
 import { getSiteUrl } from '@/lib/site';
+import { COUNTRIES } from '@/lib/countries';
 
 const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 
@@ -165,27 +166,18 @@ export async function purgeAfterMediaOrCatalogUpdate(options: PurgeCatalogOption
     if (abs) urls.add(abs);
   }
 
-  for (const path of [
-    '/es',
-    '/en',
-    '/es/browse',
-    '/en/browse',
-    '/es/collections',
-    '/en/collections',
-  ]) {
-    urls.add(`${base}${path}`);
-  }
-
-  if (options.filmId) {
-    urls.add(`${base}/es/film/${options.filmId}`);
-    urls.add(`${base}/en/film/${options.filmId}`);
-  }
-
-  if (options.pressId) {
-    urls.add(`${base}/es/editorial`);
-    urls.add(`${base}/en/editorial`);
-    urls.add(`${base}/es/editorial/${options.pressId}`);
-    urls.add(`${base}/en/editorial/${options.pressId}`);
+  for (const country of COUNTRIES) {
+    urls.add(`${base}/${country}`);
+    urls.add(`${base}/${country}/browse`);
+    urls.add(`${base}/${country}/about`);
+    urls.add(`${base}/${country}/contact`);
+    if (options.filmId) {
+      urls.add(`${base}/${country}/film/${options.filmId}`);
+    }
+    if (options.pressId) {
+      urls.add(`${base}/${country}/editorial`);
+      urls.add(`${base}/${country}/editorial/${options.pressId}`);
+    }
   }
 
   const filtered = filterUrlsOnSiteOrigin([...urls]);

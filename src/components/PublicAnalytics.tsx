@@ -25,6 +25,13 @@ export default function PublicAnalytics() {
   useEffect(() => {
     if (!pathname?.startsWith('/')) return;
     if (pathname.includes('/admin')) return;
+    if (locale === 'ES') {
+      try {
+        if (localStorage.getItem('df_cookie_consent') !== 'accepted') return;
+      } catch {
+        return;
+      }
+    }
 
     const path = buildAnalyticsPath(locale, pathname, qs);
     fetch('/api/analytics/collect', {
@@ -39,6 +46,14 @@ export default function PublicAnalytics() {
     if (pathname?.includes('/admin')) return;
 
     const path = buildAnalyticsPath(locale, pathname ?? '', qs);
+
+    if (locale === 'ES') {
+      try {
+        if (localStorage.getItem('df_cookie_consent') !== 'accepted') return;
+      } catch {
+        return;
+      }
+    }
 
     const onPointer = (e: PointerEvent) => {
       if (e.button !== 0) return;
