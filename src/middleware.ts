@@ -2,12 +2,12 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import createMiddleware from 'next-intl/middleware';
 import { routing } from './i18n/routing';
-import { DEFAULT_COUNTRY, isCountryCode } from './lib/countries';
+import { isCountryCode, type CountryCode } from './lib/countries';
 import { countryCookieHeader, countryFromIpHeader, readCountryCookie } from './lib/geo';
 
 const intlMiddleware = createMiddleware(routing);
 
-function detectedCountry(request: NextRequest) {
+function detectedCountry(request: NextRequest): CountryCode {
   return (
     readCountryCookie(request.headers.get('cookie')) ??
     countryFromIpHeader(
@@ -16,7 +16,7 @@ function detectedCountry(request: NextRequest) {
   );
 }
 
-function redirectTo(request: NextRequest, pathname: string, country?: string) {
+function redirectTo(request: NextRequest, pathname: string, country?: CountryCode) {
   const url = request.nextUrl.clone();
   url.pathname = pathname;
   const res = NextResponse.redirect(url);
@@ -43,9 +43,10 @@ export default function middleware(request: NextRequest) {
   }
 
   // Ghost path after geo+locale: /AR/es, /MX/en/browse → /AR, /MX/browse
-  if (isCountryCode(parts[0]) && (parts[1] === 'es' || parts[1] === 'en')) {
+  const pathCountry = parts[0];
+  if (isCountryCode(pathCountry) && (parts[1] === 'es' || parts[1] === 'en')) {
     const rest = parts.slice(2).join('/');
-    return redirectTo(request, `/${parts[0]}${rest ? `/${rest}` : ''}`, parts[0]);
+    return redirectTo(request, `/${pathCountry}${rest ? `/${rest}` : ''}`, pathCountry);
   }
 
   if (!isCountryCode(parts[0])) {

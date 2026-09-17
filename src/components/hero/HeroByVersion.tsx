@@ -10,6 +10,7 @@ import { Link } from '@/i18n/navigation';
 import { HOME_CATALOG_ANCHOR_ID, PAGE_SHELL } from '@/constants/layout';
 import { formatFilmYear } from '@/lib/filmYear';
 import type { HeroSlide } from '@/lib/cms/films';
+import { MOTION_DURATION, MOTION_EASE, MOTION_HERO_CROSSFADE } from '@/lib/motion';
 
 const CAROUSEL_MS = 7500;
 
@@ -173,27 +174,14 @@ function HeroScrollCue() {
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[26] flex justify-center pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 md:pb-4 md:pt-8">
-      <m.button
+      <button
         type="button"
         onClick={scrollToCatalog}
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.94 }}
-        className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/22 bg-black/40 text-white/95 shadow-lg shadow-black/40 backdrop-blur-md transition-colors hover:border-white/35 hover:bg-black/60 hover:text-white md:h-12 md:w-12"
+        className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/22 bg-black/40 text-white/70 backdrop-blur-md transition-colors hover:border-white/35 hover:bg-black/60 hover:text-white md:h-12 md:w-12"
         aria-label={t('scrollDownAria')}
       >
-        {reduceMotion ? (
-          <ChevronDown className="h-6 w-6 md:h-7 md:w-7" strokeWidth={2.25} aria-hidden />
-        ) : (
-          <m.span
-            aria-hidden
-            className="flex items-center justify-center"
-            animate={{ y: [0, 5, 0] }}
-            transition={{ repeat: Infinity, duration: 2.1, ease: 'easeInOut' }}
-          >
-            <ChevronDown className="h-6 w-6 md:h-7 md:w-7" strokeWidth={2.25} />
-          </m.span>
-        )}
-      </m.button>
+        <ChevronDown className="h-6 w-6 md:h-7 md:w-7" strokeWidth={2.25} aria-hidden />
+      </button>
     </div>
   );
 }
@@ -214,7 +202,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: reduceMotion ? 0 : MOTION_HERO_CROSSFADE, ease: MOTION_EASE }}
           >
             <Image
               src={backdrop.src}
@@ -223,7 +211,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
               priority={index === 0}
               fetchPriority={index === 0 ? 'high' : 'low'}
               sizes="100vw"
-              className="object-cover scale-105 animate-pulse-slow"
+              className="object-cover"
               referrerPolicy="no-referrer"
             />
           </m.div>
@@ -262,10 +250,10 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
         <AnimatePresence mode="wait" initial={false}>
           <m.div
             key={slideKey(slide)}
-            initial={{ opacity: 0, y: 18 }}
+            initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: reduceMotion ? 0 : 0.45 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: reduceMotion ? 0 : MOTION_DURATION, ease: MOTION_EASE }}
             className={
               slides.length > 1 ? 'max-w-2xl md:ml-12 lg:ml-14' : 'max-w-2xl'
             }

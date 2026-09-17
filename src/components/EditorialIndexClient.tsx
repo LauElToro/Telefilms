@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import InnerLayout from '@/components/InnerLayout';
 import EditorialPreviewCard from '@/components/EditorialPreviewCard';
+import SectionReveal from '@/components/SectionReveal';
 import { PAGE_SHELL } from '@/constants/layout';
 import type { Editorial } from '@/types';
 
@@ -32,7 +33,7 @@ export default function EditorialIndexClient({ footer, editorials }: Props) {
               {t('empty')}
             </p>
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-5 md:gap-6 lg:grid-cols-3">
+            <SectionReveal className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-5 md:gap-6 lg:grid-cols-3">
               {editorials.map((editorial, index) => (
                 <EditorialPreviewCard
                   key={editorial.id}
@@ -40,7 +41,7 @@ export default function EditorialIndexClient({ footer, editorials }: Props) {
                   index={index}
                 />
               ))}
-            </div>
+            </SectionReveal>
           )}
         </section>
       </main>

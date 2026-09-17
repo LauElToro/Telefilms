@@ -9,7 +9,6 @@ import React, {
 } from 'react';
 import Image from 'next/image';
 import { Clapperboard, ChevronLeft, ChevronRight } from 'lucide-react';
-import * as m from 'motion/react-m';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Film } from '@/types';
@@ -35,14 +34,14 @@ interface FilmCardProps {
   widthPx?: number;
 }
 
-export function FilmCard({ film, index, snapStart = false, widthPx }: FilmCardProps) {
+export function FilmCard({ film, snapStart = false, widthPx }: FilmCardProps) {
   const t = useTranslations('film');
   const genresShort = film.genres.slice(0, 2).join(
     film.genres.length > 1 ? ' · ' : '',
   );
   const metaLine = cardMetaLine(film);
   const cardOuter =
-    'group relative flex w-full min-h-0 cursor-pointer flex-col overflow-hidden rounded-lg bg-brand-black shadow-xl shadow-black/50 ring-1 ring-white/10 transition-all duration-300 ease-out will-change-transform md:rounded-xl';
+    'group relative flex w-full min-h-0 cursor-pointer flex-col overflow-hidden rounded-lg bg-brand-black ring-1 ring-white/10 md:rounded-xl';
 
   const posterWrap =
     'relative aspect-[2/3] w-full shrink-0 overflow-hidden bg-zinc-950';
@@ -56,9 +55,6 @@ export function FilmCard({ film, index, snapStart = false, widthPx }: FilmCardPr
   const clapperPill =
     'pointer-events-none inline-flex w-fit max-w-full shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white';
 
-  const hoverRim =
-    'pointer-events-none absolute inset-0 z-[4] opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:shadow-[0_0_0_2px_rgba(0,114,206,0.75),0_0_42px_-8px_rgba(0,114,206,0.45)]';
-
   const fixedStyle =
     typeof widthPx === 'number'
       ? ({
@@ -70,12 +66,8 @@ export function FilmCard({ film, index, snapStart = false, widthPx }: FilmCardPr
       : undefined;
 
   return (
-    <m.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-32px' }}
-      transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3) }}
-      className={`${cardOuter} ${snapStart ? 'snap-start' : ''} hover:-translate-y-2`}
+    <div
+      className={`${cardOuter} ${snapStart ? 'snap-start' : ''}`}
       data-role="film-card"
       style={fixedStyle}
     >
@@ -89,17 +81,10 @@ export function FilmCard({ film, index, snapStart = false, widthPx }: FilmCardPr
           })}
           fill
           sizes="(max-width: 640px) 160px, (max-width: 768px) 176px, 208px"
-          className="object-contain transition-[transform,filter] duration-500 ease-out will-change-transform group-hover:scale-[1.04] group-hover:brightness-110"
+          className="object-contain transition-[transform,filter] duration-400 ease-out group-hover:scale-[1.025] group-hover:brightness-105"
           referrerPolicy="no-referrer"
           unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
         />
-        <div className={hoverRim} aria-hidden />
-        <div
-          className="pointer-events-none absolute inset-0 z-[3] overflow-hidden"
-          aria-hidden
-        >
-          <div className="absolute inset-y-0 left-0 w-[55%] -translate-x-full skew-x-[-16deg] bg-linear-to-r from-transparent via-white/40 to-transparent opacity-0 transition-all duration-700 ease-out group-hover:translate-x-[220%] group-hover:opacity-100" />
-        </div>
       </div>
 
       <div className={infoWrap}>
@@ -131,7 +116,7 @@ export function FilmCard({ film, index, snapStart = false, widthPx }: FilmCardPr
       >
         <span className="sr-only">{t('viewSheet')}</span>
       </Link>
-    </m.div>
+    </div>
   );
 }
 
@@ -333,7 +318,7 @@ export function FilmRow({ films }: FilmRowProps) {
                 ? [
                     'scrollbar-none min-w-0 flex-1 touch-pan-x',
                     'snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth',
-                    // Aire izquierdo + snap: sombra/ring y hover (-translate-y) no se recortan en el viewport.
+                    // Aire izquierdo + snap: el ring de la primera card no se recorta.
                     'scroll-pl-3 py-2 pl-3 md:scroll-pl-4 md:py-2.5 md:pl-4',
                   ].join(' ')
                 : 'min-w-0 flex-1 overflow-x-hidden py-0.5'

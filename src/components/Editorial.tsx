@@ -2,12 +2,12 @@
 
 import React from 'react';
 import Image from 'next/image';
-import * as m from 'motion/react-m';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Editorial, Collection } from '@/types';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { PAGE_SHELL } from '@/constants/layout';
+import SectionReveal from '@/components/SectionReveal';
 import { getEditorialInternalPath, isExternalEditorialLink } from '@/lib/editorialNav';
 
 const ctaPill =
@@ -73,17 +73,7 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
     'overflow-hidden rounded-xl bg-brand-black shadow-2xl shadow-black/50 ring-1 ring-white/10';
 
   const imageBlock = () => (
-    <m.div
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.55 }}
-      whileHover={{
-        scale: 1.01,
-        transition: { type: 'spring', stiffness: 260, damping: 22 },
-      }}
-      className="group relative aspect-[16/10] w-full overflow-hidden sm:aspect-[16/9] md:aspect-auto md:min-h-[min(72vw,22rem)] md:max-h-[28rem] lg:min-h-[26rem]"
-    >
+    <div className="group relative aspect-[16/10] w-full overflow-hidden sm:aspect-[16/9] md:aspect-auto md:min-h-[min(72vw,22rem)] md:max-h-[28rem] lg:min-h-[26rem]">
       <Image
         src={editorial.image}
         alt={t('imageAlt', {
@@ -92,18 +82,14 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
         })}
         fill
         sizes="(max-width: 768px) 100vw, 50vw"
-        className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+        className="object-cover transition-transform duration-400 ease-out group-hover:scale-[1.025]"
         referrerPolicy="no-referrer"
       />
       <div
         className="pointer-events-none absolute inset-0 bg-linear-to-t from-brand-black/90 via-brand-black/25 to-transparent md:opacity-95"
         aria-hidden
       />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-0 shadow-[0_0_0_2px_rgba(0,114,206,0.55)] transition-opacity duration-300 group-hover:opacity-100 md:rounded-xl"
-        aria-hidden
-      />
-    </m.div>
+    </div>
   );
 
   const authorBlock =
@@ -135,27 +121,21 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
     ) : null;
 
   const ctaBlock = external ? (
-    <m.a
+    <a
       href={hrefOut!}
       target="_blank"
       rel="noopener noreferrer"
-      whileHover={{ x: 3 }}
-      whileTap={{ scale: 0.98 }}
       className={ctaPill}
     >
       <span>{ctaLabel}</span>
       <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/cta:translate-x-0.5" />
-    </m.a>
+    </a>
   ) : (
     <Link href={hrefIn} className="inline-block">
-      <m.span
-        whileHover={{ x: 3 }}
-        whileTap={{ scale: 0.98 }}
-        className={`${ctaPill} cursor-pointer`}
-      >
+      <span className={`${ctaPill} cursor-pointer`}>
         <span>{ctaLabel}</span>
         <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/cta:translate-x-0.5" />
-      </m.span>
+      </span>
     </Link>
   );
 
@@ -167,12 +147,7 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
             className={`grid items-stretch gap-0 md:grid-cols-2 md:gap-0 ${cardShell} md:items-center`}
           >
             <div className="order-2 flex flex-col justify-center px-6 pb-6 pt-4 sm:px-8 sm:pb-8 md:order-1 md:px-10 md:pb-10 md:pt-8 lg:px-12 lg:pb-12">
-              <m.div
-                initial={{ opacity: 0, x: -24 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.55 }}
-              >
+              <SectionReveal>
                 <span className="-mt-0.5 mb-2 block text-[10px] font-bold uppercase tracking-[0.28em] text-brand-blue md:mb-3">
                   {cat}
                 </span>
@@ -187,7 +162,7 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
                 {authorBlock}
                 {ctaBlock}
                 {bodyInCard}
-              </m.div>
+              </SectionReveal>
             </div>
 
             <div className="order-1 md:order-2 md:p-3 md:pl-0">
@@ -228,26 +203,21 @@ export function CollectionGrid({ collections, hideIntro = false }: CollectionGri
         </div>
       )}
 
-      <div className={`${PAGE_SHELL} grid md:grid-cols-3 gap-8`}>
-        {collections.map((collection, index) => (
-          <m.div
+      <SectionReveal className={`${PAGE_SHELL} grid md:grid-cols-3 gap-8`}>
+        {collections.map((collection) => (
+          <div
             key={collection.id}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: index * 0.1 }}
-            whileHover={{ y: -6, transition: { duration: 0.25 } }}
-            className="group relative aspect-[16/10] rounded-xl overflow-hidden cursor-pointer ring-1 ring-white/10 shadow-lg shadow-black/40 hover:ring-brand-blue/30"
+            className="group relative aspect-[16/10] overflow-hidden rounded-xl ring-1 ring-white/10"
           >
             <Image
               src={collection.image}
               alt={`${collection.title}: ${collection.description}`}
               fill
               sizes="(max-width: 768px) 100vw, 33vw"
-              className="object-cover transition-transform duration-700 group-hover:scale-110"
+              className="object-cover transition-transform duration-400 ease-out group-hover:scale-[1.025]"
               referrerPolicy="no-referrer"
             />
-            <div className="absolute inset-0 bg-brand-black/40 group-hover:bg-brand-black/20 transition-colors duration-300" />
+            <div className="absolute inset-0 bg-brand-black/40 transition-colors duration-300 group-hover:bg-brand-black/20" />
             <div className="absolute inset-0 p-8 flex flex-col justify-end">
               <span className="text-[10px] font-bold uppercase tracking-widest text-brand-blue mb-2">
                 {t('filmsCount', { count: collection.filmCount })}
@@ -257,9 +227,9 @@ export function CollectionGrid({ collections, hideIntro = false }: CollectionGri
                 {collection.description}
               </p>
             </div>
-          </m.div>
+          </div>
         ))}
-      </div>
+      </SectionReveal>
     </section>
   );
 }

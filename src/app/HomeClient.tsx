@@ -10,6 +10,7 @@ import type { Editorial, Film } from '@/types';
 import type { HeroSlide } from '@/lib/cms/films';
 import { HOME_CATALOG_ANCHOR_ID, PAGE_SHELL } from '@/constants/layout';
 import { Link } from '@/i18n/navigation';
+import SectionReveal from '@/components/SectionReveal';
 
 type Props = {
   footer: ReactNode;
@@ -40,7 +41,7 @@ export default function HomeClient({
           aria-labelledby="home-about-heading"
           className="relative z-0 scroll-mt-24 border-t border-white/10 bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(0,114,206,0.18),transparent_55%)] md:scroll-mt-28"
         >
-          <div className={`${PAGE_SHELL} py-12 md:py-14 lg:py-16`}>
+          <SectionReveal className={`${PAGE_SHELL} py-12 md:py-14 lg:py-16`}>
             <div className="flex flex-col gap-8 md:flex-row md:items-center md:gap-6 lg:gap-8">
               <div className="shrink-0 pt-1 pl-4 sm:pl-5 md:w-[32%] md:max-w-[17.5rem] md:pt-0 md:pl-6 lg:pl-8 md:pr-5 lg:pr-6">
                 <h2
@@ -68,10 +69,11 @@ export default function HomeClient({
                   ))}
               </div>
             </div>
-          </div>
+          </SectionReveal>
         </section>
 
         <div className="relative z-0 border-t border-white/10">
+          <SectionReveal>
           <section aria-labelledby="home-content-heading">
             <div className={`${PAGE_SHELL} pb-1 pt-8 md:pb-2 md:pt-10`}>
               <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4 md:mb-8">
@@ -93,9 +95,11 @@ export default function HomeClient({
               <FilmRow films={primaryCarouselFilms} />
             ) : null}
           </section>
+          </SectionReveal>
         </div>
 
         {editorials.length > 0 ? (
+          <SectionReveal>
           <section
             aria-labelledby="home-press-heading"
             className="border-t border-white/10 pb-14 md:pb-20"
@@ -126,6 +130,7 @@ export default function HomeClient({
               </div>
             </div>
           </section>
+          </SectionReveal>
         ) : null}
       </main>
 

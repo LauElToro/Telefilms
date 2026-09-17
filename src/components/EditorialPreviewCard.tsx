@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import * as m from 'motion/react-m';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -16,7 +15,7 @@ type Props = {
   index: number;
 };
 
-export default function EditorialPreviewCard({ editorial, index }: Props) {
+export default function EditorialPreviewCard({ editorial }: Props) {
   const t = useTranslations('editorial');
   const locale = useLocale();
   const external = isExternalEditorialLink(editorial);
@@ -39,7 +38,7 @@ export default function EditorialPreviewCard({ editorial, index }: Props) {
           category: cat,
         })}
         fill
-        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        className="object-cover transition-transform duration-400 ease-out group-hover:scale-[1.025]"
         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         referrerPolicy="no-referrer"
       />
@@ -68,12 +67,8 @@ export default function EditorialPreviewCard({ editorial, index }: Props) {
   );
 
   return (
-    <m.article
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ delay: Math.min(index * 0.05, 0.25) }}
-      className="group flex h-full flex-col overflow-hidden rounded-lg bg-brand-black/80 shadow-md shadow-black/40 ring-1 ring-white/[0.08] transition-[box-shadow,ring-color] hover:shadow-lg hover:ring-white/15 md:rounded-xl"
+    <article
+      className="group flex h-full flex-col overflow-hidden rounded-lg bg-brand-black/80 ring-1 ring-white/[0.08] md:rounded-xl"
       data-role="editorial-card"
     >
       {external ? (
@@ -122,6 +117,6 @@ export default function EditorialPreviewCard({ editorial, index }: Props) {
         )}
         <div className="mt-auto pt-0.5">{cta}</div>
       </div>
-    </m.article>
+    </article>
   );
 }
