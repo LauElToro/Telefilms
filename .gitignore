@@ -8,5 +8,7 @@ coverage/
 *.log
 .env*
 !.env.example
+public/uploads/*
+!public/uploads/.gitkeep
 prisma/dev.db
 prisma/dev.db-journal

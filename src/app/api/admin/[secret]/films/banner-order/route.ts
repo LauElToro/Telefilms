@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
+import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { getPrisma } from '@/lib/prisma';
 
 export const runtime = 'nodejs';
@@ -95,6 +96,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
         });
       }
     });
+    await purgeAfterMediaOrCatalogUpdate({});
     return NextResponse.json({ ok: true, count: parsed.length });
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'update_failed';

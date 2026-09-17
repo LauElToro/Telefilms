@@ -2,7 +2,6 @@
 
 import { useCallback, useId, useRef, useState } from 'react';
 import { ImagePlus, Link2, Loader2, Upload } from 'lucide-react';
-import { upload as blobUpload } from '@vercel/blob/client';
 
 type SourceMode = 'url' | 'upload';
 
@@ -10,7 +9,7 @@ type IdealKind = 'poster' | 'banner' | 'press';
 
 type Props = {
   secret: string;
-  /** Prefijo en Blob, ej. `films/img` o `press/img`. */
+  /** Carpeta bajo `/uploads/…`, ej. `films/img` o `press/img`. */
   blobPrefix: string;
   label: string;
   /** Texto bajo el título del bloque. */
@@ -144,11 +143,20 @@ export default function AdminImageUploadOrUrl({
       onValueChange('');
       setUploading(true);
       try {
-        const blob = await blobUpload(file.name || 'image', file, {
-          access: 'public',
-          handleUploadUrl: `/api/admin/${secret}/blob-upload?prefix=${encodeURIComponent(blobPrefix)}`,
+        const form = new FormData();
+        form.append('file', file);
+        form.append('kind', 'image');
+        form.append('prefix', blobPrefix);
+        const res = await fetch(`/api/admin/${encodeURIComponent(secret)}/upload`, {
+          method: 'POST',
+          body: form,
+          credentials: 'include',
         });
-        if (blob?.url) onValueChange(blob.url);
+        const data = (await res.json()) as { url?: string; error?: string; detail?: string };
+        if (!res.ok) {
+          throw new Error(data.detail || data.error || 'Error al subir la imagen');
+        }
+        if (data.url) onValueChange(data.url);
         clearFileInput();
       } catch (e) {
         const msg = e instanceof Error ? e.message : 'Error al subir la imagen';
@@ -274,7 +282,7 @@ export default function AdminImageUploadOrUrl({
             <ImagePlus className="h-8 w-8 text-zinc-500" aria-hidden />
           )}
           <p className="text-center text-sm text-zinc-400">
-            {uploading ? 'Subiendo…' : 'Arrastrá acá o elegí un archivo. Se optimiza y se guarda en el almacenamiento.'}
+            {uploading ? 'Subiendo…' : 'Arrastrá acá o elegí un archivo. Se optimiza y se guarda en el servidor (carpeta public/uploads).'}
           </p>
           <label
             htmlFor={id}
@@ -285,7 +293,7 @@ export default function AdminImageUploadOrUrl({
         </div>
       )}
 
-      {value.trim().startsWith('http') ? (
+      {value.trim().startsWith('http') || value.trim().startsWith('/') ? (
         <div className="flex flex-col gap-3 rounded-lg border border-zinc-700/80 bg-zinc-900/60 p-3 sm:flex-row sm:items-start">
           <img
             src={value}

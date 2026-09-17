@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
+import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { sanitizePressBodyForSave } from '@/lib/editorialHtml';
 import { getPrisma } from '@/lib/prisma';
@@ -114,6 +115,17 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
       where: { id },
       data: data as object,
     });
+    await purgeAfterMediaOrCatalogUpdate({
+      mediaPathsOrUrls: [
+        current.imageUrl,
+        current.authorImageUrl ?? '',
+        current.videoUrl ?? '',
+        typeof body.imageUrl === 'string' ? body.imageUrl : '',
+        typeof body.authorImageUrl === 'string' ? body.authorImageUrl : '',
+        body.videoUrl !== undefined ? String(body.videoUrl ?? '') : '',
+      ].filter(Boolean),
+      pressId: id,
+    });
     return NextResponse.json({ item: row });
   } catch {
     return NextResponse.json({ error: 'update_failed' }, { status: 400 });
@@ -130,6 +142,7 @@ export async function DELETE(_req: NextRequest, ctx: Ctx) {
 
   try {
     await prisma.pressArticle.delete({ where: { id } });
+    await purgeAfterMediaOrCatalogUpdate({ pressId: id });
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: 'delete_failed' }, { status: 400 });

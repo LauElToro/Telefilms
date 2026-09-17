@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
+import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { sanitizePressBodyForSave } from '@/lib/editorialHtml';
 import { getPrisma } from '@/lib/prisma';
@@ -100,6 +101,10 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         youtubeId: null,
         published: body.published !== false,
       },
+    });
+    await purgeAfterMediaOrCatalogUpdate({
+      mediaPathsOrUrls: [row.imageUrl, row.authorImageUrl ?? ''].filter(Boolean),
+      pressId: row.id,
     });
     return NextResponse.json({ item: row });
   } catch (e) {

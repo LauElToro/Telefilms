@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
+import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
 import { getPrisma } from '@/lib/prisma';
@@ -115,6 +116,14 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         })(),
         homeSectionsJson: '[]',
       },
+    });
+    await purgeAfterMediaOrCatalogUpdate({
+      mediaPathsOrUrls: [
+        String(body.thumbnailUrl ?? '').trim(),
+        String(body.backdropUrl ?? '').trim(),
+        strOrUndef(body.videoUrl) ?? '',
+      ].filter(Boolean),
+      filmId: row.id,
     });
     return NextResponse.json({ item: row });
   } catch (e) {

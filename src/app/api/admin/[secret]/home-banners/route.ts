@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
+import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { getPrisma } from '@/lib/prisma';
 
 export const runtime = 'nodejs';
@@ -56,6 +57,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     },
   });
 
+  await purgeAfterMediaOrCatalogUpdate({ mediaPathsOrUrls: [row.imageUrl] });
   return NextResponse.json({ item: row });
 }
 
@@ -116,6 +118,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
   const row = await prisma.homeBanner.update({ where: { id }, data: patch }).catch(() => null);
   if (!row) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  await purgeAfterMediaOrCatalogUpdate({ mediaPathsOrUrls: [row.imageUrl] });
   return NextResponse.json({ item: row });
 }
 
@@ -131,6 +134,7 @@ export async function DELETE(req: NextRequest, ctx: Ctx) {
   if (!id) return NextResponse.json({ error: 'id_required' }, { status: 400 });
 
   await prisma.homeBanner.delete({ where: { id } }).catch(() => null);
+  await purgeAfterMediaOrCatalogUpdate({});
   return NextResponse.json({ ok: true });
 }
 

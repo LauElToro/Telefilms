@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
-import { uploadImageRaw, uploadVideoRaw } from '@/lib/blobUpload';
+import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
+import { uploadImageRaw, uploadVideoRaw } from '@/lib/mediaUpload';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 
-/** Subida de medios a Vercel Blob (imagen optimizada WebP; vídeo multipart sin límite artificial en código). */
+/** Subida de medios al disco local (`public/uploads`, servido como `/uploads/…`). */
 export async function POST(req: NextRequest, ctx: { params: Promise<{ secret: string }> }) {
   const { secret } = await ctx.params;
   const denied = await assertAdminApi(secret);
@@ -32,10 +33,12 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ secret: st
   try {
     if (kind === 'video') {
       const { url } = await uploadVideoRaw(prefix || 'videos', file);
+      await purgeAfterMediaOrCatalogUpdate({ mediaPathsOrUrls: [url] });
       return NextResponse.json({ url, kind: 'video' });
     }
 
     const { url, mime } = await uploadImageRaw(prefix || 'images', file);
+    await purgeAfterMediaOrCatalogUpdate({ mediaPathsOrUrls: [url] });
     return NextResponse.json({ url, kind: 'image', mime });
   } catch (e) {
     const detail = e instanceof Error ? e.message : 'upload_failed';

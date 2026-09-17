@@ -2,7 +2,6 @@
 
 import { useCallback, useId, useRef, useState } from 'react';
 import { Link2, Loader2, Upload, Video } from 'lucide-react';
-import { upload as blobUpload } from '@vercel/blob/client';
 
 type SourceMode = 'url' | 'upload';
 
@@ -46,11 +45,20 @@ export default function AdminVideoUrlOrUpload({ secret, value, onValueChange, se
       onValueChange('');
       setUploading(true);
       try {
-        const blob = await blobUpload(file.name || 'video', file, {
-          access: 'public',
-          handleUploadUrl: `/api/admin/${secret}/blob-upload?prefix=${encodeURIComponent('films/video')}`,
+        const form = new FormData();
+        form.append('file', file);
+        form.append('kind', 'video');
+        form.append('prefix', 'films/video');
+        const res = await fetch(`/api/admin/${encodeURIComponent(secret)}/upload`, {
+          method: 'POST',
+          body: form,
+          credentials: 'include',
         });
-        if (blob?.url) onValueChange(blob.url);
+        const data = (await res.json()) as { url?: string; error?: string; detail?: string };
+        if (!res.ok) {
+          throw new Error(data.detail || data.error || 'Error al subir el vídeo');
+        }
+        if (data.url) onValueChange(data.url);
         clearFileInput();
       } catch (e) {
         const msg = e instanceof Error ? e.message : 'Error al subir el vídeo';
@@ -94,7 +102,7 @@ export default function AdminVideoUrlOrUpload({ secret, value, onValueChange, se
       <div>
         <span className="text-sm font-medium text-zinc-200">Tráiler / vídeo</span>
         <p className="mt-1 text-xs leading-relaxed text-zinc-500">
-          URL de YouTube (watch o youtu.be) o enlace a un vídeo ya alojado; o subí un archivo (se guarda en Blob).
+          URL de YouTube (watch o youtu.be) o enlace a un vídeo ya alojado; o subí un archivo (se guarda en el servidor).
         </p>
       </div>
 
@@ -181,7 +189,7 @@ export default function AdminVideoUrlOrUpload({ secret, value, onValueChange, se
         </div>
       )}
 
-      {value.trim().startsWith('http') ? (
+      {value.trim().startsWith('http') || value.trim().startsWith('/') ? (
         <p className="break-all rounded-lg border border-zinc-800 bg-zinc-900/50 px-3 py-2 font-mono text-[10px] text-zinc-500">
           {value}
         </p>

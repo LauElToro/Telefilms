@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
+import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
 import { getPrisma } from '@/lib/prisma';
@@ -130,6 +131,17 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
       where: { id },
       data: data as object,
     });
+    await purgeAfterMediaOrCatalogUpdate({
+      mediaPathsOrUrls: [
+        current.thumbnailUrl,
+        current.backdropUrl,
+        current.videoUrl ?? '',
+        typeof body.thumbnailUrl === 'string' ? body.thumbnailUrl : '',
+        typeof body.backdropUrl === 'string' ? body.backdropUrl : '',
+        body.videoUrl !== undefined ? String(body.videoUrl ?? '') : '',
+      ].filter(Boolean),
+      filmId: id,
+    });
     return NextResponse.json({ item: row });
   } catch {
     return NextResponse.json({ error: 'update_failed' }, { status: 400 });
@@ -145,7 +157,19 @@ export async function DELETE(_req: NextRequest, ctx: Ctx) {
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
 
   try {
+    const before = await prisma.film.findUnique({
+      where: { id },
+      select: { thumbnailUrl: true, backdropUrl: true, videoUrl: true },
+    });
     await prisma.film.delete({ where: { id } });
+    await purgeAfterMediaOrCatalogUpdate({
+      mediaPathsOrUrls: [
+        before?.thumbnailUrl ?? '',
+        before?.backdropUrl ?? '',
+        before?.videoUrl ?? '',
+      ].filter(Boolean),
+      filmId: id,
+    });
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: 'delete_failed' }, { status: 400 });

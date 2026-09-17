@@ -36,11 +36,6 @@ const baseConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: '*.public.blob.vercel-storage.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
         hostname: 'images.produ.com',
         pathname: '/**',
       },
