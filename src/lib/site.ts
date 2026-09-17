@@ -1,6 +1,7 @@
 const DEFAULT_ORIGIN = 'https://telefilms.netlify.app';
 
-export const SITE_NAME = 'Telefilms';
+export const SITE_NAME = 'Diamond Films';
+export const LOGO_PATH = '/diamond-films-logo.png';
 
 export function getSiteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_ORIGIN;

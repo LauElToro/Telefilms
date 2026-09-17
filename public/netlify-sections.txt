@@ -1,4 +1,4 @@
-Telefilms — mapa de secciones y redirecciones (Netlify)
+Diamond Films — mapa de secciones y redirecciones (Netlify)
 =======================================================
 
 Rutas con idioma (recomendado)

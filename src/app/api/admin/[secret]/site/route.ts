@@ -65,7 +65,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
       where: { id: 1 },
       create: {
         id: 1,
-        contactEmail: contactEmail ?? 'info@telefilmsgroup.com',
+        contactEmail: contactEmail ?? 'info@diamondfilms.com',
         contactAddress: contactAddress ?? '',
         termsOfUseText: termsOfUseText ?? '',
         termsOfUseTextEn: termsOfUseTextEn ?? '',

@@ -4,11 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-/** Modo oscuro: texto blanco */
-export const LOGO_TELEFILMS_BLANCO = '/LOGOTELEFILMS_BLANCO.png';
-
-/** Modo claro: texto gris */
-export const LOGO_TELEFILMS_GRIS = '/LOGOTELEFILMS_GRIS.png';
+export const LOGO_SRC = '/diamond-films-logo.png';
 
 type Theme = 'dark' | 'light';
 
@@ -28,24 +24,23 @@ export default function AdminLogo({ className = '' }: { className?: string }) {
     return () => obs.disconnect();
   }, []);
 
-  const src = theme === 'light' ? LOGO_TELEFILMS_GRIS : LOGO_TELEFILMS_BLANCO;
-
   return (
     <Link
       href="/"
       className={`relative inline-flex items-center shrink-0 ${className}`}
-      style={{ height: 28 }}
-      aria-label="Telefilms"
+      style={{ height: 40 }}
+      aria-label="Diamond Films"
     >
       <Image
-        src={src}
-        alt="Telefilms"
-        width={480}
-        height={120}
+        src={LOGO_SRC}
+        alt="Diamond Films"
+        width={441}
+        height={333}
         priority
-        className="block h-full w-auto max-h-full max-w-[min(100%,168px)] object-contain object-left"
+        className={`block h-full w-auto max-h-full max-w-[min(100%,168px)] object-contain object-left ${
+          theme === 'light' ? 'brightness-[0.22] contrast-125' : ''
+        }`}
       />
     </Link>
   );
 }
-

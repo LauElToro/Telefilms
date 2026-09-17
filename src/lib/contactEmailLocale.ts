@@ -13,13 +13,13 @@ const LABELS = {
   es: {
     htmlName: 'Nombre',
     htmlSubject: 'Asunto (formulario)',
-    emailSubjectPrefix: '[Telefilms — contacto web]',
+    emailSubjectPrefix: '[Diamond Films — contacto web]',
     defaultAttachmentName: 'adjunto',
   },
   en: {
     htmlName: 'Name',
     htmlSubject: 'Subject (form)',
-    emailSubjectPrefix: '[Telefilms — website contact]',
+    emailSubjectPrefix: '[Diamond Films — website contact]',
     defaultAttachmentName: 'attachment',
   },
 } as const;

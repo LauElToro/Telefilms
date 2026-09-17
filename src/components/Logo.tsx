@@ -4,17 +4,13 @@ import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { useEffect, useState } from 'react';
 
-/** Alturas pensadas para navbar / cabecera (logo horizontal ~4:1). */
-const heightPx = { xs: 28, sm: 30, md: 34, lg: 42 } as const;
+/** Alturas para el isotipo vertical (diamante + wordmark). */
+const heightPx = { xs: 44, sm: 48, md: 56, lg: 72 } as const;
 
-/** Modo oscuro: texto blanco */
-export const LOGO_TELEFILMS_BLANCO = '/LOGOTELEFILMS_BLANCO.png';
+export const LOGO_SRC = '/diamond-films-logo.png';
 
-/** Modo claro: texto gris */
-export const LOGO_TELEFILMS_GRIS = '/LOGOTELEFILMS_GRIS.png';
-
-/** Compatibilidad (equivale al logo para fondos oscuros). */
-export const LOGO_HORIZONTAL_SRC = LOGO_TELEFILMS_BLANCO;
+/** Compatibilidad con imports previos del logo horizontal. */
+export const LOGO_HORIZONTAL_SRC = LOGO_SRC;
 
 type LogoProps = {
   size?: keyof typeof heightPx;
@@ -23,7 +19,7 @@ type LogoProps = {
 };
 
 const imgSizing =
-  'block h-full w-auto max-h-full max-w-[min(100%,168px)] object-contain object-left sm:max-w-[min(100%,184px)] md:max-w-[min(100%,200px)]';
+  'block h-full w-auto max-h-full max-w-[min(100%,148px)] object-contain object-left sm:max-w-[min(100%,168px)] md:max-w-[min(100%,188px)]';
 
 type Theme = 'dark' | 'light';
 
@@ -48,8 +44,6 @@ export default function Logo({
     return () => obs.disconnect();
   }, []);
 
-  const src = theme === 'light' ? LOGO_TELEFILMS_GRIS : LOGO_TELEFILMS_BLANCO;
-
   return (
     <Link
       href="/"
@@ -57,12 +51,12 @@ export default function Logo({
       style={{ height: h }}
     >
       <Image
-        src={src}
-        alt="Telefilms"
-        width={480}
-        height={120}
+        src={LOGO_SRC}
+        alt="Diamond Films"
+        width={441}
+        height={333}
         priority={priority}
-        className={imgSizing}
+        className={`${imgSizing} ${theme === 'light' ? 'brightness-[0.22] contrast-125' : ''}`}
       />
     </Link>
   );

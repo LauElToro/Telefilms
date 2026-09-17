@@ -26,7 +26,7 @@ function slideBackdrop(s: Slide): { src: string; altTitle: string; year: number 
   const t = (s.banner.title ?? '').trim();
   return {
     src: s.banner.imageUrl,
-    altTitle: t || 'Telefilms',
+    altTitle: t || 'Diamond Films',
     year: s.banner.year ?? new Date().getFullYear(),
   };
 }

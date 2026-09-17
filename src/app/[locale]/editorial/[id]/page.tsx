@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import EditorialArticleClient from '@/components/EditorialArticleClient';
 import Footer from '@/components/Footer';
 import { cmsGetAllEditorialIds, cmsGetEditorialById } from '@/lib/cms/press';
-import { getSiteUrl } from '@/lib/site';
+import { getSiteUrl, SITE_NAME } from '@/lib/site';
 import { hreflangAlternates } from '@/lib/localeAlternates';
 import { routing } from '@/i18n/routing';
 import { isExternalEditorialLink } from '@/lib/editorialNav';
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const base = getSiteUrl();
   const path = `/editorial/${id}`;
   const pageUrl = `${base}/${locale}${path}`;
-  const title = `${editorial.title} | Telefilms`;
+  const title = `${editorial.title} | ${SITE_NAME}`;
 
   return {
     metadataBase: new URL(base),
@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'article',
       locale: mod.default.meta.ogLocale,
       url: pageUrl,
-      siteName: 'Telefilms',
+      siteName: SITE_NAME,
       title,
       description: editorial.subtitle,
       images: [{ url: editorial.image, alt: editorial.title }],

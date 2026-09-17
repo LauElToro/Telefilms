@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import BrowsePageClient from '@/components/BrowsePageClient';
 import Footer from '@/components/Footer';
 import { cmsGetPublishedFilms } from '@/lib/cms/films';
-import { getSiteUrl } from '@/lib/site';
+import { getSiteUrl, SITE_NAME } from '@/lib/site';
 import { hreflangAlternates } from '@/lib/localeAlternates';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'website',
       locale: mod.default.meta.ogLocale,
       url: pageUrl,
-      siteName: 'Telefilms',
+      siteName: SITE_NAME,
       title: t('metaTitle'),
       description: t('metaDescription'),
     },

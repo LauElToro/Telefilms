@@ -53,12 +53,7 @@ const baseConfig: NextConfig = {
         headers: [{ key: 'Cache-Control', value: LONG_CACHE_IMMUTABLE }],
       },
       {
-        source: '/telefilms-logo.webp',
-        headers: [{ key: 'Cache-Control', value: LONG_CACHE_IMMUTABLE }],
-      },
-      {
-        source:
-          '/LOGO_HORIZONTAL_TELEFILMS_FONDO_BLANCO_GRIS-removebg-preview.png',
+        source: '/diamond-films-logo.png',
         headers: [{ key: 'Cache-Control', value: LONG_CACHE_IMMUTABLE }],
       },
     ];

@@ -87,7 +87,7 @@ export async function POST(req: NextRequest) {
 
   const from =
     process.env.RESEND_FROM_EMAIL?.trim() ||
-    'Telefilms <onboarding@resend.dev>';
+    'Diamond Films <onboarding@resend.dev>';
 
   const html = `<p><strong>${escapeHtml(labels.htmlName)}:</strong> ${escapeHtml(name)}</p>
 <p><strong>${escapeHtml(labels.htmlSubject)}:</strong> ${escapeHtml(subject)}</p>

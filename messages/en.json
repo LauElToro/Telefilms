@@ -1,10 +1,10 @@
 {
   "meta": {
-    "title": "Telefilms Group",
-    "ogImageAlt": "Telefilms logo",
-    "description": "Telefilms is a curated film catalog with trending titles, new releases, themed collections, and film editorial. Explore the catalog and save your favorites.",
+    "title": "Diamond Films",
+    "ogImageAlt": "Diamond Films logo",
+    "description": "Diamond Films is a curated film catalog with trending titles, new releases, themed collections, and film editorial. Explore the catalog and save your favorites.",
     "keywords": [
-      "Telefilms",
+      "Diamond Films",
       "film catalog",
       "films online",
       "curated collections",
@@ -39,12 +39,12 @@
     "nextAria": "Next"
   },
   "film": {
-    "posterAlt": "Poster for {title} ({year}), {genres} — Telefilms catalog",
+    "posterAlt": "Poster for {title} ({year}), {genres} — Diamond Films catalog",
     "viewSheet": "View details",
     "enterDetailAria": "Open details for {title}: genre, runtime, and video preview"
   },
   "hero": {
-    "h1Sr": "Telefilms: curated film catalog with trending titles, new releases, curated collections, and editorial.",
+    "h1Sr": "Diamond Films: curated film catalog with trending titles, new releases, curated collections, and editorial.",
     "principalBadge": "Featured",
     "browseCatalogCta": "Our catalog",
     "readMore": "Read more",
@@ -54,12 +54,12 @@
     "carouselStatus": "Featured {current} of {total}",
     "scrollDownAria": "Scroll down to see the film catalog",
     "scroll": "Scroll",
-    "backdropAlt": "Background still from {title} ({year}), featured on Telefilms — curated film catalog"
+    "backdropAlt": "Background still from {title} ({year}), featured on Diamond Films — curated film catalog"
   },
   "editorial": {
     "readEssay": "Read the Essay",
     "readMore": "Read more",
-    "imageAlt": "Editorial illustration for «{title}» on Telefilms, {category} category",
+    "imageAlt": "Editorial illustration for «{title}» on Diamond Films, {category} category",
     "authorPhotoAlt": "Portrait of {name}",
     "collectionsTitle": "Curated Collections",
     "collectionsSubtitle": "Thematic bundles curated by our editorial team.",
@@ -67,7 +67,7 @@
     "defaultCategory": "Press"
   },
   "footer": {
-    "copyright": "© {year} TELEFILMS",
+    "copyright": "© {year} DIAMOND FILMS",
     "contact": "CONTACT US",
     "terms": "TERMS OF USE",
     "privacy": "PRIVACY POLICY"
@@ -75,7 +75,7 @@
   "pages": {
     "home": {
       "aboutTitle": "Straight from the heart of Hollywood",
-      "aboutBody": "Telefilms Group is a leader in the audiovisual industry, with a recognized track record and direct access to the heart of Hollywood.\n\nOver the years, it has built strategic alliances with Diamond Films, the leading independent film distributor in Latin America, with a presence in Argentina, Brazil, Chile, Bolivia, Peru, Mexico, and Colombia, as well as Spain and South Africa.\n\nOur team has managed, with depth of experience and consistency, the rights to a wide range of high-profile content for the region, including films and series with major international recognition.\n\nThis trajectory positions us as a reliable strategic partner for developing and distributing content with strong commercial value.",
+      "aboutBody": "Diamond Films is a leader in the audiovisual industry, with a recognized track record and direct access to the heart of Hollywood.\n\nWe are the leading independent film distributor in Latin America, with a presence in Argentina, Brazil, Chile, Bolivia, Peru, Mexico, and Colombia, as well as Spain and South Africa.\n\nOur team has managed, with depth of experience and consistency, the rights to a wide range of high-profile content for the region, including films and series with major international recognition.\n\nThis trajectory positions us as a reliable strategic partner for developing and distributing content with strong commercial value.",
       "contentEyebrow": "Content",
       "contentSeeAll": "See all",
       "pressEyebrow": "Press",
@@ -91,7 +91,7 @@
     },
     "browse": {
       "metaTitle": "Our catalog",
-      "metaDescription": "Browse Telefilms’ catalog: use the header search icon for title, director, or cast; filter by genre on this page.",
+      "metaDescription": "Browse Diamond Films’ catalog: use the header search icon for title, director, or cast; filter by genre on this page.",
       "title": "Our catalog",
       "lead": "Catalog grid. Search lives in the magnifying glass in the top bar; here you can filter by one or more genres.",
       "filterAll": "All",
@@ -103,14 +103,14 @@
     },
     "collections": {
       "metaTitle": "Collections",
-      "metaDescription": "Browse curated film collections on Telefilms: noir, New Wave, modern masterpieces, and more—hand-picked by our editorial team.",
+      "metaDescription": "Browse curated film collections on Diamond Films: noir, New Wave, modern masterpieces, and more—hand-picked by our editorial team.",
       "title": "Collections",
       "lead": "Thematic bundles to discover films by style, era, or movement. Each collection brings together titles selected by our editors.",
       "empty": "No collections are published yet. You can add them from the admin panel when they are ready."
     },
     "editorial": {
       "metaTitle": "Press",
-      "metaDescription": "Press releases and news on Telefilms.",
+      "metaDescription": "Press releases and news on Diamond Films.",
       "title": "Press",
       "empty": "No press articles are published yet. Check back soon or browse the catalog from the menu.",
       "searchLabel": "Search press",
@@ -123,7 +123,7 @@
       "notFoundMetaTitle": "Not found"
     },
     "film": {
-      "metaDescription": "Title details on Telefilms: genre, runtime, facts, and embedded video preview.",
+      "metaDescription": "Title details on Diamond Films: genre, runtime, facts, and embedded video preview.",
       "back": "Back to catalog",
       "synopsisTitle": "Synopsis",
       "castTitle": "Cast",
@@ -138,7 +138,7 @@
     },
     "contact": {
       "metaTitle": "Contact information",
-      "metaDescription": "Email to get in touch with Telefilms.",
+      "metaDescription": "Email to get in touch with Diamond Films.",
       "emailLabel": "Email",
       "emailHint": "Tap to open your mail app."
     }

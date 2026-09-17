@@ -6,7 +6,7 @@ import { cmsGetHomeFilmRows, pickPrimaryHomeCarousel } from '@/lib/cms/homeRows'
 import { cmsGetPublishedEditorials } from '@/lib/cms/press';
 import JsonLdHome from '@/components/JsonLdHome';
 import Footer from '@/components/Footer';
-import { getSiteUrl } from '@/lib/site';
+import { getSiteUrl, LOGO_PATH, SITE_NAME } from '@/lib/site';
 import { routing } from '@/i18n/routing';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     metadataBase: new URL(base),
     title: t('title'),
     description: t('description'),
-    applicationName: 'Telefilms',
+    applicationName: SITE_NAME,
     alternates: {
       canonical: `/${locale}`,
       languages: {
@@ -40,10 +40,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'website',
       locale: mod.default.meta.ogLocale,
       url: pageUrl,
-      siteName: 'Telefilms',
+      siteName: SITE_NAME,
       title: t('title'),
       description: t('description'),
-      images: [{ url: '/telefilms-logo.webp', alt: t('ogImageAlt') }],
+      images: [{ url: LOGO_PATH, alt: t('ogImageAlt') }],
     },
     twitter: {
       card: 'summary_large_image',

@@ -10,7 +10,7 @@ export default async function JsonLdHome() {
   const messages = (await getMessages()) as unknown as HomeMessages;
   const base = getSiteUrl();
   const pageUrl = `${base}/${locale}`;
-  const logoUrl = `${base}/telefilms-logo.webp`;
+  const logoUrl = `${base}/diamond-films-logo.png`;
   const { title, description } = messages.meta;
 
   const graph = [

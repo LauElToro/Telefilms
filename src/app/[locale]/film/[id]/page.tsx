@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import FilmDetailClient from '@/components/FilmDetailClient';
 import Footer from '@/components/Footer';
 import { cmsGetAllFilmIds, cmsGetFilmById } from '@/lib/cms/films';
-import { getSiteUrl } from '@/lib/site';
+import { getSiteUrl, SITE_NAME } from '@/lib/site';
 import { hreflangAlternates } from '@/lib/localeAlternates';
 import { routing } from '@/i18n/routing';
 
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const base = getSiteUrl();
   const path = `/film/${id}`;
   const pageUrl = `${base}/${locale}${path}`;
-  const title = `${film.title} | Telefilms`;
+  const title = `${film.title} | ${SITE_NAME}`;
 
   return {
     metadataBase: new URL(base),
@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'website',
       locale: mod.default.meta.ogLocale,
       url: pageUrl,
-      siteName: 'Telefilms',
+      siteName: SITE_NAME,
       title,
       description: tFilm('metaDescription'),
       images: [{ url: film.thumbnail, alt: film.title }],

@@ -37,7 +37,7 @@ export default function LoginForm({ secret }: Props) {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
-      <h1 className="mb-8 text-2xl font-semibold tracking-tight text-white">Admin Telefilms</h1>
+      <h1 className="mb-8 text-2xl font-semibold tracking-tight text-white">Admin Diamond Films</h1>
       <form onSubmit={onSubmit} className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/80 p-6">
         <div>
           <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-500">

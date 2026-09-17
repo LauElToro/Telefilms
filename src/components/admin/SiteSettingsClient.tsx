@@ -285,7 +285,7 @@ export default function SiteSettingsClient({ secret }: Props) {
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
                 className={input}
-                placeholder="info@telefilmsgroup.com"
+                placeholder="info@diamondfilms.com"
               />
               <p className="mt-2 text-xs text-zinc-500">
                 Tip: usá el correo corporativo (no contacto@).

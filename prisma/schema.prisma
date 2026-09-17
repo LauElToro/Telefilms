@@ -46,7 +46,7 @@ model Film {
 /** Fila única (id=1): contacto y redes para el sitio público. */
 model SiteSettings {
   id              Int      @id @default(1)
-  contactEmail    String   @default("info@telefilmsgroup.com")
+  contactEmail    String   @default("info@diamondfilms.com")
   /** Dirección física (texto multilínea) para la página de contacto. */
   contactAddress  String   @default("")
   /** Texto legal (plano) para /terms-of-use */

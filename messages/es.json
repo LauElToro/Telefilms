@@ -1,10 +1,10 @@
 {
   "meta": {
-    "title": "Telefilms Group",
-    "ogImageAlt": "Logotipo de Telefilms",
-    "description": "Telefilms es un catálogo curado de cine con películas en tendencia, estrenos, colecciones temáticas y editorial. Explorá el catálogo y guardá tus favoritos.",
+    "title": "Diamond Films",
+    "ogImageAlt": "Logotipo de Diamond Films",
+    "description": "Diamond Films es un catálogo curado de cine con películas en tendencia, estrenos, colecciones temáticas y editorial. Explorá el catálogo y guardá tus favoritos.",
     "keywords": [
-      "Telefilms",
+      "Diamond Films",
       "catálogo de cine",
       "películas online",
       "colecciones cine",
@@ -39,12 +39,12 @@
     "nextAria": "Siguiente"
   },
   "film": {
-    "posterAlt": "Cartel de {title} ({year}), {genres} — catálogo Telefilms",
+    "posterAlt": "Cartel de {title} ({year}), {genres} — catálogo Diamond Films",
     "viewSheet": "Ver ficha",
     "enterDetailAria": "Abrir ficha de {title}: género, duración y tráiler en vídeo"
   },
   "hero": {
-    "h1Sr": "Telefilms: catálogo curado de cine con películas en tendencia, estrenos, colecciones curadas y editorial.",
+    "h1Sr": "Diamond Films: catálogo curado de cine con películas en tendencia, estrenos, colecciones curadas y editorial.",
     "principalBadge": "Principal",
     "browseCatalogCta": "Nuestro catálogo",
     "readMore": "Ver más",
@@ -54,12 +54,12 @@
     "carouselStatus": "Principal {current} de {total}",
     "scrollDownAria": "Bajar para ver el catálogo de películas",
     "scroll": "Desplazar",
-    "backdropAlt": "Imagen de fondo de la película {title} ({year}), destacada en Telefilms — catálogo curado de cine"
+    "backdropAlt": "Imagen de fondo de la película {title} ({year}), destacada en Diamond Films — catálogo curado de cine"
   },
   "editorial": {
     "readEssay": "Leer el ensayo",
     "readMore": "Ver más",
-    "imageAlt": "Ilustración del artículo editorial «{title}» en Telefilms, categoría {category}",
+    "imageAlt": "Ilustración del artículo editorial «{title}» en Diamond Films, categoría {category}",
     "authorPhotoAlt": "Retrato de {name}",
     "collectionsTitle": "Colecciones curadas",
     "collectionsSubtitle": "Paquetes temáticos seleccionados por nuestro equipo editorial.",
@@ -67,7 +67,7 @@
     "defaultCategory": "Prensa"
   },
   "footer": {
-    "copyright": "© {year} TELEFILMS",
+    "copyright": "© {year} DIAMOND FILMS",
     "contact": "CONTACTO" ,
     "terms": "TÉRMINOS DE USO",
     "privacy": "POLÍTICA DE PRIVACIDAD"
@@ -75,7 +75,7 @@
   "pages": {
     "home": {
       "aboutTitle": "Directo desde el corazón de Hollywood",
-      "aboutBody": "Telefilms Group es líder en la industria audiovisual, con una reconocida trayectoria y acceso directo al corazón de Hollywood.\n\nA lo largo de los años, ha construido alianzas estratégicas con Diamond Films, el distribuidor de cine independiente más importante en Latinoamérica, con presencia en Argentina, Brasil, Chile, Bolivia, Perú, México, Colombia, además de España y Sudáfrica.\n\nNuestro equipo ha gestionado con gran experiencia y solidez, los derechos de una amplia variedad de contenido de alto perfil para la región, incluyendo películas y series de gran reconocimiento internacional.\n\nEste recorrido nos posiciona como un socio estratégico confiable para el desarrollo y la distribución de contenidos de alto valor comercial.",
+      "aboutBody": "Diamond Films es líder en la industria audiovisual, con una reconocida trayectoria y acceso directo al corazón de Hollywood.\n\nSomos el distribuidor de cine independiente más importante en Latinoamérica, con presencia en Argentina, Brasil, Chile, Bolivia, Perú, México, Colombia, además de España y Sudáfrica.\n\nNuestro equipo ha gestionado con gran experiencia y solidez los derechos de una amplia variedad de contenido de alto perfil para la región, incluyendo películas y series de gran reconocimiento internacional.\n\nEste recorrido nos posiciona como un socio estratégico confiable para el desarrollo y la distribución de contenidos de alto valor comercial.",
       "contentEyebrow": "Contenido",
       "contentSeeAll": "Ver todo",
       "pressEyebrow": "Prensa",
@@ -91,7 +91,7 @@
     },
     "browse": {
       "metaTitle": "Nuestro catálogo",
-      "metaDescription": "Explora el catálogo de Telefilms: usá la lupa del menú para buscar (título, director, reparto) y filtrá por género en esta página.",
+      "metaDescription": "Explora el catálogo de Diamond Films: usá la lupa del menú para buscar (título, director, reparto) y filtrá por género en esta página.",
       "title": "Nuestro catálogo",
       "filterAll": "Todos",
       "results": "{count, plural, one {# título} other {# títulos}}",
@@ -102,14 +102,14 @@
     },
     "collections": {
       "metaTitle": "Colecciones",
-      "metaDescription": "Explora colecciones temáticas de cine en Telefilms: noir, nueva ola, obras maestras y más, curadas por nuestro equipo editorial.",
+      "metaDescription": "Explora colecciones temáticas de cine en Diamond Films: noir, nueva ola, obras maestras y más, curadas por nuestro equipo editorial.",
       "title": "Colecciones",
       "lead": "Paquetes temáticos para descubrir películas por estilo, época o movimiento. Cada colección reúne títulos seleccionados por nuestro equipo editorial.",
       "empty": "Todavía no hay colecciones publicadas. Podés crearlas desde el panel de administración cuando estén disponibles."
     },
     "editorial": {
       "metaTitle": "Prensa",
-      "metaDescription": "Notas de prensa y comunicados en Telefilms.",
+      "metaDescription": "Notas de prensa y comunicados en Diamond Films.",
       "title": "Prensa",
       "empty": "Todavía no hay notas de prensa publicadas. Volvé pronto o visitá el catálogo desde el menú.",
       "searchLabel": "Buscar en prensa",
@@ -122,7 +122,7 @@
       "notFoundMetaTitle": "No encontrado"
     },
     "film": {
-      "metaDescription": "Ficha de título en Telefilms: género, datos y tráiler en vídeo.",
+      "metaDescription": "Ficha de título en Diamond Films: género, datos y tráiler en vídeo.",
       "back": "Volver al catálogo",
       "synopsisTitle": "Sinopsis",
       "castTitle": "Reparto",
@@ -137,7 +137,7 @@
     },
     "contact": {
       "metaTitle": "Información de contacto",
-      "metaDescription": "Correo para contactar con Telefilms.",
+      "metaDescription": "Correo para contactar con Diamond Films.",
       "emailLabel": "Correo electrónico",
       "emailHint": "Tocá para abrir tu aplicación de correo."
     }

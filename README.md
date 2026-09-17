@@ -1,6 +1,6 @@
-# Telefilms — sitio + admin (Next.js + Prisma + Postgres)
+# Diamond Films — sitio + admin (Next.js + Prisma + Postgres)
 
-Sitio público + panel admin (CMS) para **Telefilms** (catálogo, banners, press y settings), construido con [Next.js](https://nextjs.org/) (App Router) y Prisma.
+Sitio público + panel admin (CMS) para **Diamond Films** (catálogo, banners, press y settings), construido con [Next.js](https://nextjs.org/) (App Router) y Prisma.
 
 ## Stack
 

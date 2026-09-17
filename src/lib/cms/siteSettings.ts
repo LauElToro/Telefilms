@@ -14,7 +14,7 @@ export type PublicSiteSettings = {
 };
 
 export const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
-  contactEmail: 'info@telefilmsgroup.com',
+  contactEmail: 'info@diamondfilms.com',
   contactAddress: '',
   termsOfUseText: '',
   termsOfUseTextEn: '',
