@@ -9,6 +9,7 @@ import { getPrisma } from '@/lib/prisma';
 import type { Film as PrismaFilm, FilmCountryOverride } from '@prisma/client';
 import { publicRegionWhere } from '@/lib/visibility';
 import { isHidden } from '@/lib/visibility';
+import { homeSectionsIncludeFeatured } from '@/lib/cms/homeFeatured';
 
 function splitLegacyDescriptionAndCast(
   description: string,
@@ -77,6 +78,7 @@ function mapRow(f: PrismaFilm): Film {
     youtubeTrailerId: f.youtubeTrailerId ?? undefined,
     videoUrl: f.videoUrl ?? undefined,
     avgRating: f.avgRating,
+    featuredOnHome: homeSectionsIncludeFeatured(f.homeSectionsJson),
   };
 }
 

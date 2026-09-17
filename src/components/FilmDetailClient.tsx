@@ -8,6 +8,7 @@ import type { Film } from '@/types';
 import { extractYoutubeVideoId, isLikelyYoutubeUrl } from '@/lib/youtube';
 import InnerLayout from '@/components/InnerLayout';
 import { PAGE_SHELL } from '@/constants/layout';
+import { BACK_LINK, EYEBROW } from '@/components/publicUi';
 import { formatFilmYear, hasDisplayableFilmMeta } from '@/lib/filmYear';
 import { shouldUnoptimizeRemoteImage } from '@/lib/remoteImagePolicy';
 
@@ -20,29 +21,23 @@ export default function FilmDetailClient({ film, footer }: Props) {
   const t = useTranslations('pages.film');
   const tFilm = useTranslations('film');
 
-  const backClass = 'text-sm font-medium text-white/85 hover:text-white';
-  const muted = 'text-white/75';
-  const label = 'text-xs font-semibold uppercase tracking-wider text-brand-blue';
-  const card =
-    'rounded-xl border border-white/12 bg-white/[0.07] p-5 backdrop-blur-sm md:p-6';
+  const muted = 'text-white/70';
+  const label = EYEBROW;
+  const card = 'border-t border-white/10 pt-5';
   const chip =
-    'rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white';
+    'rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] font-medium text-white/80';
 
-  const heroOverlay = 'bg-linear-to-b from-black/80 via-black/45 to-[#050505]';
-  const heroSideFade = 'bg-linear-to-r from-black/75 via-black/35 to-transparent';
+  const heroOverlay = 'bg-linear-to-b from-black/70 via-black/35 to-[#050505]';
+  const heroSideFade = 'bg-linear-to-r from-black/70 via-black/25 to-transparent';
 
   const titleClass =
-    'text-2xl font-bold leading-snug tracking-tight text-white drop-shadow-md sm:text-3xl md:text-4xl lg:text-[2.5rem]';
+    'text-balance font-bold leading-[1.08] tracking-tight text-white [font-size:clamp(1.85rem,4.4vw,3.4rem)]';
 
-  const metaLine = 'text-white/90';
+  const sectionHeading = 'text-sm font-semibold uppercase tracking-[0.22em] text-white/45';
 
-  const sectionHeading = 'text-lg font-bold text-white md:text-xl';
+  const sectionBody = 'text-base leading-[1.8] text-white/70 md:text-lg md:leading-[1.8]';
 
-  const sectionBody =
-    'text-base leading-relaxed md:text-lg text-white/85';
-
-  const trailerFrame =
-    'rounded-2xl border border-white/15 bg-black/40 shadow-[0_28px_80px_-28px_rgba(0,0,0,0.65)] ring-1 ring-white/10';
+  const trailerFrame = 'overflow-hidden bg-black ring-1 ring-white/10';
 
   const showRating = hasDisplayableFilmMeta(film.rating);
   const showDuration = hasDisplayableFilmMeta(film.duration);
@@ -147,7 +142,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
           data-role="film-hero"
           className="relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen"
         >
-          <div className="relative min-h-[220px] w-full sm:min-h-[280px] lg:min-h-[320px] lg:max-h-[min(48vh,520px)]">
+          <div className="relative min-h-[280px] w-full sm:min-h-[360px] lg:min-h-[min(58vh,640px)]">
             <Image
               src={film.backdrop}
               alt=""
@@ -165,16 +160,18 @@ export default function FilmDetailClient({ film, footer }: Props) {
             />
 
             <div
-              className={`${PAGE_SHELL} relative z-10 flex min-h-[220px] flex-col justify-end pb-8 pt-28 sm:min-h-[280px] sm:pb-10 sm:pt-32 lg:min-h-[320px] lg:pb-14 lg:pt-36`}
+              className={`${PAGE_SHELL} relative z-10 flex min-h-[280px] flex-col justify-end pb-10 pt-28 sm:min-h-[360px] sm:pb-12 sm:pt-32 lg:min-h-[min(58vh,640px)] lg:pb-16 lg:pt-36`}
             >
-              <Link href="/browse" className={`mb-4 inline-flex w-fit ${backClass}`}>
+              <Link href="/browse" className={`mb-5 ${BACK_LINK}`}>
                 ← {t('back')}
               </Link>
               <h1 className={titleClass}>{film.title}</h1>
               {film.subtitle ? (
-                <p className={`mt-2 max-w-3xl text-lg text-white/85 md:text-xl`}>{film.subtitle}</p>
+                <p className="mt-3 max-w-3xl text-base leading-snug text-white/60 md:text-xl">
+                  {film.subtitle}
+                </p>
               ) : null}
-              <p className={`mt-3 text-sm font-medium md:text-base ${metaLine}`}>
+              <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.22em] text-white/50">
                 {formatFilmYear(film.year)}
               </p>
               <div className="mt-4 flex max-w-3xl flex-wrap gap-2">
@@ -191,7 +188,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
         <div className={`${PAGE_SHELL} py-10 md:py-14`}>
           <div className="grid gap-10 md:gap-12 lg:grid-cols-12 lg:items-start lg:gap-x-8 lg:gap-y-10 xl:gap-x-10 xl:gap-y-12">
             <aside className="order-1 mx-auto w-full max-w-[300px] space-y-6 lg:sticky lg:top-28 lg:col-span-3 lg:mx-0 lg:max-w-none">
-              <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-zinc-950 shadow-2xl ring-1 ring-white/15">
+              <div className="group relative aspect-[2/3] w-full overflow-hidden bg-zinc-950 ring-1 ring-white/12">
                 <Image
                   src={film.thumbnail}
                   alt={tFilm('posterAlt', {
@@ -200,7 +197,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
                     genres: film.genres.slice(0, 2).join(' · '),
                   })}
                   fill
-                  className="object-contain"
+                  className="object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
                   sizes="(max-width: 1280px) 300px, 18vw"
                   referrerPolicy="no-referrer"
                   unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
@@ -221,12 +218,12 @@ export default function FilmDetailClient({ film, footer }: Props) {
                   <h2 className={sectionHeading}>{t('galleryTitle')}</h2>
                   <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
                     {film.gallery.map((src) => (
-                      <div key={src} className="relative aspect-video overflow-hidden rounded-xl bg-black/40">
+                      <div key={src} className="group relative aspect-video overflow-hidden bg-black/40">
                         <Image
                           src={src}
                           alt=""
                           fill
-                          className="object-cover"
+                          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
                           sizes="(max-width: 768px) 50vw, 25vw"
                           unoptimized={shouldUnoptimizeRemoteImage(src)}
                         />

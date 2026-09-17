@@ -41,7 +41,7 @@ export function FilmCard({ film, snapStart = false, widthPx }: FilmCardProps) {
   );
   const metaLine = cardMetaLine(film);
   const cardOuter =
-    'group relative flex w-full min-h-0 cursor-pointer flex-col overflow-hidden rounded-lg bg-brand-black ring-1 ring-white/10 md:rounded-xl';
+    'group relative flex w-full min-h-0 cursor-pointer flex-col overflow-hidden rounded-lg bg-brand-black ring-1 ring-white/10 transition-[ring-color] duration-300 hover:ring-white/25 md:rounded-xl';
 
   const posterWrap =
     'relative aspect-[2/3] w-full shrink-0 overflow-hidden bg-zinc-950';
@@ -53,7 +53,7 @@ export function FilmCard({ film, snapStart = false, widthPx }: FilmCardProps) {
     'inline-flex w-fit rounded px-1.5 py-0.5 text-[10px] font-bold text-white bg-brand-blue';
 
   const clapperPill =
-    'pointer-events-none inline-flex w-fit max-w-full shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white';
+    'pointer-events-none inline-flex w-fit max-w-full shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white transition-colors duration-300 group-hover:border-white/45 group-hover:bg-white/18';
 
   const fixedStyle =
     typeof widthPx === 'number'
@@ -81,7 +81,7 @@ export function FilmCard({ film, snapStart = false, widthPx }: FilmCardProps) {
           })}
           fill
           sizes="(max-width: 640px) 160px, (max-width: 768px) 176px, 208px"
-          className="object-contain transition-[transform,filter] duration-400 ease-out group-hover:scale-[1.025] group-hover:brightness-105"
+          className="object-contain transition-[transform,filter] duration-500 ease-out group-hover:scale-[1.045] group-hover:brightness-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           referrerPolicy="no-referrer"
           unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
         />
@@ -95,7 +95,7 @@ export function FilmCard({ film, snapStart = false, widthPx }: FilmCardProps) {
         </div>
         <div className="flex min-h-0 flex-1 flex-col justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug text-white">
+            <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug text-white transition-colors duration-300 group-hover:text-white/80">
               {film.title}
             </h3>
             <p className="line-clamp-2 min-h-[2rem] text-[11px] leading-snug text-white/80 md:min-h-[2.125rem] md:text-xs">

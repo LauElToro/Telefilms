@@ -3,12 +3,14 @@
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { COUNTRIES, COUNTRY_LABELS, type CountryCode } from '@/lib/countries';
+import { CTA_SOLID, FIELD } from '@/components/publicUi';
 
 type Props = {
   onSuccess?: () => void;
+  variant?: 'popup' | 'inline';
 };
 
-export default function NewsletterForm({ onSuccess }: Props) {
+export default function NewsletterForm({ onSuccess, variant = 'popup' }: Props) {
   const t = useTranslations('pages.newsletter');
   const locale = useLocale();
   const [name, setName] = useState('');
@@ -17,6 +19,7 @@ export default function NewsletterForm({ onSuccess }: Props) {
   const [age, setAge] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const inline = variant === 'inline';
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,11 +43,12 @@ export default function NewsletterForm({ onSuccess }: Props) {
     }
   }
 
-  const field =
+  const field = inline ? FIELD : (
     'w-full appearance-none rounded-xl border border-white/12 bg-[#0a0a0a] px-3.5 py-2.5 text-sm text-white outline-none ' +
     'placeholder:text-white/28 transition-colors hover:border-white/22 ' +
     'focus:border-brand-blue/70 focus:ring-2 focus:ring-brand-blue/25 ' +
-    '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
+    '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+  );
 
   return (
     <form onSubmit={onSubmit} className="grid gap-3">
@@ -114,20 +118,26 @@ export default function NewsletterForm({ onSuccess }: Props) {
           />
         </label>
       </div>
-      <div className="sticky bottom-0 -mx-1 bg-[#111111] pt-2">
+      <div className={inline ? 'pt-1' : 'sticky bottom-0 -mx-1 bg-[#111111] pt-2'}>
         <button
           type="submit"
           disabled={busy}
-          className="h-11 w-full rounded-full bg-white text-sm font-semibold tracking-wide text-black transition hover:bg-white/90 active:scale-[0.99] disabled:opacity-50"
+          className={
+            inline
+              ? `${CTA_SOLID} w-full sm:w-fit`
+              : 'h-11 w-full rounded-full bg-white text-sm font-semibold tracking-wide text-black transition hover:bg-white/90 active:scale-[0.99] disabled:opacity-50'
+          }
         >
           {busy ? t('submitting') : t('submit')}
         </button>
         {error ? (
-          <p className="mt-2 text-center text-sm text-red-300/90" role="alert">
+          <p className={`mt-2 text-sm text-red-300/90 ${inline ? '' : 'text-center'}`} role="alert">
             {error}
           </p>
         ) : (
-          <p className="mt-2 text-center text-[11px] leading-relaxed text-white/40">{t('privacy')}</p>
+          <p className={`mt-2 text-[11px] leading-relaxed text-white/40 ${inline ? '' : 'text-center'}`}>
+            {t('privacy')}
+          </p>
         )}
       </div>
     </form>

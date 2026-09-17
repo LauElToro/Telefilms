@@ -1,8 +1,10 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { PAGE_SHELL } from '@/constants/layout';
 import { Link } from '@/i18n/navigation';
+import { COOKIE_CONSENT_OPEN_EVENT, requiresCookieConsent } from '@/components/CookieConsent';
+import SocialLinks from '@/components/SocialLinks';
 import { useSiteSettings } from '@/components/SiteSettingsProvider';
 
 const legalClass =
@@ -13,24 +15,22 @@ const contactClass =
 
 export default function Footer() {
   const t = useTranslations('footer');
+  const locale = useLocale();
   const year = new Date().getFullYear();
   const { social, contactPhone } = useSiteSettings();
-  const networks = Object.entries(social ?? {}).filter(([, url]) => url);
+  const showCookies = requiresCookieConsent(locale);
 
   return (
-    <footer className="bg-[#0a1120] text-white transition-colors duration-500">
+    <footer className="bg-[#0a1120] text-white">
       <div className={PAGE_SHELL}>
-        <div className="flex flex-col items-center justify-between gap-2.5 border-t border-white/10 py-5 sm:flex-row sm:items-center sm:gap-4 sm:py-4">
-          <p className="text-center text-[10px] font-medium uppercase tracking-[0.1em] text-white/60 sm:text-left">
-            {t('copyright', { year })}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-6 sm:shrink-0 sm:gap-7">
-            {contactPhone ? <span className={contactClass}>{contactPhone}</span> : null}
-            {networks.map(([name, url]) => (
-              <a key={name} href={url} target="_blank" rel="noreferrer" className={contactClass}>
-                {name}
+        <div className="flex flex-col gap-6 border-t border-white/10 py-8 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+          <SocialLinks social={social} />
+          <nav className="flex flex-wrap items-center gap-6 sm:justify-end sm:gap-7">
+            {contactPhone ? (
+              <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className={contactClass}>
+                {contactPhone}
               </a>
-            ))}
+            ) : null}
             <Link href="/contact" className={contactClass}>
               {t('contact')}
             </Link>
@@ -40,8 +40,20 @@ export default function Footer() {
             <Link href="/privacy-policy" className={legalClass}>
               {t('privacy')}
             </Link>
-          </div>
+            {showCookies ? (
+              <button
+                type="button"
+                className={legalClass}
+                onClick={() => window.dispatchEvent(new Event(COOKIE_CONSENT_OPEN_EVENT))}
+              >
+                {t('cookies')}
+              </button>
+            ) : null}
+          </nav>
         </div>
+        <p className="border-t border-white/10 py-5 text-center text-[10px] font-medium uppercase tracking-[0.1em] text-white/60 sm:text-left">
+          {t('copyright', { year })}
+        </p>
       </div>
     </footer>
   );

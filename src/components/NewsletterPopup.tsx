@@ -7,9 +7,9 @@ import { X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import NewsletterForm from '@/components/NewsletterForm';
 import Logo from '@/components/Logo';
+import { COOKIE_CONSENT_EVENT, cookiesResolved } from '@/components/CookieConsent';
 
 const SESSION_KEY = 'df_nl_session';
-const COOKIE_KEY = 'df_cookie_consent';
 
 function alreadyDismissed() {
   try {
@@ -19,18 +19,9 @@ function alreadyDismissed() {
   }
 }
 
-function cookiesResolved(country: string) {
-  if (country !== 'ES') return true;
-  try {
-    return Boolean(localStorage.getItem(COOKIE_KEY));
-  } catch {
-    return true;
-  }
-}
-
 export default function NewsletterPopup() {
   const t = useTranslations('pages.newsletter');
-  const country = useLocale();
+  const locale = useLocale();
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -40,7 +31,7 @@ export default function NewsletterPopup() {
     if (alreadyDismissed()) return;
 
     const reveal = () => {
-      if (alreadyDismissed() || !cookiesResolved(country)) return;
+      if (alreadyDismissed() || !cookiesResolved(locale)) return;
       setOpen(true);
     };
 
@@ -49,12 +40,12 @@ export default function NewsletterPopup() {
       window.clearTimeout(timer);
       window.setTimeout(reveal, 400);
     };
-    window.addEventListener('df-cookie-consent', onCookies);
+    window.addEventListener(COOKIE_CONSENT_EVENT, onCookies);
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener('df-cookie-consent', onCookies);
+      window.removeEventListener(COOKIE_CONSENT_EVENT, onCookies);
     };
-  }, [country]);
+  }, [locale]);
 
   useEffect(() => {
     if (!open) return;

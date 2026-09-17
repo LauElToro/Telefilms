@@ -5,6 +5,7 @@ import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
 import { getPrisma } from '@/lib/prisma';
+import { homeSectionsJsonWithFeatured } from '@/lib/cms/homeFeatured';
 
 export const runtime = 'nodejs';
 
@@ -126,7 +127,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
           const n = Math.round(Number(body.bannerOrder));
           return Number.isFinite(n) ? n : null;
         })(),
-        homeSectionsJson: '[]',
+        homeSectionsJson: homeSectionsJsonWithFeatured('[]', body.featuredOnHome === true),
         region: contentRegionForUser(auth.user) ?? 'LATAM',
         publishTo:
           typeof body.publishTo === 'string' && body.publishTo

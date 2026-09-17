@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import InnerLayout from '@/components/InnerLayout';
 import Footer from '@/components/Footer';
 import LegalDocument from '@/components/LegalDocument';
+import PublicPageHeader from '@/components/PublicPageHeader';
 import { PAGE_SHELL } from '@/constants/layout';
 import { cmsGetSiteSettings } from '@/lib/cms/siteSettings';
 
@@ -29,15 +30,14 @@ export default async function TermsOfUsePage({ params }: Props) {
 
   return (
     <InnerLayout footer={<Footer />}>
-      <main
-        className={`${PAGE_SHELL} pb-16 pt-[10.25rem] max-[420px]:pt-[11rem] md:pb-24 md:pt-32`}
-      >
-        <div className="legal-page-paper mx-auto max-w-3xl">
-          <h1 className="legal-doc-page-title">{t('title')}</h1>
-          <LegalDocument text={body} />
+      <main>
+        <PublicPageHeader title={t('title')} />
+        <div className={`${PAGE_SHELL} pb-16 md:pb-24`}>
+          <div className="legal-page-paper mx-auto max-w-3xl border-t border-white/10 pt-10">
+            <LegalDocument text={body} />
+          </div>
         </div>
       </main>
     </InnerLayout>
   );
 }
-

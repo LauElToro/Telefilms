@@ -71,12 +71,15 @@
     "copyright": "© {year} DIAMOND FILMS",
     "contact": "CONTACTO" ,
     "terms": "TÉRMINOS DE USO",
-    "privacy": "POLÍTICA DE PRIVACIDAD"
+    "privacy": "POLÍTICA DE PRIVACIDAD",
+    "cookies": "COOKIES"
   },
   "pages": {
     "home": {
       "aboutTitle": "Directo desde el corazón de Hollywood",
       "aboutBody": "Diamond Films es líder en la industria audiovisual, con una reconocida trayectoria y acceso directo al corazón de Hollywood.\n\nSomos el distribuidor de cine independiente más importante en Latinoamérica, con presencia en Argentina, México, Chile, Perú, Colombia, Bolivia, Uruguay, Paraguay, Ecuador y España.\n\nNuestro equipo ha gestionado con gran experiencia y solidez los derechos de una amplia variedad de contenido de alto perfil para la región, incluyendo películas y series de gran reconocimiento internacional.\n\nEste recorrido nos posiciona como un socio estratégico confiable para el desarrollo y la distribución de contenidos de alto valor comercial.",
+      "featuredEyebrow": "Destacadas",
+      "featuredImageAlt": "Fotograma de {title} ({year})",
       "contentEyebrow": "Contenido",
       "contentSeeAll": "Ver todo",
       "pressEyebrow": "Noticias",
@@ -94,6 +97,7 @@
       "metaTitle": "Nuestro catálogo",
       "metaDescription": "Explora el catálogo de Diamond Films: usá la lupa del menú para buscar (título, director, reparto) y filtrá por género en esta página.",
       "title": "Nuestro catálogo",
+      "lead": "Títulos en distribución. Buscá por nombre, director o reparto y filtrá por género.",
       "filterAll": "Todos",
       "results": "{count, plural, one {# título} other {# títulos}}",
       "genresLabel": "Géneros",
@@ -112,6 +116,7 @@
       "metaTitle": "Noticias",
       "metaDescription": "Noticias e información institucional de Diamond Films.",
       "title": "Noticias",
+      "lead": "Novedades, screenings y notas de la industria.",
       "empty": "Todavía no hay noticias publicadas. Volvé pronto o visitá el catálogo desde el menú.",
       "searchLabel": "Buscar en noticias",
       "searchPlaceholder": "Buscar por título, categoría o autor…",
@@ -137,7 +142,16 @@
       "noTrailer": "Aún no hay tráiler para este título.",
       "galleryTitle": "Galería"
     },
+    "about": {
+      "title": "Quiénes somos",
+      "lead": "Distribuidor de cine independiente para Latinoamérica y España, con acceso directo a Hollywood.",
+      "contactEyebrow": "Contacto",
+      "socialEyebrow": "Redes",
+      "formTitle": "Escribinos"
+    },
     "contact": {
+      "title": "Contacto",
+      "lead": "Escribinos. Respondemos a consultas de prensa, programación y negocio.",
       "metaTitle": "Información de contacto",
       "metaDescription": "Correo y formulario para contactar con Diamond Films.",
       "emailLabel": "Correo electrónico",
@@ -167,9 +181,11 @@
     },
     "cookies": {
       "title": "Cookies",
-      "body": "Usamos cookies técnicas y de medición para operar el sitio. En España el consentimiento es obligatorio antes de activar analítica.",
+      "body": "Usamos cookies técnicas para que el sitio funcione y cookies de medición para entender cómo se navega. Podés aceptarlas o quedarte solo con las técnicas.",
+      "privacy": "Política de privacidad",
       "accept": "Aceptar",
-      "reject": "Rechazar"
+      "reject": "Solo técnicas",
+      "close": "Cerrar aviso de cookies"
     }
   }
 }

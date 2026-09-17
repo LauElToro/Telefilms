@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import AdminImageUploadOrUrl from '@/components/admin/AdminImageUploadOrUrl';
 import AdminVideoUrlOrUpload from '@/components/admin/AdminVideoUrlOrUpload';
 import { translateFilmGenreToEnglish } from '@/lib/filmGenresI18n';
+import { homeSectionsIncludeFeatured } from '@/lib/cms/homeFeatured';
 
 /** Géneros frecuentes en el catálogo + variantes habituales; siempre podés agregar otro abajo. */
 const GENRE_SUGGESTIONS = [
@@ -224,6 +225,7 @@ type FilmRow = {
   directorEn: string | null;
   videoUrl: string | null;
   published: boolean;
+  homeSectionsJson?: string;
   publishFrom: string | null;
   publishTo: string | null;
   gallery?: { url: string }[];
@@ -265,6 +267,7 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
 
   const [videoUrl, setVideoUrl] = useState('');
   const [published, setPublished] = useState(true);
+  const [featuredOnHome, setFeaturedOnHome] = useState(false);
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [publishFrom, setPublishFrom] = useState('');
   const [publishTo, setPublishTo] = useState('');
@@ -313,6 +316,7 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
         setDurationEn(item.durationEn ?? '');
         setVideoUrl(item.videoUrl ?? '');
         setPublished(item.published);
+        setFeaturedOnHome(homeSectionsIncludeFeatured(item.homeSectionsJson));
         setScheduleEnabled(Boolean(item.publishFrom || item.publishTo));
         setPublishFrom(() => {
           if (!item.publishFrom) return '';
@@ -385,6 +389,7 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
       directorEn: directorEn.trim() || null,
       videoUrl: videoUrl || undefined,
       published,
+      featuredOnHome,
       publishFrom: scheduleEnabled ? publishFrom.trim() || null : null,
       publishTo: scheduleEnabled ? publishTo.trim() || null : null,
       gallery,
@@ -656,6 +661,18 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
           className="h-4 w-4 rounded border-zinc-600 text-brand-blue focus:ring-brand-blue/40"
         />
         <span className="text-sm text-zinc-300">Publicada (visible en la web)</span>
+      </label>
+
+      <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-3">
+        <input
+          type="checkbox"
+          checked={featuredOnHome}
+          onChange={(e) => setFeaturedOnHome(e.target.checked)}
+          className="h-4 w-4 rounded border-zinc-600 text-brand-blue focus:ring-brand-blue/40"
+        />
+        <span className="text-sm text-zinc-300">
+          Destacada en el home (se muestran hasta 2, con imagen y sinopsis)
+        </span>
       </label>
 
       <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-3">

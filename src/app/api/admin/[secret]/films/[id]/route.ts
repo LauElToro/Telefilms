@@ -11,6 +11,7 @@ import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
 import { getPrisma } from '@/lib/prisma';
+import { homeSectionsJsonWithFeatured } from '@/lib/cms/homeFeatured';
 
 export const runtime = 'nodejs';
 
@@ -144,6 +145,12 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
       body.bannerOrder === null || body.bannerOrder === ''
         ? null
         : Math.round(Number(body.bannerOrder));
+  }
+  if (body.featuredOnHome != null) {
+    data.homeSectionsJson = homeSectionsJsonWithFeatured(
+      current.homeSectionsJson,
+      Boolean(body.featuredOnHome),
+    );
   }
   try {
     const mergedTitle = {

@@ -20,6 +20,8 @@ export interface Film {
   /** Nombres de reparto (texto plano), si viene del CMS o del catálogo doc. */
   cast?: string;
   gallery?: string[];
+  /** Elegida para el bloque destacado del home (máximo 2). */
+  featuredOnHome?: boolean;
 }
 
 export interface Collection {

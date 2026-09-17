@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import InnerLayout from '@/components/InnerLayout';
+import PublicPageHeader from '@/components/PublicPageHeader';
 import { CollectionGrid } from '@/components/Editorial';
 import { PAGE_SHELL } from '@/constants/layout';
 import type { Collection } from '@/types';
@@ -15,20 +16,14 @@ type Props = {
 export default function CollectionsPageClient({ footer, collections }: Props) {
   const t = useTranslations('pages.collections');
 
-  const h1 = 'text-4xl md:text-5xl font-bold tracking-tight text-white';
-
-  const lead = 'mt-4 max-w-2xl text-base md:text-lg text-white/80 leading-relaxed';
-
   return (
     <InnerLayout footer={footer}>
       <main>
-        <header className={`${PAGE_SHELL} pt-28 pb-8 md:pt-32 md:pb-10`}>
-          <h1 className={h1}>{t('title')}</h1>
-        </header>
+        <PublicPageHeader title={t('title')} lead={t('lead')} />
         {collections.length > 0 ? (
           <CollectionGrid collections={collections} hideIntro />
         ) : (
-          <p className={`${PAGE_SHELL} pb-24 text-white/70 md:text-lg`}>{t('empty')}</p>
+          <p className={`${PAGE_SHELL} pb-24 text-white/55 md:text-lg`}>{t('empty')}</p>
         )}
       </main>
     </InnerLayout>

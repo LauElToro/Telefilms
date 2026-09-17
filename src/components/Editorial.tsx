@@ -82,7 +82,7 @@ export function EditorialSection({ editorial }: EditorialSectionProps) {
         })}
         fill
         sizes="(max-width: 768px) 100vw, 50vw"
-        className="object-cover transition-transform duration-400 ease-out group-hover:scale-[1.025]"
+        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         referrerPolicy="no-referrer"
       />
       <div
@@ -214,7 +214,7 @@ export function CollectionGrid({ collections, hideIntro = false }: CollectionGri
               alt={`${collection.title}: ${collection.description}`}
               fill
               sizes="(max-width: 768px) 100vw, 33vw"
-              className="object-cover transition-transform duration-400 ease-out group-hover:scale-[1.025]"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               referrerPolicy="no-referrer"
             />
             <div className="absolute inset-0 bg-brand-black/40 transition-colors duration-300 group-hover:bg-brand-black/20" />

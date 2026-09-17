@@ -38,7 +38,7 @@ export default function EditorialPreviewCard({ editorial }: Props) {
           category: cat,
         })}
         fill
-        className="object-cover transition-transform duration-400 ease-out group-hover:scale-[1.025]"
+        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         referrerPolicy="no-referrer"
       />
@@ -68,7 +68,7 @@ export default function EditorialPreviewCard({ editorial }: Props) {
 
   return (
     <article
-      className="group flex h-full flex-col overflow-hidden rounded-lg bg-brand-black/80 ring-1 ring-white/[0.08] md:rounded-xl"
+      className="group flex h-full flex-col overflow-hidden rounded-lg bg-brand-black/80 ring-1 ring-white/[0.08] transition-[ring-color] duration-300 hover:ring-white/20 md:rounded-xl"
       data-role="editorial-card"
     >
       {external ? (

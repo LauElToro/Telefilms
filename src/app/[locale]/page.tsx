@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import HomeClient from '../HomeClient';
 import { cmsGetPrincipalHeroSlides, cmsGetPublishedFilms } from '@/lib/cms/films';
 import { cmsGetHomeFilmRows, pickPrimaryHomeCarousel } from '@/lib/cms/homeRows';
+import { pickFeaturedHomeFilms } from '@/lib/cms/homeFeatured';
 import { cmsGetPublishedEditorials } from '@/lib/cms/press';
 import JsonLdHome from '@/components/JsonLdHome';
 import Footer from '@/components/Footer';
@@ -70,6 +71,7 @@ export default async function HomePage({ params }: Props) {
       : await cmsGetPublishedEditorials(locale, { limit: 3 });
   const homeRows = await cmsGetHomeFilmRows(locale, catalogFilms);
   const primaryCarouselFilms = pickPrimaryHomeCarousel(homeRows, catalogFilms);
+  const featuredFilms = pickFeaturedHomeFilms(catalogFilms, heroSlides);
 
   return (
     <>
@@ -78,6 +80,7 @@ export default async function HomePage({ params }: Props) {
         footer={<Footer />}
         heroSlides={heroSlides}
         primaryCarouselFilms={primaryCarouselFilms}
+        featuredFilms={featuredFilms}
         editorials={editorials}
       />
     </>

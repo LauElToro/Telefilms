@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
+import { COOKIE_CONSENT_EVENT, hasAnalyticsConsent } from '@/components/CookieConsent';
 
 const CLICK_THROTTLE_MS = 400;
 const PATH_MAX = 480;
@@ -21,17 +22,19 @@ export default function PublicAnalytics() {
   const locale = useLocale();
   const lastClick = useRef(0);
   const qs = searchParams?.toString() ?? '';
+  const [allowed, setAllowed] = useState(false);
 
   useEffect(() => {
+    const sync = () => setAllowed(hasAnalyticsConsent(locale));
+    sync();
+    window.addEventListener(COOKIE_CONSENT_EVENT, sync);
+    return () => window.removeEventListener(COOKIE_CONSENT_EVENT, sync);
+  }, [locale]);
+
+  useEffect(() => {
+    if (!allowed) return;
     if (!pathname?.startsWith('/')) return;
     if (pathname.includes('/admin')) return;
-    if (locale === 'ES') {
-      try {
-        if (localStorage.getItem('df_cookie_consent') !== 'accepted') return;
-      } catch {
-        return;
-      }
-    }
 
     const path = buildAnalyticsPath(locale, pathname, qs);
     fetch('/api/analytics/collect', {
@@ -39,21 +42,14 @@ export default function PublicAnalytics() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'pageview', path, locale }),
     }).catch(() => {});
-  }, [pathname, locale, qs]);
+  }, [allowed, pathname, locale, qs]);
 
   useEffect(() => {
+    if (!allowed) return;
     if (typeof window === 'undefined') return;
     if (pathname?.includes('/admin')) return;
 
     const path = buildAnalyticsPath(locale, pathname ?? '', qs);
-
-    if (locale === 'ES') {
-      try {
-        if (localStorage.getItem('df_cookie_consent') !== 'accepted') return;
-      } catch {
-        return;
-      }
-    }
 
     const onPointer = (e: PointerEvent) => {
       if (e.button !== 0) return;
@@ -79,7 +75,7 @@ export default function PublicAnalytics() {
 
     window.addEventListener('pointerdown', onPointer, true);
     return () => window.removeEventListener('pointerdown', onPointer, true);
-  }, [pathname, locale, qs]);
+  }, [allowed, pathname, locale, qs]);
 
   return null;
 }

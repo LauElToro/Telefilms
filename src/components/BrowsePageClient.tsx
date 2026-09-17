@@ -7,6 +7,8 @@ import { useTranslations } from 'next-intl';
 import InnerLayout from '@/components/InnerLayout';
 import { FilmCard } from '@/components/FilmRow';
 import SectionReveal from '@/components/SectionReveal';
+import PublicPageHeader from '@/components/PublicPageHeader';
+import { CHIP_OFF, CHIP_ON, EYEBROW } from '@/components/publicUi';
 import { PAGE_SHELL } from '@/constants/layout';
 import type { Film } from '@/types';
 import { filmMatchesBrowseQuery } from '@/lib/filmSearch';
@@ -83,65 +85,45 @@ export default function BrowsePageClient({ footer, films }: Props) {
     replaceQuery({ q: qFromUrl, genres: new Set() });
   };
 
-  const h1 = 'text-4xl md:text-5xl font-bold tracking-tight text-white';
-  const lead = 'mt-4 max-w-2xl text-base md:text-lg text-white/80 leading-relaxed';
-  const chipOn = 'bg-brand-blue text-white';
-  const chipOff = 'bg-white/10 text-white/90 hover:bg-white/15';
-  const resultsMuted = 'text-white/55';
-  const label = 'text-xs font-semibold uppercase tracking-wider text-brand-blue';
-
   const hasActiveFilters = qFromUrl.trim().length > 0 || genresFromUrl.size > 0;
 
   return (
     <InnerLayout footer={footer}>
       <main>
-        <header className={`${PAGE_SHELL} pt-28 pb-6 md:pt-32 md:pb-8`}>
-          <h1 className={h1}>{t('title')}</h1>
-
-          <div className="mt-8 space-y-6">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={`${label} mr-1 w-full sm:w-auto`}>{t('genresLabel')}</span>
-                {genresFromUrl.size > 0 ? (
-                  <button
-                    type="button"
-                    onClick={clearGenres}
-                    className="rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-white/80 hover:bg-white/10"
-                  >
-                    {t('clearGenres')}
-                  </button>
-                ) : null}
-                {hasActiveFilters ? (
-                  <button
-                    type="button"
-                    onClick={() => router.replace(pathname, { scroll: false })}
-                    className="rounded-full border border-white/25 px-3 py-1 text-xs font-medium text-white/90 hover:bg-white/10"
-                  >
-                    {t('clearFilters')}
-                  </button>
-                ) : null}
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {genres.map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    onClick={() => toggleGenre(g)}
-                    className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                      genresFromUrl.has(g) ? chipOn : chipOff
-                    }`}
-                  >
-                    {g}
-                  </button>
-                ))}
-              </div>
+        <PublicPageHeader title={t('title')} lead={t('lead')}>
+          <div className="mt-8">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={`${EYEBROW} mr-1 w-full sm:w-auto`}>{t('genresLabel')}</span>
+              {genresFromUrl.size > 0 ? (
+                <button type="button" onClick={clearGenres} className={CHIP_OFF}>
+                  {t('clearGenres')}
+                </button>
+              ) : null}
+              {hasActiveFilters ? (
+                <button
+                  type="button"
+                  onClick={() => router.replace(pathname, { scroll: false })}
+                  className={CHIP_OFF}
+                >
+                  {t('clearFilters')}
+                </button>
+              ) : null}
             </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {genres.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => toggleGenre(g)}
+                  className={genresFromUrl.has(g) ? CHIP_ON : CHIP_OFF}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+            <p className="mt-6 text-sm text-white/45">{t('results', { count: filtered.length })}</p>
           </div>
-
-          <p className={`mt-6 text-sm ${resultsMuted}`}>
-            {t('results', { count: filtered.length })}
-          </p>
-        </header>
+        </PublicPageHeader>
 
         <div className={`${PAGE_SHELL} pb-20 md:pb-28`}>
           {filtered.length === 0 ? (
