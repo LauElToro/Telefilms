@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, GripVertical, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import AdminImageUploadOrUrl from '@/components/admin/AdminImageUploadOrUrl';
+import AdminVideoUrlOrUpload from '@/components/admin/AdminVideoUrlOrUpload';
 
 export type BannerFilmRow = {
   id: string;
@@ -18,6 +19,7 @@ export type BannerFilmRow = {
 export type HomeBannerRow = {
   id: string;
   imageUrl: string;
+  videoUrl: string | null;
   linkUrl: string;
   title: string;
   subtitle: string;
@@ -29,16 +31,7 @@ export type HomeBannerRow = {
 type Props = {
   secret: string;
   films: BannerFilmRow[];
-  banners: {
-    id: string;
-    imageUrl: string;
-    linkUrl: string;
-    title: string;
-    subtitle: string;
-    year: number | null;
-    published: boolean;
-    bannerOrder: number | null;
-  }[];
+  banners: HomeBannerRow[];
 };
 
 function reorder<T>(list: T[], from: number, to: number): T[] {
@@ -53,6 +46,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
   const [localBanners, setLocalBanners] = useState<Props['banners']>(banners);
   const [adding, setAdding] = useState(false);
   const [newImageUrl, setNewImageUrl] = useState('');
+  const [newVideoUrl, setNewVideoUrl] = useState('');
   const [newLinkUrl, setNewLinkUrl] = useState('');
   const [newTitle, setNewTitle] = useState('');
   const [newSubtitle, setNewSubtitle] = useState('');
@@ -90,6 +84,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
   const [q, setQ] = useState('');
   const [editId, setEditId] = useState<string | null>(null);
   const [editImageUrl, setEditImageUrl] = useState('');
+  const [editVideoUrl, setEditVideoUrl] = useState('');
   const [editTitle, setEditTitle] = useState('');
   const [editSubtitle, setEditSubtitle] = useState('');
   const [editYear, setEditYear] = useState('');
@@ -211,6 +206,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           imageUrl: newImageUrl,
+          videoUrl: newVideoUrl,
           linkUrl: newLinkUrl,
           title: newTitle,
           subtitle: newSubtitle,
@@ -226,6 +222,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
       }
       setLocalBanners((prev) => [j.item!, ...prev]);
       setNewImageUrl('');
+      setNewVideoUrl('');
       setNewLinkUrl('');
       setNewTitle('');
       setNewSubtitle('');
@@ -236,12 +233,13 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
     } finally {
       setSaving(false);
     }
-  }, [secret, newImageUrl, newLinkUrl, newTitle, newSubtitle, newYear, newPublishFrom, newPublishTo]);
+  }, [secret, newImageUrl, newVideoUrl, newLinkUrl, newTitle, newSubtitle, newYear, newPublishFrom, newPublishTo]);
 
   const startEdit = (b: Props['banners'][number]) => {
     setMsg(null);
     setEditId(b.id);
     setEditImageUrl(b.imageUrl ?? '');
+    setEditVideoUrl(b.videoUrl ?? '');
     setEditTitle(b.title ?? '');
     setEditSubtitle(b.subtitle ?? '');
     setEditYear(b.year == null ? '' : String(b.year));
@@ -251,6 +249,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
   const cancelEdit = () => {
     setEditId(null);
     setEditImageUrl('');
+    setEditVideoUrl('');
     setEditTitle('');
     setEditSubtitle('');
     setEditYear('');
@@ -269,6 +268,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
         body: JSON.stringify({
           id: editId,
           imageUrl: editImageUrl,
+          videoUrl: editVideoUrl,
           title: editTitle,
           subtitle: editSubtitle,
           year: editYear,
@@ -285,7 +285,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
     } finally {
       setSaving(false);
     }
-  }, [secret, editId, editImageUrl, editTitle, editSubtitle, editYear, editLinkUrl]);
+  }, [secret, editId, editImageUrl, editVideoUrl, editTitle, editSubtitle, editYear, editLinkUrl]);
 
   const deleteBanner = useCallback(async (id: string) => {
     const ok = window.confirm('¿Eliminar este banner? Esta acción no se puede deshacer.');
@@ -342,7 +342,8 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
         <section className="rounded-xl border border-zinc-800 bg-zinc-950/30 p-5">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Nuevo banner</h2>
           <p className="mt-1 text-xs text-zinc-500">
-            Imagen obligatoria. Título / subtítulo / año opcionales: si quedan vacíos, no se muestran en el carrusel.
+            Imagen obligatoria. El vídeo es opcional: si lo cargás, se reproduce solo, en silencio y en bucle
+            sobre la imagen. Título / subtítulo / año opcionales: si quedan vacíos, no se muestran en el carrusel.
           </p>
           <div className="mt-4 grid gap-5">
             <AdminImageUploadOrUrl
@@ -356,6 +357,16 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
               onValueChange={setNewImageUrl}
               setMsg={setMsg}
               previewAspect="wide"
+            />
+            <AdminVideoUrlOrUpload
+              key="home-banner-new-video"
+              secret={secret}
+              blobPrefix="banners/video"
+              label="Vídeo del banner (opcional)"
+              hint="Si lo cargás, el carrusel lo reproduce en bucle, sin sonido y sin controles, como un fondo. La imagen queda de póster mientras carga. MP4 o WebM recomendado; también acepta YouTube."
+              value={newVideoUrl}
+              onValueChange={setNewVideoUrl}
+              setMsg={setMsg}
             />
             <div className="grid gap-4 md:grid-cols-3">
               <label className="block md:col-span-2">
@@ -431,6 +442,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
                 onClick={() => {
                   setAdding(false);
                   setNewImageUrl('');
+                  setNewVideoUrl('');
                   setNewLinkUrl('');
                   setNewTitle('');
                   setNewSubtitle('');
@@ -497,7 +509,14 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
                     {entry.kind === 'film' ? entry.film.title : 'Banner (personalizado)'}
                   </p>
                   <p className="text-xs text-zinc-500">
-                    {entry.kind === 'film' ? entry.film.year : entry.banner.linkUrl?.trim() ? 'Con link' : 'Sin link'}
+                    {entry.kind === 'film'
+                      ? entry.film.year
+                      : [
+                          entry.banner.videoUrl?.trim() ? 'Vídeo en bucle' : null,
+                          entry.banner.linkUrl?.trim() ? 'Con link' : 'Sin link',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
@@ -584,6 +603,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
                       </span>
                       <span className="text-xs text-zinc-500">
                         {b.year != null ? `${b.year} · ` : ''}
+                        {b.videoUrl?.trim() ? 'Vídeo en bucle · ' : ''}
                         {b.linkUrl?.trim() ? 'Con link' : 'Sin link'}
                       </span>
                     </span>
@@ -638,6 +658,16 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
                           onValueChange={setEditImageUrl}
                           setMsg={setMsg}
                           previewAspect="wide"
+                        />
+                        <AdminVideoUrlOrUpload
+                          key={`home-banner-edit-video-${editId}`}
+                          secret={secret}
+                          blobPrefix="banners/video"
+                          label="Vídeo del banner (opcional)"
+                          hint="Si lo cargás, el carrusel lo reproduce en bucle, sin sonido y sin controles. La imagen queda de póster mientras carga. Dejalo vacío para mostrar solo la imagen."
+                          value={editVideoUrl}
+                          onValueChange={setEditVideoUrl}
+                          setMsg={setMsg}
                         />
 
                         <div className="grid gap-4 md:grid-cols-3">

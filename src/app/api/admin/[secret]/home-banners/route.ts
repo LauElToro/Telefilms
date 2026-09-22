@@ -7,6 +7,23 @@ export const runtime = 'nodejs';
 
 type Ctx = { params: Promise<{ secret: string }> };
 
+function parseOptionalMediaUrl(
+  raw: unknown,
+): { ok: true; value: string } | { ok: false; error: string } {
+  const value = String(raw ?? '').trim();
+  if (!value) return { ok: true, value: '' };
+  if (value.startsWith('/uploads/') && !value.includes('..')) return { ok: true, value };
+  try {
+    const u = new URL(value);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') {
+      return { ok: false, error: 'invalid_video_protocol' };
+    }
+    return { ok: true, value };
+  } catch {
+    return { ok: false, error: 'invalid_video_url' };
+  }
+}
+
 export async function POST(req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
   const denied = await assertAdminApi(secret);
@@ -24,6 +41,9 @@ export async function POST(req: NextRequest, ctx: Ctx) {
 
   const imageUrl = String(body.imageUrl ?? '').trim();
   if (!imageUrl) return NextResponse.json({ error: 'image_required' }, { status: 400 });
+
+  const videoParsed = parseOptionalMediaUrl(body.videoUrl);
+  if (!videoParsed.ok) return NextResponse.json({ error: videoParsed.error }, { status: 400 });
 
   const linkUrl = String(body.linkUrl ?? '').trim();
   if (linkUrl) {
@@ -48,6 +68,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
   const row = await prisma.homeBanner.create({
     data: {
       imageUrl,
+      videoUrl: videoParsed.value || null,
       linkUrl,
       title,
       subtitle,
@@ -66,7 +87,9 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     },
   });
 
-  await purgeAfterMediaOrCatalogUpdate({ mediaPathsOrUrls: [row.imageUrl] });
+  await purgeAfterMediaOrCatalogUpdate({
+    mediaPathsOrUrls: [row.imageUrl, row.videoUrl ?? ''].filter(Boolean),
+  });
   return NextResponse.json({ item: row });
 }
 
@@ -94,6 +117,12 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     const imageUrl = String(body.imageUrl ?? '').trim();
     if (!imageUrl) return NextResponse.json({ error: 'image_required' }, { status: 400 });
     patch.imageUrl = imageUrl;
+  }
+
+  if ('videoUrl' in body) {
+    const videoParsed = parseOptionalMediaUrl(body.videoUrl);
+    if (!videoParsed.ok) return NextResponse.json({ error: videoParsed.error }, { status: 400 });
+    patch.videoUrl = videoParsed.value || null;
   }
 
   if ('linkUrl' in body) {
@@ -139,7 +168,9 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
   const row = await prisma.homeBanner.update({ where: { id }, data: patch }).catch(() => null);
   if (!row) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  await purgeAfterMediaOrCatalogUpdate({ mediaPathsOrUrls: [row.imageUrl] });
+  await purgeAfterMediaOrCatalogUpdate({
+    mediaPathsOrUrls: [row.imageUrl, row.videoUrl ?? ''].filter(Boolean),
+  });
   return NextResponse.json({ item: row });
 }
 

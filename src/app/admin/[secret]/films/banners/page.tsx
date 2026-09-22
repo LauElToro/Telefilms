@@ -43,6 +43,7 @@ export default async function AdminBannersPage({ params }: Props) {
     select: {
       id: true,
       imageUrl: true,
+      videoUrl: true,
       linkUrl: true,
       title: true,
       subtitle: true,

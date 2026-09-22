@@ -7,12 +7,24 @@ type SourceMode = 'url' | 'upload';
 
 type Props = {
   secret: string;
+  /** Carpeta bajo `/uploads/…`. Por defecto `films/video`. */
+  blobPrefix?: string;
+  label?: string;
+  hint?: string;
   value: string;
   onValueChange: (url: string) => void;
   setMsg: (m: string | null) => void;
 };
 
-export default function AdminVideoUrlOrUpload({ secret, value, onValueChange, setMsg }: Props) {
+export default function AdminVideoUrlOrUpload({
+  secret,
+  blobPrefix = 'films/video',
+  label = 'Tráiler / vídeo',
+  hint = 'URL de YouTube (watch o youtu.be) o enlace a un vídeo ya alojado; o subí un archivo (se guarda en el servidor).',
+  value,
+  onValueChange,
+  setMsg,
+}: Props) {
   const id = useId();
   const fileRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<SourceMode>(() => (value.trim() ? 'url' : 'upload'));
@@ -48,7 +60,7 @@ export default function AdminVideoUrlOrUpload({ secret, value, onValueChange, se
         const form = new FormData();
         form.append('file', file);
         form.append('kind', 'video');
-        form.append('prefix', 'films/video');
+        form.append('prefix', blobPrefix);
         const res = await fetch(`/api/admin/${encodeURIComponent(secret)}/upload`, {
           method: 'POST',
           body: form,
@@ -67,7 +79,7 @@ export default function AdminVideoUrlOrUpload({ secret, value, onValueChange, se
         setUploading(false);
       }
     },
-    [onValueChange, secret, setMsg],
+    [blobPrefix, onValueChange, secret, setMsg],
   );
 
   const onDrop = useCallback(
@@ -100,10 +112,8 @@ export default function AdminVideoUrlOrUpload({ secret, value, onValueChange, se
   return (
     <div className="block space-y-4 rounded-xl border border-zinc-800 bg-zinc-950/40 p-4 sm:col-span-2">
       <div>
-        <span className="text-sm font-medium text-zinc-200">Tráiler / vídeo</span>
-        <p className="mt-1 text-xs leading-relaxed text-zinc-500">
-          URL de YouTube (watch o youtu.be) o enlace a un vídeo ya alojado; o subí un archivo (se guarda en el servidor).
-        </p>
+        <span className="text-sm font-medium text-zinc-200">{label}</span>
+        <p className="mt-1 text-xs leading-relaxed text-zinc-500">{hint}</p>
       </div>
 
       <div
@@ -190,9 +200,21 @@ export default function AdminVideoUrlOrUpload({ secret, value, onValueChange, se
       )}
 
       {value.trim().startsWith('http') || value.trim().startsWith('/') ? (
-        <p className="break-all rounded-lg border border-zinc-800 bg-zinc-900/50 px-3 py-2 font-mono text-[10px] text-zinc-500">
-          {value}
-        </p>
+        <div className="space-y-2">
+          <p className="break-all rounded-lg border border-zinc-800 bg-zinc-900/50 px-3 py-2 font-mono text-[10px] text-zinc-500">
+            {value}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              onValueChange('');
+              clearFileInput();
+            }}
+            className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-800"
+          >
+            Quitar vídeo
+          </button>
+        </div>
       ) : null}
     </div>
   );

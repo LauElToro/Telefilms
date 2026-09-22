@@ -140,6 +140,8 @@ model PressCountryOverride {
 model HomeBanner {
   id          String   @id @default(cuid())
   imageUrl    String
+  /** Vídeo de fondo. Si está definido, el hero lo reproduce en bucle, silenciado. La imagen queda como póster. */
+  videoUrl    String?
   linkUrl     String   @default("")
   title       String   @default("")
   subtitle    String   @default("")

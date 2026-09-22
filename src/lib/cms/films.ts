@@ -155,6 +155,7 @@ export type HeroSlide =
       banner: {
         id: string;
         imageUrl: string;
+        videoUrl?: string;
         linkUrl?: string;
         title?: string;
         subtitle?: string;
@@ -199,6 +200,7 @@ export async function cmsGetPrincipalHeroSlides(country: string): Promise<HeroSl
         banner: {
           id: b.id,
           imageUrl: ov?.imageUrl?.trim() || b.imageUrl,
+          videoUrl: b.videoUrl?.trim() || undefined,
           linkUrl: (ov?.linkUrl ?? b.linkUrl).trim() || undefined,
           title: (ov?.title ?? b.title).trim() || undefined,
           subtitle: (ov?.subtitle ?? b.subtitle).trim() || undefined,

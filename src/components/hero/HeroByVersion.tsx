@@ -5,12 +5,13 @@ import { ChevronDown, ChevronLeft, ChevronRight, Clapperboard, LayoutGrid } from
 import { AnimatePresence, useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { HOME_CATALOG_ANCHOR_ID, PAGE_SHELL } from '@/constants/layout';
 import { formatFilmYear } from '@/lib/filmYear';
 import type { HeroSlide } from '@/lib/cms/films';
 import { MOTION_DURATION, MOTION_EASE, MOTION_HERO_CROSSFADE } from '@/lib/motion';
+import { extractYoutubeVideoId } from '@/lib/youtube';
 
 const CAROUSEL_MS = 7500;
 
@@ -30,6 +31,54 @@ function slideBackdrop(s: Slide): { src: string; altTitle: string; year: number 
     altTitle: t || 'Diamond Films',
     year: s.banner.year ?? new Date().getFullYear(),
   };
+}
+
+function HeroFileVideo({ src }: { src: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.muted = true;
+    const play = el.play();
+    if (play) play.catch(() => {});
+  }, [src]);
+
+  return (
+    <video
+      ref={ref}
+      className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+      src={src}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      aria-hidden
+    />
+  );
+}
+
+function HeroBannerVideo({ url, title }: { url: string; title: string }) {
+  const youtubeId = extractYoutubeVideoId(url);
+  if (youtubeId) {
+    const id = encodeURIComponent(youtubeId);
+    const src =
+      `https://www.youtube-nocookie.com/embed/${id}` +
+      `?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1`;
+    return (
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+        <iframe
+          title={title}
+          src={src}
+          className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2"
+          allow="autoplay; encrypted-media"
+          tabIndex={-1}
+        />
+      </div>
+    );
+  }
+  return <HeroFileVideo src={url} />;
 }
 
 function slideTitle(s: Slide): string {
@@ -214,6 +263,9 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
               className="object-cover"
               referrerPolicy="no-referrer"
             />
+            {slide.kind === 'banner' && slide.banner.videoUrl && !reduceMotion ? (
+              <HeroBannerVideo url={slide.banner.videoUrl} title={backdrop.altTitle} />
+            ) : null}
           </m.div>
         </AnimatePresence>
         {/* Velado negro-azulado (más claro que #050505 + algo de azul). Opacidades medias: menos pesado que el original, sin desaparecer. */}
