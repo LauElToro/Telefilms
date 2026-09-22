@@ -101,6 +101,13 @@ export default function CookieConsent() {
             <p id="cookie-consent-body" className="mt-1 text-xs leading-relaxed text-white/65">
               {t('body')}{' '}
               <Link
+                href="/cookie-policy"
+                className="underline decoration-white/30 underline-offset-2 transition-colors hover:text-white hover:decoration-white/70"
+              >
+                {t('policy')}
+              </Link>
+              {' · '}
+              <Link
                 href="/privacy-policy"
                 className="underline decoration-white/30 underline-offset-2 transition-colors hover:text-white hover:decoration-white/70"
               >

@@ -21,6 +21,12 @@ const LEGAL_TAGS = [
   'li',
   'a',
   'blockquote',
+  'table',
+  'thead',
+  'tbody',
+  'tr',
+  'th',
+  'td',
 ];
 
 function escapeHtml(text: string): string {
@@ -41,6 +47,9 @@ export function sanitizeLegalHtml(html: string): string {
     allowedAttributes: {
       a: ['href', 'target', 'rel'],
       span: ['style'],
+      table: ['class'],
+      td: ['colspan'],
+      th: ['colspan'],
     },
     /** Word suele dejar negritas en `<span style="font-weight:700">`; solo permitimos peso y tamaño de fuente. */
     allowedStyles: {

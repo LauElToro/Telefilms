@@ -135,7 +135,7 @@ export async function cmsGetSiteSettings(country?: string): Promise<PublicSiteSe
   const key = country || '_default';
   const cached = unstable_cache(
     () => cmsGetSiteSettingsFromDb(country),
-    ['cms-site-settings-public-v3', key],
+    ['cms-site-settings-public-v5', key],
     { revalidate: 300, tags: [CMS_SITE_SETTINGS_CACHE_TAG] },
   );
   return cached();

@@ -67,10 +67,11 @@
     "defaultCategory": "Press"
   },
   "footer": {
-    "copyright": "© {year} DIAMOND FILMS",
+    "copyright": "© 2026 Diamond Films All Rights Reserved.",
     "contact": "CONTACT US",
-    "terms": "TERMS OF USE",
-    "privacy": "PRIVACY POLICY"
+    "terms": "LEGAL NOTICE",
+    "privacy": "PRIVACY POLICY",
+    "cookies": "COOKIE POLICY"
   },
   "pages": {
     "home": {

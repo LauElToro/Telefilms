@@ -366,36 +366,23 @@ async function main() {
     console.log('[seed] Superadmin creado:', adminUser);
   }
 
-  const currentSite = await prisma.siteSettings.findUnique({ where: { id: 1 } });
-  if (currentSite) {
-    const rebrandLegal = (text) =>
-      (text ?? '')
-        .replaceAll('Telefilms Group', 'Diamond Films')
-        .replaceAll('TELEFILMS', 'DIAMOND FILMS')
-        .replaceAll('Telefilms', 'Diamond Films');
+  const avisoLegal = readFileSync(join(__dirname, '../src/content/legal/aviso-legal.html'), 'utf8');
+  const privacyLegal = readFileSync(join(__dirname, '../src/content/legal/privacidad.html'), 'utf8');
+  const siteRows = await prisma.siteSettings.findMany();
+  for (const currentSite of siteRows) {
     const patch = {};
-    if (!currentSite.termsOfUseText?.trim()) patch.termsOfUseText = TERMS_ES;
-    else if (currentSite.termsOfUseText.includes('Telefilms')) {
-      patch.termsOfUseText = rebrandLegal(currentSite.termsOfUseText);
+    if (!currentSite.termsOfUseText?.includes('DIAMOND FILMS ESPAÑA DISTRIBUCIÓN')) {
+      patch.termsOfUseText = avisoLegal;
     }
-    if (!currentSite.termsOfUseTextEn?.trim()) patch.termsOfUseTextEn = TERMS_EN;
-    else if (currentSite.termsOfUseTextEn.includes('Telefilms')) {
-      patch.termsOfUseTextEn = rebrandLegal(currentSite.termsOfUseTextEn);
-    }
-    if (!currentSite.privacyPolicyText?.trim()) patch.privacyPolicyText = PRIVACY_ES;
-    else if (currentSite.privacyPolicyText.includes('Telefilms')) {
-      patch.privacyPolicyText = rebrandLegal(currentSite.privacyPolicyText);
-    }
-    if (!currentSite.privacyPolicyTextEn?.trim()) patch.privacyPolicyTextEn = PRIVACY_EN;
-    else     if (currentSite.privacyPolicyTextEn.includes('Telefilms')) {
-      patch.privacyPolicyTextEn = rebrandLegal(currentSite.privacyPolicyTextEn);
+    if (!currentSite.privacyPolicyText?.includes('DIAMOND FILMS ESPAÑA DISTRIBUCIÓN')) {
+      patch.privacyPolicyText = privacyLegal;
     }
     if (/telefilms/i.test(currentSite.contactEmail ?? '')) {
       patch.contactEmail = 'info@diamondfilms.com';
     }
     if (Object.keys(patch).length) {
-      await prisma.siteSettings.update({ where: { id: 1 }, data: patch });
-      console.log('[seed] Textos legales de SiteSettings actualizados (Diamond Films).');
+      await prisma.siteSettings.update({ where: { id: currentSite.id }, data: patch });
+      console.log('[seed] Textos legales actualizados para', currentSite.country);
     }
   }
 

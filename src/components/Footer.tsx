@@ -1,9 +1,8 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { PAGE_SHELL } from '@/constants/layout';
 import { Link } from '@/i18n/navigation';
-import { COOKIE_CONSENT_OPEN_EVENT, requiresCookieConsent } from '@/components/CookieConsent';
 import SocialLinks from '@/components/SocialLinks';
 import { useSiteSettings } from '@/components/SiteSettingsProvider';
 
@@ -15,10 +14,7 @@ const contactClass =
 
 export default function Footer() {
   const t = useTranslations('footer');
-  const locale = useLocale();
-  const year = new Date().getFullYear();
   const { social, contactPhone } = useSiteSettings();
-  const showCookies = requiresCookieConsent(locale);
 
   return (
     <footer className="bg-[#0a1120] text-white">
@@ -40,19 +36,13 @@ export default function Footer() {
             <Link href="/privacy-policy" className={legalClass}>
               {t('privacy')}
             </Link>
-            {showCookies ? (
-              <button
-                type="button"
-                className={legalClass}
-                onClick={() => window.dispatchEvent(new Event(COOKIE_CONSENT_OPEN_EVENT))}
-              >
-                {t('cookies')}
-              </button>
-            ) : null}
+            <Link href="/cookie-policy" className={legalClass}>
+              {t('cookies')}
+            </Link>
           </nav>
         </div>
-        <p className="border-t border-white/10 py-5 text-center text-[10px] font-medium uppercase tracking-[0.1em] text-white/60 sm:text-left">
-          {t('copyright', { year })}
+        <p className="border-t border-white/10 py-5 text-center text-[10px] font-medium tracking-[0.04em] text-white/60 sm:text-left">
+          {t('copyright')}
         </p>
       </div>
     </footer>

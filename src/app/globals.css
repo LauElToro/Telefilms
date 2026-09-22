@@ -598,6 +598,42 @@
   color: rgb(105 184 255);
 }
 
+.legal-document table {
+  width: 100%;
+  min-width: 44rem;
+  margin: 1rem 0 1.5rem;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.legal-document th,
+.legal-document td {
+  border: 1px solid rgb(255 255 255 / 0.14);
+  padding: 0.55rem 0.7rem;
+  vertical-align: top;
+  text-align: left;
+}
+
+.legal-document th {
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.92);
+  background: rgb(255 255 255 / 0.04);
+}
+
+.legal-document table.legal-basic {
+  min-width: 0;
+}
+
+.legal-document table.legal-basic td[colspan] {
+  text-align: center;
+}
+
+.legal-document table.legal-basic td:first-child:not([colspan]) {
+  width: 28%;
+  white-space: nowrap;
+}
+
 .legal-document blockquote {
   margin: 1rem 0;
   border-left: 3px solid rgb(255 255 255 / 0.22);

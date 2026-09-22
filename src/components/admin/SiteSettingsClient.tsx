@@ -369,7 +369,7 @@ export default function SiteSettingsClient({ secret }: Props) {
                 className={legalSubTab === 'terminos' ? subTabActive : subTabIdle}
                 onClick={() => setLegalSubTab('terminos')}
               >
-                Términos
+                Aviso legal
               </button>
               <button
                 type="button"
@@ -386,7 +386,7 @@ export default function SiteSettingsClient({ secret }: Props) {
           {legalSubTab === 'terminos' ? (
             <div className="mt-6 grid gap-8 lg:grid-cols-2">
               <LegalRichField
-                label="Términos (ES)"
+                label="Aviso legal (ES)"
                 value={termsOfUseText}
                 onChange={setTermsOfUseText}
                 placeholder="Pegá aquí los términos en español…"
