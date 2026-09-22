@@ -33,25 +33,83 @@ function slideBackdrop(s: Slide): { src: string; altTitle: string; year: number 
   };
 }
 
-function HeroFileVideo({ src }: { src: string }) {
+function fileVideoUrl(slide: Slide | undefined): string | null {
+  if (!slide || slide.kind !== 'banner') return null;
+  const url = slide.banner.videoUrl?.trim() ?? '';
+  if (!url || extractYoutubeVideoId(url)) return null;
+  return url;
+}
+
+function HeroFileVideo({
+  src,
+  replayKey,
+  loop,
+  onEnded,
+}: {
+  src: string;
+  replayKey: number;
+  loop: boolean;
+  onEnded: () => void;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
+  const onEndedRef = useRef(onEnded);
+  onEndedRef.current = onEnded;
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    let cancelled = false;
+    let errorTimer = 0;
     el.muted = true;
-    const play = el.play();
-    if (play) play.catch(() => {});
-  }, [src]);
+    el.loop = loop;
+
+    const startFromBeginning = () => {
+      if (cancelled) return;
+      try {
+        el.currentTime = 0;
+      } catch {
+        /* Aún no hay metadata. */
+      }
+      const play = el.play();
+      if (play) play.catch(() => {});
+    };
+
+    const handleEnded = () => {
+      if (!loop) onEndedRef.current();
+    };
+    const handleError = () => {
+      if (loop) return;
+      errorTimer = window.setTimeout(() => onEndedRef.current(), CAROUSEL_MS);
+    };
+
+    el.addEventListener('ended', handleEnded);
+    el.addEventListener('error', handleError);
+    if (el.readyState >= 1) startFromBeginning();
+    else el.addEventListener('loadedmetadata', startFromBeginning, { once: true });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(errorTimer);
+      el.removeEventListener('ended', handleEnded);
+      el.removeEventListener('error', handleError);
+      el.pause();
+      try {
+        el.currentTime = 0;
+      } catch {
+        /* El elemento ya se está desmontando. */
+      }
+    };
+  }, [src, replayKey, loop]);
 
   return (
     <video
+      key={`${src}:${replayKey}`}
       ref={ref}
       className="pointer-events-none absolute inset-0 h-full w-full object-cover"
       src={src}
       autoPlay
       muted
-      loop
+      loop={loop}
       playsInline
       preload="auto"
       aria-hidden
@@ -59,7 +117,19 @@ function HeroFileVideo({ src }: { src: string }) {
   );
 }
 
-function HeroBannerVideo({ url, title }: { url: string; title: string }) {
+function HeroBannerVideo({
+  url,
+  title,
+  replayKey,
+  loop,
+  onEnded,
+}: {
+  url: string;
+  title: string;
+  replayKey: number;
+  loop: boolean;
+  onEnded: () => void;
+}) {
   const youtubeId = extractYoutubeVideoId(url);
   if (youtubeId) {
     const id = encodeURIComponent(youtubeId);
@@ -69,6 +139,7 @@ function HeroBannerVideo({ url, title }: { url: string; title: string }) {
     return (
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
         <iframe
+          key={`${id}:${replayKey}`}
           title={title}
           src={src}
           className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2"
@@ -78,7 +149,7 @@ function HeroBannerVideo({ url, title }: { url: string; title: string }) {
       </div>
     );
   }
-  return <HeroFileVideo src={url} />;
+  return <HeroFileVideo src={url} replayKey={replayKey} loop={loop} onEnded={onEnded} />;
 }
 
 function slideTitle(s: Slide): string {
@@ -92,25 +163,37 @@ function slideDescription(s: Slide): string {
 function useHeroCarousel(slides: Slide[]) {
   const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
+  const [replayKey, setReplayKey] = useState(0);
   const safeLen = Math.max(1, slides.length);
   const slide = slides[index % safeLen] ?? slides[0];
+  const videoDrivesSlide = Boolean(fileVideoUrl(slide));
+
+  const bump = useCallback((dir: -1 | 1) => {
+    setIndex((i) => (i + dir + safeLen) % safeLen);
+    setReplayKey((k) => k + 1);
+  }, [safeLen]);
 
   const go = useCallback(
     (dir: -1 | 1) => {
-      setIndex((i) => (i + dir + safeLen) % safeLen);
+      bump(dir);
     },
-    [safeLen],
+    [bump],
   );
 
-  useEffect(() => {
-    if (slides.length <= 1 || reduceMotion) return;
-    const id = window.setInterval(() => {
-      setIndex((i) => (i + 1) % slides.length);
-    }, CAROUSEL_MS);
-    return () => window.clearInterval(id);
-  }, [slides.length, reduceMotion]);
+  const advance = useCallback(() => {
+    bump(1);
+  }, [bump]);
 
-  return { index, setIndex, slide, go, safeLen };
+  useEffect(() => {
+    if (slides.length <= 1 || reduceMotion || videoDrivesSlide) return;
+    const id = window.setTimeout(() => {
+      setIndex((i) => (i + 1) % slides.length);
+      setReplayKey((k) => k + 1);
+    }, CAROUSEL_MS);
+    return () => window.clearTimeout(id);
+  }, [index, slides.length, reduceMotion, videoDrivesSlide]);
+
+  return { index, slide, go, advance, replayKey };
 }
 
 function HeroPrincipalNav({
@@ -238,15 +321,16 @@ function HeroScrollCue() {
 function HeroCinematic({ slides }: { slides: Slide[] }) {
   const t = useTranslations('hero');
   const reduceMotion = useReducedMotion();
-  const { index, slide, go } = useHeroCarousel(slides);
+  const { index, slide, go, advance, replayKey } = useHeroCarousel(slides);
   const backdrop = slideBackdrop(slide);
+  const loopVideo = slides.length <= 1;
 
   return (
     <section data-role="hero" className="group/banner relative w-full overflow-hidden">
       <div className="absolute inset-0">
         <AnimatePresence mode="wait" initial={false}>
           <m.div
-            key={slideKey(slide)}
+            key={`${slideKey(slide)}:${replayKey}`}
             className="absolute inset-0 overflow-hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -264,7 +348,13 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
               referrerPolicy="no-referrer"
             />
             {slide.kind === 'banner' && slide.banner.videoUrl && !reduceMotion ? (
-              <HeroBannerVideo url={slide.banner.videoUrl} title={backdrop.altTitle} />
+              <HeroBannerVideo
+                url={slide.banner.videoUrl}
+                title={backdrop.altTitle}
+                replayKey={replayKey}
+                loop={loopVideo}
+                onEnded={advance}
+              />
             ) : null}
           </m.div>
         </AnimatePresence>
