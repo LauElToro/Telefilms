@@ -414,16 +414,12 @@ export default function Navbar() {
               <Menu size={24} strokeWidth={2} />
             </m.button>
             <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              <Logo
-                size="sm"
-                priority
-                className="pointer-events-auto hover:opacity-90 transition-opacity md:hidden"
-              />
-              <Logo
-                size="md"
-                priority
-                className="pointer-events-auto hidden hover:opacity-90 transition-opacity md:inline-flex"
-              />
+              <div className="md:hidden">
+                <Logo size="sm" priority className="pointer-events-auto transition-opacity hover:opacity-90" />
+              </div>
+              <div className="hidden md:block">
+                <Logo size="md" priority className="pointer-events-auto transition-opacity hover:opacity-90" />
+              </div>
             </div>
             <div className="hidden group/navsearch isolate md:block">
               <NavSearchForm />

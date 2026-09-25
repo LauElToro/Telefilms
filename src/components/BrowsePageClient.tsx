@@ -66,11 +66,11 @@ function CatalogPoster({ film }: { film: Film }) {
         unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
       />
       <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-brand-ink via-brand-ink/10 to-transparent" />
-      <h2 className="pointer-events-none absolute inset-x-0 bottom-0 p-4 font-serif text-[clamp(1.35rem,2vw,1.85rem)] font-medium leading-tight text-[#F6F6F7]">
+      <h2 className="pointer-events-none absolute inset-x-0 bottom-0 line-clamp-3 p-3 font-serif text-2xl font-medium leading-tight text-[#F6F6F7] md:p-3 md:text-base md:leading-snug lg:p-4 lg:text-2xl">
         {film.title}
       </h2>
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-brand-ink/88 p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
-        <p className="font-serif text-2xl leading-tight text-[#F6F6F7]">{film.title}</p>
+        <p className="font-serif text-xl leading-tight text-[#F6F6F7] md:text-lg lg:text-2xl">{film.title}</p>
         <dl className="mt-4 space-y-1.5 font-sans text-sm leading-snug text-[#F6F6F7]/85">
           {year ? (
             <div>

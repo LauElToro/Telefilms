@@ -33,9 +33,17 @@ function slideBackdrop(s: Slide): { src: string; altTitle: string; year: number 
   };
 }
 
+function slideVideoUrl(slide: Slide | undefined): string | null {
+  if (!slide) return null;
+  if (slide.kind === 'banner') return slide.banner.videoUrl?.trim() || null;
+  const direct = slide.film.videoUrl?.trim();
+  if (direct) return direct;
+  const youtubeId = slide.film.youtubeTrailerId?.trim();
+  return youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : null;
+}
+
 function fileVideoUrl(slide: Slide | undefined): string | null {
-  if (!slide || slide.kind !== 'banner') return null;
-  const url = slide.banner.videoUrl?.trim() ?? '';
+  const url = slideVideoUrl(slide);
   if (!url || extractYoutubeVideoId(url)) return null;
   return url;
 }
@@ -117,6 +125,110 @@ function HeroFileVideo({
   );
 }
 
+type YTPlayer = {
+  destroy: () => void;
+  mute: () => void;
+  playVideo: () => void;
+};
+type YTNamespace = {
+  Player: new (
+    el: HTMLElement,
+    opts: {
+      videoId: string;
+      width: string;
+      height: string;
+      playerVars: Record<string, string | number>;
+      events: {
+        onReady: (event: { target: YTPlayer }) => void;
+        onError: () => void;
+      };
+    },
+  ) => YTPlayer;
+};
+
+function HeroYoutube({
+  videoId,
+  title,
+  replayKey,
+}: {
+  videoId: string;
+  title: string;
+  replayKey: number;
+}) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let destroyed = false;
+    let player: YTPlayer | null = null;
+
+    const mount = () => {
+      const yt = (window as unknown as { YT?: YTNamespace }).YT;
+      if (!yt?.Player || destroyed || !hostRef.current) return;
+      player = new yt.Player(hostRef.current, {
+        videoId,
+        width: '100%',
+        height: '100%',
+        playerVars: {
+          autoplay: 1,
+          mute: 1,
+          controls: 0,
+          loop: 1,
+          playlist: videoId,
+          modestbranding: 1,
+          rel: 0,
+          playsinline: 1,
+          iv_load_policy: 3,
+          disablekb: 1,
+        },
+        events: {
+          onReady: (event) => {
+            event.target.mute();
+            event.target.playVideo();
+          },
+          onError: () => {
+            if (!destroyed) setFailed(true);
+          },
+        },
+      });
+    };
+
+    const w = window as unknown as { YT?: YTNamespace; onYouTubeIframeAPIReady?: () => void };
+    if (w.YT?.Player) {
+      mount();
+    } else {
+      const previous = w.onYouTubeIframeAPIReady;
+      w.onYouTubeIframeAPIReady = () => {
+        previous?.();
+        mount();
+      };
+      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+        const script = document.createElement('script');
+        script.src = 'https://www.youtube.com/iframe_api';
+        document.body.appendChild(script);
+      }
+    }
+
+    return () => {
+      destroyed = true;
+      player?.destroy();
+    };
+  }, [videoId, replayKey]);
+
+  if (failed) return null;
+
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+      <div
+        key={`${videoId}:${replayKey}`}
+        ref={hostRef}
+        title={title}
+        className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2"
+      />
+    </div>
+  );
+}
+
 function HeroBannerVideo({
   url,
   title,
@@ -132,22 +244,7 @@ function HeroBannerVideo({
 }) {
   const youtubeId = extractYoutubeVideoId(url);
   if (youtubeId) {
-    const id = encodeURIComponent(youtubeId);
-    const src =
-      `https://www.youtube-nocookie.com/embed/${id}` +
-      `?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1`;
-    return (
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <iframe
-          key={`${id}:${replayKey}`}
-          title={title}
-          src={src}
-          className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2"
-          allow="autoplay; encrypted-media"
-          tabIndex={-1}
-        />
-      </div>
-    );
+    return <HeroYoutube videoId={youtubeId} title={title} replayKey={replayKey} />;
   }
   return <HeroFileVideo src={url} replayKey={replayKey} loop={loop} onEnded={onEnded} />;
 }
@@ -328,6 +425,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
   const reduceMotion = useReducedMotion();
   const { index, slide, go, goTo, advance, replayKey } = useHeroCarousel(slides);
   const backdrop = slideBackdrop(slide);
+  const videoUrl = slideVideoUrl(slide);
   const loopVideo = slides.length <= 1;
 
   return (
@@ -352,9 +450,9 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
               className="object-cover"
               referrerPolicy="no-referrer"
             />
-            {slide.kind === 'banner' && slide.banner.videoUrl && !reduceMotion ? (
+            {videoUrl && !reduceMotion ? (
               <HeroBannerVideo
-                url={slide.banner.videoUrl}
+                url={videoUrl}
                 title={backdrop.altTitle}
                 replayKey={replayKey}
                 loop={loopVideo}

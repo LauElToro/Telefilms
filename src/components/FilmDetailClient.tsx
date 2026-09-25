@@ -221,8 +221,8 @@ export default function FilmDetailClient({ film, footer }: Props) {
             <h2 id="film-sheet-heading" className="font-ui text-sm font-semibold uppercase tracking-[0.22em] text-[#F6F6F7]">
               {t('sheetTitle')}
             </h2>
-            <div className="mt-8 grid items-start gap-10 md:grid-cols-12">
-              <div className="relative mx-auto aspect-[2/3] w-full max-w-[280px] overflow-hidden bg-black md:col-span-4 md:mx-0">
+            <div className="mt-8 grid items-start gap-10 md:grid-cols-2 lg:grid-cols-12">
+              <div className="relative mx-auto aspect-[2/3] w-full max-w-[280px] overflow-hidden bg-black md:mx-0 lg:col-span-4">
                 <Image
                   src={film.thumbnail}
                   alt={tFilm('posterAlt', {
@@ -237,7 +237,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
                   unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
                 />
               </div>
-              <div className="md:col-span-8">
+              <div className="lg:col-span-8">
                 {film.description.trim() ? (
                   <p className="max-w-3xl text-base leading-[1.85] text-[#F6F6F7]/78 md:text-lg">
                     {film.description.trim()}
