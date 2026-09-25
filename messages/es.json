@@ -25,7 +25,8 @@
     "searchPlaceholder": "Ej.: Conclave, Damien Leone, Michelle Yeoh…",
     "searchSubmit": "Buscar en el catálogo",
     "menuAria": "Abrir menú",
-    "closeMenuAria": "Cerrar menú"
+    "closeMenuAria": "Cerrar menú",
+    "close": "Cerrar"
   },
   "locale": {
     "switchToEs": "Español",
@@ -72,7 +73,11 @@
     "contact": "CONTACTO" ,
     "terms": "AVISO LEGAL",
     "privacy": "POLÍTICA DE PRIVACIDAD",
-    "cookies": "POLÍTICA DE COOKIES"
+    "cookies": "POLÍTICA DE COOKIES",
+    "social": "Redes",
+    "links": "Institucional",
+    "about": "Quiénes somos",
+    "news": "Noticias"
   },
   "pages": {
     "home": {
@@ -82,6 +87,7 @@
       "featuredImageAlt": "Fotograma de {title} ({year})",
       "contentEyebrow": "Contenido",
       "contentSeeAll": "Ver todo",
+      "catalogTitle": "Películas",
       "pressEyebrow": "Noticias",
       "pressSeeAll": "Ver todas"
     },
@@ -103,6 +109,9 @@
       "genresLabel": "Géneros",
       "clearGenres": "Quitar géneros",
       "clearFilters": "Limpiar filtros",
+      "sortLabel": "Ordenar",
+      "sortNewest": "Recientes",
+      "sortAz": "A-Z",
       "empty": "No hay títulos que coincidan con estos criterios. Probá otra búsqueda o relajá los filtros."
     },
     "collections": {
@@ -125,7 +134,8 @@
     },
     "article": {
       "backToEditorial": "Volver a noticias",
-      "notFoundMetaTitle": "No encontrado"
+      "notFoundMetaTitle": "No encontrado",
+      "related": "Más noticias"
     },
     "film": {
       "metaDescription": "Ficha de título en Diamond Films: género, datos y tráiler en vídeo.",
@@ -136,6 +146,8 @@
       "genreLabel": "Género",
       "durationLabel": "Duración",
       "directorLabel": "Dirección",
+      "yearLabel": "Año",
+      "sheetTitle": "Ficha técnica",
       "trailerTitle": "Trailer",
       "trailerLead": "Reproduce el clip embebido (YouTube).",
       "trailerYoutubeLink": "Abrir el enlace del tráiler en YouTube",

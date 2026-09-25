@@ -29,9 +29,6 @@ export default async function AboutPage({ params }: Props) {
     <AboutPageClient
       footer={<Footer />}
       aboutBody={settings.aboutBody || tHome('aboutBody')}
-      contactEmail={settings.contactEmail}
-      contactPhone={settings.contactPhone}
-      social={settings.social}
     />
   );
 }

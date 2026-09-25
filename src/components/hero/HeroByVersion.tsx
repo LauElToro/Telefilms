@@ -173,6 +173,11 @@ function useHeroCarousel(slides: Slide[]) {
     setReplayKey((k) => k + 1);
   }, [safeLen]);
 
+  const goTo = useCallback((next: number) => {
+    setIndex(((next % safeLen) + safeLen) % safeLen);
+    setReplayKey((k) => k + 1);
+  }, [safeLen]);
+
   const go = useCallback(
     (dir: -1 | 1) => {
       bump(dir);
@@ -193,7 +198,7 @@ function useHeroCarousel(slides: Slide[]) {
     return () => window.clearTimeout(id);
   }, [index, slides.length, reduceMotion, videoDrivesSlide]);
 
-  return { index, slide, go, advance, replayKey };
+  return { index, slide, go, goTo, advance, replayKey };
 }
 
 function HeroPrincipalNav({
@@ -250,7 +255,7 @@ function HeroCtas({ slide }: { slide: Slide }) {
   const tFilm = useTranslations('film');
 
   const primary =
-    'inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-neutral-900 shadow-lg shadow-black/30 transition-colors duration-300 hover:bg-[#0072ce] hover:text-white md:px-6 md:py-3';
+    'inline-flex items-center gap-2 rounded-full bg-[#F6F6F7] px-5 py-2.5 font-ui text-sm font-semibold text-brand-ink shadow-lg shadow-black/30 transition-colors duration-300 hover:bg-brand-highlight md:px-6 md:py-3';
 
   const secondary =
     'inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-bold text-white backdrop-blur-md transition-colors hover:border-white/40 hover:bg-white/18 md:px-6 md:py-3';
@@ -321,7 +326,7 @@ function HeroScrollCue() {
 function HeroCinematic({ slides }: { slides: Slide[] }) {
   const t = useTranslations('hero');
   const reduceMotion = useReducedMotion();
-  const { index, slide, go, advance, replayKey } = useHeroCarousel(slides);
+  const { index, slide, go, goTo, advance, replayKey } = useHeroCarousel(slides);
   const backdrop = slideBackdrop(slide);
   const loopVideo = slides.length <= 1;
 
@@ -363,7 +368,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(to top, rgba(12, 16, 32, 0.84) 0%, rgba(12, 16, 32, 0.44) 44%, rgba(12, 16, 32, 0.14) 72%, transparent 100%)',
+              'linear-gradient(to top, rgba(33, 25, 21, 0.88) 0%, rgba(33, 25, 21, 0.42) 46%, rgba(33, 25, 21, 0.12) 72%, transparent 100%)',
           }}
         />
         {/* Banda superior bajo el header (misma familia cromática, un poco más suave que antes). */}
@@ -371,14 +376,14 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
           className="pointer-events-none absolute inset-x-0 top-0 z-[21] h-28 md:h-36"
           style={{
             background:
-              'linear-gradient(to bottom, rgba(12, 16, 32, 0.72) 0%, rgba(12, 16, 32, 0.26) 52%, transparent 100%)',
+              'linear-gradient(to bottom, rgba(33, 25, 21, 0.72) 0%, rgba(33, 25, 21, 0.22) 52%, transparent 100%)',
           }}
         />
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'linear-gradient(90deg, rgba(12, 16, 32, 0.5) 0%, rgba(12, 16, 32, 0.2) 32%, transparent 58%)',
+              'linear-gradient(90deg, rgba(33, 25, 21, 0.55) 0%, rgba(33, 25, 21, 0.18) 34%, transparent 62%)',
           }}
         />
       </div>
@@ -404,7 +409,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
             <div data-hero-text>
               <div className="mb-2 md:mb-3">
                 {slide.kind === 'film' || slide.banner.year ? (
-                  <span className="text-xs font-medium text-white/90 md:text-sm">
+                  <span className="font-ui text-xs font-medium uppercase tracking-[0.22em] text-[#F6F6F7]/80 md:text-sm">
                     {formatFilmYear(backdrop.year)}
                   </span>
                 ) : null}
@@ -412,7 +417,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
 
               {slideTitle(slide) ? (
                 <h2
-                  className="mb-3 max-w-[24ch] pb-[0.15em] text-balance font-bold leading-snug tracking-tight text-white [font-size:clamp(1.35rem,2.85vw,2.65rem)] md:[font-size:clamp(1.5rem,2.5vw,2.9rem)] [overflow-wrap:anywhere] line-clamp-3"
+                  className="mb-4 max-w-[14ch] pb-[0.08em] text-balance font-serif font-medium leading-[0.92] tracking-tight text-[#F6F6F7] [font-size:clamp(2.8rem,7.2vw,6.4rem)] [overflow-wrap:anywhere] line-clamp-3"
                 >
                   {slideTitle(slide)}
                 </h2>
@@ -433,6 +438,24 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
       </div>
 
       <HeroPrincipalNav slides={slides} index={index} go={go} />
+      {slides.length > 1 ? (
+        <div className="absolute inset-x-0 bottom-20 z-[27] flex justify-center gap-2 md:bottom-24">
+          {slides.map((item, i) => (
+            <button
+              key={slideKey(item)}
+              type="button"
+              onClick={() => goTo(i)}
+              aria-label={t('carouselStatus', { current: i + 1, total: slides.length })}
+              aria-current={i === index ? 'true' : undefined}
+              className={
+                i === index
+                  ? 'h-1.5 w-7 bg-brand-highlight'
+                  : 'h-1.5 w-1.5 bg-[#F6F6F7]/55 hover:bg-[#F6F6F7]'
+              }
+            />
+          ))}
+        </div>
+      ) : null}
       <HeroScrollCue />
     </section>
   );

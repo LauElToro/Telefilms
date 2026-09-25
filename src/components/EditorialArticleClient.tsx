@@ -12,10 +12,11 @@ import type { Editorial } from '@/types';
 
 type Props = {
   editorial: Editorial;
+  related?: Editorial[];
   footer: ReactNode;
 };
 
-export default function EditorialArticleClient({ editorial, footer }: Props) {
+export default function EditorialArticleClient({ editorial, related = [], footer }: Props) {
   const t = useTranslations('pages.article');
 
   return (
@@ -26,7 +27,7 @@ export default function EditorialArticleClient({ editorial, footer }: Props) {
           {t('backToEditorial')}
         </Link>
       </div>
-      <EditorialSection editorial={editorial} />
+      <EditorialSection editorial={editorial} related={related} />
     </InnerLayout>
   );
 }

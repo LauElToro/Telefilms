@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound, redirect } from 'next/navigation';
 import EditorialArticleClient from '@/components/EditorialArticleClient';
 import Footer from '@/components/Footer';
-import { cmsGetAllEditorialIds, cmsGetEditorialById } from '@/lib/cms/press';
+import { cmsGetAllEditorialIds, cmsGetEditorialById, cmsGetPublishedEditorials } from '@/lib/cms/press';
 import { getSiteUrl, SITE_NAME } from '@/lib/site';
 import { hreflangAlternates } from '@/lib/localeAlternates';
 import { routing } from '@/i18n/routing';
@@ -78,7 +78,10 @@ export default async function EditorialArticlePage({ params }: Props) {
     redirect(editorial.externalUrl!.trim());
   }
 
+  const list = await cmsGetPublishedEditorials(locale, { limit: 8 });
+  const related = list.filter((item) => item.id !== editorial.id).slice(0, 3);
+
   return (
-    <EditorialArticleClient editorial={editorial} footer={<Footer />} />
+    <EditorialArticleClient editorial={editorial} related={related} footer={<Footer />} />
   );
 }

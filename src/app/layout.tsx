@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
-import { Montserrat } from 'next/font/google';
+import localFont from 'next/font/local';
+import { Montserrat, Playfair_Display } from 'next/font/google';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -11,15 +12,32 @@ export const metadata: Metadata = {
   },
 };
 
-/** Montserrat como sustituto web de Gotham; la pila CSS en globals incluye "Gotham" por si hay fuentes locales. */
+/** Cuerpo: Gotham Book (archivos del cliente). Menú y rótulos: Montserrat. Títulos de película: Playfair Display. */
+const gotham = localFont({
+  src: [
+    { path: '../fonts/GothamBook.otf', weight: '400', style: 'normal' },
+    { path: '../fonts/GothamMedium.otf', weight: '500', style: 'normal' },
+    { path: '../fonts/GothamBold.otf', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-gotham',
+  display: 'swap',
+});
+
 const montserrat = Montserrat({
   subsets: ['latin'],
   variable: '--font-montserrat',
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
+});
+
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  variable: '--font-playfair',
+  weight: ['500', '600', '700'],
+  display: 'swap',
 });
 
 export const viewport: Viewport = {
-  themeColor: '#050505',
+  themeColor: '#211915',
   width: 'device-width',
   initialScale: 1,
 };
@@ -32,7 +50,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={montserrat.variable}
+      className={`${gotham.variable} ${montserrat.variable} ${playfair.variable}`}
       data-theme="dark"
       suppressHydrationWarning
     >

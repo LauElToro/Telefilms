@@ -33,6 +33,7 @@ export default function EditorialIndexClient({ footer, editorials }: Props) {
                   key={editorial.id}
                   editorial={editorial}
                   index={index}
+                  variant="plain"
                 />
               ))}
             </SectionReveal>

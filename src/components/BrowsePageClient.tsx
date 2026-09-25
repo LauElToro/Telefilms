@@ -2,21 +2,26 @@
 
 import type { ReactNode } from 'react';
 import { useCallback, useMemo } from 'react';
+import Image from 'next/image';
 import { useSearchParams, usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import InnerLayout from '@/components/InnerLayout';
-import { FilmCard } from '@/components/FilmRow';
 import SectionReveal from '@/components/SectionReveal';
 import PublicPageHeader from '@/components/PublicPageHeader';
 import { CHIP_OFF, CHIP_ON, EYEBROW } from '@/components/publicUi';
 import { PAGE_SHELL } from '@/constants/layout';
 import type { Film } from '@/types';
 import { filmMatchesBrowseQuery } from '@/lib/filmSearch';
+import { formatFilmYear, hasDisplayableFilmMeta } from '@/lib/filmYear';
+import { shouldUnoptimizeRemoteImage } from '@/lib/remoteImagePolicy';
+import { Link } from '@/i18n/navigation';
 
 type Props = {
   footer: ReactNode;
   films: Film[];
 };
+
+type SortMode = 'newest' | 'az';
 
 function parseGenresParam(raw: string | null): Set<string> {
   if (!raw) return new Set();
@@ -28,13 +33,74 @@ function parseGenresParam(raw: string | null): Set<string> {
   );
 }
 
-function buildQueryString(q: string, genres: Set<string>): string {
+function buildQueryString(q: string, genres: Set<string>, sort: SortMode): string {
   const p = new URLSearchParams();
   const qt = q.trim();
   if (qt) p.set('q', qt);
   if (genres.size > 0) p.set('genres', [...genres].sort().join(','));
+  if (sort === 'az') p.set('sort', 'az');
   const s = p.toString();
   return s ? `?${s}` : '';
+}
+
+function CatalogPoster({ film }: { film: Film }) {
+  const t = useTranslations('film');
+  const tPage = useTranslations('pages.film');
+  const year = formatFilmYear(film.year);
+  const director = hasDisplayableFilmMeta(film.director) ? film.director.trim() : '';
+  const cast = film.cast?.trim() ?? '';
+
+  return (
+    <article className="group relative aspect-[2/3] overflow-hidden bg-black" data-role="film-card">
+      <Image
+        src={film.thumbnail}
+        alt={t('posterAlt', {
+          title: film.title,
+          year,
+          genres: film.genres.slice(0, 2).join(' · '),
+        })}
+        fill
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+        referrerPolicy="no-referrer"
+        unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
+      />
+      <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-brand-ink via-brand-ink/10 to-transparent" />
+      <h2 className="pointer-events-none absolute inset-x-0 bottom-0 p-4 font-serif text-[clamp(1.35rem,2vw,1.85rem)] font-medium leading-tight text-[#F6F6F7]">
+        {film.title}
+      </h2>
+      <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-brand-ink/88 p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
+        <p className="font-serif text-2xl leading-tight text-[#F6F6F7]">{film.title}</p>
+        <dl className="mt-4 space-y-1.5 font-sans text-sm leading-snug text-[#F6F6F7]/85">
+          {year ? (
+            <div>
+              <dt className="sr-only">{tPage('yearLabel')}</dt>
+              <dd>{year}</dd>
+            </div>
+          ) : null}
+          {director ? (
+            <div>
+              <dt className="sr-only">{tPage('directorLabel')}</dt>
+              <dd>{director}</dd>
+            </div>
+          ) : null}
+          {cast ? (
+            <div>
+              <dt className="sr-only">{tPage('castTitle')}</dt>
+              <dd className="line-clamp-4">{cast}</dd>
+            </div>
+          ) : null}
+        </dl>
+      </div>
+      <Link
+        href={`/film/${film.id}`}
+        className="absolute inset-0 z-[1] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-highlight"
+        aria-label={t('enterDetailAria', { title: film.title })}
+      >
+        <span className="sr-only">{t('viewSheet')}</span>
+      </Link>
+    </article>
+  );
 }
 
 export default function BrowsePageClient({ footer, films }: Props) {
@@ -46,10 +112,11 @@ export default function BrowsePageClient({ footer, films }: Props) {
   const qFromUrl = searchParams.get('q') ?? '';
   const genresKey = searchParams.get('genres') ?? '';
   const genresFromUrl = useMemo(() => parseGenresParam(genresKey || null), [genresKey]);
+  const sort: SortMode = searchParams.get('sort') === 'az' ? 'az' : 'newest';
 
   const replaceQuery = useCallback(
-    (next: { q: string; genres: Set<string> }) => {
-      const qs = buildQueryString(next.q, next.genres);
+    (next: { q: string; genres: Set<string>; sort: SortMode }) => {
+      const qs = buildQueryString(next.q, next.genres, next.sort);
       router.replace(`${pathname}${qs}`, { scroll: false });
     },
     [pathname, router],
@@ -64,7 +131,7 @@ export default function BrowsePageClient({ footer, films }: Props) {
   }, [films]);
 
   const filtered = useMemo(() => {
-    return films.filter((f) => {
+    const list = films.filter((f) => {
       if (genresFromUrl.size > 0) {
         const any = [...genresFromUrl].some((g) => f.genres.includes(g));
         if (!any) return false;
@@ -72,20 +139,38 @@ export default function BrowsePageClient({ footer, films }: Props) {
       if (!filmMatchesBrowseQuery(f, qFromUrl)) return false;
       return true;
     });
-  }, [films, genresFromUrl, qFromUrl]);
+    return [...list].sort((a, b) =>
+      sort === 'az' ? a.title.localeCompare(b.title, 'es') : (b.year || 0) - (a.year || 0),
+    );
+  }, [films, genresFromUrl, qFromUrl, sort]);
 
   const toggleGenre = (g: string) => {
     const next = new Set(genresFromUrl);
     if (next.has(g)) next.delete(g);
     else next.add(g);
-    replaceQuery({ q: qFromUrl, genres: next });
+    replaceQuery({ q: qFromUrl, genres: next, sort });
   };
 
   const clearGenres = () => {
-    replaceQuery({ q: qFromUrl, genres: new Set() });
+    replaceQuery({ q: qFromUrl, genres: new Set(), sort });
   };
 
   const hasActiveFilters = qFromUrl.trim().length > 0 || genresFromUrl.size > 0;
+
+  const sortBtn = (mode: SortMode, label: string) => (
+    <button
+      type="button"
+      onClick={() => replaceQuery({ q: qFromUrl, genres: genresFromUrl, sort: mode })}
+      className={
+        sort === mode
+          ? 'font-ui text-sm font-semibold uppercase tracking-[0.14em] text-[#F6F6F7] underline decoration-brand-highlight decoration-2 underline-offset-4'
+          : 'font-ui text-sm font-medium uppercase tracking-[0.14em] text-brand-muted transition-colors hover:text-[#F6F6F7]'
+      }
+      aria-pressed={sort === mode}
+    >
+      {label}
+    </button>
+  );
 
   return (
     <InnerLayout footer={footer}>
@@ -121,19 +206,22 @@ export default function BrowsePageClient({ footer, films }: Props) {
                 </button>
               ))}
             </div>
-            <p className="mt-6 text-sm text-white/45">{t('results', { count: filtered.length })}</p>
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <span className={EYEBROW}>{t('sortLabel')}</span>
+              {sortBtn('newest', t('sortNewest'))}
+              {sortBtn('az', t('sortAz'))}
+            </div>
+            <p className="mt-6 text-sm text-brand-muted">{t('results', { count: filtered.length })}</p>
           </div>
         </PublicPageHeader>
 
         <div className={`${PAGE_SHELL} pb-20 md:pb-28`}>
           {filtered.length === 0 ? (
-            <p className="py-12 text-center text-white/60">{t('empty')}</p>
+            <p className="py-12 text-center text-brand-muted">{t('empty')}</p>
           ) : (
-            <SectionReveal className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 md:gap-6 lg:grid-cols-5 xl:grid-cols-6">
-              {filtered.map((film, index) => (
-                <div key={film.id} className="flex h-full min-h-0 w-full">
-                  <FilmCard film={film} index={index} />
-                </div>
+            <SectionReveal className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+              {filtered.map((film) => (
+                <CatalogPoster key={film.id} film={film} />
               ))}
             </SectionReveal>
           )}

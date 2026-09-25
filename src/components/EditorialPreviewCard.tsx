@@ -13,9 +13,11 @@ const ctaPill =
 type Props = {
   editorial: Editorial;
   index: number;
+  /** Home y listado: foto + título, sin fecha ni botón de leer. */
+  variant?: 'default' | 'plain';
 };
 
-export default function EditorialPreviewCard({ editorial }: Props) {
+export default function EditorialPreviewCard({ editorial, variant = 'default' }: Props) {
   const t = useTranslations('editorial');
   const locale = useLocale();
   const external = isExternalEditorialLink(editorial);
@@ -25,6 +27,40 @@ export default function EditorialPreviewCard({ editorial }: Props) {
   const rawCat = editorial.category?.trim();
   const cat =
     rawCat && locale === 'en' && rawCat === 'Prensa' ? t('defaultCategory') : rawCat || t('defaultCategory');
+
+  if (variant === 'plain') {
+    const media = (
+      <>
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-black">
+          <Image
+            src={editorial.image}
+            alt={t('imageAlt', { title: editorial.title, category: cat })}
+            fill
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            referrerPolicy="no-referrer"
+          />
+        </div>
+        <h2 className="mt-3 font-ui text-base font-semibold leading-snug text-[#F6F6F7] transition-colors group-hover:text-brand-highlight line-clamp-3">
+          {editorial.title}
+        </h2>
+      </>
+    );
+
+    return (
+      <article data-role="editorial-card">
+        {external ? (
+          <a href={hrefOut!} target="_blank" rel="noopener noreferrer" className="group block">
+            {media}
+          </a>
+        ) : (
+          <Link href={hrefIn} className="group block">
+            {media}
+          </Link>
+        )}
+      </article>
+    );
+  }
 
   const imgWrapClass =
     'relative block aspect-[3/2] w-full shrink-0 overflow-hidden sm:aspect-[16/10]';

@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import HomeClient from '../HomeClient';
 import { cmsGetPrincipalHeroSlides, cmsGetPublishedFilms } from '@/lib/cms/films';
+import type { HeroSlide } from '@/lib/cms/films';
+import type { Film } from '@/types';
 import { cmsGetHomeFilmRows, pickPrimaryHomeCarousel } from '@/lib/cms/homeRows';
-import { pickFeaturedHomeFilms } from '@/lib/cms/homeFeatured';
 import { cmsGetPublishedEditorials } from '@/lib/cms/press';
 import JsonLdHome from '@/components/JsonLdHome';
 import Footer from '@/components/Footer';
@@ -71,7 +72,6 @@ export default async function HomePage({ params }: Props) {
       : await cmsGetPublishedEditorials(locale, { limit: 3 });
   const homeRows = await cmsGetHomeFilmRows(locale, catalogFilms);
   const primaryCarouselFilms = pickPrimaryHomeCarousel(homeRows, catalogFilms);
-  const featuredFilms = pickFeaturedHomeFilms(catalogFilms, heroSlides);
 
   return (
     <>
@@ -79,10 +79,19 @@ export default async function HomePage({ params }: Props) {
       <HomeClient
         footer={<Footer />}
         heroSlides={heroSlides}
-        primaryCarouselFilms={primaryCarouselFilms}
-        featuredFilms={featuredFilms}
+        catalogFilms={pickHomeCatalog(catalogFilms, heroSlides, primaryCarouselFilms)}
         editorials={editorials}
       />
     </>
   );
+}
+
+function pickHomeCatalog(catalog: Film[], heroSlides: HeroSlide[], primary: Film[]): Film[] {
+  const heroIds = new Set(
+    heroSlides.flatMap((slide) => (slide.kind === 'film' ? [slide.film.id] : [])),
+  );
+  const extraPrimary = primary.filter((film) => !heroIds.has(film.id));
+  const pool = extraPrimary.length > 0 ? extraPrimary : catalog.filter((film) => !heroIds.has(film.id));
+  const list = pool.length > 0 ? pool : catalog;
+  return list.slice(0, 6);
 }

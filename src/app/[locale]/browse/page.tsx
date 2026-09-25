@@ -50,7 +50,7 @@ export default async function BrowsePage({ params }: Props) {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#050505] pt-28 text-white">
+        <div className="min-h-screen bg-brand-ink pt-28 text-[#F6F6F7]">
           <div className="mx-auto max-w-6xl animate-pulse px-6">
             <div className="h-10 w-48 rounded-lg bg-white/10" />
             <div className="mt-6 h-4 max-w-xl rounded bg-white/10" />

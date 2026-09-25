@@ -192,7 +192,7 @@ function NavSearchForm({
             />
             <button
               type="submit"
-              className="mr-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-blue text-white shadow-md shadow-black/30 ring-1 ring-white/10 transition hover:bg-[#008df5] active:scale-[0.96]"
+              className="mr-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-highlight text-brand-ink shadow-md shadow-black/30 ring-1 ring-white/10 transition hover:bg-[#ffd24d] active:scale-[0.96]"
               aria-label={t('searchSubmit')}
             >
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />
@@ -255,7 +255,7 @@ function NavSearchForm({
           />
           <button
             type="submit"
-            className="mr-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-blue text-white shadow-md shadow-black/30 ring-1 ring-white/10 transition hover:bg-[#008df5] active:scale-[0.96] md:h-8 md:w-8"
+            className="mr-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-highlight text-brand-ink shadow-md shadow-black/30 ring-1 ring-white/10 transition hover:bg-[#ffd24d] active:scale-[0.96] md:h-8 md:w-8"
             aria-label={t('searchSubmit')}
           >
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />
@@ -329,12 +329,12 @@ export default function Navbar() {
   const mobilePanel =
     theme === 'light'
       ? 'fixed inset-0 z-[100] flex flex-col gap-8 bg-white p-8 pt-[calc(2rem+env(safe-area-inset-top,0px))] text-slate-900'
-      : 'fixed inset-0 z-[100] flex flex-col gap-8 bg-[#050505] p-8 pt-[calc(2rem+env(safe-area-inset-top,0px))] text-white';
+      : 'fixed inset-0 z-[100] flex flex-col gap-10 bg-brand-ink p-8 pt-[calc(2rem+env(safe-area-inset-top,0px))] text-[#F6F6F7] md:p-12';
 
   const mobileLinks =
     theme === 'light'
       ? 'flex flex-col gap-6 text-2xl font-medium text-slate-900'
-      : 'flex flex-col gap-6 text-2xl font-medium text-white';
+      : 'flex flex-col gap-5 font-ui text-[clamp(2.4rem,6vw,4.25rem)] font-medium leading-[0.95] tracking-tight text-[#F6F6F7]';
 
   const mobileMenuPortal =
     menuPortalReady &&
@@ -344,28 +344,26 @@ export default function Navbar() {
           <m.div
             key="mobile-nav-panel"
             data-mobile-menu-panel
-            initial={{ opacity: 0, x: '100%' }}
+            initial={{ opacity: 0, x: '-100%' }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: '100%' }}
+            exit={{ opacity: 0, x: '-100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
             className={mobilePanel}
           >
-            <div className="flex justify-between items-center gap-4">
-              <Logo size="sm" />
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  aria-label={t('closeMenuAria')}
-                  className={iconBtn}
-                >
-                  <X size={32} strokeWidth={2} />
-                </button>
-              </div>
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label={t('closeMenuAria')}
+                className="font-ui inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.28em] text-[#F6F6F7]"
+              >
+                <X size={22} strokeWidth={1.75} />
+                {t('close')}
+              </button>
             </div>
 
             <div className="border-b border-white/10 pb-6">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-blue">
+              <p className="mb-2 font-ui text-xs font-semibold uppercase tracking-wider text-brand-muted">
                 {t('searchAria')}
               </p>
               <NavSearchForm
@@ -403,23 +401,32 @@ export default function Navbar() {
       >
         <div className={`${PAGE_SHELL}`}>
           {/* Móvil: solo logo + burger. El resto va dentro del panel. */}
-          <div className="flex items-center justify-between gap-3">
-            <Logo size="sm" priority className="min-w-0 hover:opacity-90 transition-opacity md:hidden" />
-            <Logo size="md" priority className="hidden hover:opacity-90 transition-opacity md:inline-flex" />
-            <div className="flex items-center gap-2">
-              <div className="hidden group/navsearch isolate md:block">
-                <NavSearchForm />
-              </div>
-              <m.button
-                type="button"
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.92 }}
-                aria-label={t('menuAria')}
-                className={iconBtn}
-                onClick={() => setIsMobileMenuOpen(true)}
-              >
-                <Menu size={24} strokeWidth={2} />
-              </m.button>
+          <div className="relative flex h-14 items-center justify-between">
+            <m.button
+              type="button"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
+              aria-label={t('menuAria')}
+              aria-expanded={isMobileMenuOpen}
+              className={iconBtn}
+              onClick={() => setIsMobileMenuOpen(true)}
+            >
+              <Menu size={24} strokeWidth={2} />
+            </m.button>
+            <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+              <Logo
+                size="sm"
+                priority
+                className="pointer-events-auto hover:opacity-90 transition-opacity md:hidden"
+              />
+              <Logo
+                size="md"
+                priority
+                className="pointer-events-auto hidden hover:opacity-90 transition-opacity md:inline-flex"
+              />
+            </div>
+            <div className="hidden group/navsearch isolate md:block">
+              <NavSearchForm />
             </div>
           </div>
         </div>
