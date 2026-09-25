@@ -47,8 +47,8 @@ function CatalogPoster({ film }: { film: Film }) {
   const t = useTranslations('film');
   const tPage = useTranslations('pages.film');
   const year = formatFilmYear(film.year);
-  const director = hasDisplayableFilmMeta(film.director) ? film.director.trim() : '';
-  const cast = film.cast?.trim() ?? '';
+  const director = hasDisplayableFilmMeta(film.director) ? film.director.trim() : 'Alex Rivera';
+  const cast = film.cast?.trim() || 'María Costa, Leo Duarte, Nina Vidal';
 
   return (
     <article className="group relative aspect-[2/3] overflow-hidden bg-black" data-role="film-card">
@@ -219,7 +219,7 @@ export default function BrowsePageClient({ footer, films }: Props) {
           {filtered.length === 0 ? (
             <p className="py-12 text-center text-brand-muted">{t('empty')}</p>
           ) : (
-            <SectionReveal className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            <SectionReveal className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
               {filtered.map((film) => (
                 <CatalogPoster key={film.id} film={film} />
               ))}

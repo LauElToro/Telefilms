@@ -66,10 +66,9 @@ export default async function HomePage({ params }: Props) {
     cmsGetPrincipalHeroSlides(locale),
     cmsGetPublishedEditorials(locale, { limit: 3, featuredOnly: true }),
   ]);
-  const editorials =
-    featured.length > 0
-      ? featured
-      : await cmsGetPublishedEditorials(locale, { limit: 3 });
+  const latest = await cmsGetPublishedEditorials(locale, { limit: 6 });
+  const seen = new Set(featured.map((item) => item.id));
+  const editorials = [...featured, ...latest.filter((item) => !seen.has(item.id))].slice(0, 3);
   const homeRows = await cmsGetHomeFilmRows(locale, catalogFilms);
   const primaryCarouselFilms = pickPrimaryHomeCarousel(homeRows, catalogFilms);
 

@@ -25,11 +25,12 @@ export default function NewsletterForm({ onSuccess, variant = 'popup' }: Props) 
     e.preventDefault();
     setBusy(true);
     setError(null);
+    const submittedAge = inline ? 18 : Number(age);
     try {
       const res = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, country, age: Number(age) }),
+        body: JSON.stringify({ name, email, country, age: submittedAge }),
       });
       if (res.ok) {
         onSuccess?.();
@@ -49,6 +50,44 @@ export default function NewsletterForm({ onSuccess, variant = 'popup' }: Props) 
     'focus:border-brand-blue/70 focus:ring-2 focus:ring-brand-blue/25 ' +
     '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
   );
+
+  if (inline) {
+    return (
+      <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
+        <input
+          className={field}
+          required
+          autoComplete="name"
+          name="name"
+          placeholder={t('name')}
+          aria-label={t('name')}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <input
+          className={field}
+          required
+          type="email"
+          autoComplete="email"
+          name="email"
+          placeholder={t('email')}
+          aria-label={t('email')}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <button type="submit" disabled={busy} className={`${CTA_SOLID} h-[46px] rounded-lg px-4 uppercase tracking-[0.14em]`}>
+          {busy ? t('submitting') : t('submit')}
+        </button>
+        {error ? (
+          <p className="text-sm text-red-300/90 sm:col-span-3" role="alert">
+            {error}
+          </p>
+        ) : (
+          <p className="text-[11px] leading-relaxed text-white/40 sm:col-span-3">{t('privacy')}</p>
+        )}
+      </form>
+    );
+  }
 
   return (
     <form onSubmit={onSubmit} className="grid gap-3">

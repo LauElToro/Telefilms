@@ -21,6 +21,19 @@ export type PublicSiteSettings = {
   social: Record<string, string>;
 };
 
+/** Redes del PDF. Se usan solo si el CMS no cargó esa red. */
+export const EXAMPLE_SOCIAL: Record<string, string> = {
+  youtube: 'https://www.youtube.com/@DiamondFilmsBrasil',
+  instagram: 'https://www.instagram.com/diamondfilmsbr/',
+  facebook: 'https://www.facebook.com/DiamondFilmsBR/',
+  tiktok: 'https://www.tiktok.com/@diamondfilmsbr',
+};
+
+function withExampleSocial(social: Record<string, string>): Record<string, string> {
+  const filled = Object.fromEntries(Object.entries(social).filter(([, value]) => value.trim()));
+  return { ...EXAMPLE_SOCIAL, ...filled };
+}
+
 export const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   contactEmail: 'info@diamondfilms.com',
   contactPhone: '',
@@ -30,7 +43,7 @@ export const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   termsOfUseTextEn: '',
   privacyPolicyText: '',
   privacyPolicyTextEn: '',
-  social: {},
+  social: EXAMPLE_SOCIAL,
 };
 
 function rebrandLegacyCopy(text: string): string {
@@ -79,7 +92,7 @@ function mapRow(row: {
     termsOfUseTextEn: rebrandLegacyCopy(row.termsOfUseTextEn?.trim() ?? ''),
     privacyPolicyText: rebrandLegacyCopy(row.privacyPolicyText?.trim() ?? ''),
     privacyPolicyTextEn: rebrandLegacyCopy(row.privacyPolicyTextEn?.trim() ?? ''),
-    social: parseSocial(row.socialJson),
+    social: withExampleSocial(parseSocial(row.socialJson)),
   };
 }
 
@@ -135,7 +148,7 @@ export async function cmsGetSiteSettings(country?: string): Promise<PublicSiteSe
   const key = country || '_default';
   const cached = unstable_cache(
     () => cmsGetSiteSettingsFromDb(country),
-    ['cms-site-settings-public-v5', key],
+    ['cms-site-settings-public-v6', key],
     { revalidate: 300, tags: [CMS_SITE_SETTINGS_CACHE_TAG] },
   );
   return cached();

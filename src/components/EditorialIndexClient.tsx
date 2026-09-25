@@ -27,7 +27,7 @@ export default function EditorialIndexClient({ footer, editorials }: Props) {
               {t('empty')}
             </p>
           ) : (
-            <SectionReveal className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 md:gap-7 lg:grid-cols-3">
+            <SectionReveal className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-6">
               {editorials.map((editorial, index) => (
                 <EditorialPreviewCard
                   key={editorial.id}

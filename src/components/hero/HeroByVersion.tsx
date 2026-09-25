@@ -415,12 +415,31 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
                 ) : null}
               </div>
 
-              {slideTitle(slide) ? (
-                <h2
-                  className="mb-4 max-w-[14ch] pb-[0.08em] text-balance font-serif font-medium leading-[0.92] tracking-tight text-[#F6F6F7] [font-size:clamp(2.8rem,7.2vw,6.4rem)] [overflow-wrap:anywhere] line-clamp-3"
-                >
-                  {slideTitle(slide)}
-                </h2>
+              {slides.length > 0 ? (
+                <ul className="mb-4 flex max-w-3xl flex-col gap-2">
+                  {slides.map((item, i) => {
+                    const title = slideTitle(item);
+                    if (!title) return null;
+                    const active = i === index;
+                    return (
+                      <li key={slideKey(item)}>
+                        <button
+                          type="button"
+                          onClick={() => goTo(i)}
+                          className={
+                            active
+                              ? 'line-clamp-3 text-left font-serif font-medium leading-[0.92] tracking-tight text-[#F6F6F7] drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)]'
+                              : 'text-left font-ui text-sm font-medium uppercase tracking-[0.16em] text-[#F6F6F7]/75 transition-colors hover:text-brand-highlight'
+                          }
+                          style={active ? { fontSize: 'clamp(2.6rem, 6.4vw, 5.6rem)' } : undefined}
+                          aria-current={active ? 'true' : undefined}
+                        >
+                          {title}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               ) : null}
 
               {slideDescription(slide) ? (
