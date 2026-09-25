@@ -434,22 +434,12 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
         <AnimatePresence mode="wait" initial={false}>
           <m.div
             key={`${slideKey(slide)}:${replayKey}`}
-            className="absolute inset-0 overflow-hidden"
+            className="absolute inset-0 overflow-hidden bg-black"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: reduceMotion ? 0 : MOTION_HERO_CROSSFADE, ease: MOTION_EASE }}
           >
-            <Image
-              src={backdrop.src}
-              alt={t('backdropAlt', { title: backdrop.altTitle, year: formatFilmYear(backdrop.year) })}
-              fill
-              priority={index === 0}
-              fetchPriority={index === 0 ? 'high' : 'low'}
-              sizes="100vw"
-              className="object-cover"
-              referrerPolicy="no-referrer"
-            />
             {videoUrl && !reduceMotion ? (
               <HeroBannerVideo
                 url={videoUrl}
@@ -458,7 +448,18 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
                 loop={loopVideo}
                 onEnded={advance}
               />
-            ) : null}
+            ) : (
+              <Image
+                src={backdrop.src}
+                alt={t('backdropAlt', { title: backdrop.altTitle, year: formatFilmYear(backdrop.year) })}
+                fill
+                priority={index === 0}
+                fetchPriority={index === 0 ? 'high' : 'low'}
+                sizes="100vw"
+                className="object-cover"
+                referrerPolicy="no-referrer"
+              />
+            )}
           </m.div>
         </AnimatePresence>
         {/* Velado negro-azulado (más claro que #050505 + algo de azul). Opacidades medias: menos pesado que el original, sin desaparecer. */}
