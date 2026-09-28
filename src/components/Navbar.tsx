@@ -144,8 +144,8 @@ function NavSearchForm({
                       />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium text-white">{h.title}</span>
-                      <span className="text-xs text-white/45">{h.year}</span>
+                      <span className="block truncate font-serif text-sm font-medium text-white">{h.title}</span>
+                      <span className="font-ui text-xs text-white/45">{h.year}</span>
                     </span>
                   </Link>
                 </li>
@@ -333,7 +333,7 @@ export default function Navbar() {
 
   const mobileLinks =
     theme === 'light'
-      ? 'flex flex-col gap-6 text-2xl font-medium text-slate-900'
+      ? 'flex flex-col gap-6 font-ui text-2xl font-medium text-slate-900'
       : 'flex flex-col gap-5 font-ui text-[clamp(2.4rem,6vw,4.25rem)] font-medium leading-[0.95] tracking-tight text-[#F6F6F7]';
 
   const mobileMenuPortal =

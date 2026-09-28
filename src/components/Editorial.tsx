@@ -28,13 +28,13 @@ export function EditorialSection({ editorial, related = [] }: EditorialSectionPr
         {cat ? (
           <p className="font-ui text-[10px] font-semibold uppercase tracking-[0.28em] text-brand-muted">{cat}</p>
         ) : null}
-        <h1 className="mt-3 text-balance font-serif text-[clamp(2.2rem,5vw,4.2rem)] font-medium leading-[1.05] tracking-tight">
+        <h1 className="mt-3 text-balance font-ui text-[clamp(2.2rem,5vw,4.2rem)] font-semibold leading-[1.05] tracking-tight">
           {editorial.title}
         </h1>
         {editorial.subtitle ? (
-          <p className="mt-5 max-w-2xl text-lg leading-snug text-[#F6F6F7]/75">{editorial.subtitle}</p>
+          <p className="mt-5 max-w-2xl font-ui text-lg leading-snug text-[#F6F6F7]/75">{editorial.subtitle}</p>
         ) : null}
-        {editorial.date ? <p className="mt-4 text-sm text-brand-muted">{editorial.date}</p> : null}
+        {editorial.date ? <p className="mt-4 font-ui text-sm text-brand-muted">{editorial.date}</p> : null}
       </header>
 
       <div className={`${PAGE_SHELL} mt-8`}>

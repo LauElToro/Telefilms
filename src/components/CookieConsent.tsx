@@ -95,10 +95,10 @@ export default function CookieConsent() {
       >
         <div className={`${PAGE_SHELL} flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-8`}>
           <div className="min-w-0 max-w-2xl">
-            <p id="cookie-consent-title" className="text-sm font-semibold text-white">
+            <p id="cookie-consent-title" className="font-ui text-sm font-semibold text-white">
               {t('title')}
             </p>
-            <p id="cookie-consent-body" className="mt-1 text-xs leading-relaxed text-white/65">
+            <p id="cookie-consent-body" className="mt-1 font-ui text-xs leading-relaxed text-white/65">
               {t('body')}{' '}
               <Link
                 href="/cookie-policy"
@@ -119,14 +119,14 @@ export default function CookieConsent() {
             <button
               type="button"
               onClick={() => choose('rejected')}
-              className="rounded-full border border-white/20 px-4 py-2.5 text-xs font-semibold text-white/85 transition-colors hover:border-white/40 hover:bg-white/8 hover:text-white"
+              className="rounded-full border border-white/20 px-4 py-2.5 font-ui text-xs font-semibold text-white/85 transition-colors hover:border-white/40 hover:bg-white/8 hover:text-white"
             >
               {t('reject')}
             </button>
             <button
               type="button"
               onClick={() => choose('accepted')}
-              className="rounded-full bg-white px-4 py-2.5 text-xs font-semibold text-neutral-900 transition-colors hover:bg-[#0072ce] hover:text-white"
+              className="rounded-full bg-white px-4 py-2.5 font-ui text-xs font-semibold text-neutral-900 transition-colors hover:bg-[#0072ce] hover:text-white"
             >
               {t('accept')}
             </button>

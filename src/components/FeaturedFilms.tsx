@@ -48,7 +48,7 @@ export default function FeaturedFilms({ films, anchorId }: Props) {
                       unoptimized={shouldUnoptimizeRemoteImage(still)}
                     />
                   </div>
-                  <h3 className="mt-3 font-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F6F6F7] transition-colors group-hover:text-brand-highlight">
+                  <h3 className="mt-3 font-serif text-xl font-medium leading-tight text-[#F6F6F7] transition-colors group-hover:text-brand-highlight">
                     {film.title}
                   </h3>
                   <span className="sr-only">{tFilm('viewSheet')}</span>

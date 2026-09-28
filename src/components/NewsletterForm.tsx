@@ -92,7 +92,7 @@ export default function NewsletterForm({ onSuccess, variant = 'popup' }: Props) 
   return (
     <form onSubmit={onSubmit} className="grid gap-3">
       <label className="grid gap-1.5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
+        <span className="font-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
           {t('name')}
         </span>
         <input
@@ -106,7 +106,7 @@ export default function NewsletterForm({ onSuccess, variant = 'popup' }: Props) 
         />
       </label>
       <label className="grid gap-1.5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
+        <span className="font-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
           {t('email')}
         </span>
         <input
@@ -122,7 +122,7 @@ export default function NewsletterForm({ onSuccess, variant = 'popup' }: Props) 
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className="grid gap-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
+          <span className="font-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
             {t('country')}
           </span>
           <select
@@ -140,7 +140,7 @@ export default function NewsletterForm({ onSuccess, variant = 'popup' }: Props) 
           </select>
         </label>
         <label className="grid gap-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
+          <span className="font-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45">
             {t('age')}
           </span>
           <input
@@ -164,7 +164,7 @@ export default function NewsletterForm({ onSuccess, variant = 'popup' }: Props) 
           className={
             inline
               ? `${CTA_SOLID} w-full sm:w-fit`
-              : 'h-11 w-full rounded-full bg-white text-sm font-semibold tracking-wide text-black transition hover:bg-white/90 active:scale-[0.99] disabled:opacity-50'
+              : 'h-11 w-full rounded-full bg-white font-ui text-sm font-semibold tracking-wide text-black transition hover:bg-white/90 active:scale-[0.99] disabled:opacity-50'
           }
         >
           {busy ? t('submitting') : t('submit')}

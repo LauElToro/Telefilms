@@ -50,10 +50,10 @@ export function FilmCard({ film, snapStart = false, widthPx }: FilmCardProps) {
     'flex min-h-0 flex-1 flex-col border-t border-white/10 bg-brand-black p-2.5 md:p-3';
 
   const badgeClass =
-    'inline-flex w-fit rounded px-1.5 py-0.5 text-[10px] font-bold text-white bg-brand-blue';
+    'inline-flex w-fit rounded px-1.5 py-0.5 font-ui text-[10px] font-bold text-white bg-brand-blue';
 
   const clapperPill =
-    'pointer-events-none inline-flex w-fit max-w-full shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white transition-colors duration-300 group-hover:border-white/45 group-hover:bg-white/18';
+    'pointer-events-none inline-flex w-fit max-w-full shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 py-1.5 font-ui text-[10px] font-bold uppercase tracking-[0.12em] text-white transition-colors duration-300 group-hover:border-white/45 group-hover:bg-white/18';
 
   const fixedStyle =
     typeof widthPx === 'number'
@@ -95,10 +95,10 @@ export function FilmCard({ film, snapStart = false, widthPx }: FilmCardProps) {
         </div>
         <div className="flex min-h-0 flex-1 flex-col justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-snug text-white transition-colors duration-300 group-hover:text-white/80">
+            <h3 className="line-clamp-2 min-h-[2.5rem] font-serif text-sm font-medium leading-snug text-white transition-colors duration-300 group-hover:text-white/80">
               {film.title}
             </h3>
-            <p className="line-clamp-2 min-h-[2rem] text-[11px] leading-snug text-white/80 md:min-h-[2.125rem] md:text-xs">
+            <p className="line-clamp-2 min-h-[2rem] font-ui text-[11px] leading-snug text-white/80 md:min-h-[2.125rem] md:text-xs">
               {metaLine}
             </p>
           </div>

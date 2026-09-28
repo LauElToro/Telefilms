@@ -278,7 +278,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
                           unoptimized={shouldUnoptimizeRemoteImage(photo)}
                         />
                       ) : (
-                        <span className="flex h-full items-center justify-center font-serif text-2xl">{name.charAt(0)}</span>
+                        <span className="flex h-full items-center justify-center font-ui text-2xl">{name.charAt(0)}</span>
                       )}
                     </div>
                     <p className="mt-3 text-sm leading-snug text-[#F6F6F7]/85">{name}</p>

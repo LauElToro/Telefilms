@@ -355,7 +355,7 @@ function HeroCtas({ slide }: { slide: Slide }) {
     'inline-flex items-center gap-2 rounded-full bg-[#F6F6F7] px-5 py-2.5 font-ui text-sm font-semibold text-brand-ink shadow-lg shadow-black/30 transition-colors duration-300 hover:bg-brand-highlight md:px-6 md:py-3';
 
   const secondary =
-    'inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-bold text-white backdrop-blur-md transition-colors hover:border-white/40 hover:bg-white/18 md:px-6 md:py-3';
+    'inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 font-ui text-sm font-bold text-white backdrop-blur-md transition-colors hover:border-white/40 hover:bg-white/18 md:px-6 md:py-3';
 
   const bannerLinkRaw = slide.kind === 'banner' ? (slide.banner.linkUrl ?? '').trim() : '';
   const bannerLink = (() => {

@@ -130,17 +130,17 @@ export default function NewsletterPopup() {
               <Logo size="xs" className="mb-4 pointer-events-none" />
               {done ? (
                 <div className="py-8 text-center">
-                  <p id={titleId} className="text-xl font-semibold tracking-tight text-white">
+                  <p id={titleId} className="font-ui text-xl font-semibold tracking-tight text-white">
                     {t('ok')}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-white/55">{t('okLead')}</p>
                 </div>
               ) : (
                 <>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-blue">
+                  <p className="font-ui text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-blue">
                     {t('eyebrow')}
                   </p>
-                  <h2 id={titleId} className="mt-1.5 text-[1.45rem] font-semibold leading-tight tracking-tight text-white">
+                  <h2 id={titleId} className="mt-1.5 font-ui text-[1.45rem] font-semibold leading-tight tracking-tight text-white">
                     {t('title')}
                   </h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-white/55">{t('lead')}</p>

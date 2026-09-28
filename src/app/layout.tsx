@@ -16,8 +16,10 @@ export const metadata: Metadata = {
 const gotham = localFont({
   src: [
     { path: '../fonts/GothamBook.otf', weight: '400', style: 'normal' },
+    { path: '../fonts/GothamItalic.otf', weight: '400', style: 'italic' },
     { path: '../fonts/GothamMedium.otf', weight: '500', style: 'normal' },
     { path: '../fonts/GothamBold.otf', weight: '700', style: 'normal' },
+    { path: '../fonts/GothamBoldItalic.otf', weight: '700', style: 'italic' },
   ],
   variable: '--font-gotham',
   display: 'swap',
