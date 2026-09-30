@@ -67,12 +67,12 @@ html[data-palette='6'] {
 }
 
 html[data-palette='7'] {
-  --p-page: #162745;
-  --p-band: #162745;
-  --p-soft: #162745;
-  --p-footer: #162745;
-  --p-menu: #162745;
-  --p-card: #162745;
+  --p-page: #0072ce;
+  --p-band: #0072ce;
+  --p-soft: #0072ce;
+  --p-footer: #0072ce;
+  --p-menu: #0072ce;
+  --p-card: #0072ce;
   color-scheme: dark;
 }
 
@@ -142,6 +142,27 @@ html[data-palette] [class*='bg-brand-black'] {
 html[data-palette='6'] footer,
 html[data-palette='7'] footer {
   border-top: 1px solid rgb(246 246 247 / 0.14);
+}
+
+/* Tema 7: un solo azul. La plata del moodboard no contrasta sobre #0072ce. */
+html[data-palette='7'] .text-brand-muted {
+  color: rgb(246 246 247 / 0.78) !important;
+}
+
+html[data-palette='7'] .legal-page-paper {
+  background-color: #0072ce !important;
+}
+
+html[data-palette='7'] footer input,
+html[data-palette='7'] footer textarea {
+  background-color: rgb(255 255 255 / 0.14) !important;
+  color: #f6f6f7 !important;
+  border-color: rgb(246 246 247 / 0.32) !important;
+}
+
+html[data-palette='7'] footer input::placeholder,
+html[data-palette='7'] footer textarea::placeholder {
+  color: rgb(246 246 247 / 0.62) !important;
 }
 
 html[data-palette='8'] footer {
