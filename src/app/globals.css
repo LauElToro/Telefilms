@@ -211,6 +211,20 @@
      WebKit dejaban ver el contenido detrás; los overrides de nav tampoco deben tocar esto. */
   [data-mobile-menu-panel] {
     background-color: #211915 !important;
+    width: max-content;
+    max-width: 100%;
+    padding: calc(2rem + env(safe-area-inset-top, 0px)) 1.15rem 2rem 2rem;
+  }
+
+  @media (min-width: 48rem) {
+    [data-mobile-menu-panel] {
+      padding: calc(3rem + env(safe-area-inset-top, 0px)) 1.25rem 3rem 3rem;
+    }
+  }
+
+  [data-mobile-menu-links] {
+    width: max-content;
+    white-space: nowrap;
   }
 
   html[data-theme='light'] [data-mobile-menu-panel] {

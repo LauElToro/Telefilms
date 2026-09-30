@@ -186,7 +186,8 @@ function NavSearchForm({
                 if (e.key === 'Escape') setFocused(false);
               }}
               placeholder={t('searchPlaceholder')}
-              className={inputClass}
+              size={1}
+              className={`${inputClass} min-w-0`}
               autoComplete="off"
               enterKeyHint="search"
             />
@@ -328,29 +329,42 @@ export default function Navbar() {
 
   const mobilePanel =
     theme === 'light'
-      ? 'fixed inset-0 z-[100] flex flex-col gap-8 bg-white p-8 pt-[calc(2rem+env(safe-area-inset-top,0px))] text-slate-900'
-      : 'fixed inset-0 z-[100] flex flex-col gap-10 bg-brand-ink p-8 pt-[calc(2rem+env(safe-area-inset-top,0px))] text-[#F6F6F7] md:p-12';
+      ? 'fixed inset-y-0 left-0 z-[100] flex h-dvh w-max max-w-full flex-col gap-8 overflow-y-auto bg-white text-slate-900 shadow-[16px_0_48px_rgba(15,23,42,0.14)]'
+      : 'fixed inset-y-0 left-0 z-[100] flex h-dvh w-max max-w-full flex-col gap-10 overflow-y-auto bg-brand-ink text-[#F6F6F7] shadow-[16px_0_48px_rgba(0,0,0,0.45)]';
 
   const mobileLinks =
     theme === 'light'
-      ? 'flex flex-col gap-6 font-ui text-2xl font-medium text-slate-900'
-      : 'flex flex-col gap-5 font-ui text-[clamp(2.4rem,6vw,4.25rem)] font-medium leading-[0.95] tracking-tight text-[#F6F6F7]';
+      ? 'flex w-max max-w-full flex-col gap-6 whitespace-nowrap font-ui text-2xl font-medium text-slate-900'
+      : 'flex w-max max-w-full flex-col gap-5 whitespace-nowrap font-ui text-[clamp(2.4rem,6vw,4.25rem)] font-medium leading-[0.95] tracking-tight text-[#F6F6F7]';
 
   const mobileMenuPortal =
     menuPortalReady &&
     createPortal(
       <AnimatePresence>
         {isMobileMenuOpen ? (
+          <m.button
+            key="mobile-nav-backdrop"
+            type="button"
+            aria-label={t('closeMenuAria')}
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 1 }}
+            transition={{ duration: 0.45 }}
+            className="fixed inset-0 z-[90] cursor-default bg-transparent"
+            onClick={() => setIsMobileMenuOpen(false)}
+          />
+        ) : null}
+        {isMobileMenuOpen ? (
           <m.div
             key="mobile-nav-panel"
             data-mobile-menu-panel
-            initial={{ opacity: 0, x: '-100%' }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: '-100%' }}
+            initial={{ x: '-100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '-100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
             className={mobilePanel}
           >
-            <div className="flex items-center">
+            <div className="w-0 min-w-full">
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(false)}
@@ -362,7 +376,7 @@ export default function Navbar() {
               </button>
             </div>
 
-            <div className="border-b border-white/10 pb-6">
+            <div className="w-0 min-w-full border-b border-white/10 pb-6">
               <p className="mb-2 font-ui text-xs font-semibold uppercase tracking-wider text-brand-muted">
                 {t('searchAria')}
               </p>
@@ -372,7 +386,7 @@ export default function Navbar() {
               />
             </div>
 
-            <div className={mobileLinks}>
+            <div data-mobile-menu-links className={mobileLinks}>
               {MENU_LINKS.map((item) => (
                 <button
                   key={item.href}
