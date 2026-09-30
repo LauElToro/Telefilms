@@ -210,7 +210,8 @@
   /* Menú móvil (portal en body): fondo opaco. Dentro del nav, backdrop-filter + scroll en
      WebKit dejaban ver el contenido detrás; los overrides de nav tampoco deben tocar esto. */
   [data-mobile-menu-panel] {
-    background-color: #211915 !important;
+    background-color: var(--p-menu, #211915) !important;
+    color: var(--p-menu-text, #f6f6f7);
     width: max-content;
     max-width: 100%;
     padding: calc(2rem + env(safe-area-inset-top, 0px)) 1.15rem 2rem 2rem;

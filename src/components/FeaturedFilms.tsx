@@ -22,6 +22,7 @@ export default function FeaturedFilms({ films, anchorId }: Props) {
     <section
       id={anchorId}
       aria-labelledby="home-featured-heading"
+      data-surface="band"
       className="border-t border-white/10 bg-brand-ink"
     >
       <SectionReveal className={`${PAGE_SHELL} py-12 md:py-16`}>

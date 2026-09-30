@@ -8,6 +8,7 @@ import { LocaleTransitionProvider } from '@/components/LocaleTransitionProvider'
 import PublicAnalytics from '@/components/PublicAnalytics';
 import CookieConsent from '@/components/CookieConsent';
 import NewsletterPopup from '@/components/NewsletterPopup';
+import ThemeSwitch from '@/components/ThemeSwitch';
 import { SiteSettingsBoundary } from '@/components/SiteSettingsBoundary';
 import { MotionLazyProvider } from '@/components/MotionLazyProvider';
 
@@ -43,6 +44,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             </Suspense>
             <NewsletterPopup />
             <CookieConsent />
+            <ThemeSwitch />
             {children}
           </LocaleTransitionProvider>
         </MotionLazyProvider>
