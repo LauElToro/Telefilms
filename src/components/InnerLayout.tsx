@@ -10,7 +10,7 @@ type Props = {
 
 export default function InnerLayout({ children, footer }: Props) {
   const shell =
-    'flex min-h-dvh flex-col bg-brand-ink text-[#F6F6F7] selection:bg-brand-highlight selection:text-brand-ink transition-colors duration-500';
+    'flex min-h-dvh flex-col bg-brand-ink text-white selection:bg-brand-highlight selection:text-black transition-colors duration-500';
 
   return (
     <div className={shell}>

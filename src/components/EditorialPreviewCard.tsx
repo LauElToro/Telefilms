@@ -41,7 +41,7 @@ export default function EditorialPreviewCard({ editorial, variant = 'default' }:
             referrerPolicy="no-referrer"
           />
         </div>
-        <h2 className="mt-3 font-ui text-base font-semibold leading-snug text-[#F6F6F7] transition-colors group-hover:text-brand-highlight line-clamp-3">
+        <h2 className="mt-3 font-ui text-base font-semibold leading-snug text-white transition-colors group-hover:text-brand-highlight line-clamp-3">
           {editorial.title}
         </h2>
       </>

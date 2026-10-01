@@ -9,7 +9,7 @@ import NewsletterForm from '@/components/NewsletterForm';
 import { useSiteSettings } from '@/components/SiteSettingsProvider';
 
 const linkClass =
-  'font-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F6F6F7]/75 transition-colors hover:text-brand-highlight';
+  'font-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-white/75 transition-colors hover:text-brand-highlight';
 
 export default function Footer() {
   const t = useTranslations('footer');
@@ -19,7 +19,7 @@ export default function Footer() {
   const hasSocial = Object.values(social ?? {}).some(Boolean);
 
   return (
-    <footer className="bg-brand-navy text-[#F6F6F7]">
+    <footer className="bg-brand-navy text-white">
       <div
         className={`${PAGE_SHELL} grid gap-12 py-12 md:gap-10 md:py-16 ${
           hasSocial ? 'md:grid-cols-3' : 'md:grid-cols-2'
@@ -83,13 +83,13 @@ export default function Footer() {
           <p className="font-ui text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-muted">
             {tNews('eyebrow')}
           </p>
-          <h2 className="mt-3 font-ui text-xl font-semibold tracking-tight text-[#F6F6F7]">
+          <h2 className="mt-3 font-ui text-xl font-semibold tracking-tight text-white">
             {tNews('title')}
           </h2>
-          <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#F6F6F7]/65">{tNews('lead')}</p>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/65">{tNews('lead')}</p>
           <div className="mt-5">
             {done ? (
-              <p className="text-sm font-medium text-[#F6F6F7]">{tNews('ok')}</p>
+              <p className="text-sm font-medium text-white">{tNews('ok')}</p>
             ) : (
               <NewsletterForm variant="inline" onSuccess={() => setDone(true)} />
             )}

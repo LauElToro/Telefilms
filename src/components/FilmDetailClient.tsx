@@ -197,11 +197,11 @@ export default function FilmDetailClient({ film, footer }: Props) {
             <Link href="/browse" className={`mb-6 ${BACK_LINK}`}>
               ← {t('back')}
             </Link>
-            <h1 className="max-w-[16ch] text-balance font-serif font-medium leading-[0.92] tracking-tight text-[#F6F6F7] [font-size:clamp(2.8rem,7vw,6rem)]">
+            <h1 className="max-w-[16ch] text-balance font-serif font-medium leading-[0.92] tracking-tight text-white [font-size:clamp(2.8rem,7vw,6rem)]">
               {film.title}
             </h1>
             {film.subtitle ? (
-              <p className="mt-4 max-w-2xl font-ui text-lg text-[#F6F6F7]/75">{film.subtitle}</p>
+              <p className="mt-4 max-w-2xl font-ui text-lg text-white/75">{film.subtitle}</p>
             ) : null}
             {youtubeWatchUrl ? (
               <a
@@ -218,7 +218,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
 
         <div className={`${PAGE_SHELL} py-14 md:py-20`}>
           <section aria-labelledby="film-sheet-heading">
-            <h2 id="film-sheet-heading" className="font-ui text-sm font-semibold uppercase tracking-[0.22em] text-[#F6F6F7]">
+            <h2 id="film-sheet-heading" className="font-ui text-sm font-semibold uppercase tracking-[0.22em] text-white">
               {t('sheetTitle')}
             </h2>
             <div className="mt-8 grid items-start gap-10 md:grid-cols-2 lg:grid-cols-12">
@@ -239,7 +239,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
               </div>
               <div className="lg:col-span-8">
                 {film.description.trim() ? (
-                  <p className="max-w-3xl text-base leading-[1.85] text-[#F6F6F7]/78 md:text-lg">
+                  <p className="max-w-3xl text-base leading-[1.85] text-white/78 md:text-lg">
                     {film.description.trim()}
                   </p>
                 ) : null}
@@ -247,7 +247,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
                   {facts.map((fact) => (
                     <div key={fact.label} className="border-t border-white/10 pt-3">
                       <dt className={EYEBROW}>{fact.label}</dt>
-                      <dd className="mt-2 text-base text-[#F6F6F7]">{fact.value}</dd>
+                      <dd className="mt-2 text-base text-white">{fact.value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -256,7 +256,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
           </section>
 
           <section className="mt-16 border-t border-white/10 pt-12 md:mt-20" aria-labelledby="film-cast-heading">
-            <h2 id="film-cast-heading" className="font-ui text-sm font-semibold uppercase tracking-[0.22em] text-[#F6F6F7]">
+            <h2 id="film-cast-heading" className="font-ui text-sm font-semibold uppercase tracking-[0.22em] text-white">
               {t('castTitle')}
             </h2>
             <ul className="mt-8 flex gap-6 overflow-x-auto pb-2">
@@ -281,7 +281,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
                         <span className="flex h-full items-center justify-center font-ui text-2xl">{name.charAt(0)}</span>
                       )}
                     </div>
-                    <p className="mt-3 text-sm leading-snug text-[#F6F6F7]/85">{name}</p>
+                    <p className="mt-3 text-sm leading-snug text-white/85">{name}</p>
                   </li>
                 );
               })}
@@ -290,7 +290,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
 
           {stills.length > 0 ? (
             <section className="mt-16 border-t border-white/10 pt-12 md:mt-20" aria-labelledby="film-gallery-heading">
-              <h2 id="film-gallery-heading" className="font-ui text-sm font-semibold uppercase tracking-[0.22em] text-[#F6F6F7]">
+              <h2 id="film-gallery-heading" className="font-ui text-sm font-semibold uppercase tracking-[0.22em] text-white">
                 {t('galleryTitle')}
               </h2>
               <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">

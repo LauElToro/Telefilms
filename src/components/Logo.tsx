@@ -56,7 +56,7 @@ export default function Logo({
         width={441}
         height={333}
         priority={priority}
-        className={`${imgSizing} ${theme === 'light' ? 'brightness-[0.22] contrast-125' : ''}`}
+        className={`${imgSizing} ${theme === 'light' ? 'brightness-0' : ''}`}
       />
     </Link>
   );

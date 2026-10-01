@@ -68,13 +68,13 @@ export default function ThemeSwitch() {
         alignItems: 'center',
         borderRadius: '1rem',
         border: '1px solid rgba(246, 246, 247, 0.16)',
-        background: '#211915',
+        background: '#000019',
         padding: '0.45rem 0.45rem 0.45rem 0.75rem',
         boxShadow: '0 12px 40px rgba(0, 0, 0, 0.35)',
       }}
     >
       <span
-        className="font-ui text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F6F6F7]"
+        className="font-ui text-[10px] font-semibold uppercase tracking-[0.18em] text-white"
         style={{ gridRow: '1 / span 2', paddingRight: '0.35rem' }}
       >
         Themes
@@ -95,7 +95,7 @@ export default function ThemeSwitch() {
             className="flex h-6 w-6 items-center justify-center rounded-full font-ui text-[11px] font-semibold"
             style={{
               background: active ? '#FFBC00' : 'transparent',
-              color: active ? '#211915' : 'rgba(246, 246, 247, 0.82)',
+              color: active ? '#000000' : 'rgba(255, 255, 255, 0.82)',
             }}
           >
             {theme}

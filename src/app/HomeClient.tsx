@@ -26,7 +26,7 @@ export default function HomeClient({
 }: Props) {
   const t = useTranslations('pages.home');
   const shell =
-    'flex min-h-dvh flex-col bg-brand-ink text-[#F6F6F7] selection:bg-brand-highlight selection:text-brand-ink transition-colors duration-500';
+    'flex min-h-dvh flex-col bg-brand-ink text-white selection:bg-brand-highlight selection:text-black transition-colors duration-500';
 
   return (
     <div className={shell}>
@@ -47,7 +47,7 @@ export default function HomeClient({
               <div className={`${PAGE_SHELL} pt-10 md:pt-14`}>
                 <h2
                   id="home-press-heading"
-                  className="font-ui text-[clamp(2rem,5vw,3.5rem)] font-semibold tracking-tight text-[#F6F6F7]"
+                  className="font-ui text-[clamp(2rem,5vw,3.5rem)] font-semibold tracking-tight text-white"
                 >
                   {t('pressEyebrow')}
                 </h2>

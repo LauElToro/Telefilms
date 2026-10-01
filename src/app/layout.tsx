@@ -40,7 +40,7 @@ const playfair = Playfair_Display({
 });
 
 export const viewport: Viewport = {
-  themeColor: '#211915',
+  themeColor: '#000019',
   width: 'device-width',
   initialScale: 1,
 };

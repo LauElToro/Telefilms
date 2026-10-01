@@ -12,7 +12,7 @@
   --color-brand-blue: var(--tf-brand-blue);
   --color-brand-silver: var(--tf-brand-silver);
   --color-brand-black: var(--tf-brand-black);
-  --color-brand-ink: #211915;
+  --color-brand-ink: #000019;
   --color-brand-navy: #162745;
   --color-brand-paper: #f6f6f7;
   --color-brand-muted: #a4a8a7;
@@ -25,7 +25,7 @@
 :root {
   --tf-brand-blue: #0072ce;
   --tf-brand-silver: #a4a8a7;
-  --tf-brand-black: #211915;
+  --tf-brand-black: #000019;
   --tf-glow-rgb: 255 188 0;
   --tf-cinematic-glow: rgb(255 188 0 / 0.28);
 }
@@ -80,7 +80,7 @@
 
   html[data-theme='light'] body {
     background-color: #f6f6f7;
-    color: #211915;
+    color: #000000;
   }
 
   /* Light mode: keep existing dark classes, override visually. */
@@ -210,8 +210,8 @@
   /* Menú móvil (portal en body): fondo opaco. Dentro del nav, backdrop-filter + scroll en
      WebKit dejaban ver el contenido detrás; los overrides de nav tampoco deben tocar esto. */
   [data-mobile-menu-panel] {
-    background-color: var(--p-menu, #211915) !important;
-    color: var(--p-menu-text, #f6f6f7);
+    background-color: var(--p-menu, #000019) !important;
+    color: var(--p-menu-text, #ffffff);
     width: max-content;
     max-width: 100%;
     padding: calc(2rem + env(safe-area-inset-top, 0px)) 1.15rem 2rem 2rem;
@@ -457,7 +457,7 @@
 .legal-page-paper {
   border-radius: 1rem;
   border: 1px solid rgb(255 255 255 / 0.12);
-  background-color: #211915;
+  background-color: #000019;
   padding: 2.5rem 1.5rem;
   box-shadow: 0 18px 70px -40px rgb(0 0 0 / 0.85);
   color: rgb(255 255 255 / 0.86);

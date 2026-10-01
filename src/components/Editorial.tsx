@@ -23,7 +23,7 @@ export function EditorialSection({ editorial, related = [] }: EditorialSectionPr
   const hasVideoBlock = Boolean(editorial.videoUrl || editorial.youtubeId);
 
   return (
-    <article className="pb-16 text-[#F6F6F7] md:pb-24">
+    <article className="pb-16 text-white md:pb-24">
       <header className={`${PAGE_SHELL} max-w-4xl`}>
         {cat ? (
           <p className="font-ui text-[10px] font-semibold uppercase tracking-[0.28em] text-brand-muted">{cat}</p>
@@ -32,7 +32,7 @@ export function EditorialSection({ editorial, related = [] }: EditorialSectionPr
           {editorial.title}
         </h1>
         {editorial.subtitle ? (
-          <p className="mt-5 max-w-2xl font-ui text-lg leading-snug text-[#F6F6F7]/75">{editorial.subtitle}</p>
+          <p className="mt-5 max-w-2xl font-ui text-lg leading-snug text-white/75">{editorial.subtitle}</p>
         ) : null}
         {editorial.date ? <p className="mt-4 font-ui text-sm text-brand-muted">{editorial.date}</p> : null}
       </header>
@@ -53,7 +53,7 @@ export function EditorialSection({ editorial, related = [] }: EditorialSectionPr
 
       {editorial.body ? (
         <div
-          className={`${PAGE_SHELL} editorial-html-body mt-10 max-w-3xl text-base leading-[1.85] text-[#F6F6F7]/80 md:text-lg`}
+          className={`${PAGE_SHELL} editorial-html-body mt-10 max-w-3xl text-base leading-[1.85] text-white/80 md:text-lg`}
           dangerouslySetInnerHTML={{ __html: editorial.body }}
         />
       ) : null}
@@ -129,10 +129,10 @@ export function CollectionGrid({ collections, hideIntro = false }: CollectionGri
     <section className={hideIntro ? 'pb-16 md:pb-24' : 'py-20 md:py-32'}>
       {!hideIntro && (
         <div className={`${PAGE_SHELL} mb-12`}>
-          <h2 className="mb-4 font-ui text-3xl font-semibold tracking-tight text-[#F6F6F7] md:text-5xl">
+          <h2 className="mb-4 font-ui text-3xl font-semibold tracking-tight text-white md:text-5xl">
             {t('collectionsTitle')}
           </h2>
-          <p className="max-w-xl text-lg text-[#F6F6F7]/75">{t('collectionsSubtitle')}</p>
+          <p className="max-w-xl text-lg text-white/75">{t('collectionsSubtitle')}</p>
         </div>
       )}
 
@@ -152,8 +152,8 @@ export function CollectionGrid({ collections, hideIntro = false }: CollectionGri
               <span className="mb-2 font-ui text-[10px] font-semibold uppercase tracking-widest text-brand-highlight">
                 {t('filmsCount', { count: collection.filmCount })}
               </span>
-              <h3 className="mb-2 font-ui text-2xl font-semibold text-[#F6F6F7]">{collection.title}</h3>
-              <p className="line-clamp-2 text-sm text-[#F6F6F7]/90 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+              <h3 className="mb-2 font-ui text-2xl font-semibold text-white">{collection.title}</h3>
+              <p className="line-clamp-2 text-sm text-white/90 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                 {collection.description}
               </p>
             </div>

@@ -193,7 +193,7 @@ function NavSearchForm({
             />
             <button
               type="submit"
-              className="mr-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-highlight text-brand-ink shadow-md shadow-black/30 ring-1 ring-white/10 transition hover:bg-[#ffd24d] active:scale-[0.96]"
+              className="mr-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-highlight text-black shadow-md shadow-black/30 ring-1 ring-white/10 transition hover:bg-[#ffd24d] active:scale-[0.96]"
               aria-label={t('searchSubmit')}
             >
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />
@@ -256,7 +256,7 @@ function NavSearchForm({
           />
           <button
             type="submit"
-            className="mr-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-highlight text-brand-ink shadow-md shadow-black/30 ring-1 ring-white/10 transition hover:bg-[#ffd24d] active:scale-[0.96] md:h-8 md:w-8"
+            className="mr-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-highlight text-black shadow-md shadow-black/30 ring-1 ring-white/10 transition hover:bg-[#ffd24d] active:scale-[0.96] md:h-8 md:w-8"
             aria-label={t('searchSubmit')}
           >
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />
@@ -330,12 +330,12 @@ export default function Navbar() {
   const mobilePanel =
     theme === 'light'
       ? 'fixed inset-y-0 left-0 z-[100] flex h-dvh w-max max-w-full flex-col gap-8 overflow-y-auto bg-white text-slate-900 shadow-[16px_0_48px_rgba(15,23,42,0.14)]'
-      : 'fixed inset-y-0 left-0 z-[100] flex h-dvh w-max max-w-full flex-col gap-10 overflow-y-auto bg-brand-ink text-[#F6F6F7] shadow-[16px_0_48px_rgba(0,0,0,0.45)]';
+      : 'fixed inset-y-0 left-0 z-[100] flex h-dvh w-max max-w-full flex-col gap-10 overflow-y-auto bg-brand-ink text-white shadow-[16px_0_48px_rgba(0,0,0,0.45)]';
 
   const mobileLinks =
     theme === 'light'
       ? 'flex w-max max-w-full flex-col gap-6 whitespace-nowrap font-ui text-2xl font-medium text-slate-900'
-      : 'flex w-max max-w-full flex-col gap-5 whitespace-nowrap font-ui text-[clamp(2.4rem,6vw,4.25rem)] font-medium leading-[0.95] tracking-tight text-[#F6F6F7]';
+      : 'flex w-max max-w-full flex-col gap-5 whitespace-nowrap font-ui text-[clamp(2.4rem,6vw,4.25rem)] font-medium leading-[0.95] tracking-tight text-white';
 
   const mobileMenuPortal =
     menuPortalReady &&
@@ -369,7 +369,7 @@ export default function Navbar() {
                 type="button"
                 onClick={() => setIsMobileMenuOpen(false)}
                 aria-label={t('closeMenuAria')}
-                className="font-ui inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.28em] text-[#F6F6F7]"
+                className="font-ui inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.28em] text-white"
               >
                 <X size={22} strokeWidth={1.75} />
                 {t('close')}

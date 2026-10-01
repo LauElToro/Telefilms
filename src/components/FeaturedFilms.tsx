@@ -28,7 +28,7 @@ export default function FeaturedFilms({ films, anchorId }: Props) {
       <SectionReveal className={`${PAGE_SHELL} py-12 md:py-16`}>
         <h2
           id="home-featured-heading"
-          className="font-ui text-[clamp(2rem,5vw,3.5rem)] font-semibold tracking-tight text-[#F6F6F7]"
+          className="font-ui text-[clamp(2rem,5vw,3.5rem)] font-semibold tracking-tight text-white"
         >
           {t('catalogTitle')}
         </h2>
@@ -49,7 +49,7 @@ export default function FeaturedFilms({ films, anchorId }: Props) {
                       unoptimized={shouldUnoptimizeRemoteImage(still)}
                     />
                   </div>
-                  <h3 className="mt-3 font-serif text-xl font-medium leading-tight text-[#F6F6F7] transition-colors group-hover:text-brand-highlight">
+                  <h3 className="mt-3 font-serif text-xl font-medium leading-tight text-white transition-colors group-hover:text-brand-highlight">
                     {film.title}
                   </h3>
                   <span className="sr-only">{tFilm('viewSheet')}</span>
