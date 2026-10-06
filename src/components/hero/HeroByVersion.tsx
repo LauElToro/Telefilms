@@ -1,12 +1,11 @@
 'use client';
 
 import Image from 'next/image';
-import { ChevronDown, ChevronLeft, ChevronRight, Clapperboard, LayoutGrid } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimatePresence, useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from '@/i18n/navigation';
 import { HOME_CATALOG_ANCHOR_ID, PAGE_SHELL } from '@/constants/layout';
 import { formatFilmYear } from '@/lib/filmYear';
 import type { HeroSlide } from '@/lib/cms/films';
@@ -33,10 +32,6 @@ function slideBackdrop(s: Slide): { src: string; altTitle: string; year: number 
 
 function slideTitle(s: Slide): string {
   return s.kind === 'film' ? s.film.title : (s.banner.title ?? '').trim();
-}
-
-function slideDescription(s: Slide): string {
-  return s.kind === 'film' ? s.film.description : (s.banner.subtitle ?? '').trim();
 }
 
 function useHeroCarousel(slides: Slide[]) {
@@ -121,54 +116,6 @@ function HeroPrincipalNav({
         </div>
       </div>
     </>
-  );
-}
-
-function HeroCtas({ slide }: { slide: Slide }) {
-  const tHero = useTranslations('hero');
-  const tFilm = useTranslations('film');
-
-  const primary =
-    'inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-ui text-sm font-semibold text-black shadow-lg shadow-black/30 transition-colors duration-300 hover:bg-brand-highlight md:px-6 md:py-3';
-
-  const secondary =
-    'inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 font-ui text-sm font-bold text-white backdrop-blur-md transition-colors hover:border-white/40 hover:bg-white/18 md:px-6 md:py-3';
-
-  const bannerLinkRaw = slide.kind === 'banner' ? (slide.banner.linkUrl ?? '').trim() : '';
-  const bannerLink = (() => {
-    if (!bannerLinkRaw) return '';
-    try {
-      const u = new URL(bannerLinkRaw);
-      if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
-      return bannerLinkRaw;
-    } catch {
-      return '';
-    }
-  })();
-  const showBannerCta = slide.kind === 'banner' && Boolean(bannerLink);
-  const showFilmCtas = slide.kind === 'film';
-  if (!showFilmCtas && !showBannerCta) return null;
-
-  return (
-    <div className="flex flex-wrap items-center gap-3 md:gap-4">
-      {slide.kind === 'film' ? (
-        <Link href={`/film/${slide.film.id}`} className={primary}>
-          <Clapperboard size={18} strokeWidth={2} aria-hidden />
-          {tFilm('viewSheet')}
-        </Link>
-      ) : showBannerCta ? (
-        <a href={bannerLink} target="_blank" rel="noopener noreferrer" className={primary}>
-          <Clapperboard size={18} strokeWidth={2} aria-hidden />
-          {tHero('readMore')}
-        </a>
-      ) : null}
-      {slide.kind === 'film' ? (
-        <Link href="/browse" className={secondary}>
-          <LayoutGrid size={18} strokeWidth={2} aria-hidden />
-          {tHero('browseCatalogCta')}
-        </Link>
-      ) : null}
-    </div>
   );
 }
 
@@ -306,16 +253,6 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
                   })}
                 </ul>
               ) : null}
-
-              {slideDescription(slide) ? (
-                <p className="mb-5 font-sans text-base leading-relaxed text-white/88 md:mb-6 md:text-lg">
-                  {slideDescription(slide)}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="mb-2 md:mb-4">
-              <HeroCtas slide={slide} />
             </div>
           </m.div>
         </AnimatePresence>
