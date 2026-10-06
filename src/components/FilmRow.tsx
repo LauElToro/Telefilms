@@ -95,10 +95,10 @@ export function FilmCard({ film, snapStart = false, widthPx }: FilmCardProps) {
         </div>
         <div className="flex min-h-0 flex-1 flex-col justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <h3 className="line-clamp-2 min-h-[2.5rem] font-serif text-sm font-medium leading-snug text-white transition-colors duration-300 group-hover:text-white/80">
+            <h3 className="font-serif text-sm font-medium leading-snug text-white transition-colors duration-300 group-hover:text-white/80">
               {film.title}
             </h3>
-            <p className="line-clamp-2 min-h-[2rem] font-ui text-[11px] leading-snug text-white/80 md:min-h-[2.125rem] md:text-xs">
+            <p className="font-sans text-[11px] leading-snug text-white/80 md:text-xs">
               {metaLine}
             </p>
           </div>

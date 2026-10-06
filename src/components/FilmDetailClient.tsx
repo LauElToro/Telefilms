@@ -10,6 +10,7 @@ import { extractYoutubeVideoId, isLikelyYoutubeUrl } from '@/lib/youtube';
 import InnerLayout from '@/components/InnerLayout';
 import { PAGE_SHELL } from '@/constants/layout';
 import { BACK_LINK, EYEBROW } from '@/components/publicUi';
+import { displayFilmGenre } from '@/lib/filmGenresI18n';
 import { formatFilmYear, hasDisplayableFilmMeta } from '@/lib/filmYear';
 import { shouldUnoptimizeRemoteImage } from '@/lib/remoteImagePolicy';
 
@@ -171,7 +172,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
     facts.push({ label: t('durationLabel'), value: film.duration.trim() });
   }
   if (film.genres.length > 0) {
-    facts.push({ label: t('genreLabel'), value: film.genres.join(' · ') });
+    facts.push({ label: t('genreLabel'), value: film.genres.map(displayFilmGenre).join(' · ') });
   }
   if (hasDisplayableFilmMeta(film.rating)) {
     facts.push({ label: t('ratingLabel'), value: film.rating.trim() });
@@ -197,11 +198,11 @@ export default function FilmDetailClient({ film, footer }: Props) {
             <Link href="/browse" className={`mb-6 ${BACK_LINK}`}>
               ← {t('back')}
             </Link>
-            <h1 className="max-w-[16ch] text-balance font-serif font-medium leading-[0.92] tracking-tight text-white [font-size:clamp(2.8rem,7vw,6rem)]">
+            <h1 className="max-w-full text-balance font-serif font-medium leading-[1.08] tracking-tight text-white [font-size:clamp(2.05rem,9vw,6rem)] sm:max-w-[18ch]">
               {film.title}
             </h1>
             {film.subtitle ? (
-              <p className="mt-4 max-w-2xl font-ui text-lg text-white/75">{film.subtitle}</p>
+              <p className="mt-4 max-w-2xl font-sans text-lg leading-relaxed text-white/75">{film.subtitle}</p>
             ) : null}
             {youtubeWatchUrl ? (
               <a
@@ -228,7 +229,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
                   alt={tFilm('posterAlt', {
                     title: film.title,
                     year,
-                    genres: film.genres.slice(0, 2).join(' · '),
+                    genres: film.genres.slice(0, 2).map(displayFilmGenre).join(' · '),
                   })}
                   fill
                   className="object-cover"

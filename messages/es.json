@@ -69,7 +69,7 @@
     "defaultCategory": "Prensa"
   },
   "footer": {
-    "copyright": "© 2026 Diamond Films All Rights Reserved.",
+    "copyright": "© 2026 Diamond Films. Todos los derechos reservados.",
     "contact": "CONTACTO" ,
     "terms": "AVISO LEGAL",
     "privacy": "POLÍTICA DE PRIVACIDAD",
@@ -125,7 +125,7 @@
       "metaTitle": "Noticias",
       "metaDescription": "Noticias e información institucional de Diamond Films.",
       "title": "Noticias",
-      "lead": "Novedades, screenings y notas de la industria.",
+      "lead": "Novedades, proyecciones y notas de la industria.",
       "empty": "Todavía no hay noticias publicadas. Volvé pronto o visitá el catálogo desde el menú.",
       "searchLabel": "Buscar en noticias",
       "searchPlaceholder": "Buscar por título, categoría o autor…",
@@ -148,7 +148,7 @@
       "directorLabel": "Dirección",
       "yearLabel": "Año",
       "sheetTitle": "Ficha técnica",
-      "trailerTitle": "Trailer",
+      "trailerTitle": "Tráiler",
       "trailerLead": "Reproduce el clip embebido (YouTube).",
       "trailerYoutubeLink": "Abrir el enlace del tráiler en YouTube",
       "noTrailer": "Aún no hay tráiler para este título.",
@@ -157,7 +157,7 @@
     "about": {
       "title": "Quiénes somos",
       "lead": "Distribuidor de cine independiente para Latinoamérica y España, con acceso directo a Hollywood.",
-      "videoLabel": "Video institucional de Diamond Films",
+      "videoLabel": "Vídeo institucional de Diamond Films",
       "contactEyebrow": "Contacto",
       "socialEyebrow": "Redes",
       "formTitle": "Escribinos"

@@ -11,6 +11,7 @@ import PublicPageHeader from '@/components/PublicPageHeader';
 import { CHIP_OFF, CHIP_ON, EYEBROW } from '@/components/publicUi';
 import { PAGE_SHELL } from '@/constants/layout';
 import type { Film } from '@/types';
+import { displayFilmGenre } from '@/lib/filmGenresI18n';
 import { filmMatchesBrowseQuery } from '@/lib/filmSearch';
 import { formatFilmYear, hasDisplayableFilmMeta } from '@/lib/filmYear';
 import { shouldUnoptimizeRemoteImage } from '@/lib/remoteImagePolicy';
@@ -51,47 +52,48 @@ function CatalogPoster({ film }: { film: Film }) {
   const cast = film.cast?.trim() || 'María Costa, Leo Duarte, Nina Vidal';
 
   return (
-    <article className="group relative aspect-[2/3] overflow-hidden bg-black" data-role="film-card">
-      <Image
-        src={film.thumbnail}
-        alt={t('posterAlt', {
-          title: film.title,
-          year,
-          genres: film.genres.slice(0, 2).join(' · '),
-        })}
-        fill
-        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
-        referrerPolicy="no-referrer"
-        unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
-      />
-      <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-brand-ink via-brand-ink/10 to-transparent" />
-      <h2 className="pointer-events-none absolute inset-x-0 bottom-0 line-clamp-3 p-3 font-serif text-2xl font-medium leading-tight text-white md:p-3 md:text-base md:leading-snug lg:p-4 lg:text-2xl">
+    <article className="group relative flex flex-col" data-role="film-card">
+      <div className="relative aspect-[2/3] overflow-hidden bg-black">
+        <Image
+          src={film.thumbnail}
+          alt={t('posterAlt', {
+            title: film.title,
+            year,
+            genres: film.genres.slice(0, 2).map(displayFilmGenre).join(' · '),
+          })}
+          fill
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+          referrerPolicy="no-referrer"
+          unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
+        />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-brand-ink via-brand-ink/20 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-brand-ink/88 p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
+          <dl className="space-y-1.5 font-sans text-sm leading-snug text-white/85">
+            {year ? (
+              <div>
+                <dt className="sr-only">{tPage('yearLabel')}</dt>
+                <dd>{year}</dd>
+              </div>
+            ) : null}
+            {director ? (
+              <div>
+                <dt className="sr-only">{tPage('directorLabel')}</dt>
+                <dd>{director}</dd>
+              </div>
+            ) : null}
+            {cast ? (
+              <div>
+                <dt className="sr-only">{tPage('castTitle')}</dt>
+                <dd>{cast}</dd>
+              </div>
+            ) : null}
+          </dl>
+        </div>
+      </div>
+      <h2 className="mt-3 font-serif text-base font-medium leading-snug text-white sm:text-lg lg:text-xl">
         {film.title}
       </h2>
-      <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-brand-ink/88 p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
-        <p className="font-serif text-xl leading-tight text-white md:text-lg lg:text-2xl">{film.title}</p>
-        <dl className="mt-4 space-y-1.5 font-sans text-sm leading-snug text-white/85">
-          {year ? (
-            <div>
-              <dt className="sr-only">{tPage('yearLabel')}</dt>
-              <dd>{year}</dd>
-            </div>
-          ) : null}
-          {director ? (
-            <div>
-              <dt className="sr-only">{tPage('directorLabel')}</dt>
-              <dd>{director}</dd>
-            </div>
-          ) : null}
-          {cast ? (
-            <div>
-              <dt className="sr-only">{tPage('castTitle')}</dt>
-              <dd className="line-clamp-4">{cast}</dd>
-            </div>
-          ) : null}
-        </dl>
-      </div>
       <Link
         href={`/film/${film.id}`}
         className="absolute inset-0 z-[1] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-highlight"
@@ -127,7 +129,7 @@ export default function BrowsePageClient({ footer, films }: Props) {
     for (const f of films) {
       for (const g of f.genres) set.add(g);
     }
-    return [...set].sort((a, b) => a.localeCompare(b));
+    return [...set].sort((a, b) => displayFilmGenre(a).localeCompare(displayFilmGenre(b), 'es'));
   }, [films]);
 
   const filtered = useMemo(() => {
@@ -202,7 +204,7 @@ export default function BrowsePageClient({ footer, films }: Props) {
                   onClick={() => toggleGenre(g)}
                   className={genresFromUrl.has(g) ? CHIP_ON : CHIP_OFF}
                 >
-                  {g}
+                  {displayFilmGenre(g)}
                 </button>
               ))}
             </div>
@@ -219,7 +221,7 @@ export default function BrowsePageClient({ footer, films }: Props) {
           {filtered.length === 0 ? (
             <p className="py-12 text-center text-brand-muted">{t('empty')}</p>
           ) : (
-            <SectionReveal className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+            <SectionReveal className="grid grid-cols-2 gap-3 min-[380px]:gap-3.5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
               {filtered.map((film) => (
                 <CatalogPoster key={film.id} film={film} />
               ))}

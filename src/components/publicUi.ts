@@ -5,7 +5,7 @@ export const PAGE_TITLE =
   'font-ui text-balance font-semibold tracking-tight text-white [font-size:clamp(2rem,4.6vw,3.4rem)] leading-[1.1]';
 
 export const PAGE_LEAD =
-  'mt-4 max-w-2xl text-base leading-relaxed text-white/60 md:text-[1.05rem] md:leading-[1.7]';
+  'mt-4 max-w-2xl font-sans text-base leading-relaxed text-white/60 md:text-[1.05rem] md:leading-[1.7]';
 
 export const INNER_HEADER =
   'pb-8 pt-[10.5rem] max-[420px]:pt-[11rem] md:pb-10 md:pt-32';

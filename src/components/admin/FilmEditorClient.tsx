@@ -12,7 +12,7 @@ const GENRE_SUGGESTIONS = [
   'Acción',
   'Animación',
   'Aventura',
-  'Biografia',
+  'Biografía',
   'Ciencia ficción',
   'Comedia',
   'Crimen',

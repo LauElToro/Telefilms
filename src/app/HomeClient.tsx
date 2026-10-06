@@ -51,7 +51,7 @@ export default function HomeClient({
                 >
                   {t('pressEyebrow')}
                 </h2>
-                <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
+                <div className="mt-8 grid grid-cols-1 gap-8 min-[480px]:grid-cols-2 min-[480px]:gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
                   {editorials.map((editorial, index) => (
                     <EditorialPreviewCard
                       key={editorial.id}

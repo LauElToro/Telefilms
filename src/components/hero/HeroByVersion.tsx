@@ -184,7 +184,7 @@ function HeroScrollCue() {
   }, [reduceMotion]);
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[26] flex justify-center pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 md:pb-4 md:pt-8">
+    <div data-hero-scroll className="pointer-events-none absolute inset-x-0 bottom-0 z-[26] flex justify-center pb-[max(9.5rem,env(safe-area-inset-bottom))] pt-6 md:pb-4 md:pt-8">
       <button
         type="button"
         onClick={scrollToCatalog}
@@ -253,6 +253,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
       </div>
 
       <div
+        data-hero-copy
         className={
           `relative z-10 flex min-h-[100dvh] w-full flex-col justify-end ${PAGE_SHELL} ` +
           `pb-28 pt-[9.5rem] max-[420px]:pt-[10rem] md:pb-32 md:pt-28 lg:pb-36`
@@ -292,10 +293,10 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
                           onClick={() => goTo(i)}
                           className={
                             active
-                              ? 'line-clamp-3 text-left font-serif font-medium leading-[0.92] tracking-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)]'
-                              : 'text-left font-ui text-sm font-medium uppercase tracking-[0.16em] text-white/75 transition-colors hover:text-brand-highlight'
+                              ? 'text-left font-serif font-medium leading-[1.08] tracking-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)]'
+                              : 'pr-[0.2em] text-left font-ui text-sm font-medium uppercase leading-normal tracking-[0.16em] text-white/75 transition-colors hover:text-brand-highlight'
                           }
-                          style={active ? { fontSize: 'clamp(2.6rem, 6.4vw, 5.6rem)' } : undefined}
+                          style={active ? { fontSize: 'clamp(1.85rem, 8vw, 5.6rem)' } : undefined}
                           aria-current={active ? 'true' : undefined}
                         >
                           {title}
@@ -307,7 +308,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
               ) : null}
 
               {slideDescription(slide) ? (
-                <p className="mb-5 line-clamp-3 text-base leading-relaxed text-white/88 md:mb-6 md:text-lg">
+                <p className="mb-5 font-sans text-base leading-relaxed text-white/88 md:mb-6 md:text-lg">
                   {slideDescription(slide)}
                 </p>
               ) : null}
@@ -322,7 +323,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
 
       <HeroPrincipalNav slides={slides} index={index} go={go} />
       {slides.length > 1 ? (
-        <div className="absolute inset-x-0 bottom-20 z-[27] flex justify-center gap-2 md:bottom-24">
+        <div data-hero-dots className="absolute inset-x-0 bottom-20 z-[27] flex justify-center gap-2 md:bottom-24">
           {slides.map((item, i) => (
             <button
               key={slideKey(item)}

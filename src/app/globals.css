@@ -225,6 +225,7 @@
 
   [data-mobile-menu-links] {
     width: max-content;
+    max-width: 100%;
     white-space: nowrap;
   }
 
@@ -375,8 +376,10 @@
 
 /* Cuerpo editorial HTML (público + preview): tipografía legible como artículo. */
 .editorial-html-body {
+  font-family: var(--font-gotham), ui-sans-serif, system-ui, sans-serif;
   font-size: inherit;
   line-height: 1.65;
+  overflow-wrap: break-word;
 }
 
 .editorial-html-body p {
@@ -656,4 +659,19 @@
   border-left: 3px solid rgb(255 255 255 / 0.22);
   padding-left: 1rem;
   color: rgb(255 255 255 / 0.74);
+}
+
+/* En el teléfono el selector de temas y el badge de Netlify ocupan la franja inferior. */
+@media (max-width: 47.99rem) {
+  [data-role='hero'] [data-hero-copy] {
+    padding-bottom: 14.5rem;
+  }
+
+  [data-hero-scroll] {
+    padding-bottom: max(10.75rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  [data-hero-dots] {
+    bottom: 14.5rem;
+  }
 }

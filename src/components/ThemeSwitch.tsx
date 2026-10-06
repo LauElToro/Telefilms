@@ -60,7 +60,7 @@ export default function ThemeSwitch() {
       style={{
         position: 'fixed',
         right: '1rem',
-        bottom: 'max(1.25rem, env(safe-area-inset-bottom, 0px))',
+        bottom: 'calc(4.75rem + env(safe-area-inset-bottom, 0px))',
         zIndex: 60,
         display: 'grid',
         gridTemplateColumns: 'auto repeat(5, 1.65rem)',

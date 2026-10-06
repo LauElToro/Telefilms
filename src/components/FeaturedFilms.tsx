@@ -32,7 +32,7 @@ export default function FeaturedFilms({ films, anchorId }: Props) {
         >
           {t('catalogTitle')}
         </h2>
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
+        <div className="mt-8 grid grid-cols-1 gap-6 min-[480px]:grid-cols-2 min-[480px]:gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
           {films.map((film) => {
             const still = film.backdrop || film.thumbnail;
             return (
@@ -49,7 +49,7 @@ export default function FeaturedFilms({ films, anchorId }: Props) {
                       unoptimized={shouldUnoptimizeRemoteImage(still)}
                     />
                   </div>
-                  <h3 className="mt-3 font-serif text-xl font-medium leading-tight text-white transition-colors group-hover:text-brand-highlight">
+                  <h3 className="mt-3 font-serif text-lg font-medium leading-snug text-white transition-colors group-hover:text-brand-highlight min-[480px]:text-base lg:text-xl">
                     {film.title}
                   </h3>
                   <span className="sr-only">{tFilm('viewSheet')}</span>

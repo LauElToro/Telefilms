@@ -33,6 +33,35 @@ const ES_TO_EN_LABEL: Record<string, string> = {
   general: 'General',
 };
 
+/** Misma clave, con tildes. Los géneros viejos se guardaron sin acento («Biografia»). */
+const ES_DISPLAY: Record<string, string> = {
+  accion: 'Acción',
+  animacion: 'Animación',
+  aventura: 'Aventura',
+  biografia: 'Biografía',
+  'ciencia ficcion': 'Ciencia ficción',
+  comedia: 'Comedia',
+  crimen: 'Crimen',
+  documental: 'Documental',
+  drama: 'Drama',
+  emocion: 'Emoción',
+  fantasia: 'Fantasía',
+  historico: 'Histórico',
+  musical: 'Musical',
+  romance: 'Romance',
+  suspense: 'Suspense',
+  terror: 'Terror',
+  thriller: 'Thriller',
+  western: 'Western',
+  general: 'General',
+};
+
+export function displayFilmGenre(label: string): string {
+  const k = genreKey(label);
+  if (!k) return label.trim();
+  return ES_DISPLAY[k] ?? label.trim();
+}
+
 export function translateFilmGenreToEnglish(label: string): string {
   const k = genreKey(label);
   if (!k) return label;

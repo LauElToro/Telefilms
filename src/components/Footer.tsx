@@ -78,7 +78,7 @@ export default function Footer() {
           </ul>
         </nav>
         </div>
-        <p className={`${PAGE_SHELL} border-t border-white/10 py-5 text-center text-[11px] tracking-[0.04em] text-brand-muted md:text-left`}>
+        <p className={`${PAGE_SHELL} border-t border-white/10 pb-36 pt-5 text-center text-[11px] tracking-[0.04em] text-brand-muted md:pb-5 md:text-left`}>
           {t('copyright')}
         </p>
       </footer>

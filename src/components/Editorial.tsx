@@ -153,7 +153,7 @@ export function CollectionGrid({ collections, hideIntro = false }: CollectionGri
                 {t('filmsCount', { count: collection.filmCount })}
               </span>
               <h3 className="mb-2 font-ui text-2xl font-semibold text-white">{collection.title}</h3>
-              <p className="line-clamp-2 text-sm text-white/90 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+              <p className="font-sans text-sm leading-snug text-white/90 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                 {collection.description}
               </p>
             </div>

@@ -13,7 +13,7 @@ export default function HomeNewsletter() {
   return (
     <section aria-labelledby="prefooter-newsletter-heading" className="border-t border-white/10">
       <div className={`${PAGE_SHELL} py-8 md:py-10`}>
-        <div className="mb-5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <div className="mb-5 flex flex-col gap-2 md:flex-row md:flex-wrap md:items-baseline md:gap-x-4 md:gap-y-1">
           <p className={EYEBROW}>{t('eyebrow')}</p>
           <h2
             id="prefooter-newsletter-heading"

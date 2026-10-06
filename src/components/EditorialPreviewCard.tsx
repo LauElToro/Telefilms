@@ -41,7 +41,7 @@ export default function EditorialPreviewCard({ editorial, variant = 'default' }:
             referrerPolicy="no-referrer"
           />
         </div>
-        <h2 className="mt-3 font-ui text-base font-semibold leading-snug text-white transition-colors group-hover:text-brand-highlight line-clamp-3">
+        <h2 className="mt-3 font-ui text-base font-semibold leading-snug text-white transition-colors group-hover:text-brand-highlight">
           {editorial.title}
         </h2>
       </>
@@ -118,10 +118,10 @@ export default function EditorialPreviewCard({ editorial, variant = 'default' }:
       )}
 
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 border-t border-white/10 px-3 pb-3 pt-2.5 sm:gap-2 sm:px-3.5 sm:pb-3.5 sm:pt-3">
-        <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-brand-blue line-clamp-1">
+        <span className="pr-[0.16em] font-ui text-[9px] font-bold uppercase leading-normal tracking-[0.16em] text-brand-blue">
           {cat}
         </span>
-        <h2 className="line-clamp-3 min-h-0 text-sm font-bold leading-snug text-white sm:text-[0.9375rem]">
+        <h2 className="font-ui text-sm font-bold leading-snug text-white sm:text-[0.9375rem]">
           {external ? (
             <a
               href={hrefOut!}
@@ -138,7 +138,7 @@ export default function EditorialPreviewCard({ editorial, variant = 'default' }:
           )}
         </h2>
         {editorial.subtitle ? (
-          <p className="line-clamp-2 text-[11px] leading-snug text-white/55 sm:text-xs">
+          <p className="font-sans text-[11px] leading-snug text-white/55 sm:text-xs">
             &ldquo;{editorial.subtitle}&rdquo;
           </p>
         ) : null}
