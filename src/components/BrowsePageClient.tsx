@@ -53,7 +53,13 @@ function CatalogPoster({ film }: { film: Film }) {
 
   return (
     <article className="group relative flex flex-col" data-role="film-card">
-      <div className="relative aspect-[2/3] overflow-hidden bg-black">
+      <h2
+        className="flex items-end pb-2.5 font-serif text-base font-medium leading-snug text-white sm:text-lg lg:text-xl"
+        style={{ minHeight: '4.15rem' }}
+      >
+        {film.title}
+      </h2>
+      <div className="relative mt-3 aspect-[2/3] overflow-hidden border-t border-white/25 bg-black">
         <Image
           src={film.thumbnail}
           alt={t('posterAlt', {
@@ -67,7 +73,6 @@ function CatalogPoster({ film }: { film: Film }) {
           referrerPolicy="no-referrer"
           unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
         />
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-brand-ink via-brand-ink/20 to-transparent" />
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-brand-ink/88 p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
           <dl className="space-y-1.5 font-sans text-sm leading-snug text-white/85">
             {year ? (
@@ -91,9 +96,6 @@ function CatalogPoster({ film }: { film: Film }) {
           </dl>
         </div>
       </div>
-      <h2 className="mt-3 font-serif text-base font-medium leading-snug text-white sm:text-lg lg:text-xl">
-        {film.title}
-      </h2>
       <Link
         href={`/film/${film.id}`}
         className="absolute inset-0 z-[1] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-highlight"
@@ -221,7 +223,10 @@ export default function BrowsePageClient({ footer, films }: Props) {
           {filtered.length === 0 ? (
             <p className="py-12 text-center text-brand-muted">{t('empty')}</p>
           ) : (
-            <SectionReveal className="grid grid-cols-2 gap-3 min-[380px]:gap-3.5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+            <SectionReveal
+              className="grid grid-cols-2 gap-3 min-[380px]:gap-3.5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4"
+              style={{ rowGap: '2.75rem' }}
+            >
               {filtered.map((film) => (
                 <CatalogPoster key={film.id} film={film} />
               ))}
