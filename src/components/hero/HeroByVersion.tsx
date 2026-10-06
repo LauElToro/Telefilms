@@ -219,14 +219,6 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
           >
             <h1 className="sr-only">{t('h1Sr')}</h1>
             <div data-hero-text>
-              <div className="mb-2 md:mb-3">
-                {slide.kind === 'film' || slide.banner.year ? (
-                  <span className="font-ui text-xs font-medium uppercase tracking-[0.22em] text-white/80 md:text-sm">
-                    {formatFilmYear(backdrop.year)}
-                  </span>
-                ) : null}
-              </div>
-
               {slides.length > 0 ? (
                 <ul className="mb-4 flex max-w-3xl flex-col gap-2">
                   {slides.map((item, i) => {
