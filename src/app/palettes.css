@@ -132,7 +132,7 @@ html[data-palette] [data-surface='soft'] {
 }
 
 html[data-palette] footer {
-  background-color: var(--p-page) !important;
+  background-color: var(--p-footer) !important;
 }
 
 html[data-palette] [class*='bg-brand-black'] {
@@ -233,11 +233,13 @@ html[data-chrome='light'][data-soft='dark'] [data-surface='soft'] .text-brand-mu
   color: #a4a8a7 !important;
 }
 
+html[data-chrome='light'][data-footer='dark'] footer,
 html[data-chrome='light'][data-footer='dark'] footer [class*='text-[#F6F6F7]'],
 html[data-chrome='light'][data-footer='dark'] footer [class*='text-white'] {
   color: #ffffff !important;
 }
 
+html[data-chrome='light'][data-footer='dark'] footer,
 html[data-chrome='light'][data-footer='dark'] footer [class*='border-white'] {
   border-color: rgb(255 255 255 / 0.16) !important;
 }
