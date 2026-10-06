@@ -6,6 +6,7 @@ import {
   SETTINGS_REGIONAL_EU,
   SETTINGS_REGIONAL_LATAM,
 } from '@/lib/countries';
+import { socialForCountry } from '@/lib/socialByCountry';
 
 export const CMS_SITE_SETTINGS_CACHE_TAG = 'cms-site-settings';
 
@@ -21,17 +22,8 @@ export type PublicSiteSettings = {
   social: Record<string, string>;
 };
 
-/** Redes del PDF. Se usan solo si el CMS no cargó esa red. */
-export const EXAMPLE_SOCIAL: Record<string, string> = {
-  youtube: 'https://www.youtube.com/@DiamondFilmsBrasil',
-  instagram: 'https://www.instagram.com/diamondfilmsbr/',
-  facebook: 'https://www.facebook.com/DiamondFilmsBR/',
-  tiktok: 'https://www.tiktok.com/@diamondfilmsbr',
-};
-
-function withExampleSocial(social: Record<string, string>): Record<string, string> {
-  const filled = Object.fromEntries(Object.entries(social).filter(([, value]) => value.trim()));
-  return { ...EXAMPLE_SOCIAL, ...filled };
+function filledSocial(social: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(Object.entries(social).filter(([, value]) => value.trim()));
 }
 
 export const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
@@ -43,7 +35,7 @@ export const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   termsOfUseTextEn: '',
   privacyPolicyText: '',
   privacyPolicyTextEn: '',
-  social: EXAMPLE_SOCIAL,
+  social: {},
 };
 
 function rebrandLegacyCopy(text: string): string {
@@ -92,7 +84,7 @@ function mapRow(row: {
     termsOfUseTextEn: rebrandLegacyCopy(row.termsOfUseTextEn?.trim() ?? ''),
     privacyPolicyText: rebrandLegacyCopy(row.privacyPolicyText?.trim() ?? ''),
     privacyPolicyTextEn: rebrandLegacyCopy(row.privacyPolicyTextEn?.trim() ?? ''),
-    social: withExampleSocial(parseSocial(row.socialJson)),
+    social: filledSocial(parseSocial(row.socialJson)),
   };
 }
 
@@ -144,11 +136,16 @@ async function cmsGetSiteSettingsFromDb(country?: string): Promise<PublicSiteSet
 }
 
 export async function cmsGetSiteSettings(country?: string): Promise<PublicSiteSettings> {
+  const settings = await loadSiteSettings(country);
+  return { ...settings, social: socialForCountry(country) };
+}
+
+async function loadSiteSettings(country?: string): Promise<PublicSiteSettings> {
   if (!getPrisma()) return cmsGetSiteSettingsFromDb(country);
   const key = country || '_default';
   const cached = unstable_cache(
     () => cmsGetSiteSettingsFromDb(country),
-    ['cms-site-settings-public-v6', key],
+    ['cms-site-settings-public-v7', key],
     { revalidate: 300, tags: [CMS_SITE_SETTINGS_CACHE_TAG] },
   );
   return cached();

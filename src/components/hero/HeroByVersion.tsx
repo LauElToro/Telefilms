@@ -5,14 +5,12 @@ import { ChevronDown, ChevronLeft, ChevronRight, Clapperboard, LayoutGrid } from
 import { AnimatePresence, useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { HOME_CATALOG_ANCHOR_ID, PAGE_SHELL } from '@/constants/layout';
 import { formatFilmYear } from '@/lib/filmYear';
 import type { HeroSlide } from '@/lib/cms/films';
 import { MOTION_DURATION, MOTION_EASE, MOTION_HERO_CROSSFADE } from '@/lib/motion';
-import { extractYoutubeVideoId } from '@/lib/youtube';
-
 const CAROUSEL_MS = 7500;
 
 type Slide = HeroSlide;
@@ -33,222 +31,6 @@ function slideBackdrop(s: Slide): { src: string; altTitle: string; year: number 
   };
 }
 
-function slideVideoUrl(slide: Slide | undefined): string | null {
-  if (!slide) return null;
-  if (slide.kind === 'banner') return slide.banner.videoUrl?.trim() || null;
-  const direct = slide.film.videoUrl?.trim();
-  if (direct) return direct;
-  const youtubeId = slide.film.youtubeTrailerId?.trim();
-  return youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : null;
-}
-
-function fileVideoUrl(slide: Slide | undefined): string | null {
-  const url = slideVideoUrl(slide);
-  if (!url || extractYoutubeVideoId(url)) return null;
-  return url;
-}
-
-function HeroFileVideo({
-  src,
-  replayKey,
-  loop,
-  onEnded,
-}: {
-  src: string;
-  replayKey: number;
-  loop: boolean;
-  onEnded: () => void;
-}) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const onEndedRef = useRef(onEnded);
-  onEndedRef.current = onEnded;
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let cancelled = false;
-    let errorTimer = 0;
-    el.muted = true;
-    el.loop = loop;
-
-    const startFromBeginning = () => {
-      if (cancelled) return;
-      try {
-        el.currentTime = 0;
-      } catch {
-        /* Aún no hay metadata. */
-      }
-      const play = el.play();
-      if (play) play.catch(() => {});
-    };
-
-    const handleEnded = () => {
-      if (!loop) onEndedRef.current();
-    };
-    const handleError = () => {
-      if (loop) return;
-      errorTimer = window.setTimeout(() => onEndedRef.current(), CAROUSEL_MS);
-    };
-
-    el.addEventListener('ended', handleEnded);
-    el.addEventListener('error', handleError);
-    if (el.readyState >= 1) startFromBeginning();
-    else el.addEventListener('loadedmetadata', startFromBeginning, { once: true });
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(errorTimer);
-      el.removeEventListener('ended', handleEnded);
-      el.removeEventListener('error', handleError);
-      el.pause();
-      try {
-        el.currentTime = 0;
-      } catch {
-        /* El elemento ya se está desmontando. */
-      }
-    };
-  }, [src, replayKey, loop]);
-
-  return (
-    <video
-      key={`${src}:${replayKey}`}
-      ref={ref}
-      className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-      src={src}
-      autoPlay
-      muted
-      loop={loop}
-      playsInline
-      preload="auto"
-      aria-hidden
-    />
-  );
-}
-
-type YTPlayer = {
-  destroy: () => void;
-  mute: () => void;
-  playVideo: () => void;
-};
-type YTNamespace = {
-  Player: new (
-    el: HTMLElement,
-    opts: {
-      videoId: string;
-      width: string;
-      height: string;
-      playerVars: Record<string, string | number>;
-      events: {
-        onReady: (event: { target: YTPlayer }) => void;
-        onError: () => void;
-      };
-    },
-  ) => YTPlayer;
-};
-
-function HeroYoutube({
-  videoId,
-  title,
-  replayKey,
-}: {
-  videoId: string;
-  title: string;
-  replayKey: number;
-}) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let destroyed = false;
-    let player: YTPlayer | null = null;
-
-    const mount = () => {
-      const yt = (window as unknown as { YT?: YTNamespace }).YT;
-      if (!yt?.Player || destroyed || !hostRef.current) return;
-      player = new yt.Player(hostRef.current, {
-        videoId,
-        width: '100%',
-        height: '100%',
-        playerVars: {
-          autoplay: 1,
-          mute: 1,
-          controls: 0,
-          loop: 1,
-          playlist: videoId,
-          modestbranding: 1,
-          rel: 0,
-          playsinline: 1,
-          iv_load_policy: 3,
-          disablekb: 1,
-        },
-        events: {
-          onReady: (event) => {
-            event.target.mute();
-            event.target.playVideo();
-          },
-          onError: () => {
-            if (!destroyed) setFailed(true);
-          },
-        },
-      });
-    };
-
-    const w = window as unknown as { YT?: YTNamespace; onYouTubeIframeAPIReady?: () => void };
-    if (w.YT?.Player) {
-      mount();
-    } else {
-      const previous = w.onYouTubeIframeAPIReady;
-      w.onYouTubeIframeAPIReady = () => {
-        previous?.();
-        mount();
-      };
-      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
-        const script = document.createElement('script');
-        script.src = 'https://www.youtube.com/iframe_api';
-        document.body.appendChild(script);
-      }
-    }
-
-    return () => {
-      destroyed = true;
-      player?.destroy();
-    };
-  }, [videoId, replayKey]);
-
-  if (failed) return null;
-
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-      <div
-        key={`${videoId}:${replayKey}`}
-        ref={hostRef}
-        title={title}
-        className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2"
-      />
-    </div>
-  );
-}
-
-function HeroBannerVideo({
-  url,
-  title,
-  replayKey,
-  loop,
-  onEnded,
-}: {
-  url: string;
-  title: string;
-  replayKey: number;
-  loop: boolean;
-  onEnded: () => void;
-}) {
-  const youtubeId = extractYoutubeVideoId(url);
-  if (youtubeId) {
-    return <HeroYoutube videoId={youtubeId} title={title} replayKey={replayKey} />;
-  }
-  return <HeroFileVideo src={url} replayKey={replayKey} loop={loop} onEnded={onEnded} />;
-}
-
 function slideTitle(s: Slide): string {
   return s.kind === 'film' ? s.film.title : (s.banner.title ?? '').trim();
 }
@@ -263,7 +45,6 @@ function useHeroCarousel(slides: Slide[]) {
   const [replayKey, setReplayKey] = useState(0);
   const safeLen = Math.max(1, slides.length);
   const slide = slides[index % safeLen] ?? slides[0];
-  const videoDrivesSlide = Boolean(fileVideoUrl(slide));
 
   const bump = useCallback((dir: -1 | 1) => {
     setIndex((i) => (i + dir + safeLen) % safeLen);
@@ -282,20 +63,16 @@ function useHeroCarousel(slides: Slide[]) {
     [bump],
   );
 
-  const advance = useCallback(() => {
-    bump(1);
-  }, [bump]);
-
   useEffect(() => {
-    if (slides.length <= 1 || reduceMotion || videoDrivesSlide) return;
+    if (slides.length <= 1 || reduceMotion) return;
     const id = window.setTimeout(() => {
       setIndex((i) => (i + 1) % slides.length);
       setReplayKey((k) => k + 1);
     }, CAROUSEL_MS);
     return () => window.clearTimeout(id);
-  }, [index, slides.length, reduceMotion, videoDrivesSlide]);
+  }, [index, slides.length, reduceMotion]);
 
-  return { index, slide, go, goTo, advance, replayKey };
+  return { index, slide, go, goTo, replayKey };
 }
 
 function HeroPrincipalNav({
@@ -423,10 +200,8 @@ function HeroScrollCue() {
 function HeroCinematic({ slides }: { slides: Slide[] }) {
   const t = useTranslations('hero');
   const reduceMotion = useReducedMotion();
-  const { index, slide, go, goTo, advance, replayKey } = useHeroCarousel(slides);
+  const { index, slide, go, goTo, replayKey } = useHeroCarousel(slides);
   const backdrop = slideBackdrop(slide);
-  const videoUrl = slideVideoUrl(slide);
-  const loopVideo = slides.length <= 1;
 
   return (
     <section data-role="hero" className="group/banner relative w-full overflow-hidden">
@@ -440,26 +215,16 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
             exit={{ opacity: 0 }}
             transition={{ duration: reduceMotion ? 0 : MOTION_HERO_CROSSFADE, ease: MOTION_EASE }}
           >
-            {videoUrl && !reduceMotion ? (
-              <HeroBannerVideo
-                url={videoUrl}
-                title={backdrop.altTitle}
-                replayKey={replayKey}
-                loop={loopVideo}
-                onEnded={advance}
-              />
-            ) : (
-              <Image
-                src={backdrop.src}
-                alt={t('backdropAlt', { title: backdrop.altTitle, year: formatFilmYear(backdrop.year) })}
-                fill
-                priority={index === 0}
-                fetchPriority={index === 0 ? 'high' : 'low'}
-                sizes="100vw"
-                className="object-cover"
-                referrerPolicy="no-referrer"
-              />
-            )}
+            <Image
+              src={backdrop.src}
+              alt={t('backdropAlt', { title: backdrop.altTitle, year: formatFilmYear(backdrop.year) })}
+              fill
+              priority={index === 0}
+              fetchPriority={index === 0 ? 'high' : 'low'}
+              sizes="100vw"
+              className="object-cover"
+              referrerPolicy="no-referrer"
+            />
           </m.div>
         </AnimatePresence>
         {/* Velado negro-azulado (más claro que #050505 + algo de azul). Opacidades medias: menos pesado que el original, sin desaparecer. */}

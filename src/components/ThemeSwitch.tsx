@@ -29,7 +29,7 @@ export function applyPalette(palette: Palette) {
   root.dataset.menu = spec[1] === 'l' ? 'light' : 'dark';
   root.dataset.band = spec[2] === 'l' ? 'light' : 'dark';
   root.dataset.soft = spec[3] === 'l' ? 'light' : 'dark';
-  root.dataset.footer = spec[4] === 'l' ? 'light' : 'dark';
+  root.dataset.footer = spec[0] === 'l' ? 'light' : 'dark';
   try {
     window.localStorage.setItem(STORAGE_KEY, String(palette));
   } catch {

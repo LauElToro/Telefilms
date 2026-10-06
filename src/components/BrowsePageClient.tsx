@@ -60,7 +60,7 @@ function CatalogPoster({ film }: { film: Film }) {
           genres: film.genres.slice(0, 2).join(' · '),
         })}
         fill
-        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
         className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
         referrerPolicy="no-referrer"
         unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
@@ -219,7 +219,7 @@ export default function BrowsePageClient({ footer, films }: Props) {
           {filtered.length === 0 ? (
             <p className="py-12 text-center text-brand-muted">{t('empty')}</p>
           ) : (
-            <SectionReveal className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
+            <SectionReveal className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
               {filtered.map((film) => (
                 <CatalogPoster key={film.id} film={film} />
               ))}

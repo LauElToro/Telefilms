@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from 'react';
 
 import { SiteSettingsProvider } from '@/components/SiteSettingsProvider';
 import { cmsGetSiteSettings, DEFAULT_SITE_SETTINGS } from '@/lib/cms/siteSettings';
+import { socialForCountry } from '@/lib/socialByCountry';
 
 async function SiteSettingsResolved({
   children,
@@ -24,7 +25,9 @@ export function SiteSettingsBoundary({
   return (
     <Suspense
       fallback={
-        <SiteSettingsProvider value={DEFAULT_SITE_SETTINGS}>
+        <SiteSettingsProvider
+          value={{ ...DEFAULT_SITE_SETTINGS, social: socialForCountry(country) }}
+        >
           {children}
         </SiteSettingsProvider>
       }

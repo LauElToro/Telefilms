@@ -25,7 +25,7 @@ export default function NewsletterForm({ onSuccess, variant = 'popup' }: Props) 
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const submittedAge = inline ? 18 : Number(age);
+    const submittedAge = Number(age);
     try {
       const res = await fetch('/api/newsletter', {
         method: 'POST',
@@ -52,38 +52,81 @@ export default function NewsletterForm({ onSuccess, variant = 'popup' }: Props) 
   );
 
   if (inline) {
+    const label = 'font-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45';
     return (
-      <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
-        <input
-          className={field}
-          required
-          autoComplete="name"
-          name="name"
-          placeholder={t('name')}
-          aria-label={t('name')}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <input
-          className={field}
-          required
-          type="email"
-          autoComplete="email"
-          name="email"
-          placeholder={t('email')}
-          aria-label={t('email')}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <button type="submit" disabled={busy} className={`${CTA_SOLID} h-[46px] rounded-lg px-4 uppercase tracking-[0.14em]`}>
+      <form
+        onSubmit={onSubmit}
+        className="grid w-full gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1.35fr)_minmax(0,0.95fr)_5.75rem_auto] xl:items-end"
+      >
+        <label className="grid gap-1.5">
+          <span className={label}>{t('name')}</span>
+          <input
+            className={field}
+            required
+            autoComplete="name"
+            name="name"
+            placeholder={t('name')}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        <label className="grid gap-1.5">
+          <span className={label}>{t('email')}</span>
+          <input
+            className={field}
+            required
+            type="email"
+            autoComplete="email"
+            name="email"
+            placeholder="nombre@correo.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
+        <label className="grid gap-1.5">
+          <span className={label}>{t('country')}</span>
+          <select
+            className={field}
+            value={country}
+            name="country"
+            autoComplete="country"
+            onChange={(e) => setCountry(e.target.value)}
+          >
+            {COUNTRIES.map((c) => (
+              <option key={c} value={c} className="bg-[#111] text-white">
+                {COUNTRY_LABELS[c as CountryCode]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="grid gap-1.5">
+          <span className={label}>{t('age')}</span>
+          <input
+            className={field}
+            required
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={120}
+            name="age"
+            placeholder="18"
+            value={age}
+            onChange={(e) => setAge(e.target.value)}
+          />
+        </label>
+        <button
+          type="submit"
+          disabled={busy}
+          className={`${CTA_SOLID} h-[46px] rounded-lg px-5 uppercase tracking-[0.14em] sm:col-span-2 xl:col-span-1`}
+        >
           {busy ? t('submitting') : t('submit')}
         </button>
         {error ? (
-          <p className="text-sm text-red-300/90 sm:col-span-3" role="alert">
+          <p className="text-sm text-red-300/90 sm:col-span-2 xl:col-span-5" role="alert">
             {error}
           </p>
         ) : (
-          <p className="text-[11px] leading-relaxed text-white/40 sm:col-span-3">{t('privacy')}</p>
+          <p className="text-[11px] leading-relaxed text-white/40 sm:col-span-2 xl:col-span-5">{t('privacy')}</p>
         )}
       </form>
     );

@@ -32,7 +32,7 @@ export default function FeaturedFilms({ films, anchorId }: Props) {
         >
           {t('catalogTitle')}
         </h2>
-        <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-6">
+        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
           {films.map((film) => {
             const still = film.backdrop || film.thumbnail;
             return (
@@ -43,7 +43,7 @@ export default function FeaturedFilms({ films, anchorId }: Props) {
                       src={still}
                       alt={t('featuredImageAlt', { title: film.title, year: film.year })}
                       fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                       className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
                       referrerPolicy="no-referrer"
                       unoptimized={shouldUnoptimizeRemoteImage(still)}

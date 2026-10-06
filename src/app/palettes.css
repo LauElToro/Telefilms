@@ -132,7 +132,7 @@ html[data-palette] [data-surface='soft'] {
 }
 
 html[data-palette] footer {
-  background-color: var(--p-footer) !important;
+  background-color: var(--p-page) !important;
 }
 
 html[data-palette] [class*='bg-brand-black'] {

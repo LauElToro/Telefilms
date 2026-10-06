@@ -1,11 +1,10 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { PAGE_SHELL } from '@/constants/layout';
 import { Link } from '@/i18n/navigation';
 import SocialLinks from '@/components/SocialLinks';
-import NewsletterForm from '@/components/NewsletterForm';
+import HomeNewsletter from '@/components/HomeNewsletter';
 import { useSiteSettings } from '@/components/SiteSettingsProvider';
 
 const linkClass =
@@ -13,18 +12,18 @@ const linkClass =
 
 export default function Footer() {
   const t = useTranslations('footer');
-  const tNews = useTranslations('pages.newsletter');
   const { social, contactPhone } = useSiteSettings();
-  const [done, setDone] = useState(false);
   const hasSocial = Object.values(social ?? {}).some(Boolean);
 
   return (
-    <footer className="bg-brand-navy text-white">
-      <div
-        className={`${PAGE_SHELL} grid gap-12 py-12 md:gap-10 md:py-16 ${
-          hasSocial ? 'md:grid-cols-3' : 'md:grid-cols-2'
-        }`}
-      >
+    <>
+      <HomeNewsletter />
+      <footer className="border-t border-white/10 bg-brand-ink text-white">
+        <div
+          className={`${PAGE_SHELL} grid gap-12 py-12 md:gap-10 md:py-16 ${
+            hasSocial ? 'md:grid-cols-2' : ''
+          }`}
+        >
         {hasSocial ? (
           <div>
             <p className="font-ui text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-muted">
@@ -78,27 +77,11 @@ export default function Footer() {
             ) : null}
           </ul>
         </nav>
-
-        <div>
-          <p className="font-ui text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-muted">
-            {tNews('eyebrow')}
-          </p>
-          <h2 className="mt-3 font-ui text-xl font-semibold tracking-tight text-white">
-            {tNews('title')}
-          </h2>
-          <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/65">{tNews('lead')}</p>
-          <div className="mt-5">
-            {done ? (
-              <p className="text-sm font-medium text-white">{tNews('ok')}</p>
-            ) : (
-              <NewsletterForm variant="inline" onSuccess={() => setDone(true)} />
-            )}
-          </div>
         </div>
-      </div>
-      <p className={`${PAGE_SHELL} border-t border-white/10 py-5 text-center text-[11px] tracking-[0.04em] text-brand-muted md:text-left`}>
-        {t('copyright')}
-      </p>
-    </footer>
+        <p className={`${PAGE_SHELL} border-t border-white/10 py-5 text-center text-[11px] tracking-[0.04em] text-brand-muted md:text-left`}>
+          {t('copyright')}
+        </p>
+      </footer>
+    </>
   );
 }

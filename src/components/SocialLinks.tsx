@@ -1,6 +1,14 @@
 import { Facebook, Instagram, Youtube } from 'lucide-react';
 
-const ORDER = ['youtube', 'instagram', 'facebook', 'tiktok'];
+const ORDER = ['youtube', 'instagram', 'facebook', 'x', 'tiktok'];
+
+function XIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M14.7 3h3.1l-6.8 7.8L19.2 21h-5.2l-4.1-5.4L5.4 21H2.3l7.3-8.3L2.8 3h5.3l3.7 4.9L14.7 3Zm-1.1 16.2h1.7L7.5 4.7H5.7l7.9 14.5Z" />
+    </svg>
+  );
+}
 
 function TikTokIcon({ size = 16 }: { size?: number }) {
   return (
@@ -45,7 +53,15 @@ export default function SocialLinks({ social, className }: Props) {
               aria-label={name}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/80 transition-colors duration-300 hover:border-brand-highlight hover:text-brand-highlight"
             >
-              {key === 'tiktok' ? <TikTokIcon /> : Icon ? <Icon size={16} strokeWidth={1.75} /> : <span className="text-[10px] font-semibold uppercase">{name.slice(0, 2)}</span>}
+              {key === 'tiktok' ? (
+                <TikTokIcon />
+              ) : key === 'x' ? (
+                <XIcon />
+              ) : Icon ? (
+                <Icon size={16} strokeWidth={1.75} />
+              ) : (
+                <span className="text-[10px] font-semibold uppercase">{name.slice(0, 2)}</span>
+              )}
             </a>
           </li>
         );

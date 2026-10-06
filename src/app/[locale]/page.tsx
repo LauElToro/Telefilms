@@ -64,11 +64,11 @@ export default async function HomePage({ params }: Props) {
   const [catalogFilms, heroSlides, featured] = await Promise.all([
     cmsGetPublishedFilms(locale),
     cmsGetPrincipalHeroSlides(locale),
-    cmsGetPublishedEditorials(locale, { limit: 3, featuredOnly: true }),
+    cmsGetPublishedEditorials(locale, { limit: 5, featuredOnly: true }),
   ]);
   const latest = await cmsGetPublishedEditorials(locale, { limit: 6 });
   const seen = new Set(featured.map((item) => item.id));
-  const editorials = [...featured, ...latest.filter((item) => !seen.has(item.id))].slice(0, 3);
+  const editorials = [...featured, ...latest.filter((item) => !seen.has(item.id))].slice(0, 5);
   const homeRows = await cmsGetHomeFilmRows(locale, catalogFilms);
   const primaryCarouselFilms = pickPrimaryHomeCarousel(homeRows, catalogFilms);
 
@@ -92,5 +92,5 @@ function pickHomeCatalog(catalog: Film[], heroSlides: HeroSlide[], primary: Film
   const extraPrimary = primary.filter((film) => !heroIds.has(film.id));
   const pool = extraPrimary.length > 0 ? extraPrimary : catalog.filter((film) => !heroIds.has(film.id));
   const list = pool.length > 0 ? pool : catalog;
-  return list.slice(0, 6);
+  return list.slice(0, 5);
 }

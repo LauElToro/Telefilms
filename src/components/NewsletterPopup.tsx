@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import NewsletterForm from '@/components/NewsletterForm';
 import Logo from '@/components/Logo';
 import { COOKIE_CONSENT_EVENT, cookiesResolved } from '@/components/CookieConsent';
+import { usePathname } from '@/i18n/navigation';
 
 const SESSION_KEY = 'df_nl_session';
 
@@ -22,12 +23,18 @@ function alreadyDismissed() {
 export default function NewsletterPopup() {
   const t = useTranslations('pages.newsletter');
   const locale = useLocale();
+  const pathname = usePathname();
+  const isHome = pathname === '/';
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
+    if (!isHome) {
+      setOpen(false);
+      return;
+    }
     if (alreadyDismissed()) return;
 
     const reveal = () => {
@@ -45,7 +52,7 @@ export default function NewsletterPopup() {
       window.clearTimeout(timer);
       window.removeEventListener(COOKIE_CONSENT_EVENT, onCookies);
     };
-  }, [locale]);
+  }, [locale, isHome]);
 
   useEffect(() => {
     if (!open) return;
