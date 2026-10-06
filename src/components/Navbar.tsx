@@ -329,13 +329,13 @@ export default function Navbar() {
 
   const mobilePanel =
     theme === 'light'
-      ? 'fixed inset-y-0 left-0 z-[100] flex h-dvh w-max max-w-full flex-col gap-8 overflow-y-auto bg-white text-slate-900 shadow-[16px_0_48px_rgba(15,23,42,0.14)]'
-      : 'fixed inset-y-0 left-0 z-[100] flex h-dvh w-max max-w-full flex-col gap-10 overflow-y-auto bg-brand-ink text-white shadow-[16px_0_48px_rgba(0,0,0,0.45)]';
+      ? 'fixed inset-y-0 left-0 z-[100] flex h-dvh max-h-dvh w-max max-w-full flex-col gap-4 overflow-hidden bg-white text-slate-900 shadow-[16px_0_48px_rgba(15,23,42,0.14)]'
+      : 'fixed inset-y-0 left-0 z-[100] flex h-dvh max-h-dvh w-max max-w-full flex-col gap-4 overflow-hidden bg-brand-ink text-white shadow-[16px_0_48px_rgba(0,0,0,0.45)]';
 
   const mobileLinks =
     theme === 'light'
-      ? 'flex w-max max-w-full flex-col gap-6 whitespace-nowrap font-ui text-2xl font-medium text-slate-900'
-      : 'flex w-max max-w-full flex-col gap-5 whitespace-nowrap font-ui text-[clamp(1.7rem,8vw,4.25rem)] font-medium leading-[1.2] tracking-tight text-white';
+      ? 'flex min-h-0 w-max max-w-full flex-col whitespace-nowrap font-ui font-medium text-slate-900'
+      : 'flex min-h-0 w-max max-w-full flex-col whitespace-nowrap font-ui font-medium tracking-tight text-white';
 
   const mobileMenuPortal =
     menuPortalReady &&
@@ -376,7 +376,7 @@ export default function Navbar() {
               </button>
             </div>
 
-            <div className="w-0 min-w-full border-b border-white/10 pb-6">
+            <div data-mobile-menu-search className="w-0 min-w-full border-b border-white/10 pb-3">
               <p className="mb-2 font-ui text-xs font-semibold uppercase tracking-wider text-brand-muted">
                 {t('searchAria')}
               </p>
@@ -386,7 +386,15 @@ export default function Navbar() {
               />
             </div>
 
-            <div data-mobile-menu-links className={mobileLinks}>
+            <div
+              data-mobile-menu-links
+              className={mobileLinks}
+              style={{
+                fontSize: 'clamp(1.05rem, calc((100dvh - 12.5rem) / 8), 2rem)',
+                lineHeight: 1.12,
+                gap: 'clamp(0.2rem, 0.85vh, 0.5rem)',
+              }}
+            >
               {MENU_LINKS.map((item) => (
                 <button
                   key={item.href}

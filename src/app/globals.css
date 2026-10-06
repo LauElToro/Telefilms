@@ -661,6 +661,25 @@
   color: rgb(255 255 255 / 0.74);
 }
 
+/* El menú cabe entero en la pantalla: el texto se achica con la altura y el panel no scrollea. */
+[data-mobile-menu-panel] {
+  overflow: hidden !important;
+  height: 100dvh;
+  max-height: 100dvh;
+  gap: clamp(0.55rem, 1.5vh, 1rem) !important;
+  padding-top: calc(1.1rem + env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)) !important;
+}
+
+[data-mobile-menu-links] {
+  flex: 1 1 auto;
+  min-height: 0;
+  justify-content: flex-start;
+  font-size: clamp(1.05rem, calc((100dvh - 12.5rem) / 8), 2rem) !important;
+  line-height: 1.12 !important;
+  gap: clamp(0.2rem, 0.85vh, 0.5rem) !important;
+}
+
 /* En el teléfono el selector de temas y el badge de Netlify ocupan la franja inferior. */
 @media (max-width: 47.99rem) {
   [data-role='hero'] [data-hero-copy] {
