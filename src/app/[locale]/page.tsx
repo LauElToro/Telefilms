@@ -6,6 +6,7 @@ import type { HeroSlide } from '@/lib/cms/films';
 import type { Film } from '@/types';
 import { cmsGetHomeFilmRows, pickPrimaryHomeCarousel } from '@/lib/cms/homeRows';
 import { cmsGetPublishedEditorials } from '@/lib/cms/press';
+import { displayFilmGenre } from '@/lib/filmGenresI18n';
 import JsonLdHome from '@/components/JsonLdHome';
 import Footer from '@/components/Footer';
 import { getSiteUrl, LOGO_PATH, SITE_NAME } from '@/lib/site';
@@ -79,10 +80,16 @@ export default async function HomePage({ params }: Props) {
         footer={<Footer />}
         heroSlides={heroSlides}
         catalogFilms={pickHomeCatalog(catalogFilms, heroSlides, primaryCarouselFilms)}
+        catalogGenres={collectGenres(catalogFilms)}
         editorials={editorials}
       />
     </>
   );
+}
+
+function collectGenres(catalog: Film[]): string[] {
+  const set = new Set(catalog.flatMap((film) => film.genres));
+  return [...set].sort((a, b) => displayFilmGenre(a).localeCompare(displayFilmGenre(b), 'es'));
 }
 
 function pickHomeCatalog(catalog: Film[], heroSlides: HeroSlide[], primary: Film[]): Film[] {

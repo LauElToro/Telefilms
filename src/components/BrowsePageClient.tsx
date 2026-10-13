@@ -2,20 +2,17 @@
 
 import type { ReactNode } from 'react';
 import { useCallback, useMemo } from 'react';
-import Image from 'next/image';
 import { useSearchParams, usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import InnerLayout from '@/components/InnerLayout';
 import SectionReveal from '@/components/SectionReveal';
 import PublicPageHeader from '@/components/PublicPageHeader';
+import CatalogPoster from '@/components/CatalogPoster';
 import { CHIP_OFF, CHIP_ON, EYEBROW } from '@/components/publicUi';
 import { PAGE_SHELL } from '@/constants/layout';
 import type { Film } from '@/types';
 import { displayFilmGenre } from '@/lib/filmGenresI18n';
 import { filmMatchesBrowseQuery } from '@/lib/filmSearch';
-import { formatFilmYear, hasDisplayableFilmMeta } from '@/lib/filmYear';
-import { shouldUnoptimizeRemoteImage } from '@/lib/remoteImagePolicy';
-import { Link } from '@/i18n/navigation';
 
 type Props = {
   footer: ReactNode;
@@ -42,69 +39,6 @@ function buildQueryString(q: string, genres: Set<string>, sort: SortMode): strin
   if (sort === 'az') p.set('sort', 'az');
   const s = p.toString();
   return s ? `?${s}` : '';
-}
-
-function CatalogPoster({ film }: { film: Film }) {
-  const t = useTranslations('film');
-  const tPage = useTranslations('pages.film');
-  const year = formatFilmYear(film.year);
-  const director = hasDisplayableFilmMeta(film.director) ? film.director.trim() : 'Alex Rivera';
-  const cast = film.cast?.trim() || 'María Costa, Leo Duarte, Nina Vidal';
-
-  return (
-    <article className="group relative flex flex-col" data-role="film-card">
-      <h2
-        className="flex items-end pb-2.5 font-serif text-base font-medium leading-snug text-white sm:text-lg lg:text-xl"
-        style={{ minHeight: '4.15rem' }}
-      >
-        {film.title}
-      </h2>
-      <div className="relative mt-3 aspect-[2/3] overflow-hidden border-t border-white/25 bg-black">
-        <Image
-          src={film.thumbnail}
-          alt={t('posterAlt', {
-            title: film.title,
-            year,
-            genres: film.genres.slice(0, 2).map(displayFilmGenre).join(' · '),
-          })}
-          fill
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
-          referrerPolicy="no-referrer"
-          unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
-        />
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-[#f6f6f7]/92 p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 md:p-5">
-          <dl className="space-y-3 font-sans text-sm leading-snug text-black">
-            {year ? (
-              <div>
-                <dt className="font-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a4a8a7]">{tPage('yearLabel')}</dt>
-                <dd className="mt-0.5">{year}</dd>
-              </div>
-            ) : null}
-            {director ? (
-              <div>
-                <dt className="font-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a4a8a7]">{tPage('directorLabel')}</dt>
-                <dd className="mt-0.5">{director}</dd>
-              </div>
-            ) : null}
-            {cast ? (
-              <div>
-                <dt className="font-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a4a8a7]">{tPage('castTitle')}</dt>
-                <dd className="mt-0.5 line-clamp-3">{cast}</dd>
-              </div>
-            ) : null}
-          </dl>
-        </div>
-      </div>
-      <Link
-        href={`/film/${film.id}`}
-        className="absolute inset-0 z-[1] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-highlight"
-        aria-label={t('enterDetailAria', { title: film.title })}
-      >
-        <span className="sr-only">{t('viewSheet')}</span>
-      </Link>
-    </article>
-  );
 }
 
 export default function BrowsePageClient({ footer, films }: Props) {

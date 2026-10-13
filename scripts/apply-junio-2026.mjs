@@ -1,6 +1,6 @@
 /**
- * Carga el contenido de "CONTENIDO SITIO WEB – Junio 2026": 4 películas como banners
- * principales del Hero (bannerOrder 1–4) y sus 4 notas destacadas en el home.
+ * Carga el contenido de "CONTENIDO SITIO WEB – Junio 2026": 4 películas como únicos banners
+ * del Hero (bannerOrder 1–4; el resto queda sin bannerOrder) y sus 4 notas destacadas en el home.
  * Idempotente: busca por título y actualiza si ya existe.
  *
  * Ejecutar: node --env-file=.env scripts/apply-junio-2026.mjs
@@ -161,15 +161,15 @@ const stripTags = (s) => s.replace(/<[^>]+>/g, '');
 async function main() {
   const titles = items.map((i) => i.film.title);
 
-  const shiftedFilms = await prisma.film.updateMany({
-    where: { region: REGION, bannerOrder: { not: null, lte: items.length }, title: { notIn: titles } },
-    data: { bannerOrder: { increment: 10 } },
-  });
-  const shiftedBanners = await prisma.homeBanner.updateMany({
-    where: { region: REGION, bannerOrder: { not: null, lte: items.length } },
-    data: { bannerOrder: { increment: 10 } },
-  });
-  console.log(`[junio-2026] Banners previos corridos: ${shiftedFilms.count} películas, ${shiftedBanners.count} banners`);
+  const otherFilmsWhere = { region: REGION, bannerOrder: { not: null }, title: { notIn: titles } };
+  const otherBannersWhere = { region: REGION, bannerOrder: { not: null } };
+  const previous = {
+    films: await prisma.film.findMany({ where: otherFilmsWhere, select: { id: true, title: true, bannerOrder: true } }),
+    banners: await prisma.homeBanner.findMany({ where: otherBannersWhere, select: { id: true, title: true, bannerOrder: true } }),
+  };
+  console.log('[junio-2026] Banners previos quitados del Hero:', JSON.stringify(previous));
+  await prisma.film.updateMany({ where: otherFilmsWhere, data: { bannerOrder: null } });
+  await prisma.homeBanner.updateMany({ where: otherBannersWhere, data: { bannerOrder: null } });
 
   const now = Date.now();
 

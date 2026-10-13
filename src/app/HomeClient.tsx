@@ -15,6 +15,7 @@ type Props = {
   footer: ReactNode;
   heroSlides: HeroSlide[];
   catalogFilms: Film[];
+  catalogGenres: string[];
   editorials: Editorial[];
 };
 
@@ -22,6 +23,7 @@ export default function HomeClient({
   footer,
   heroSlides,
   catalogFilms,
+  catalogGenres,
   editorials,
 }: Props) {
   const t = useTranslations('pages.home');
@@ -35,7 +37,7 @@ export default function HomeClient({
       <main className="min-h-0 flex-1 flex flex-col">
         <Hero slides={heroSlides} />
 
-        <FeaturedFilms films={catalogFilms} anchorId={HOME_CATALOG_ANCHOR_ID} />
+        <FeaturedFilms films={catalogFilms} genres={catalogGenres} anchorId={HOME_CATALOG_ANCHOR_ID} />
 
         {editorials.length > 0 ? (
           <SectionReveal>
