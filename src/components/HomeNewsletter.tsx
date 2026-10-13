@@ -28,7 +28,7 @@ export default function HomeNewsletter() {
           <p className="text-sm leading-relaxed text-white/55">{t('lead')}</p>
         </div>
         {done ? (
-          <p className="text-lg font-semibold text-white">{t('ok')}</p>
+          <p className="font-ui text-lg font-semibold text-white">{t('ok')}</p>
         ) : (
           <NewsletterForm variant="inline" onSuccess={() => setDone(true)} />
         )}

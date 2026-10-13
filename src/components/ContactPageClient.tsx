@@ -24,12 +24,12 @@ export default function ContactPageClient({ footer }: Props) {
         <div data-surface="contact" className="border-t border-white/10">
           <div className={`${PAGE_SHELL} grid gap-12 pb-20 pt-10 md:grid-cols-2 md:gap-16 md:pb-28 md:pt-14`}>
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/40">
+              <p className="font-ui text-[10px] font-semibold uppercase tracking-[0.28em] text-white/40">
                 {t('emailLabel')}
               </p>
               <a
                 href={`mailto:${contactEmail}`}
-                className="mt-3 flex items-center gap-3 text-xl font-semibold tracking-tight text-white transition-colors duration-300 hover:text-white/70 md:text-2xl"
+                className="mt-3 flex items-center gap-3 font-ui text-xl font-semibold tracking-tight text-white transition-colors duration-300 hover:text-white/70 md:text-2xl"
               >
                 <Mail size={18} strokeWidth={1.75} className="shrink-0 text-white/40" />
                 {contactEmail}

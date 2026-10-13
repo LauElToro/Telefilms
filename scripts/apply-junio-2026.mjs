@@ -1,7 +1,8 @@
 /**
- * Carga el contenido de "CONTENIDO SITIO WEB – Junio 2026": 4 películas como únicos banners
- * del Hero (bannerOrder 1–4; el resto queda sin bannerOrder) y sus 4 notas destacadas en el home.
- * Idempotente: busca por título y actualiza si ya existe.
+ * Carga el contenido de "CONTENIDO SITIO WEB – Junio 2026": 4 notas destacadas en el home y
+ * 4 banners (HomeBanner) como únicos slides del Hero, enlazados a cada nota.
+ * No son películas del catálogo: si quedaron cargadas como Film, se despublican.
+ * Idempotente: busca notas por título y banners por imagen, y actualiza si ya existen.
  *
  * Ejecutar: node --env-file=.env scripts/apply-junio-2026.mjs
  * Las imágenes viven en /public/films (deben estar desplegadas).
@@ -156,13 +157,18 @@ const items = [
   },
 ];
 
-const stripTags = (s) => s.replace(/<[^>]+>/g, '');
-
 async function main() {
   const titles = items.map((i) => i.film.title);
+  const bannerImages = items.map((i) => `/films/${i.slug}.webp`);
 
-  const otherFilmsWhere = { region: REGION, bannerOrder: { not: null }, title: { notIn: titles } };
-  const otherBannersWhere = { region: REGION, bannerOrder: { not: null } };
+  const hiddenFilms = await prisma.film.updateMany({
+    where: { region: REGION, title: { in: titles } },
+    data: { published: false, bannerOrder: null },
+  });
+  console.log(`[junio-2026] Películas despublicadas (son noticias, no catálogo): ${hiddenFilms.count}`);
+
+  const otherFilmsWhere = { region: REGION, bannerOrder: { not: null } };
+  const otherBannersWhere = { region: REGION, bannerOrder: { not: null }, imageUrl: { notIn: bannerImages } };
   const previous = {
     films: await prisma.film.findMany({ where: otherFilmsWhere, select: { id: true, title: true, bannerOrder: true } }),
     banners: await prisma.homeBanner.findMany({ where: otherBannersWhere, select: { id: true, title: true, bannerOrder: true } }),
@@ -176,37 +182,6 @@ async function main() {
   for (const [index, item] of items.entries()) {
     const { film: f, article: a, slug } = item;
     const backdropUrl = `/films/${slug}.webp`;
-    const thumbnailUrl = `/films/${slug}-poster.webp`;
-
-    const filmData = {
-      title: f.title,
-      titleEn: f.titleEn,
-      subtitle: f.subtitle,
-      subtitleEn: f.subtitleEn,
-      year: 2026,
-      director: f.director,
-      directorEn: f.director,
-      thumbnailUrl,
-      backdropUrl,
-      rating: '—',
-      duration: '—',
-      durationEn: '—',
-      genresJson: JSON.stringify(f.genres),
-      genresJsonEn: JSON.stringify(f.genresEn),
-      description: stripTags(a.body[0]),
-      descriptionEn: stripTags(a.bodyEn[0]),
-      castText: f.cast,
-      castTextEn: f.cast,
-      published: true,
-      bannerOrder: index + 1,
-      region: REGION,
-    };
-
-    const existingFilm = await prisma.film.findFirst({ where: { title: f.title, region: REGION } });
-    const film = existingFilm
-      ? await prisma.film.update({ where: { id: existingFilm.id }, data: filmData })
-      : await prisma.film.create({ data: filmData });
-    console.log(`[junio-2026] Película ${existingFilm ? 'actualizada' : 'creada'}: ${film.title} (${film.id})`);
 
     const articleData = {
       title: a.title,
@@ -232,6 +207,22 @@ async function main() {
           data: { ...articleData, publishedAt: new Date(now - index * 60_000) },
         });
     console.log(`[junio-2026] Nota ${existingArticle ? 'actualizada' : 'creada'}: ${article.title} (${article.id})`);
+
+    const bannerData = {
+      imageUrl: backdropUrl,
+      linkUrl: `/editorial/${article.id}`,
+      title: f.title,
+      subtitle: a.subtitle,
+      year: 2026,
+      published: true,
+      bannerOrder: index + 1,
+      region: REGION,
+    };
+    const existingBanner = await prisma.homeBanner.findFirst({ where: { imageUrl: backdropUrl, region: REGION } });
+    const banner = existingBanner
+      ? await prisma.homeBanner.update({ where: { id: existingBanner.id }, data: bannerData })
+      : await prisma.homeBanner.create({ data: bannerData });
+    console.log(`[junio-2026] Banner ${existingBanner ? 'actualizado' : 'creado'}: ${banner.title} (${banner.id})`);
   }
 }
 

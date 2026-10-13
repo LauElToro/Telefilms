@@ -60,7 +60,7 @@ export default function SocialLinks({ social, className }: Props) {
               ) : Icon ? (
                 <Icon size={16} strokeWidth={1.75} />
               ) : (
-                <span className="text-[10px] font-semibold uppercase">{name.slice(0, 2)}</span>
+                <span className="font-ui text-[10px] font-semibold uppercase">{name.slice(0, 2)}</span>
               )}
             </a>
           </li>

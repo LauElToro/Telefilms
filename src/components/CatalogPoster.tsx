@@ -12,11 +12,14 @@ type Props = {
   film: Film;
   headingLevel?: 'h2' | 'h3';
   sizes?: string;
+  /** Contenidos: título visible sobre el póster. Home: solo en el hover. */
+  titleAbove?: boolean;
 };
 
 export default function CatalogPoster({
   film,
   headingLevel: Heading = 'h2',
+  titleAbove = false,
   sizes = '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw',
 }: Props) {
   const t = useTranslations('film');
@@ -27,13 +30,15 @@ export default function CatalogPoster({
 
   return (
     <article className="group relative flex flex-col" data-role="film-card">
-      <Heading
-        className="flex items-end pb-2.5 font-serif text-base font-medium leading-snug text-white sm:text-lg lg:text-xl"
-        style={{ minHeight: '4.15rem' }}
-      >
-        {film.title}
-      </Heading>
-      <div className="relative mt-3 aspect-[2/3] overflow-hidden border-t border-white/25 bg-black">
+      {titleAbove ? (
+        <Heading
+          className="flex items-end pb-3 font-ui text-[15px] font-semibold leading-snug text-white/90 sm:text-base"
+          style={{ minHeight: '3.4rem' }}
+        >
+          <span className="line-clamp-2">{film.title}</span>
+        </Heading>
+      ) : null}
+      <div className="relative aspect-[2/3] overflow-hidden bg-black">
         <Image
           src={film.thumbnail}
           alt={t('posterAlt', {
@@ -43,11 +48,17 @@ export default function CatalogPoster({
           })}
           fill
           sizes={sizes}
+          quality={90}
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
           referrerPolicy="no-referrer"
           unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
         />
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-linear-to-t from-[#f6f6f7]/88 from-25% via-[#f6f6f7]/40 via-55% to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 md:p-5">
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-linear-to-t from-[#f6f6f7]/90 from-30% via-[#f6f6f7]/45 via-60% to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 md:p-5">
+          {titleAbove ? null : (
+            <Heading className="mb-3 font-ui text-base font-bold leading-tight text-black lg:text-lg">
+              <span className="line-clamp-2">{film.title}</span>
+            </Heading>
+          )}
           <dl className="space-y-3 font-sans text-sm leading-snug text-black">
             {year ? (
               <div>
@@ -70,6 +81,11 @@ export default function CatalogPoster({
           </dl>
         </div>
       </div>
+      {titleAbove ? null : (
+        <p aria-hidden className="mt-2.5 hidden font-ui text-sm font-semibold leading-snug text-white [@media(hover:none)]:block">
+          <span className="line-clamp-2">{film.title}</span>
+        </p>
+      )}
       <Link
         href={`/film/${film.id}`}
         className="absolute inset-0 z-[1] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-highlight"

@@ -189,6 +189,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
             priority
             className="object-cover"
             sizes="100vw"
+            quality={90}
             referrerPolicy="no-referrer"
             unoptimized={shouldUnoptimizeRemoteImage(film.backdrop || film.thumbnail)}
           />
@@ -198,7 +199,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
             <Link href="/browse" className={`mb-6 ${BACK_LINK}`}>
               ← {t('back')}
             </Link>
-            <h1 className="max-w-full text-balance font-serif font-medium leading-[1.08] tracking-tight text-white [font-size:clamp(2.05rem,9vw,6rem)] sm:max-w-[18ch]">
+            <h1 className="max-w-full text-balance font-ui font-bold leading-[1.04] tracking-tight text-white [font-size:clamp(2.05rem,9vw,6rem)] sm:max-w-[18ch]">
               {film.title}
             </h1>
             {film.subtitle ? (
@@ -234,6 +235,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
                   fill
                   className="object-cover"
                   sizes="280px"
+                  quality={90}
                   referrerPolicy="no-referrer"
                   unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
                 />

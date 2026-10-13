@@ -153,16 +153,16 @@ export default function BrowsePageClient({ footer, films }: Props) {
           </div>
         </PublicPageHeader>
 
-        <div className={`${PAGE_SHELL} pb-20 md:pb-28`}>
+        <div className={`${PAGE_SHELL} pb-24 pt-6 md:pb-36 md:pt-10`}>
           {filtered.length === 0 ? (
             <p className="py-12 text-center text-brand-muted">{t('empty')}</p>
           ) : (
             <SectionReveal
-              className="grid grid-cols-2 gap-3 min-[380px]:gap-3.5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5"
-              style={{ rowGap: '2.75rem' }}
+              className="grid max-w-[1600px] grid-cols-2 gap-x-4 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-4 lg:gap-x-[clamp(2.25rem,4vw,4.5rem)]"
+              style={{ rowGap: 'clamp(3rem, 6vw, 5.5rem)' }}
             >
               {filtered.map((film) => (
-                <CatalogPoster key={film.id} film={film} />
+                <CatalogPoster key={film.id} film={film} titleAbove />
               ))}
             </SectionReveal>
           )}

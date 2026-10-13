@@ -85,6 +85,7 @@ export function EditorialSection({ editorial, related = [] }: EditorialSectionPr
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 75vw"
+              quality={90}
               className="object-cover"
               referrerPolicy="no-referrer"
             />

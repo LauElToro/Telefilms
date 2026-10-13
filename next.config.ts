@@ -16,6 +16,8 @@ const baseConfig: NextConfig = {
   images: {
     /** Más tiempo en CDN / caché del optimizador (`/_next/image`). Máx. admitido por Next: 31 días. */
     minimumCacheTTL: 60 * 60 * 24 * 31,
+    /** 75 queda para el resto. 90 es el que usan hero, pósters y noticias. */
+    qualities: [75, 90],
     remotePatterns: [
       // Permitir imágenes desde cualquier host (útil para CMS/URLs externas variables).
       // Nota: mantener en mente la superficie de riesgo si aceptás URLs arbitrarias desde usuarios.

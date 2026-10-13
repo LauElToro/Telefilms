@@ -169,6 +169,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
               priority={index === 0}
               fetchPriority={index === 0 ? 'high' : 'low'}
               sizes="100vw"
+              quality={90}
               className="object-cover"
               referrerPolicy="no-referrer"
             />
@@ -232,7 +233,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
                           onClick={() => goTo(i)}
                           className={
                             active
-                              ? 'text-left font-serif font-medium leading-[1.08] tracking-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)]'
+                              ? 'text-left font-ui font-bold leading-[1.04] tracking-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)]'
                               : 'pr-[0.2em] text-left font-ui text-sm font-semibold uppercase leading-normal tracking-[0.16em] text-white/75 transition-colors hover:text-brand-highlight'
                           }
                           style={active ? { fontSize: 'clamp(1.85rem, 8vw, 5.6rem)' } : undefined}

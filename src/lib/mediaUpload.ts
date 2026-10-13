@@ -5,8 +5,8 @@ import path from 'path';
 import { pipeline } from 'stream/promises';
 import { Readable } from 'stream';
 
-const IMAGE_MAX_W = 1920;
-const WEBP_QUALITY = 82;
+const IMAGE_MAX_W = 2560;
+const WEBP_QUALITY = 90;
 
 function uploadRoot(): string {
   return path.join(process.cwd(), 'public', 'uploads');

@@ -38,6 +38,7 @@ export default function EditorialPreviewCard({ editorial, variant = 'default' }:
             fill
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            quality={90}
             referrerPolicy="no-referrer"
           />
         </div>
@@ -79,6 +80,7 @@ export default function EditorialPreviewCard({ editorial, variant = 'default' }:
         fill
         className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        quality={90}
         referrerPolicy="no-referrer"
       />
       <div
@@ -147,7 +149,7 @@ export default function EditorialPreviewCard({ editorial, variant = 'default' }:
         ) : null}
         {editorial.author && editorial.author !== '—' ? (
           <p className="text-[10px] leading-snug text-white/45">
-            <span className="font-medium text-white/65">{editorial.author}</span>
+            <span className="text-white/65">{editorial.author}</span>
             <span className="text-white/30"> · </span>
             <span>{editorial.date}</span>
           </p>

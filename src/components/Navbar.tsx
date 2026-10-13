@@ -144,7 +144,7 @@ function NavSearchForm({
                       />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block font-serif text-sm font-medium leading-snug text-white">{h.title}</span>
+                      <span className="block font-ui text-sm font-semibold leading-snug text-white">{h.title}</span>
                       <span className="font-ui text-xs text-white/45">{h.year}</span>
                     </span>
                   </Link>
