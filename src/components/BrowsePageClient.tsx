@@ -68,29 +68,29 @@ function CatalogPoster({ film }: { film: Film }) {
             genres: film.genres.slice(0, 2).map(displayFilmGenre).join(' · '),
           })}
           fill
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
           referrerPolicy="no-referrer"
           unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
         />
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-brand-ink/88 p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
-          <dl className="space-y-1.5 font-sans text-sm leading-snug text-white/85">
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-[#f6f6f7]/92 p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 md:p-5">
+          <dl className="space-y-3 font-sans text-sm leading-snug text-black">
             {year ? (
               <div>
-                <dt className="sr-only">{tPage('yearLabel')}</dt>
-                <dd>{year}</dd>
+                <dt className="font-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a4a8a7]">{tPage('yearLabel')}</dt>
+                <dd className="mt-0.5">{year}</dd>
               </div>
             ) : null}
             {director ? (
               <div>
-                <dt className="sr-only">{tPage('directorLabel')}</dt>
-                <dd>{director}</dd>
+                <dt className="font-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a4a8a7]">{tPage('directorLabel')}</dt>
+                <dd className="mt-0.5">{director}</dd>
               </div>
             ) : null}
             {cast ? (
               <div>
-                <dt className="sr-only">{tPage('castTitle')}</dt>
-                <dd>{cast}</dd>
+                <dt className="font-ui text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a4a8a7]">{tPage('castTitle')}</dt>
+                <dd className="mt-0.5 line-clamp-3">{cast}</dd>
               </div>
             ) : null}
           </dl>
@@ -224,7 +224,7 @@ export default function BrowsePageClient({ footer, films }: Props) {
             <p className="py-12 text-center text-brand-muted">{t('empty')}</p>
           ) : (
             <SectionReveal
-              className="grid grid-cols-2 gap-3 min-[380px]:gap-3.5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4"
+              className="grid grid-cols-2 gap-3 min-[380px]:gap-3.5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5"
               style={{ rowGap: '2.75rem' }}
             >
               {filtered.map((film) => (

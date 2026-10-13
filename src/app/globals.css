@@ -696,9 +696,9 @@
   flex: 1 1 auto;
   min-height: 0;
   justify-content: flex-start;
-  font-size: clamp(1.05rem, calc((100dvh - 12.5rem) / 8), 2rem) !important;
-  line-height: 1.12 !important;
-  gap: clamp(0.2rem, 0.85vh, 0.5rem) !important;
+  font-size: clamp(1.25rem, min(calc((100dvh - 14rem) / 6.5), 10vw), 3.5rem) !important;
+  line-height: 1.1 !important;
+  gap: clamp(0.3rem, 1.4vh, 0.9rem) !important;
 }
 
 /* En el teléfono el selector de temas y el badge de Netlify ocupan la franja inferior. */

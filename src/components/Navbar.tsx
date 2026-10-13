@@ -390,9 +390,9 @@ export default function Navbar() {
               data-mobile-menu-links
               className={mobileLinks}
               style={{
-                fontSize: 'clamp(1.05rem, calc((100dvh - 12.5rem) / 8), 2rem)',
-                lineHeight: 1.12,
-                gap: 'clamp(0.2rem, 0.85vh, 0.5rem)',
+                fontSize: 'clamp(1.25rem, min(calc((100dvh - 14rem) / 6.5), 10vw), 3.5rem)',
+                lineHeight: 1.1,
+                gap: 'clamp(0.3rem, 1.4vh, 0.9rem)',
               }}
             >
               {MENU_LINKS.map((item) => (

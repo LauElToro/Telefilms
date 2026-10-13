@@ -138,6 +138,7 @@
       "genreLabel": "Genre",
       "durationLabel": "Runtime",
       "directorLabel": "Director",
+      "yearLabel": "Year",
       "trailerTitle": "Trailer",
       "trailerLead": "Play the embedded clip (YouTube).",
       "trailerYoutubeLink": "Open the trailer link on YouTube",
