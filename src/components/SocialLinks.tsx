@@ -2,7 +2,7 @@ import { Facebook, Instagram, Youtube } from 'lucide-react';
 
 const ORDER = ['youtube', 'instagram', 'facebook', 'x', 'tiktok'];
 
-function XIcon({ size = 16 }: { size?: number }) {
+export function XIcon({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
       <path d="M14.7 3h3.1l-6.8 7.8L19.2 21h-5.2l-4.1-5.4L5.4 21H2.3l7.3-8.3L2.8 3h5.3l3.7 4.9L14.7 3Zm-1.1 16.2h1.7L7.5 4.7H5.7l7.9 14.5Z" />

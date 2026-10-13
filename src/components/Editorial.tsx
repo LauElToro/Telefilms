@@ -5,7 +5,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { Editorial, Collection } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
 import SectionReveal from '@/components/SectionReveal';
-import { getEditorialInternalPath, isExternalEditorialLink } from '@/lib/editorialNav';
+import EditorialPreviewCard from '@/components/EditorialPreviewCard';
+import EditorialShare from '@/components/EditorialShare';
+import { SEE_ALL } from '@/components/publicUi';
 import { Link } from '@/i18n/navigation';
 
 interface EditorialSectionProps {
@@ -21,99 +23,105 @@ export function EditorialSection({ editorial, related = [] }: EditorialSectionPr
   const cat =
     rawCat && locale === 'en' && rawCat === 'Prensa' ? t('defaultCategory') : rawCat || t('defaultCategory');
   const hasVideoBlock = Boolean(editorial.videoUrl || editorial.youtubeId);
+  const author = editorial.author && editorial.author !== '—' ? editorial.author : '';
 
   return (
-    <article className="pb-16 text-white md:pb-24">
-      <header className={`${PAGE_SHELL} max-w-4xl`}>
-        {cat ? (
-          <p className="font-ui text-[10px] font-semibold uppercase tracking-[0.28em] text-brand-muted">{cat}</p>
-        ) : null}
-        <h1 className="mt-3 text-balance font-ui text-[clamp(2.2rem,5vw,4.2rem)] font-bold leading-[1.05] tracking-tight">
-          {editorial.title}
-        </h1>
-        {editorial.subtitle ? (
-          <p className="mt-5 max-w-2xl font-ui text-lg font-semibold leading-snug text-white/75">{editorial.subtitle}</p>
-        ) : null}
-        {editorial.date ? <p className="mt-4 font-sans text-sm text-brand-muted">{editorial.date}</p> : null}
-      </header>
+    <>
+      <article className="pb-16 text-white md:pb-24">
+        <header className="mx-auto w-full max-w-3xl px-4 sm:px-6">
+          {cat ? (
+            <p className="font-ui text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-highlight">{cat}</p>
+          ) : null}
+          <h1 className="mt-4 text-balance font-ui [font-size:clamp(2rem,4.6vw,3.6rem)] font-bold leading-[1.08] tracking-tight text-white">
+            {editorial.title}
+          </h1>
+          {editorial.subtitle ? (
+            <p className="mt-5 text-pretty font-ui text-lg font-semibold leading-snug text-white/60 md:text-xl">
+              {editorial.subtitle}
+            </p>
+          ) : null}
+          <div className="mt-8 flex flex-col gap-4 border-y border-white/10 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="font-sans text-sm text-brand-muted">
+              {author ? <span className="text-white">{author}</span> : null}
+              {author && editorial.date ? <span aria-hidden> · </span> : null}
+              {editorial.date ? <time>{editorial.date}</time> : null}
+            </p>
+            <EditorialShare title={editorial.title} />
+          </div>
+        </header>
 
-      <div className={`${PAGE_SHELL} mt-8`}>
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-black">
-          <Image
-            src={editorial.image}
-            alt={t('imageAlt', { title: editorial.title, category: cat })}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-            referrerPolicy="no-referrer"
+        <div className="mx-auto mt-10 w-full max-w-5xl px-4 sm:px-6">
+          <div className="relative aspect-[16/9] w-full overflow-hidden bg-black">
+            <Image
+              src={editorial.image}
+              alt={t('imageAlt', { title: editorial.title, category: cat })}
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 1024px"
+              className="object-cover"
+              referrerPolicy="no-referrer"
+            />
+          </div>
+        </div>
+
+        {editorial.body ? (
+          <div
+            className="editorial-html-body mx-auto mt-12 w-full max-w-2xl px-4 font-sans text-[1.0625rem] leading-[1.8] text-white/80 sm:px-6 md:mt-14 md:text-lg"
+            dangerouslySetInnerHTML={{ __html: editorial.body }}
           />
-        </div>
-      </div>
+        ) : null}
 
-      {editorial.body ? (
-        <div
-          className={`${PAGE_SHELL} editorial-html-body mt-10 max-w-3xl text-base leading-[1.85] text-white/80 md:text-lg`}
-          dangerouslySetInnerHTML={{ __html: editorial.body }}
-        />
-      ) : null}
-
-      {hasVideoBlock ? (
-        <div className={`${PAGE_SHELL} mt-10 max-w-3xl space-y-8`}>
-          {editorial.youtubeId ? (
-            <div className="aspect-video w-full overflow-hidden bg-black">
-              <iframe
-                title={editorial.title}
-                src={`https://www.youtube-nocookie.com/embed/${editorial.youtubeId}?rel=0`}
-                className="h-full w-full min-h-[200px]"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-            </div>
-          ) : null}
-          {editorial.videoUrl ? (
-            <video className="w-full bg-black" controls playsInline preload="metadata" src={editorial.videoUrl}>
-              <track kind="captions" />
-            </video>
-          ) : null}
-        </div>
-      ) : null}
+        {hasVideoBlock ? (
+          <div className="mx-auto mt-12 w-full max-w-3xl space-y-8 px-4 sm:px-6">
+            {editorial.youtubeId ? (
+              <div className="aspect-video w-full overflow-hidden bg-black">
+                <iframe
+                  title={editorial.title}
+                  src={`https://www.youtube-nocookie.com/embed/${editorial.youtubeId}?rel=0`}
+                  className="h-full w-full min-h-[200px]"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              </div>
+            ) : null}
+            {editorial.videoUrl ? (
+              <video className="w-full bg-black" controls playsInline preload="metadata" src={editorial.videoUrl}>
+                <track kind="captions" />
+              </video>
+            ) : null}
+          </div>
+        ) : null}
+      </article>
 
       {related.length > 0 ? (
-        <section className={`${PAGE_SHELL} mt-16 border-t border-white/10 pt-12`} aria-labelledby="related-news-heading">
-          <h2 id="related-news-heading" className="font-ui text-sm font-semibold uppercase tracking-[0.22em]">
-            {tPage('related')}
-          </h2>
-          <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((item) => {
-              const external = isExternalEditorialLink(item);
-              const href = external ? item.externalUrl!.trim() : getEditorialInternalPath(item.id);
-              const card = (
-                <>
-                  <div className="relative aspect-[16/10] overflow-hidden bg-black">
-                    <Image src={item.image} alt="" fill sizes="33vw" className="object-cover" referrerPolicy="no-referrer" />
-                  </div>
-                  <h3 className="mt-2.5 line-clamp-2 font-ui text-[13px] font-semibold leading-snug group-hover:text-brand-highlight">
-                    {item.title}
-                  </h3>
-                </>
-              );
-              return external ? (
-                <a key={item.id} href={href} target="_blank" rel="noopener noreferrer" className="group block">
-                  {card}
-                </a>
-              ) : (
-                <Link key={item.id} href={href} className="group block">
-                  {card}
-                </Link>
-              );
-            })}
+        <section
+          aria-labelledby="related-news-heading"
+          data-surface="soft"
+          className="border-t border-white/10 pb-14 md:pb-20"
+        >
+          <div className={`${PAGE_SHELL} pt-10 md:pt-14`}>
+            <div className="flex items-end justify-between gap-6">
+              <h2
+                id="related-news-heading"
+                className="font-ui [font-size:clamp(1.75rem,4vw,2.75rem)] font-bold tracking-tight text-white"
+              >
+                {tPage('related')}
+              </h2>
+              <Link href="/editorial" className={`${SEE_ALL} shrink-0 pb-1.5`}>
+                {tPage('seeAll')}
+              </Link>
+            </div>
+            <div className="mt-8 grid grid-cols-1 gap-8 min-[480px]:grid-cols-2 min-[480px]:gap-4 sm:grid-cols-3 lg:gap-5">
+              {related.map((item, index) => (
+                <EditorialPreviewCard key={item.id} editorial={item} index={index} variant="plain" />
+              ))}
+            </div>
           </div>
         </section>
       ) : null}
-    </article>
+    </>
   );
 }
 

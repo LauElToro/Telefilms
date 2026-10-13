@@ -121,7 +121,13 @@
     },
     "article": {
       "backToEditorial": "Back to press",
-      "notFoundMetaTitle": "Not found"
+      "notFoundMetaTitle": "Not found",
+      "related": "More news",
+      "seeAll": "See all",
+      "share": "Share",
+      "shareOn": "Share on {network}",
+      "copyLink": "Copy link",
+      "copied": "Link copied"
     },
     "film": {
       "metaDescription": "Title details on Diamond Films: genre, runtime, facts, and embedded video preview.",

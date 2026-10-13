@@ -6,7 +6,6 @@ import { ArrowLeft } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import InnerLayout from '@/components/InnerLayout';
 import { EditorialSection } from '@/components/Editorial';
-import { PAGE_SHELL } from '@/constants/layout';
 import { BACK_LINK } from '@/components/publicUi';
 import type { Editorial } from '@/types';
 
@@ -21,7 +20,7 @@ export default function EditorialArticleClient({ editorial, related = [], footer
 
   return (
     <InnerLayout footer={footer}>
-      <div className={`${PAGE_SHELL} pb-4 pt-[10.5rem] max-[420px]:pt-[11rem] md:pt-32`}>
+      <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-[10.5rem] max-[420px]:pt-[11rem] sm:px-6 md:pt-32">
         <Link href="/editorial" className={BACK_LINK}>
           <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
           {t('backToEditorial')}

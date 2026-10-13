@@ -135,7 +135,12 @@
     "article": {
       "backToEditorial": "Volver a noticias",
       "notFoundMetaTitle": "No encontrado",
-      "related": "Más noticias"
+      "related": "Más noticias",
+      "seeAll": "Ver todas",
+      "share": "Compartir",
+      "shareOn": "Compartir en {network}",
+      "copyLink": "Copiar enlace",
+      "copied": "Enlace copiado"
     },
     "film": {
       "metaDescription": "Ficha de título en Diamond Films: género, datos y tráiler en vídeo.",

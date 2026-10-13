@@ -382,11 +382,17 @@
 }
 
 .editorial-html-body p {
-  margin-bottom: 0.85em;
+  margin-bottom: 1.1em;
 }
 
 .editorial-html-body p:last-child {
   margin-bottom: 0;
+}
+
+.editorial-html-body > p:first-child {
+  font-size: 1.2em;
+  line-height: 1.6;
+  color: #ffffff;
 }
 
 .editorial-html-body ul,
@@ -410,7 +416,7 @@
 .editorial-html-body strong,
 .editorial-html-body b {
   font-weight: 700;
-  color: rgb(255 255 255 / 0.88);
+  color: #ffffff;
 }
 
 .editorial-html-body em,
@@ -418,26 +424,42 @@
   font-style: italic;
 }
 
+.editorial-html-body h2,
+.editorial-html-body h3 {
+  font-family: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+
 .editorial-html-body h2 {
-  font-size: 1.05em;
-  font-weight: 700;
-  margin-top: 1.25em;
-  margin-bottom: 0.5em;
-  letter-spacing: 0.02em;
+  font-size: 1.45em;
+  margin-top: 1.8em;
+  margin-bottom: 0.6em;
 }
 
 .editorial-html-body h3 {
-  font-size: 0.95em;
-  font-weight: 600;
-  margin-top: 1em;
-  margin-bottom: 0.4em;
+  font-size: 1.15em;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
 }
 
 .editorial-html-body blockquote {
-  border-left: 2px solid rgb(255 255 255 / 0.2);
-  padding-left: 1em;
-  margin: 0.75em 0;
-  color: rgb(255 255 255 / 0.72);
+  border-left: 3px solid var(--color-brand-highlight);
+  padding: 0.15em 0 0.15em 1.1em;
+  margin: 1.6em 0;
+  font-family: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.2em;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #ffffff;
+}
+
+.editorial-html-body img {
+  width: 100%;
+  height: auto;
+  margin: 1.6em 0;
 }
 
 .editorial-html-body a {
