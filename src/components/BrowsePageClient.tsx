@@ -9,7 +9,6 @@ import SectionReveal from '@/components/SectionReveal';
 import PublicPageHeader from '@/components/PublicPageHeader';
 import CatalogPoster from '@/components/CatalogPoster';
 import { CHIP_OFF, CHIP_ON, EYEBROW } from '@/components/publicUi';
-import { PAGE_SHELL } from '@/constants/layout';
 import type { Film } from '@/types';
 import { displayFilmGenre } from '@/lib/filmGenresI18n';
 import { filmMatchesBrowseQuery } from '@/lib/filmSearch';
@@ -20,6 +19,9 @@ type Props = {
 };
 
 type SortMode = 'newest' | 'az';
+
+const BROWSE_SHELL =
+  'mx-auto w-full max-w-[1920px] px-5 sm:px-8 md:px-12 lg:px-[clamp(3.5rem,7vw,9rem)]';
 
 function parseGenresParam(raw: string | null): Set<string> {
   if (!raw) return new Set();
@@ -113,7 +115,7 @@ export default function BrowsePageClient({ footer, films }: Props) {
   return (
     <InnerLayout footer={footer}>
       <main>
-        <PublicPageHeader title={t('title')} lead={t('lead')}>
+        <PublicPageHeader title={t('title')} lead={t('lead')} shellClassName={BROWSE_SHELL}>
           <div className="mt-8">
             <div className="flex flex-wrap items-center gap-2">
               <span className={`${EYEBROW} mr-1 w-full sm:w-auto`}>{t('genresLabel')}</span>
@@ -153,12 +155,12 @@ export default function BrowsePageClient({ footer, films }: Props) {
           </div>
         </PublicPageHeader>
 
-        <div className={`${PAGE_SHELL} pb-24 pt-6 md:pb-36 md:pt-10`}>
+        <div className={`${BROWSE_SHELL} pb-24 pt-6 md:pb-36 md:pt-10`}>
           {filtered.length === 0 ? (
             <p className="py-12 text-center text-brand-muted">{t('empty')}</p>
           ) : (
             <SectionReveal
-              className="grid max-w-[1600px] grid-cols-2 gap-x-4 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-4 lg:gap-x-[clamp(2.25rem,4vw,4.5rem)]"
+              className="grid grid-cols-2 gap-x-4 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-4 lg:gap-x-[clamp(2.25rem,4vw,4.5rem)]"
               style={{ rowGap: 'clamp(3rem, 6vw, 5.5rem)' }}
             >
               {filtered.map((film) => (

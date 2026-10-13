@@ -53,7 +53,7 @@ export default function CatalogPoster({
           referrerPolicy="no-referrer"
           unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
         />
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-linear-to-t from-[#f6f6f7]/90 from-30% via-[#f6f6f7]/45 via-60% to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 md:p-5">
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-linear-to-t from-[#f6f6f7]/70 from-10% via-[#f6f6f7]/25 via-45% to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 md:p-5">
           {titleAbove ? null : (
             <Heading className="mb-3 font-ui text-base font-bold leading-tight text-black lg:text-lg">
               <span className="line-clamp-2">{film.title}</span>
