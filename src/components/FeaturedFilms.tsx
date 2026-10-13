@@ -28,7 +28,7 @@ export default function FeaturedFilms({ films, anchorId }: Props) {
       <SectionReveal className={`${PAGE_SHELL} py-12 md:py-16`}>
         <h2
           id="home-featured-heading"
-          className="font-ui text-[clamp(2rem,5vw,3.5rem)] font-semibold tracking-tight text-white"
+          className="font-ui text-[clamp(2rem,5vw,3.5rem)] font-bold tracking-tight text-white"
         >
           {t('catalogTitle')}
         </h2>

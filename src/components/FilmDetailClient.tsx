@@ -209,7 +209,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
                 href={youtubeWatchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 w-fit font-ui text-xs font-semibold uppercase tracking-[0.18em] text-brand-highlight underline-offset-4 hover:underline"
+                className="mt-6 w-fit font-sans text-xs font-normal uppercase tracking-[0.18em] text-brand-highlight underline-offset-4 hover:underline"
               >
                 {t('trailerYoutubeLink')}
               </a>

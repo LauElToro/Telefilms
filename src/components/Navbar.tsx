@@ -166,7 +166,7 @@ function NavSearchForm({
             'flex h-11 w-full items-stretch overflow-hidden rounded-full border border-white/12 ' +
             'bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md ' +
             'transition-[border-color,box-shadow] duration-200 hover:border-white/18 ' +
-            'focus-within:border-brand-blue/40 focus-within:shadow-[0_0_0_1px_rgba(0,114,206,0.28),0_8px_32px_-12px_rgba(0,114,206,0.2)]'
+            'focus-within:border-brand-highlight/40 focus-within:shadow-[0_0_0_1px_rgba(255,188,0,0.28),0_8px_32px_-12px_rgba(255,188,0,0.2)]'
           }
           role="search"
           aria-label={t('searchAria')}
@@ -212,8 +212,8 @@ function NavSearchForm({
   const formInner =
     'relative flex h-10 w-full items-center overflow-hidden rounded-full border border-white/12 ' +
     'bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md ' +
-    'hover:border-white/18 focus-within:border-brand-blue/40 ' +
-    'focus-within:shadow-[0_0_0_1px_rgba(0,114,206,0.28),0_8px_32px_-12px_rgba(0,114,206,0.22)]';
+    'hover:border-white/18 focus-within:border-brand-highlight/40 ' +
+    'focus-within:shadow-[0_0_0_1px_rgba(255,188,0,0.28),0_8px_32px_-12px_rgba(255,188,0,0.22)]';
 
   const rowClass =
     'relative z-[1] flex min-w-0 flex-1 items-center gap-1 pr-1 pl-0.5 ' +
@@ -324,8 +324,8 @@ export default function Navbar() {
 
   const iconBtn =
     theme === 'light'
-      ? 'rounded-full p-2 text-slate-900 hover:text-brand-blue transition-colors'
-      : 'rounded-full p-2 text-white hover:text-brand-blue transition-colors';
+      ? 'rounded-full p-2 text-slate-900 hover:text-brand-highlight transition-colors'
+      : 'rounded-full p-2 text-white hover:text-brand-highlight transition-colors';
 
   const mobilePanel =
     theme === 'light'
@@ -334,8 +334,8 @@ export default function Navbar() {
 
   const mobileLinks =
     theme === 'light'
-      ? 'flex min-h-0 w-max max-w-full flex-col whitespace-nowrap font-ui font-medium text-slate-900'
-      : 'flex min-h-0 w-max max-w-full flex-col whitespace-nowrap font-ui font-medium tracking-tight text-white';
+      ? 'flex min-h-0 w-max max-w-full flex-col whitespace-nowrap font-ui font-bold text-black'
+      : 'flex min-h-0 w-max max-w-full flex-col whitespace-nowrap font-ui font-bold tracking-tight text-white';
 
   const mobileMenuPortal =
     menuPortalReady &&
@@ -369,7 +369,7 @@ export default function Navbar() {
                 type="button"
                 onClick={() => setIsMobileMenuOpen(false)}
                 aria-label={t('closeMenuAria')}
-                className="font-ui inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.28em] text-white"
+                className="font-sans inline-flex items-center gap-3 text-xs font-normal uppercase tracking-[0.28em] text-white"
               >
                 <X size={22} strokeWidth={1.75} />
                 {t('close')}
@@ -377,7 +377,7 @@ export default function Navbar() {
             </div>
 
             <div data-mobile-menu-search className="w-0 min-w-full border-b border-white/10 pb-3">
-              <p className="mb-2 font-ui text-xs font-semibold uppercase tracking-wider text-brand-muted">
+              <p className="mb-2 font-sans text-xs font-normal uppercase tracking-wider text-brand-muted">
                 {t('searchAria')}
               </p>
               <NavSearchForm

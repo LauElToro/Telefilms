@@ -8,7 +8,7 @@ import HomeNewsletter from '@/components/HomeNewsletter';
 import { useSiteSettings } from '@/components/SiteSettingsProvider';
 
 const linkClass =
-  'font-ui text-[11px] font-semibold uppercase tracking-[0.16em] text-white/75 transition-colors hover:text-brand-highlight';
+  'font-ui text-[11px] font-bold uppercase tracking-[0.16em] text-white/75 transition-colors hover:text-brand-highlight';
 
 export default function Footer() {
   const t = useTranslations('footer');

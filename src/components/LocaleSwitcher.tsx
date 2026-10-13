@@ -24,7 +24,7 @@ export default function LocaleSwitcher() {
   }, [locale, pathname, router]);
 
   const shell =
-    'flex items-center gap-1 rounded-full border border-white/20 bg-brand-black/40 px-1 py-0.5 font-ui text-xs font-medium text-white backdrop-blur-sm';
+    'flex items-center gap-1 rounded-full border border-white/20 bg-brand-black/40 px-1 py-0.5 font-sans text-xs font-normal text-white backdrop-blur-sm';
 
   const activeChip = 'bg-white text-brand-black';
 

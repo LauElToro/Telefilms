@@ -47,7 +47,7 @@ export default function NewsletterForm({ onSuccess, variant = 'popup' }: Props) 
   const field = inline ? FIELD : (
     'w-full appearance-none rounded-xl border border-white/12 bg-[#0a0a0a] px-3.5 py-2.5 text-sm text-white outline-none ' +
     'placeholder:text-white/28 transition-colors hover:border-white/22 ' +
-    'focus:border-brand-blue/70 focus:ring-2 focus:ring-brand-blue/25 ' +
+    'focus:border-brand-highlight/70 focus:ring-2 focus:ring-brand-highlight/25 ' +
     '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
   );
 
@@ -207,7 +207,7 @@ export default function NewsletterForm({ onSuccess, variant = 'popup' }: Props) 
           className={
             inline
               ? `${CTA_SOLID} w-full sm:w-fit`
-              : 'h-11 w-full rounded-full bg-white font-ui text-sm font-semibold tracking-wide text-black transition hover:bg-white/90 active:scale-[0.99] disabled:opacity-50'
+              : 'h-11 w-full rounded-full bg-white font-sans text-sm font-normal tracking-wide text-black transition hover:bg-white/90 active:scale-[0.99] disabled:opacity-50'
           }
         >
           {busy ? t('submitting') : t('submit')}

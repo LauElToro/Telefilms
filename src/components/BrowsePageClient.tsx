@@ -167,8 +167,8 @@ export default function BrowsePageClient({ footer, films }: Props) {
       onClick={() => replaceQuery({ q: qFromUrl, genres: genresFromUrl, sort: mode })}
       className={
         sort === mode
-          ? 'font-ui text-sm font-semibold uppercase tracking-[0.14em] text-white underline decoration-brand-highlight decoration-2 underline-offset-4'
-          : 'font-ui text-sm font-medium uppercase tracking-[0.14em] text-brand-muted transition-colors hover:text-white'
+          ? 'font-sans text-sm font-normal uppercase tracking-[0.14em] text-white underline decoration-brand-highlight decoration-2 underline-offset-4'
+          : 'font-sans text-sm font-normal uppercase tracking-[0.14em] text-brand-muted transition-colors hover:text-white'
       }
       aria-pressed={sort === mode}
     >

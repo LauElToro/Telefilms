@@ -8,7 +8,7 @@ import type { Editorial } from '@/types';
 import { getEditorialInternalPath, isExternalEditorialLink } from '@/lib/editorialNav';
 
 const ctaPill =
-  'group/cta inline-flex w-fit items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white/90 transition-colors hover:border-brand-blue/45 hover:bg-white/14';
+  'group/cta inline-flex w-fit items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-2.5 py-1.5 font-sans text-[9px] font-normal uppercase tracking-[0.12em] text-white/90 transition-colors hover:border-brand-highlight/45 hover:bg-white/14';
 
 type Props = {
   editorial: Editorial;
@@ -41,7 +41,10 @@ export default function EditorialPreviewCard({ editorial, variant = 'default' }:
             referrerPolicy="no-referrer"
           />
         </div>
-        <h2 className="mt-3 font-ui text-base font-semibold leading-snug text-white transition-colors group-hover:text-brand-highlight">
+        <h2
+          title={editorial.title}
+          className="mt-2.5 line-clamp-2 font-ui text-[13px] font-semibold leading-snug text-white transition-colors group-hover:text-brand-highlight"
+        >
           {editorial.title}
         </h2>
       </>
@@ -118,21 +121,21 @@ export default function EditorialPreviewCard({ editorial, variant = 'default' }:
       )}
 
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 border-t border-white/10 px-3 pb-3 pt-2.5 sm:gap-2 sm:px-3.5 sm:pb-3.5 sm:pt-3">
-        <span className="pr-[0.16em] font-ui text-[9px] font-bold uppercase leading-normal tracking-[0.16em] text-brand-blue">
+        <span className="pr-[0.16em] font-ui text-[9px] font-semibold uppercase leading-normal tracking-[0.16em] text-brand-highlight">
           {cat}
         </span>
-        <h2 className="font-ui text-sm font-bold leading-snug text-white sm:text-[0.9375rem]">
+        <h2 className="line-clamp-2 font-ui text-[13px] font-semibold leading-snug text-white">
           {external ? (
             <a
               href={hrefOut!}
               target="_blank"
               rel="noopener noreferrer"
-              className="transition-colors hover:text-brand-blue"
+              className="transition-colors hover:text-brand-highlight"
             >
               {editorial.title}
             </a>
           ) : (
-            <Link href={hrefIn} className="transition-colors hover:text-brand-blue">
+            <Link href={hrefIn} className="transition-colors hover:text-brand-highlight">
               {editorial.title}
             </Link>
           )}

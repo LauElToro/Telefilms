@@ -21,7 +21,7 @@ export default function AboutPageClient({ footer, aboutBody }: Props) {
   return (
     <InnerLayout footer={footer}>
       <main className={`${PAGE_SHELL} pb-24 pt-36 md:pb-32 md:pt-44`}>
-        <h1 className="text-center font-ui text-[clamp(2.4rem,6vw,4.5rem)] font-semibold tracking-tight text-white">
+        <h1 className="text-center font-ui text-[clamp(2.4rem,6vw,4.5rem)] font-bold tracking-tight text-white">
           {t('title')}
         </h1>
         <div className="mx-auto mt-10 max-w-3xl overflow-hidden border border-white/10 bg-black">

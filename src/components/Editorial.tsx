@@ -28,13 +28,13 @@ export function EditorialSection({ editorial, related = [] }: EditorialSectionPr
         {cat ? (
           <p className="font-ui text-[10px] font-semibold uppercase tracking-[0.28em] text-brand-muted">{cat}</p>
         ) : null}
-        <h1 className="mt-3 text-balance font-ui text-[clamp(2.2rem,5vw,4.2rem)] font-semibold leading-[1.05] tracking-tight">
+        <h1 className="mt-3 text-balance font-ui text-[clamp(2.2rem,5vw,4.2rem)] font-bold leading-[1.05] tracking-tight">
           {editorial.title}
         </h1>
         {editorial.subtitle ? (
-          <p className="mt-5 max-w-2xl font-ui text-lg leading-snug text-white/75">{editorial.subtitle}</p>
+          <p className="mt-5 max-w-2xl font-ui text-lg font-semibold leading-snug text-white/75">{editorial.subtitle}</p>
         ) : null}
-        {editorial.date ? <p className="mt-4 font-ui text-sm text-brand-muted">{editorial.date}</p> : null}
+        {editorial.date ? <p className="mt-4 font-sans text-sm text-brand-muted">{editorial.date}</p> : null}
       </header>
 
       <div className={`${PAGE_SHELL} mt-8`}>
@@ -95,7 +95,7 @@ export function EditorialSection({ editorial, related = [] }: EditorialSectionPr
                   <div className="relative aspect-[16/10] overflow-hidden bg-black">
                     <Image src={item.image} alt="" fill sizes="33vw" className="object-cover" referrerPolicy="no-referrer" />
                   </div>
-                  <h3 className="mt-3 font-ui text-base font-semibold leading-snug group-hover:text-brand-highlight">
+                  <h3 className="mt-2.5 line-clamp-2 font-ui text-[13px] font-semibold leading-snug group-hover:text-brand-highlight">
                     {item.title}
                   </h3>
                 </>
@@ -129,7 +129,7 @@ export function CollectionGrid({ collections, hideIntro = false }: CollectionGri
     <section className={hideIntro ? 'pb-16 md:pb-24' : 'py-20 md:py-32'}>
       {!hideIntro && (
         <div className={`${PAGE_SHELL} mb-12`}>
-          <h2 className="mb-4 font-ui text-3xl font-semibold tracking-tight text-white md:text-5xl">
+          <h2 className="mb-4 font-ui text-3xl font-bold tracking-tight text-white md:text-5xl">
             {t('collectionsTitle')}
           </h2>
           <p className="max-w-xl text-lg text-white/75">{t('collectionsSubtitle')}</p>
@@ -152,7 +152,7 @@ export function CollectionGrid({ collections, hideIntro = false }: CollectionGri
               <span className="mb-2 font-ui text-[10px] font-semibold uppercase tracking-widest text-brand-highlight">
                 {t('filmsCount', { count: collection.filmCount })}
               </span>
-              <h3 className="mb-2 font-ui text-2xl font-semibold text-white">{collection.title}</h3>
+              <h3 className="mb-2 font-ui text-2xl font-bold text-white">{collection.title}</h3>
               <p className="font-sans text-sm leading-snug text-white/90 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                 {collection.description}
               </p>

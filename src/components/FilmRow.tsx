@@ -50,10 +50,10 @@ export function FilmCard({ film, snapStart = false, widthPx }: FilmCardProps) {
     'flex min-h-0 flex-1 flex-col border-t border-white/10 bg-brand-black p-2.5 md:p-3';
 
   const badgeClass =
-    'inline-flex w-fit rounded px-1.5 py-0.5 font-ui text-[10px] font-bold text-white bg-brand-blue';
+    'inline-flex w-fit rounded px-1.5 py-0.5 font-sans text-[10px] font-normal text-black bg-brand-highlight';
 
   const clapperPill =
-    'pointer-events-none inline-flex w-fit max-w-full shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 py-1.5 font-ui text-[10px] font-bold uppercase tracking-[0.12em] text-white transition-colors duration-300 group-hover:border-white/45 group-hover:bg-white/18';
+    'pointer-events-none inline-flex w-fit max-w-full shrink-0 items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-2.5 py-1.5 font-sans text-[10px] font-normal uppercase tracking-[0.12em] text-white transition-colors duration-300 group-hover:border-white/45 group-hover:bg-white/18';
 
   const fixedStyle =
     typeof widthPx === 'number'
@@ -111,7 +111,7 @@ export function FilmCard({ film, snapStart = false, widthPx }: FilmCardProps) {
 
       <Link
         href={`/film/${film.id}`}
-        className="absolute inset-0 z-[10] rounded-[inherit] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/80 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-black"
+        className="absolute inset-0 z-[10] rounded-[inherit] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-highlight/80 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-black"
         aria-label={t('enterDetailAria', { title: film.title })}
       >
         <span className="sr-only">{t('viewSheet')}</span>

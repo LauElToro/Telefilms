@@ -13,7 +13,6 @@
   --color-brand-silver: var(--tf-brand-silver);
   --color-brand-black: var(--tf-brand-black);
   --color-brand-ink: #000019;
-  --color-brand-navy: #162745;
   --color-brand-paper: #f6f6f7;
   --color-brand-muted: #a4a8a7;
   --color-brand-highlight: #ffbc00;
@@ -356,7 +355,7 @@
 
   .nav-link-underline::after {
     content: '';
-    @apply absolute bottom-0 left-0 h-0.5 w-0 bg-brand-blue transition-all duration-300 ease-out;
+    @apply absolute bottom-0 left-0 h-0.5 w-0 bg-brand-highlight transition-all duration-300 ease-out;
   }
 
   .nav-link-underline:hover::after {
@@ -442,7 +441,7 @@
 }
 
 .editorial-html-body a {
-  color: var(--tf-brand-blue);
+  color: var(--color-brand-highlight);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -609,13 +608,13 @@
 }
 
 .legal-document a {
-  color: #0072ce;
+  color: #ffbc00;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .legal-document a:hover {
-  color: rgb(105 184 255);
+  color: #ffd24d;
 }
 
 .legal-document table {

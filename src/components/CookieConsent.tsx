@@ -98,7 +98,7 @@ export default function CookieConsent() {
             <p id="cookie-consent-title" className="font-ui text-sm font-semibold text-white">
               {t('title')}
             </p>
-            <p id="cookie-consent-body" className="mt-1 font-ui text-xs leading-relaxed text-white/65">
+            <p id="cookie-consent-body" className="mt-1 font-sans text-xs leading-relaxed text-white/65">
               {t('body')}{' '}
               <Link
                 href="/cookie-policy"
@@ -119,14 +119,14 @@ export default function CookieConsent() {
             <button
               type="button"
               onClick={() => choose('rejected')}
-              className="rounded-full border border-white/20 px-4 py-2.5 font-ui text-xs font-semibold text-white/85 transition-colors hover:border-white/40 hover:bg-white/8 hover:text-white"
+              className="rounded-full border border-white/20 px-4 py-2.5 font-sans text-xs font-normal text-white/85 transition-colors hover:border-white/40 hover:bg-white/8 hover:text-white"
             >
               {t('reject')}
             </button>
             <button
               type="button"
               onClick={() => choose('accepted')}
-              className="rounded-full bg-white px-4 py-2.5 font-ui text-xs font-semibold text-neutral-900 transition-colors hover:bg-[#0072ce] hover:text-white"
+              className="rounded-full bg-white px-4 py-2.5 font-sans text-xs font-normal text-black transition-colors hover:bg-brand-highlight hover:text-black"
             >
               {t('accept')}
             </button>

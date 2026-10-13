@@ -21,8 +21,8 @@ export default function ContactPageClient({ footer }: Props) {
     <InnerLayout footer={footer}>
       <main>
         <PublicPageHeader title={t('title')} lead={t('lead')} />
-        <div className={`${PAGE_SHELL} pb-20 md:pb-28`}>
-          <div className="grid gap-12 border-t border-white/10 pt-10 md:grid-cols-2 md:gap-16 md:pt-14">
+        <div data-surface="contact" className="border-t border-white/10">
+          <div className={`${PAGE_SHELL} grid gap-12 pb-20 pt-10 md:grid-cols-2 md:gap-16 md:pb-28 md:pt-14`}>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/40">
                 {t('emailLabel')}

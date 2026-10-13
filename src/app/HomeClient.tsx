@@ -47,7 +47,7 @@ export default function HomeClient({
               <div className={`${PAGE_SHELL} pt-10 md:pt-14`}>
                 <h2
                   id="home-press-heading"
-                  className="font-ui text-[clamp(2rem,5vw,3.5rem)] font-semibold tracking-tight text-white"
+                  className="font-ui text-[clamp(2rem,5vw,3.5rem)] font-bold tracking-tight text-white"
                 >
                   {t('pressEyebrow')}
                 </h2>
