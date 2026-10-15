@@ -175,27 +175,26 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
             />
           </m.div>
         </AnimatePresence>
-        {/* Velado negro-azulado (más claro que #050505 + algo de azul). Opacidades medias: menos pesado que el original, sin desaparecer. */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(to top, rgba(0, 0, 25, 0.88) 0%, rgba(0, 0, 25, 0.42) 46%, rgba(0, 0, 25, 0.12) 72%, transparent 100%)',
+              'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.42) 46%, rgba(0, 0, 0, 0.12) 72%, transparent 100%)',
           }}
         />
-        {/* Banda superior bajo el header (misma familia cromática, un poco más suave que antes). */}
+        {/* Banda superior bajo el header. */}
         <div
           className="pointer-events-none absolute inset-x-0 top-0 z-[21] h-28 md:h-36"
           style={{
             background:
-              'linear-gradient(to bottom, rgba(0, 0, 25, 0.72) 0%, rgba(0, 0, 25, 0.22) 52%, transparent 100%)',
+              'linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.22) 52%, transparent 100%)',
           }}
         />
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'linear-gradient(90deg, rgba(0, 0, 25, 0.55) 0%, rgba(0, 0, 25, 0.18) 34%, transparent 62%)',
+              'linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.18) 34%, transparent 62%)',
           }}
         />
       </div>

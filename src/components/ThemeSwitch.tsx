@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 
 const STORAGE_KEY = 'diamond.palette';
 
-/** menu, band (catálogo), soft (noticias), contact, footer: l = #F6F6F7, d = #000019. */
+/** menu, band (catálogo), soft (noticias), contact, footer: l = claro, d = #000019. */
 export const PALETTES = {
   1: 'ddddd',
   2: 'ldddl',

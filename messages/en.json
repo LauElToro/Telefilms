@@ -17,6 +17,7 @@
     "home": "Home",
     "content": "Content",
     "press": "Press",
+    "about": "About us",
     "contact": "Contact us",
     "searchAria": "Search",
     "searchNoHits": "No title reaches 80% similarity. Try different words.",
@@ -71,7 +72,11 @@
     "contact": "CONTACT US",
     "terms": "LEGAL NOTICE",
     "privacy": "PRIVACY POLICY",
-    "cookies": "COOKIE POLICY"
+    "cookies": "COOKIE POLICY",
+    "social": "Our socials",
+    "links": "Links",
+    "about": "About us",
+    "news": "News"
   },
   "pages": {
     "home": {

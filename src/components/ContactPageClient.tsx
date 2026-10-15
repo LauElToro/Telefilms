@@ -29,7 +29,7 @@ export default function ContactPageClient({ footer }: Props) {
               </p>
               <a
                 href={`mailto:${contactEmail}`}
-                className="mt-3 flex items-center gap-3 font-ui text-xl font-semibold tracking-tight text-white transition-colors duration-300 hover:text-white/70 md:text-2xl"
+                className="mt-3 flex items-center gap-3 font-sans text-xl font-normal text-white transition-colors duration-300 hover:text-white/70 md:text-2xl"
               >
                 <Mail size={18} strokeWidth={1.75} className="shrink-0 text-white/40" />
                 {contactEmail}

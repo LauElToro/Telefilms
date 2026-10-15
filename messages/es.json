@@ -17,7 +17,7 @@
     "home": "Inicio",
     "content": "Contenido",
     "press": "Noticias",
-    "about": "Quiénes somos",
+    "about": "Sobre nosotros",
     "contact": "Contacto",
     "searchAria": "Buscar",
     "searchNoHits": "Ningún título alcanza el 80 % de similitud. Probá otras palabras.",
@@ -74,9 +74,9 @@
     "terms": "AVISO LEGAL",
     "privacy": "POLÍTICA DE PRIVACIDAD",
     "cookies": "POLÍTICA DE COOKIES",
-    "social": "Redes",
-    "links": "Institucional",
-    "about": "Quiénes somos",
+    "social": "Nuestras Redes",
+    "links": "Enlaces",
+    "about": "Sobre nosotros",
     "news": "Noticias"
   },
   "pages": {

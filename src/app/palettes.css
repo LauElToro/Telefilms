@@ -1,6 +1,7 @@
 /*
   Temas 1–4 (Diamond Web, "Combinaciones de color").
-  Fondos: #000019 (oscuro) y #F6F6F7 (claro). Textos: #000000, #A4A8A7, #FFFFFF. Acento #FFBC00.
+  Fondos: #000019 (oscuro), #F6F6F7 (claro) y #E2E2E5 (claro de menú y footer).
+  Textos: #000000, #A4A8A7, #FFFFFF. Acento #FFBC00. Texto de menú y footer sobre claro: #000019.
   La página, el hero y "Quiénes somos" son siempre oscuros.
   data-menu / data-band (catálogo) / data-soft (noticias) / data-contact / data-footer: light | dark
 */
@@ -8,6 +9,8 @@
 html[data-palette] {
   --p-dark: #000019;
   --p-light: #f6f6f7;
+  --p-chrome-light: #e2e2e5;
+  --p-chrome-text: #000019;
   --color-brand-ink: var(--p-dark);
   --color-brand-black: var(--p-dark);
   --tf-brand-black: var(--p-dark);
@@ -16,8 +19,8 @@ html[data-palette] {
 }
 
 html[data-menu='light'] {
-  --p-menu: var(--p-light);
-  --p-menu-text: #000000;
+  --p-menu: var(--p-chrome-light);
+  --p-menu-text: var(--p-chrome-text);
 }
 
 html[data-palette] body,
@@ -32,18 +35,24 @@ html[data-palette] footer {
 
 html[data-band='light'] [data-surface='band'],
 html[data-soft='light'] [data-surface='soft'],
-html[data-contact='light'] [data-surface='contact'],
-html[data-footer='light'] footer {
+html[data-contact='light'] [data-surface='contact'] {
   background-color: var(--p-light) !important;
 }
 
-/* Bloque claro: texto negro, secundario gris, bordes oscuros. */
+html[data-footer='light'] footer {
+  background-color: var(--p-chrome-light) !important;
+}
+
+/* Bloque claro: texto negro (azul oscuro en menú y footer), secundario gris, bordes oscuros. */
 html[data-band='light'] [data-surface='band'] [class*='text-white'],
 html[data-soft='light'] [data-surface='soft'] [class*='text-white'],
-html[data-contact='light'] [data-surface='contact'] [class*='text-white'],
+html[data-contact='light'] [data-surface='contact'] [class*='text-white'] {
+  color: #000000 !important;
+}
+
 html[data-footer='light'] footer [class*='text-white'],
 html[data-menu='light'] [data-mobile-menu-panel] [class*='text-white'] {
-  color: #000000 !important;
+  color: var(--p-chrome-text) !important;
 }
 
 html[data-band='light'] [data-surface='band'] [class*='text-white/'],
@@ -56,10 +65,13 @@ html[data-menu='light'] [data-mobile-menu-panel] [class*='text-white/'] {
 
 html[data-band='light'] [data-surface='band'] :is([class*='text-white/7'], [class*='text-white/8'], [class*='text-white/9']),
 html[data-soft='light'] [data-surface='soft'] :is([class*='text-white/7'], [class*='text-white/8'], [class*='text-white/9']),
-html[data-contact='light'] [data-surface='contact'] :is([class*='text-white/7'], [class*='text-white/8'], [class*='text-white/9']),
+html[data-contact='light'] [data-surface='contact'] :is([class*='text-white/7'], [class*='text-white/8'], [class*='text-white/9']) {
+  color: #000000 !important;
+}
+
 html[data-footer='light'] footer :is([class*='text-white/7'], [class*='text-white/8'], [class*='text-white/9']),
 html[data-menu='light'] [data-mobile-menu-panel] :is([class*='text-white/7'], [class*='text-white/8'], [class*='text-white/9']) {
-  color: #000000 !important;
+  color: var(--p-chrome-text) !important;
 }
 
 html[data-band='light'] [data-surface='band'] [class*='border-white'],
@@ -67,7 +79,7 @@ html[data-soft='light'] [data-surface='soft'] [class*='border-white'],
 html[data-contact='light'] [data-surface='contact'] [class*='border-white'],
 html[data-footer='light'] footer [class*='border-white'],
 html[data-menu='light'] [data-mobile-menu-panel] [class*='border-white'] {
-  border-color: rgb(0 0 0 / 0.14) !important;
+  border-color: rgb(0 0 25 / 0.14) !important;
 }
 
 html[data-band='light'] [data-surface='band'] [class*='hover:text-brand-highlight']:hover,
@@ -81,32 +93,46 @@ html[data-menu='light'] [data-mobile-menu-panel] img {
 }
 
 html[data-menu='light'] [data-mobile-menu-panel] input {
-  color: #000000;
+  color: var(--p-chrome-text);
 }
 
 html[data-menu='light'] [data-mobile-menu-panel] input::placeholder {
-  color: rgb(0 0 0 / 0.45);
+  color: rgb(0 0 25 / 0.45);
 }
 
-/* Campos sobre fondo claro: blanco con texto negro. */
-html[data-contact='light'] [data-surface='contact'] input,
-html[data-contact='light'] [data-surface='contact'] textarea,
-html[data-contact='light'] [data-surface='contact'] select,
-html[data-contact='light'] [data-surface='contact'] option,
-html[data-footer='light'] footer input,
-html[data-footer='light'] footer textarea {
+/* Campos sobre fondo claro: blanco con texto oscuro. */
+html[data-contact='light'] [data-surface='contact'] :is(input, textarea, select, option)[class] {
   color: #000000 !important;
   background-color: #ffffff !important;
   border-color: rgb(0 0 0 / 0.18) !important;
+}
+
+html[data-footer='light'] footer :is(input, textarea, select, option)[class] {
+  color: var(--p-chrome-text) !important;
+  background-color: #ffffff !important;
+  border-color: rgb(0 0 25 / 0.18) !important;
 }
 
 html[data-contact='light'] [data-surface='contact'] input::placeholder,
 html[data-contact='light'] [data-surface='contact'] textarea::placeholder,
 html[data-footer='light'] footer input::placeholder,
 html[data-footer='light'] footer textarea::placeholder {
-  color: rgb(0 0 0 / 0.45) !important;
+  color: rgb(0 0 25 / 0.45) !important;
 }
 
 html[data-palette] [data-palette-switch] [class*='text-white'] {
   color: #ffffff !important;
+}
+
+/* El hover del póster siempre va sobre oscuro, aunque la sección sea clara. */
+html[data-palette] [data-role='film-card'] [data-poster-overlay] [class*='text-white'] {
+  color: #ffffff !important;
+}
+
+html[data-palette] [data-role='film-card'] [data-poster-overlay] [class*='text-white/'] {
+  color: rgb(255 255 255 / 0.8) !important;
+}
+
+html[data-palette] [data-role='film-card'] [data-poster-overlay] [class*='border-white'] {
+  border-color: rgb(255 255 255 / 0.3) !important;
 }
