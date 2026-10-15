@@ -60,7 +60,7 @@ export default function CatalogPoster({
           referrerPolicy="no-referrer"
           unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
         />
-        <div data-poster-overlay className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
+        <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
           <div className="absolute inset-0 bg-linear-to-t from-black/95 from-15% via-black/60 via-50% to-black/10" />
           <div className="relative flex h-full flex-col justify-end gap-2.5 p-4 md:p-5">
             {titleAbove ? null : (

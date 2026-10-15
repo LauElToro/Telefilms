@@ -48,15 +48,12 @@ export default function RootLayout({
       lang="es"
       className={`${gotham.variable} ${montserrat.variable}`}
       data-theme="dark"
-      data-palette="1"
+      data-palette
+      data-menu="light"
+      data-footer="light"
       suppressHydrationWarning
     >
       <body className="min-h-screen antialiased" suppressHydrationWarning>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `document.documentElement.dataset.theme='dark';var S={1:'ddddd',2:'ldddl',3:'lddll',4:'ddlld'};var n=1;try{var r=parseInt(localStorage.getItem('diamond.palette')||'',10);if(r>=1&&r<=4)n=r;}catch(e){}var s=S[n];var d=document.documentElement;d.dataset.palette=String(n);d.dataset.menu=s[0]==='l'?'light':'dark';d.dataset.band=s[1]==='l'?'light':'dark';d.dataset.soft=s[2]==='l'?'light':'dark';d.dataset.contact=s[3]==='l'?'light':'dark';d.dataset.footer=s[4]==='l'?'light':'dark';`,
-          }}
-        />
         {children}
       </body>
     </html>
