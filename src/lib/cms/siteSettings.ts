@@ -48,7 +48,7 @@ function rebrandLegacyCopy(text: string): string {
 
 function publicContactEmail(email: string | null | undefined): string {
   const value = email?.trim() ?? '';
-  if (!value || /telefilms/i.test(value)) return DEFAULT_SITE_SETTINGS.contactEmail;
+  if (/telefilms/i.test(value)) return '';
   return value;
 }
 
@@ -105,7 +105,7 @@ function mergeSettings(base: PublicSiteSettings, over: PublicSiteSettings | null
 
 async function cmsGetSiteSettingsFromDb(country?: string): Promise<PublicSiteSettings> {
   const prisma = getPrisma();
-  if (!prisma) return DEFAULT_SITE_SETTINGS;
+  if (!prisma) return { ...DEFAULT_SITE_SETTINGS, social: socialForCountry(country) };
   try {
   const regionalKey = country && regionForCountry(country) === 'EU' ? SETTINGS_REGIONAL_EU : SETTINGS_REGIONAL_LATAM;
   const [regional, local, legacy] = await Promise.all([
@@ -124,20 +124,28 @@ async function cmsGetSiteSettingsFromDb(country?: string): Promise<PublicSiteSet
     privacyPolicyTextEn: '',
     socialJson: '{}',
   });
-  return mergeSettings(base, local ? mapRow(local) : null);
+  const localRow = local ? mapRow(local) : null;
+  const merged = mergeSettings(base, localRow);
+  return {
+    ...merged,
+    contactEmail: merged.contactEmail || DEFAULT_SITE_SETTINGS.contactEmail,
+    // Regional < cuentas oficiales del país < lo cargado en el panel para ese país.
+    social: { ...base.social, ...socialForCountry(country), ...(localRow?.social ?? {}) },
+  };
   } catch {
     try {
       const legacy = await prisma.siteSettings.findFirst({ orderBy: { id: 'asc' } });
-      return legacy ? mapRow(legacy) : DEFAULT_SITE_SETTINGS;
+      return legacy
+        ? { ...mapRow(legacy), social: socialForCountry(country) }
+        : { ...DEFAULT_SITE_SETTINGS, social: socialForCountry(country) };
     } catch {
-      return DEFAULT_SITE_SETTINGS;
+      return { ...DEFAULT_SITE_SETTINGS, social: socialForCountry(country) };
     }
   }
 }
 
 export async function cmsGetSiteSettings(country?: string): Promise<PublicSiteSettings> {
-  const settings = await loadSiteSettings(country);
-  return { ...settings, social: socialForCountry(country) };
+  return loadSiteSettings(country);
 }
 
 async function loadSiteSettings(country?: string): Promise<PublicSiteSettings> {
@@ -145,7 +153,7 @@ async function loadSiteSettings(country?: string): Promise<PublicSiteSettings> {
   const key = country || '_default';
   const cached = unstable_cache(
     () => cmsGetSiteSettingsFromDb(country),
-    ['cms-site-settings-public-v7', key],
+    ['cms-site-settings-public-v8', key],
     { revalidate: 300, tags: [CMS_SITE_SETTINGS_CACHE_TAG] },
   );
   return cached();

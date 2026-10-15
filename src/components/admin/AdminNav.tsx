@@ -42,6 +42,9 @@ export default function AdminNav({ secret }: { secret: string }) {
       <Link href={`${b}/site`} className={isActive(`${b}/site`) ? active : link}>
         Sitio web
       </Link>
+      <Link href={`${b}/newsletter`} className={isActive(`${b}/newsletter`) ? active : link}>
+        Newsletter
+      </Link>
       <Link href={`${b}/users`} className={isActive(`${b}/users`) ? active : link}>
         Usuarios
       </Link>

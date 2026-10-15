@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { assertAdminApi } from '@/lib/adminApiGuard';
+import { requireAdminApi } from '@/lib/adminApiGuard';
+import { canMutateCanonical, resolveAdminRegion } from '@/lib/adminAuth';
 import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { getPrisma } from '@/lib/prisma';
 
@@ -13,8 +14,11 @@ type Ctx = { params: Promise<{ secret: string }> };
  */
 export async function PATCH(req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireAdminApi(secret, 'home');
+  if (auth.denied) return auth.denied;
+  if (!canMutateCanonical(auth.user)) {
+    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  }
 
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
@@ -26,6 +30,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
   }
 
+  const region = resolveAdminRegion(auth.user, (body as { region?: unknown }).region);
   const raw = (body as { ids?: unknown }).ids;
   if (!Array.isArray(raw)) {
     return NextResponse.json({ error: 'ids_array_required' }, { status: 400 });
@@ -53,7 +58,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
   if (filmIds.length > 0) {
     const found = await prisma.film.findMany({
-      where: { id: { in: filmIds } },
+      where: { id: { in: filmIds }, region },
       select: { id: true },
     });
     if (found.length !== filmIds.length) {
@@ -63,7 +68,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
   if (bannerIds.length > 0) {
     const found = await prisma.homeBanner.findMany({
-      where: { id: { in: bannerIds } },
+      where: { id: { in: bannerIds }, region },
       select: { id: true },
     });
     if (found.length !== bannerIds.length) {
@@ -74,11 +79,11 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   try {
     await prisma.$transaction(async (tx) => {
       await tx.film.updateMany({
-        where: {},
+        where: { region, bannerOrder: { not: null } },
         data: { bannerOrder: null },
       });
       await tx.homeBanner.updateMany({
-        where: {},
+        where: { region, bannerOrder: { not: null } },
         data: { bannerOrder: null },
       });
       for (let i = 0; i < parsed.length; i++) {
@@ -97,7 +102,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
       }
     });
     await purgeAfterMediaOrCatalogUpdate({});
-    return NextResponse.json({ ok: true, count: parsed.length });
+    return NextResponse.json({ ok: true, count: parsed.length, region });
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'update_failed';
     return NextResponse.json({ error: msg }, { status: 400 });

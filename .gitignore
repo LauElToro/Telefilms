@@ -8,6 +8,8 @@ coverage/
 *.log
 .env*
 !.env.example
+cuentas-panel.tsv
+*.sql
 public/uploads/*
 !public/uploads/.gitkeep
 prisma/dev.db

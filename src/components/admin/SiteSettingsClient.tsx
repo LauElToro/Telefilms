@@ -3,9 +3,36 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import PressRichBodyEditor from '@/components/admin/PressRichBodyEditor';
+import { COUNTRY_LABELS, type CountryCode } from '@/lib/countries';
+
+const SOCIAL_KEYS = ['instagram', 'facebook', 'x', 'youtube', 'tiktok'] as const;
+type SocialKey = (typeof SOCIAL_KEYS)[number];
+const SOCIAL_LABELS: Record<SocialKey, string> = {
+  instagram: 'Instagram',
+  facebook: 'Facebook',
+  x: 'X (Twitter)',
+  youtube: 'YouTube',
+  tiktok: 'TikTok',
+};
+
+function keyLabel(key: string): string {
+  if (key === '_LATAM') return 'LATAM (predeterminado)';
+  if (key === '_EU') return 'Europa (predeterminado)';
+  return COUNTRY_LABELS[key as CountryCode] ?? key;
+}
+
+function parseSocial(raw?: string): Record<SocialKey, string> {
+  let s: Record<string, unknown> = {};
+  try {
+    s = JSON.parse(raw || '{}') as Record<string, unknown>;
+  } catch {
+    /* json inválido: se trata como vacío */
+  }
+  return Object.fromEntries(SOCIAL_KEYS.map((k) => [k, String(s[k] ?? '')])) as Record<SocialKey, string>;
+}
 
 type Row = {
-  id: number;
+  country: string;
   contactEmail: string;
   contactPhone?: string;
   contactAddress: string;
@@ -62,12 +89,14 @@ export default function SiteSettingsClient({ secret }: Props) {
   const [legalSubTab, setLegalSubTab] = useState<LegalSubTab>('terminos');
   const [error, setError] = useState<string | null>(null);
 
+  const [keys, setKeys] = useState<string[]>([]);
+  const [settingsKey, setSettingsKey] = useState<string | null>(null);
+  const [inherited, setInherited] = useState<Row | null>(null);
+
   const [contactEmail, setContactEmail] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [aboutBody, setAboutBody] = useState('');
-  const [instagram, setInstagram] = useState('');
-  const [facebook, setFacebook] = useState('');
-  const [youtube, setYoutube] = useState('');
+  const [social, setSocial] = useState<Record<SocialKey, string>>(parseSocial());
   const [contactAddress, setContactAddress] = useState('');
   const [termsOfUseText, setTermsOfUseText] = useState('');
   const [termsOfUseTextEn, setTermsOfUseTextEn] = useState('');
@@ -75,34 +104,42 @@ export default function SiteSettingsClient({ secret }: Props) {
   const [privacyPolicyTextEn, setPrivacyPolicyTextEn] = useState('');
   const baseline = useRef<Row | null>(null);
 
+  function applyRow(item: Row) {
+    setContactEmail(item.contactEmail ?? '');
+    setContactPhone(item.contactPhone ?? '');
+    setAboutBody(item.aboutBody ?? '');
+    setSocial(parseSocial(item.socialJson));
+    setContactAddress(item.contactAddress ?? '');
+    setTermsOfUseText(item.termsOfUseText ?? '');
+    setTermsOfUseTextEn(item.termsOfUseTextEn ?? '');
+    setPrivacyPolicyText(item.privacyPolicyText ?? '');
+    setPrivacyPolicyTextEn(item.privacyPolicyTextEn ?? '');
+  }
+
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    setMsg(null);
     (async () => {
       try {
-        const res = await fetch(`/api/admin/${secret}/site`, { credentials: 'include' });
+        const qs = settingsKey ? `?key=${encodeURIComponent(settingsKey)}` : '';
+        const res = await fetch(`/api/admin/${secret}/site${qs}`, { credentials: 'include' });
         if (!res.ok) {
-          setError('No se pudo cargar la configuración.');
+          setError(
+            res.status === 403
+              ? 'No tenés permiso para editar la configuración del sitio.'
+              : 'No se pudo cargar la configuración.',
+          );
           return;
         }
-        const { item } = (await res.json()) as { item: Row };
+        const j = (await res.json()) as { item: Row; inherited: Row | null; key: string; keys: string[] };
         if (cancelled) return;
-        baseline.current = item;
-        setContactEmail(item.contactEmail ?? '');
-        setContactPhone(item.contactPhone ?? '');
-        setAboutBody(item.aboutBody ?? '');
-        try {
-          const s = JSON.parse(item.socialJson || '{}') as Record<string, string>;
-          setInstagram(s.instagram ?? '');
-          setFacebook(s.facebook ?? '');
-          setYoutube(s.youtube ?? '');
-        } catch {
-          /* ignore */
-        }
-        setContactAddress(item.contactAddress ?? '');
-        setTermsOfUseText(item.termsOfUseText ?? '');
-        setTermsOfUseTextEn(item.termsOfUseTextEn ?? '');
-        setPrivacyPolicyText(item.privacyPolicyText ?? '');
-        setPrivacyPolicyTextEn(item.privacyPolicyTextEn ?? '');
+        setError(null);
+        baseline.current = j.item;
+        setInherited(j.inherited);
+        setKeys(j.keys);
+        if (!settingsKey) setSettingsKey(j.key);
+        applyRow(j.item);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -110,31 +147,12 @@ export default function SiteSettingsClient({ secret }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [secret]);
-
-  const current: Row = useMemo(
-    () => ({
-      id: 1,
-      contactEmail,
-      contactAddress,
-      termsOfUseText,
-      termsOfUseTextEn,
-      privacyPolicyText,
-      privacyPolicyTextEn,
-    }),
-    [
-      contactEmail,
-      contactAddress,
-      termsOfUseText,
-      termsOfUseTextEn,
-      privacyPolicyText,
-      privacyPolicyTextEn,
-    ],
-  );
+  }, [secret, settingsKey]);
 
   const dirty = useMemo(() => {
     if (!baseline.current) return false;
     const b = baseline.current;
+    const baseSocial = parseSocial(b.socialJson);
     return (
       (b.contactEmail ?? '') !== contactEmail ||
       (b.contactPhone ?? '') !== contactPhone ||
@@ -143,7 +161,8 @@ export default function SiteSettingsClient({ secret }: Props) {
       (b.termsOfUseText ?? '') !== termsOfUseText ||
       (b.termsOfUseTextEn ?? '') !== termsOfUseTextEn ||
       (b.privacyPolicyText ?? '') !== privacyPolicyText ||
-      (b.privacyPolicyTextEn ?? '') !== privacyPolicyTextEn
+      (b.privacyPolicyTextEn ?? '') !== privacyPolicyTextEn ||
+      SOCIAL_KEYS.some((k) => baseSocial[k] !== social[k].trim())
     );
   }, [
     contactEmail,
@@ -154,9 +173,13 @@ export default function SiteSettingsClient({ secret }: Props) {
     privacyPolicyTextEn,
     termsOfUseText,
     termsOfUseTextEn,
+    social,
   ]);
 
+  const isCountryRow = Boolean(settingsKey && !settingsKey.startsWith('_'));
+
   async function save() {
+    if (!settingsKey) return;
     setSaving(true);
     setMsg(null);
     setError(null);
@@ -165,11 +188,12 @@ export default function SiteSettingsClient({ secret }: Props) {
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        key: settingsKey,
         contactEmail,
         contactPhone,
         contactAddress,
         aboutBody,
-        social: { instagram, facebook, youtube },
+        social,
         termsOfUseText,
         termsOfUseTextEn,
         privacyPolicyText,
@@ -189,7 +213,8 @@ export default function SiteSettingsClient({ secret }: Props) {
     setSaving(false);
   }
 
-  if (loading) return <p className="text-zinc-500">Cargando…</p>;
+  if (loading && !baseline.current) return <p className="text-zinc-500">Cargando…</p>;
+  if (!baseline.current && error) return <p className="text-sm text-red-400">{error}</p>;
 
   const label = 'mb-1 block text-xs font-medium text-zinc-400';
   const input =
@@ -207,12 +232,7 @@ export default function SiteSettingsClient({ secret }: Props) {
   function resetToBaseline() {
     const b = baseline.current;
     if (!b) return;
-    setContactEmail(b.contactEmail ?? '');
-    setContactAddress(b.contactAddress ?? '');
-    setTermsOfUseText(b.termsOfUseText ?? '');
-    setTermsOfUseTextEn(b.termsOfUseTextEn ?? '');
-    setPrivacyPolicyText(b.privacyPolicyText ?? '');
-    setPrivacyPolicyTextEn(b.privacyPolicyTextEn ?? '');
+    applyRow(b);
     setMsg('Cambios descartados.');
     setError(null);
   }
@@ -225,6 +245,34 @@ export default function SiteSettingsClient({ secret }: Props) {
           <p className="mt-1 text-sm text-zinc-400">
             Editá datos públicos de contacto y los textos legales que se muestran en el footer.
           </p>
+          {keys.length > 1 ? (
+            <label className="mt-3 flex items-center gap-2 text-sm text-zinc-300">
+              <span className="text-xs font-medium uppercase tracking-wider text-zinc-500">Editando</span>
+              <select
+                value={settingsKey ?? ''}
+                onChange={(e) => {
+                  if (dirty && !window.confirm('Hay cambios sin guardar. ¿Descartarlos y cambiar?')) return;
+                  setSettingsKey(e.target.value);
+                }}
+                disabled={saving || loading}
+                className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-white focus:border-blue-500/60 focus:outline-none"
+                aria-label="País o región a editar"
+              >
+                {keys.map((k) => (
+                  <option key={k} value={k}>
+                    {keyLabel(k)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : settingsKey ? (
+            <p className="mt-3 text-sm text-zinc-300">Editando: {keyLabel(settingsKey)}</p>
+          ) : null}
+          {isCountryRow ? (
+            <p className="mt-2 text-xs text-zinc-500">
+              Los campos vacíos usan el valor de {keyLabel(inherited?.country ?? '_LATAM')}, que se ve como texto gris.
+            </p>
+          ) : null}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -310,7 +358,7 @@ export default function SiteSettingsClient({ secret }: Props) {
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
                 className={input}
-                placeholder="info@diamondfilms.com"
+                placeholder={inherited?.contactEmail || 'info@diamondfilms.com'}
               />
               <p className="mt-2 text-xs text-zinc-500">
                 Tip: usá el correo corporativo (no contacto@).
@@ -318,24 +366,34 @@ export default function SiteSettingsClient({ secret }: Props) {
             </div>
             <div>
               <label className={label}>Teléfono</label>
-              <input className={input} value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
+              <input
+                className={input}
+                value={contactPhone}
+                onChange={(e) => setContactPhone(e.target.value)}
+                placeholder={inherited?.contactPhone || ''}
+              />
             </div>
             <div className="md:col-span-2">
               <label className={label}>Quiénes somos</label>
-              <textarea className={input} rows={4} value={aboutBody} onChange={(e) => setAboutBody(e.target.value)} />
+              <textarea
+                className={input}
+                rows={4}
+                value={aboutBody}
+                onChange={(e) => setAboutBody(e.target.value)}
+                placeholder={inherited?.aboutBody || ''}
+              />
             </div>
-            <div>
-              <label className={label}>Instagram</label>
-              <input className={input} value={instagram} onChange={(e) => setInstagram(e.target.value)} />
-            </div>
-            <div>
-              <label className={label}>Facebook</label>
-              <input className={input} value={facebook} onChange={(e) => setFacebook(e.target.value)} />
-            </div>
-            <div>
-              <label className={label}>YouTube</label>
-              <input className={input} value={youtube} onChange={(e) => setYoutube(e.target.value)} />
-            </div>
+            {SOCIAL_KEYS.map((k) => (
+              <div key={k}>
+                <label className={label}>{SOCIAL_LABELS[k]}</label>
+                <input
+                  className={input}
+                  value={social[k]}
+                  onChange={(e) => setSocial((s) => ({ ...s, [k]: e.target.value }))}
+                  placeholder={isCountryRow ? 'Vacío: se usa la cuenta oficial del país' : 'https://…'}
+                />
+              </div>
+            ))}
             <div>
               <label htmlFor="site-address" className={label}>
                 Dirección física
@@ -346,7 +404,7 @@ export default function SiteSettingsClient({ secret }: Props) {
                 onChange={(e) => setContactAddress(e.target.value)}
                 rows={5}
                 className={input}
-                placeholder={'Calle y número\nCiudad · Código postal\nPaís'}
+                placeholder={inherited?.contactAddress || 'Calle y número\nCiudad · Código postal\nPaís'}
               />
             </div>
           </div>
@@ -427,8 +485,6 @@ export default function SiteSettingsClient({ secret }: Props) {
         </section>
       )}
 
-      {/* Debug helper: evita "unused" y deja el TS content-dense */}
-      <span className="hidden">{current.id}</span>
     </div>
   );
 }

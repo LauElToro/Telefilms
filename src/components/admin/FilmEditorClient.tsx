@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import AdminImageUploadOrUrl from '@/components/admin/AdminImageUploadOrUrl';
 import AdminVideoUrlOrUpload from '@/components/admin/AdminVideoUrlOrUpload';
+import AdminActorPicker, { type PickedActor } from '@/components/admin/AdminActorPicker';
+import { youtubeWatchUrl } from '@/lib/youtube';
 import { translateFilmGenreToEnglish } from '@/lib/filmGenresI18n';
 import { homeSectionsIncludeFeatured } from '@/lib/cms/homeFeatured';
 
@@ -224,6 +226,8 @@ type FilmRow = {
   subtitleEn: string | null;
   directorEn: string | null;
   videoUrl: string | null;
+  youtubeTrailerId: string | null;
+  actors?: { id: string; name: string }[];
   published: boolean;
   homeSectionsJson?: string;
   publishFrom: string | null;
@@ -256,15 +260,13 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
   const [genres, setGenres] = useState<string[]>(['Drama']);
   const [genreDraft, setGenreDraft] = useState('');
   const [description, setDescription] = useState('');
-  const [castText, setCastText] = useState('');
+  const [actors, setActors] = useState<PickedActor[]>([]);
 
   const [titleEn, setTitleEn] = useState('');
   const [subtitleEn, setSubtitleEn] = useState('');
   const [directorEn, setDirectorEn] = useState('');
   const [durationEn, setDurationEn] = useState('');
   const [descriptionEn, setDescriptionEn] = useState('');
-  const [castTextEn, setCastTextEn] = useState('');
-
   const [videoUrl, setVideoUrl] = useState('');
   const [published, setPublished] = useState(true);
   const [featuredOnHome, setFeaturedOnHome] = useState(false);
@@ -308,13 +310,22 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
         }
         setDescription(item.description);
         setDescriptionEn(item.descriptionEn ?? '');
-        setCastText(item.castText ?? '');
-        setCastTextEn(item.castTextEn ?? '');
+        setActors(
+          item.actors?.length
+            ? item.actors
+            : (item.castText ?? '')
+                .split(',')
+                .map((name) => name.trim())
+                .filter(Boolean)
+                .map((name) => ({ name })),
+        );
         setTitleEn(item.titleEn ?? '');
         setSubtitleEn(item.subtitleEn ?? '');
         setDirectorEn(item.directorEn ?? '');
         setDurationEn(item.durationEn ?? '');
-        setVideoUrl(item.videoUrl ?? '');
+        setVideoUrl(
+          item.youtubeTrailerId ? youtubeWatchUrl(item.youtubeTrailerId) : (item.videoUrl ?? ''),
+        );
         setPublished(item.published);
         setFeaturedOnHome(homeSectionsIncludeFeatured(item.homeSectionsJson));
         setScheduleEnabled(Boolean(item.publishFrom || item.publishTo));
@@ -382,12 +393,11 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
       genres: genreList,
       description,
       descriptionEn,
-      castText,
-      castTextEn,
+      actors,
       titleEn: titleEn.trim() || null,
       subtitleEn: subtitleEn.trim() || null,
       directorEn: directorEn.trim() || null,
-      videoUrl: videoUrl || undefined,
+      videoUrl: videoUrl.trim() || null,
       published,
       featuredOnHome,
       publishFrom: scheduleEnabled ? publishFrom.trim() || null : null,
@@ -528,16 +538,6 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
                 className={fieldInput}
               />
             </label>
-            <label className="block">
-              <span className={fieldLabel}>Reparto</span>
-              <textarea
-                value={castText}
-                onChange={(e) => setCastText(e.target.value)}
-                rows={3}
-                placeholder="Ej.: Actor A, Actor B, Actor C"
-                className={fieldInput}
-              />
-            </label>
             <EditorGenreField
               genres={genres}
               setGenres={setGenres}
@@ -586,16 +586,6 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
                 className={fieldInput}
               />
             </label>
-            <label className="block">
-              <span className={fieldLabel}>Cast</span>
-              <textarea
-                value={castTextEn}
-                onChange={(e) => setCastTextEn(e.target.value)}
-                rows={3}
-                placeholder="e.g. Actor A, Actor B"
-                className={fieldInput}
-              />
-            </label>
             <EditorGenreField
               genres={genres}
               setGenres={setGenres}
@@ -611,6 +601,16 @@ export default function FilmEditorClient({ secret, filmId }: Props) {
             />
           </>
         )}
+      </section>
+
+      <section className="rounded-xl border border-zinc-800/80 bg-zinc-950/30 p-5">
+        <AdminActorPicker
+          secret={secret}
+          value={actors}
+          onChange={setActors}
+          fieldLabel={fieldLabel}
+          fieldInput={fieldInput}
+        />
       </section>
 
       <section className="space-y-4">

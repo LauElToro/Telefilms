@@ -6,6 +6,8 @@ import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
 import { getPrisma } from '@/lib/prisma';
 import { homeSectionsJsonWithFeatured } from '@/lib/cms/homeFeatured';
+import { parseActorInputs, syncFilmActors } from '@/lib/actors';
+import { trailerFieldsFromUrl } from '@/lib/youtube';
 
 export const runtime = 'nodejs';
 
@@ -13,7 +15,7 @@ type Ctx = { params: Promise<{ secret: string }> };
 
 export async function GET(_req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
-  const auth = await requireAdminApi(secret);
+  const auth = await requireAdminApi(secret, 'films');
   if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
@@ -35,7 +37,7 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
 
 export async function POST(req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
-  const auth = await requireAdminApi(secret);
+  const auth = await requireAdminApi(secret, 'films');
   if (auth.denied) return auth.denied;
   if (!canMutateCanonical(auth.user)) {
     return NextResponse.json({ error: 'forbidden_country_create' }, { status: 403 });
@@ -87,11 +89,11 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       en: String(body.descriptionEn ?? '').trim(),
       format: 'text',
     });
-    const castAuto = await autoTranslateIfMissing({
-      es: String(body.castText ?? '').trim(),
-      en: String(body.castTextEn ?? '').trim(),
-      format: 'text',
-    });
+    const actors = parseActorInputs(body.actors);
+    const castText = actors
+      ? actors.map((a) => a.name).join(', ')
+      : String(body.castText ?? '').trim();
+    const trailer = trailerFieldsFromUrl(body.videoUrl);
 
     const publishFrom =
       typeof body.publishFrom === 'string' && body.publishFrom
@@ -112,13 +114,13 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         genresJsonEn: JSON.stringify(translateFilmGenresToEnglish(g)),
         description: descriptionAuto.es || '—',
         descriptionEn: descriptionAuto.en,
-        castText: castAuto.es,
-        castTextEn: castAuto.en,
+        castText,
+        castTextEn: actors ? castText : String(body.castTextEn ?? '').trim() || castText,
         titleEn: titleEnAuto.en || null,
         subtitleEn: subtitleAuto.en || null,
         directorEn: directorAuto.en || null,
-        youtubeTrailerId: strOrUndef(body.youtubeTrailerId),
-        videoUrl: strOrUndef(body.videoUrl),
+        youtubeTrailerId: trailer.youtubeTrailerId,
+        videoUrl: trailer.videoUrl,
         avgRating: num(body.avgRating, 4.5),
         published: bool(body.published, true),
         publishFrom: publishFrom && Number.isFinite(publishFrom.getTime()) ? publishFrom : null,
@@ -140,6 +142,15 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       if (urls.length) {
         await prisma.filmImage.createMany({
           data: urls.map((url, sortOrder) => ({ filmId: row.id, url, sortOrder })),
+        });
+      }
+    }
+    if (actors?.length) {
+      const synced = await syncFilmActors(prisma, row.id, actors);
+      if (synced !== castText) {
+        await prisma.film.update({
+          where: { id: row.id },
+          data: { castText: synced, castTextEn: synced },
         });
       }
     }

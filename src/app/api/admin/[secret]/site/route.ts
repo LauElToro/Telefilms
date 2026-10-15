@@ -1,41 +1,64 @@
 import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
-import { assertAdminApi } from '@/lib/adminApiGuard';
+import { requireAdminApi } from '@/lib/adminApiGuard';
+import { editableSiteSettingsKeys } from '@/lib/adminAuth';
 import { sanitizeLegalForSave } from '@/lib/legalHtml';
 import { CMS_SITE_SETTINGS_CACHE_TAG } from '@/lib/cms/siteSettings';
+import { regionForCountry, SETTINGS_REGIONAL_EU, SETTINGS_REGIONAL_LATAM } from '@/lib/countries';
 import { getPrisma } from '@/lib/prisma';
 
 export const runtime = 'nodejs';
 
 type Ctx = { params: Promise<{ secret: string }> };
 
-export async function GET(_req: NextRequest, ctx: Ctx) {
+const EMPTY = {
+  contactEmail: '',
+  contactPhone: '',
+  contactAddress: '',
+  aboutBody: '',
+  termsOfUseText: '',
+  termsOfUseTextEn: '',
+  privacyPolicyText: '',
+  privacyPolicyTextEn: '',
+  socialJson: '{}',
+};
+
+function regionalKeyFor(key: string): string | null {
+  if (key.startsWith('_')) return null;
+  return regionForCountry(key) === 'EU' ? SETTINGS_REGIONAL_EU : SETTINGS_REGIONAL_LATAM;
+}
+
+export async function GET(req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireAdminApi(secret, 'site');
+  if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
 
-  try {
-    const row = await prisma.siteSettings.upsert({
-      where: { id: 1 },
-      create: { id: 1 },
-      update: {},
-    });
-    return NextResponse.json({ item: row });
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : 'db_error';
-    const status =
-      typeof msg === 'string' && (msg.includes('P6001') || msg.includes('P2021')) ? 503 : 500;
-    return NextResponse.json({ error: 'db_error', detail: msg }, { status });
-  }
+  const keys = editableSiteSettingsKeys(auth.user);
+  if (!keys.length) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  const key = req.nextUrl.searchParams.get('key') ?? keys[0]!;
+  if (!keys.includes(key)) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+
+  const regionalKey = regionalKeyFor(key);
+  const [row, regional] = await Promise.all([
+    prisma.siteSettings.findUnique({ where: { country: key } }),
+    regionalKey ? prisma.siteSettings.findUnique({ where: { country: regionalKey } }) : null,
+  ]);
+
+  return NextResponse.json({
+    item: row ?? { ...EMPTY, country: key },
+    inherited: regional,
+    key,
+    keys,
+  });
 }
 
 export async function PATCH(req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireAdminApi(secret, 'site');
+  if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
@@ -47,53 +70,47 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
   }
 
-  const contactEmail =
-    body.contactEmail != null ? String(body.contactEmail).trim() : undefined;
-  const contactPhone =
-    body.contactPhone != null ? String(body.contactPhone).trim() : undefined;
-  const contactAddress =
-    body.contactAddress != null ? String(body.contactAddress).trim() : undefined;
-  const aboutBody = body.aboutBody != null ? String(body.aboutBody) : undefined;
-  const socialJson =
+  const key = String(body.key ?? '').trim();
+  if (!key || !editableSiteSettingsKeys(auth.user).includes(key)) {
+    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  }
+
+  const str = (v: unknown) => (v != null ? String(v).trim() : undefined);
+  const legal = (v: unknown) => (v != null ? sanitizeLegalForSave(String(v)) : undefined);
+  const social =
     body.social && typeof body.social === 'object'
-      ? JSON.stringify(body.social)
+      ? Object.fromEntries(
+          Object.entries(body.social as Record<string, unknown>)
+            .map(([k, v]) => [k, String(v ?? '').trim()])
+            .filter(([, v]) => v),
+        )
       : undefined;
-  const termsOfUseText =
-    body.termsOfUseText != null ? sanitizeLegalForSave(String(body.termsOfUseText)) : undefined;
-  const termsOfUseTextEn =
-    body.termsOfUseTextEn != null ? sanitizeLegalForSave(String(body.termsOfUseTextEn)) : undefined;
-  const privacyPolicyText =
-    body.privacyPolicyText != null ? sanitizeLegalForSave(String(body.privacyPolicyText)) : undefined;
-  const privacyPolicyTextEn =
-    body.privacyPolicyTextEn != null ? sanitizeLegalForSave(String(body.privacyPolicyTextEn)) : undefined;
+
+  const fields = {
+    contactEmail: str(body.contactEmail),
+    contactPhone: str(body.contactPhone),
+    contactAddress: str(body.contactAddress),
+    aboutBody: body.aboutBody != null ? String(body.aboutBody) : undefined,
+    termsOfUseText: legal(body.termsOfUseText),
+    termsOfUseTextEn: legal(body.termsOfUseTextEn),
+    privacyPolicyText: legal(body.privacyPolicyText),
+    privacyPolicyTextEn: legal(body.privacyPolicyTextEn),
+    socialJson: social ? JSON.stringify(social) : undefined,
+  };
+  const update = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined));
 
   try {
-    const row = await prisma.siteSettings.upsert({
-      where: { id: 1 },
-      create: {
-        id: 1,
-        contactEmail: contactEmail ?? 'info@diamondfilms.com',
-        contactPhone: contactPhone ?? '',
-        contactAddress: contactAddress ?? '',
-        aboutBody: aboutBody ?? '',
-        termsOfUseText: termsOfUseText ?? '',
-        termsOfUseTextEn: termsOfUseTextEn ?? '',
-        privacyPolicyText: privacyPolicyText ?? '',
-        privacyPolicyTextEn: privacyPolicyTextEn ?? '',
-        socialJson: socialJson ?? '{}',
-      },
-      update: {
-        ...(contactEmail !== undefined ? { contactEmail } : {}),
-        ...(contactPhone !== undefined ? { contactPhone } : {}),
-        ...(contactAddress !== undefined ? { contactAddress } : {}),
-        ...(aboutBody !== undefined ? { aboutBody } : {}),
-        ...(termsOfUseText !== undefined ? { termsOfUseText } : {}),
-        ...(termsOfUseTextEn !== undefined ? { termsOfUseTextEn } : {}),
-        ...(privacyPolicyText !== undefined ? { privacyPolicyText } : {}),
-        ...(privacyPolicyTextEn !== undefined ? { privacyPolicyTextEn } : {}),
-        ...(socialJson !== undefined ? { socialJson } : {}),
-      },
-    });
+    const existing = await prisma.siteSettings.findUnique({ where: { country: key } });
+    let row;
+    if (existing) {
+      row = await prisma.siteSettings.update({ where: { country: key }, data: update });
+    } else {
+      // El autoincrement quedó desfasado por los ids explícitos de la migración.
+      const max = await prisma.siteSettings.aggregate({ _max: { id: true } });
+      row = await prisma.siteSettings.create({
+        data: { ...EMPTY, ...update, id: (max._max.id ?? 0) + 1, country: key },
+      });
+    }
     revalidateTag(CMS_SITE_SETTINGS_CACHE_TAG);
     return NextResponse.json({ item: row });
   } catch (e) {

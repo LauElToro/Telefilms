@@ -26,3 +26,17 @@ export function extractYoutubeVideoId(url: string): string | null {
 export function isLikelyYoutubeUrl(url: string): boolean {
   return extractYoutubeVideoId(url) != null;
 }
+
+export function youtubeWatchUrl(id: string): string {
+  return `https://www.youtube.com/watch?v=${id}`;
+}
+
+/**
+ * El sitio prioriza `youtubeTrailerId` sobre `videoUrl`: al guardar el tráiler hay que
+ * recalcular ambos o queda pegado el ID anterior.
+ */
+export function trailerFieldsFromUrl(raw: unknown): { videoUrl: string | null; youtubeTrailerId: string | null } {
+  const url = typeof raw === 'string' ? raw.trim() : '';
+  if (!url) return { videoUrl: null, youtubeTrailerId: null };
+  return { videoUrl: url, youtubeTrailerId: extractYoutubeVideoId(url) };
+}

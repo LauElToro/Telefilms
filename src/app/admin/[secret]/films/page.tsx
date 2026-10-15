@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { isAdminPathSecretValid } from '@/lib/adminEnv';
 import { requireAdminOrRedirect } from '@/lib/requireAdmin';
 import { getPrisma } from '@/lib/prisma';
+import { getAdminSessionUser } from '@/lib/adminSession';
+import { contentRegionForUser } from '@/lib/adminAuth';
 import AdminNav from '@/components/admin/AdminNav';
 import AdminFilmsTableClient from '@/components/admin/AdminFilmsTableClient';
 type Props = { params: Promise<{ secret: string }> };
@@ -25,7 +27,10 @@ export default async function AdminFilmsPage({ params }: Props) {
     );
   }
 
+  const user = await getAdminSessionUser();
+  const region = user ? contentRegionForUser(user) : null;
   const films = await prisma.film.findMany({
+    where: region ? { region } : {},
     select: {
       id: true,
       title: true,

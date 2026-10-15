@@ -30,6 +30,7 @@ export type HomeBannerRow = {
 
 type Props = {
   secret: string;
+  region: 'LATAM' | 'EU';
   films: BannerFilmRow[];
   banners: HomeBannerRow[];
 };
@@ -41,7 +42,7 @@ function reorder<T>(list: T[], from: number, to: number): T[] {
   return next;
 }
 
-export default function AdminBannerPickerClient({ secret, films, banners }: Props) {
+export default function AdminBannerPickerClient({ secret, region, films, banners }: Props) {
   const router = useRouter();
   const [localBanners, setLocalBanners] = useState<Props['banners']>(banners);
   const [adding, setAdding] = useState(false);
@@ -167,7 +168,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
         method: 'PATCH',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids: selectedIds }),
+        body: JSON.stringify({ ids: selectedIds, region }),
       });
       const j = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
@@ -179,7 +180,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
     } finally {
       setSaving(false);
     }
-  }, [secret, selectedIds, router]);
+  }, [secret, selectedIds, region, router]);
 
   const atMax = selectedIds.length >= 5;
   const visibleFilms = useMemo(() => {
@@ -205,6 +206,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          region,
           imageUrl: newImageUrl,
           videoUrl: newVideoUrl,
           linkUrl: newLinkUrl,
@@ -233,7 +235,7 @@ export default function AdminBannerPickerClient({ secret, films, banners }: Prop
     } finally {
       setSaving(false);
     }
-  }, [secret, newImageUrl, newVideoUrl, newLinkUrl, newTitle, newSubtitle, newYear, newPublishFrom, newPublishTo]);
+  }, [secret, region, newImageUrl, newVideoUrl, newLinkUrl, newTitle, newSubtitle, newYear, newPublishFrom, newPublishTo]);
 
   const startEdit = (b: Props['banners'][number]) => {
     setMsg(null);

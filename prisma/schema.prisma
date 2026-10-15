@@ -42,6 +42,29 @@ model Film {
   updatedAt        DateTime @updatedAt
   countryOverrides FilmCountryOverride[]
   gallery          FilmImage[]
+  actors           FilmActor[]
+}
+
+model Actor {
+  id        String      @id @default(cuid())
+  name      String
+  /** Nombre sin tildes ni mayúsculas: evita duplicar «Ana de Armas» y «ana de armas». */
+  nameKey   String      @unique
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  films     FilmActor[]
+}
+
+/** `Film.castText` se recalcula desde acá al guardar; el sitio público sigue leyendo ese texto. */
+model FilmActor {
+  filmId    String
+  actorId   String
+  sortOrder Int    @default(0)
+  film      Film   @relation(fields: [filmId], references: [id], onDelete: Cascade)
+  actor     Actor  @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@id([filmId, actorId])
+  @@index([actorId])
 }
 
 model FilmCountryOverride {
@@ -190,7 +213,8 @@ model NewsletterLead {
   name      String
   email     String
   country   String
-  age       Int
+  /** El formulario nuevo lo exige. Los contactos viejos a veces no tenían edad. */
+  age       Int?
   createdAt DateTime @default(now())
 }
 

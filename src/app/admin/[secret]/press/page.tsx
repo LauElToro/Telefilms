@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { isAdminPathSecretValid } from '@/lib/adminEnv';
 import { requireAdminOrRedirect } from '@/lib/requireAdmin';
 import { getPrisma } from '@/lib/prisma';
+import { getAdminSessionUser } from '@/lib/adminSession';
+import { contentRegionForUser } from '@/lib/adminAuth';
 import AdminNav from '@/components/admin/AdminNav';
 import AdminPressTableClient from '@/components/admin/AdminPressTableClient';
 
@@ -26,7 +28,10 @@ export default async function AdminPressPage({ params }: Props) {
     );
   }
 
+  const user = await getAdminSessionUser();
+  const region = user ? contentRegionForUser(user) : null;
   const rows = await prisma.pressArticle.findMany({
+    where: region ? { region } : {},
     select: {
       id: true,
       title: true,

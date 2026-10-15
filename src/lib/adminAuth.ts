@@ -1,8 +1,12 @@
 import type { AdminUser } from '@prisma/client';
 import {
   ADMIN_MODULES,
+  EU_COUNTRIES,
   FIELD_PERMISSIONS,
+  LATAM_COUNTRIES,
   regionForAdminScope,
+  SETTINGS_REGIONAL_EU,
+  SETTINGS_REGIONAL_LATAM,
   type AdminModule,
   type AdminScope,
   type FieldPermission,
@@ -61,6 +65,21 @@ export function canMutateCanonical(user: AdminSessionUser): boolean {
 
 export function contentRegionForUser(user: AdminSessionUser): 'LATAM' | 'EU' | null {
   return regionForAdminScope(user.scope, user.country);
+}
+
+/** Región sobre la que opera el usuario; solo SUPERADMIN puede elegir. */
+export function resolveAdminRegion(user: AdminSessionUser, requested?: unknown): 'LATAM' | 'EU' {
+  return contentRegionForUser(user) ?? (requested === 'EU' ? 'EU' : 'LATAM');
+}
+
+/** Filas de `SiteSettings` que puede editar: default regional (`_LATAM`/`_EU`) y/o países. */
+export function editableSiteSettingsKeys(user: AdminSessionUser): string[] {
+  const latam = [SETTINGS_REGIONAL_LATAM, ...LATAM_COUNTRIES];
+  const eu = [SETTINGS_REGIONAL_EU, ...EU_COUNTRIES];
+  if (user.scope === 'SUPERADMIN') return [...latam, ...eu];
+  if (user.scope === 'REGIONAL') return latam;
+  if (user.scope === 'EU') return eu;
+  return user.country ? [user.country] : [];
 }
 
 export function canAccessRegion(user: AdminSessionUser, region: string): boolean {

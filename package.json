@@ -12,6 +12,8 @@
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.mjs",
     "db:backfill-press-en": "node --env-file=.env scripts/backfill-press-en.mjs",
+    "db:import-diamante": "node --env-file=.env scripts/import-diamante.mjs",
+    "db:backfill-actors": "node --env-file=.env scripts/backfill-actors.mjs",
     "sync-posters": "node --env-file=.env scripts/sync-posters-from-folder.mjs",
     "postinstall": "prisma generate"
   },

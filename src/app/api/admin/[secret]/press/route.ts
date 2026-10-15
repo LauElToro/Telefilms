@@ -12,7 +12,7 @@ type Ctx = { params: Promise<{ secret: string }> };
 
 export async function GET(_req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
-  const auth = await requireAdminApi(secret);
+  const auth = await requireAdminApi(secret, 'press');
   if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
@@ -28,7 +28,7 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
 
 export async function POST(req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
-  const auth = await requireAdminApi(secret);
+  const auth = await requireAdminApi(secret, 'press');
   if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();

@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { assertAdminApi } from '@/lib/adminApiGuard';
+import { requireAdminApi } from '@/lib/adminApiGuard';
+import {
+  canAccessRegion,
+  canMutateCanonical,
+  resolveAdminRegion,
+  type AdminSessionUser,
+} from '@/lib/adminAuth';
 import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { getPrisma } from '@/lib/prisma';
 
@@ -24,10 +30,22 @@ function parseOptionalMediaUrl(
   }
 }
 
+/** Los banners son del carrusel regional: un usuario de país no los toca. */
+async function requireBannerEditor(
+  secret: string,
+): Promise<{ denied: NextResponse; user?: undefined } | { denied: null; user: AdminSessionUser }> {
+  const auth = await requireAdminApi(secret, 'home');
+  if (auth.denied) return auth;
+  if (!canMutateCanonical(auth.user)) {
+    return { denied: NextResponse.json({ error: 'forbidden' }, { status: 403 }) };
+  }
+  return auth;
+}
+
 export async function POST(req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireBannerEditor(secret);
+  if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
@@ -75,7 +93,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       year: yearRaw ? year : null,
       published: body.published !== false,
       bannerOrder: null,
-      region: 'LATAM',
+      region: resolveAdminRegion(auth.user, body.region),
       publishFrom:
         typeof body.publishFrom === 'string' && body.publishFrom
           ? new Date(body.publishFrom)
@@ -95,8 +113,8 @@ export async function POST(req: NextRequest, ctx: Ctx) {
 
 export async function PATCH(req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireBannerEditor(secret);
+  if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
@@ -110,6 +128,11 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
   const id = String(body.id ?? '').trim();
   if (!id) return NextResponse.json({ error: 'id_required' }, { status: 400 });
+  const current = await prisma.homeBanner.findUnique({ where: { id }, select: { region: true } });
+  if (!current) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  if (!canAccessRegion(auth.user, current.region)) {
+    return NextResponse.json({ error: 'forbidden_region' }, { status: 403 });
+  }
 
   const patch: Record<string, unknown> = {};
 
@@ -176,14 +199,19 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
 export async function DELETE(req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireBannerEditor(secret);
+  if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
 
   const id = req.nextUrl.searchParams.get('id')?.trim();
   if (!id) return NextResponse.json({ error: 'id_required' }, { status: 400 });
+  const current = await prisma.homeBanner.findUnique({ where: { id }, select: { region: true } });
+  if (!current) return NextResponse.json({ ok: true });
+  if (!canAccessRegion(auth.user, current.region)) {
+    return NextResponse.json({ error: 'forbidden_region' }, { status: 403 });
+  }
 
   await prisma.homeBanner.delete({ where: { id } }).catch(() => null);
   await purgeAfterMediaOrCatalogUpdate({});

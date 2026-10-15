@@ -12,6 +12,8 @@ import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
 import { getPrisma } from '@/lib/prisma';
 import { homeSectionsJsonWithFeatured } from '@/lib/cms/homeFeatured';
+import { parseActorInputs, syncFilmActors } from '@/lib/actors';
+import { trailerFieldsFromUrl } from '@/lib/youtube';
 
 export const runtime = 'nodejs';
 
@@ -19,7 +21,7 @@ type Ctx = { params: Promise<{ secret: string; id: string }> };
 
 export async function GET(_req: NextRequest, ctx: Ctx) {
   const { secret, id } = await ctx.params;
-  const auth = await requireAdminApi(secret);
+  const auth = await requireAdminApi(secret, 'films');
   if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
@@ -29,6 +31,10 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
     where: { id },
     include: {
       gallery: { orderBy: { sortOrder: 'asc' } },
+      actors: {
+        orderBy: { sortOrder: 'asc' },
+        select: { actor: { select: { id: true, name: true } } },
+      },
       ...(auth.user.scope === 'COUNTRY' && auth.user.country
         ? { countryOverrides: { where: { country: auth.user.country } } }
         : {}),
@@ -38,12 +44,13 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
   if (!canAccessRegion(auth.user, row.region)) {
     return NextResponse.json({ error: 'forbidden_region' }, { status: 403 });
   }
-  return NextResponse.json({ item: row, me: auth.user });
+  const { actors, ...item } = row;
+  return NextResponse.json({ item: { ...item, actors: actors.map((a) => a.actor) }, me: auth.user });
 }
 
 export async function PATCH(req: NextRequest, ctx: Ctx) {
   const { secret, id } = await ctx.params;
-  const auth = await requireAdminApi(secret);
+  const auth = await requireAdminApi(secret, 'films');
   if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
@@ -72,7 +79,9 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     if (allowed.has('image') && body.thumbnailUrl != null) ov.thumbnailUrl = String(body.thumbnailUrl).trim();
     if (allowed.has('backdrop') && body.backdropUrl != null) ov.backdropUrl = String(body.backdropUrl).trim();
     if (allowed.has('description') && body.description != null) ov.description = String(body.description).trim();
-    if (allowed.has('cast') && body.castText !== undefined) ov.castText = String(body.castText ?? '').trim();
+    const ovActors = parseActorInputs(body.actors);
+    if (allowed.has('cast') && ovActors) ov.castText = ovActors.map((a) => a.name).join(', ');
+    else if (allowed.has('cast') && body.castText !== undefined) ov.castText = String(body.castText ?? '').trim();
     if (allowed.has('director') && body.director != null) ov.director = String(body.director).trim();
     if (allowed.has('duration') && body.duration != null) ov.duration = String(body.duration).trim();
     if (allowed.has('genres') && Array.isArray(body.genres)) {
@@ -80,9 +89,8 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
         (body.genres as unknown[]).map((g) => String(g).trim()).filter(Boolean),
       );
     }
-    if (allowed.has('trailer')) {
-      if (body.youtubeTrailerId !== undefined) ov.youtubeTrailerId = strOrNull(body.youtubeTrailerId);
-      if (body.videoUrl !== undefined) ov.videoUrl = strOrNull(body.videoUrl);
+    if (allowed.has('trailer') && body.videoUrl !== undefined) {
+      Object.assign(ov, trailerFieldsFromUrl(body.videoUrl));
     }
     if (allowed.has('visibility') && body.hidden != null) ov.hidden = Boolean(body.hidden);
     const item = await prisma.filmCountryOverride.upsert({
@@ -115,13 +123,13 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   }
   if (body.description != null) data.description = String(body.description).trim();
   if (body.descriptionEn !== undefined) data.descriptionEn = String(body.descriptionEn ?? '').trim();
-  if (body.castText !== undefined) data.castText = String(body.castText ?? '').trim();
-  if (body.castTextEn !== undefined) data.castTextEn = String(body.castTextEn ?? '').trim();
+  const actors = parseActorInputs(body.actors);
+  if (!actors && body.castText !== undefined) data.castText = String(body.castText ?? '').trim();
+  if (!actors && body.castTextEn !== undefined) data.castTextEn = String(body.castTextEn ?? '').trim();
   if (body.titleEn !== undefined) data.titleEn = strOrNull(body.titleEn);
   if (body.subtitleEn !== undefined) data.subtitleEn = strOrNull(body.subtitleEn);
   if (body.directorEn !== undefined) data.directorEn = strOrNull(body.directorEn);
-  if (body.youtubeTrailerId !== undefined) data.youtubeTrailerId = strOrNull(body.youtubeTrailerId);
-  if (body.videoUrl !== undefined) data.videoUrl = strOrNull(body.videoUrl);
+  if (body.videoUrl !== undefined) Object.assign(data, trailerFieldsFromUrl(body.videoUrl));
   if (body.avgRating != null) data.avgRating = Number(body.avgRating);
   if (body.published != null) data.published = Boolean(body.published);
   if (body.publishTo !== undefined) {
@@ -173,18 +181,11 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
       es: typeof data.description === 'string' ? (data.description as string) : current.description,
       en: typeof data.descriptionEn === 'string' ? (data.descriptionEn as string) : (current.descriptionEn ?? ''),
     };
-    const mergedCast = {
-      es: typeof data.castText === 'string' ? (data.castText as string) : (current.castText ?? ''),
-      en: typeof data.castTextEn === 'string' ? (data.castTextEn as string) : (current.castTextEn ?? ''),
-    };
-
     const tTitle = await autoTranslateIfMissing({ es: mergedTitle.es, en: mergedTitle.en, format: 'text' });
     const tSubtitle = await autoTranslateIfMissing({ es: mergedSubtitle.es, en: mergedSubtitle.en, format: 'text' });
     const tDirector = await autoTranslateIfMissing({ es: mergedDirector.es, en: mergedDirector.en, format: 'text' });
     const tDuration = await autoTranslateIfMissing({ es: mergedDuration.es, en: mergedDuration.en, format: 'text' });
     const tDesc = await autoTranslateIfMissing({ es: mergedDescription.es, en: mergedDescription.en, format: 'text' });
-    const tCast = await autoTranslateIfMissing({ es: mergedCast.es, en: mergedCast.en, format: 'text' });
-
     data.title = tTitle.es;
     data.titleEn = tTitle.en || null;
     data.subtitle = tSubtitle.es || null;
@@ -195,8 +196,11 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     data.durationEn = tDuration.en || null;
     data.description = tDesc.es || '—';
     data.descriptionEn = tDesc.en || '';
-    data.castText = tCast.es;
-    data.castTextEn = tCast.en;
+    if (actors) {
+      const castText = await syncFilmActors(prisma, id, actors);
+      data.castText = castText;
+      data.castTextEn = castText;
+    }
 
     if (Array.isArray(body.gallery)) {
       const urls = body.gallery.map((u) => String(u).trim()).filter(Boolean);
@@ -232,7 +236,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
 export async function DELETE(_req: NextRequest, ctx: Ctx) {
   const { secret, id } = await ctx.params;
-  const auth = await requireAdminApi(secret);
+  const auth = await requireAdminApi(secret, 'films');
   if (auth.denied) return auth.denied;
   if (!canMutateCanonical(auth.user)) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
@@ -244,8 +248,12 @@ export async function DELETE(_req: NextRequest, ctx: Ctx) {
   try {
     const before = await prisma.film.findUnique({
       where: { id },
-      select: { thumbnailUrl: true, backdropUrl: true, videoUrl: true },
+      select: { thumbnailUrl: true, backdropUrl: true, videoUrl: true, region: true },
     });
+    if (!before) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+    if (!canAccessRegion(auth.user, before.region)) {
+      return NextResponse.json({ error: 'forbidden_region' }, { status: 403 });
+    }
     await prisma.film.delete({ where: { id } });
     await purgeAfterMediaOrCatalogUpdate({
       mediaPathsOrUrls: [

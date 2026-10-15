@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { assertAdminApi } from '@/lib/adminApiGuard';
+import { requireAdminApi } from '@/lib/adminApiGuard';
+import { canAccessRegion } from '@/lib/adminAuth';
 import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { sanitizePressBodyForSave } from '@/lib/editorialHtml';
@@ -11,21 +12,24 @@ type Ctx = { params: Promise<{ secret: string; id: string }> };
 
 export async function GET(_req: NextRequest, ctx: Ctx) {
   const { secret, id } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireAdminApi(secret, 'press');
+  if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
 
   const row = await prisma.pressArticle.findUnique({ where: { id } });
   if (!row) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  if (!canAccessRegion(auth.user, row.region)) {
+    return NextResponse.json({ error: 'forbidden_region' }, { status: 403 });
+  }
   return NextResponse.json({ item: row });
 }
 
 export async function PATCH(req: NextRequest, ctx: Ctx) {
   const { secret, id } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireAdminApi(secret, 'press');
+  if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
@@ -41,6 +45,9 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   // o poder leer el estado actual de la fila.
   const current = await prisma.pressArticle.findUnique({ where: { id } });
   if (!current) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  if (!canAccessRegion(auth.user, current.region)) {
+    return NextResponse.json({ error: 'forbidden_region' }, { status: 403 });
+  }
 
   const data: Record<string, unknown> = {};
   if (body.title != null) data.title = String(body.title).trim();
@@ -143,13 +150,18 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
 export async function DELETE(_req: NextRequest, ctx: Ctx) {
   const { secret, id } = await ctx.params;
-  const denied = await assertAdminApi(secret);
-  if (denied) return denied;
+  const auth = await requireAdminApi(secret, 'press');
+  if (auth.denied) return auth.denied;
 
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
 
   try {
+    const current = await prisma.pressArticle.findUnique({ where: { id }, select: { region: true } });
+    if (!current) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+    if (!canAccessRegion(auth.user, current.region)) {
+      return NextResponse.json({ error: 'forbidden_region' }, { status: 403 });
+    }
     await prisma.pressArticle.delete({ where: { id } });
     await purgeAfterMediaOrCatalogUpdate({ pressId: id });
     return NextResponse.json({ ok: true });
