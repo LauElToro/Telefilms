@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Plus } from 'lucide-react';
 import { isAdminPathSecretValid } from '@/lib/adminEnv';
 import { requireAdminOrRedirect } from '@/lib/requireAdmin';
 import { getPrisma } from '@/lib/prisma';
 import { getAdminSessionUser } from '@/lib/adminSession';
 import { contentRegionForUser } from '@/lib/adminAuth';
-import AdminNav from '@/components/admin/AdminNav';
+import AdminShell from '@/components/admin/AdminShell';
 import AdminPressTableClient from '@/components/admin/AdminPressTableClient';
+import { Notice, PageHeader, ui } from '@/components/admin/ui';
 
 type Props = { params: Promise<{ secret: string }> };
 
@@ -18,13 +20,12 @@ export default async function AdminPressPage({ params }: Props) {
   const prisma = getPrisma();
   if (!prisma) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-10">
-        <AdminNav secret={secret} />
-        <p className="mt-4 text-amber-200">
-          Configura <code className="text-white">DATABASE_URL</code> y ejecuta{' '}
-          <code className="text-white">npx prisma db push</code>.
-        </p>
-      </div>
+      <AdminShell secret={secret}>
+        <PageHeader title="Noticias" />
+        <Notice tone="warn" title="Sin base de datos">
+          Configurá <code>DATABASE_URL</code> y ejecutá <code>npx prisma db push</code>.
+        </Notice>
+      </AdminShell>
     );
   }
 
@@ -41,29 +42,31 @@ export default async function AdminPressPage({ params }: Props) {
       author: true,
       published: true,
       publishedAt: true,
+      imageUrl: true,
+      featuredOnHome: true,
+      externalUrl: true,
+      region: true,
     },
     orderBy: { publishedAt: 'desc' },
   });
 
-  const items = rows.map((r) => ({
-    ...r,
-    publishedAt: r.publishedAt.toISOString(),
-  }));
-
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <AdminNav secret={secret} />
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-white">Prensa</h1>
-        <Link
-          href={`/admin/${secret}/press/new`}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
-        >
-          Nueva publicación
-        </Link>
-      </div>
-
-      <AdminPressTableClient secret={secret} items={items} />
-    </div>
+    <AdminShell secret={secret}>
+      <PageHeader
+        title="Noticias"
+        subtitle="Notas de prensa y novedades. Pueden ser una nota propia o un enlace a un medio."
+        actions={
+          <Link href={`/admin/${secret}/press/new`} className={ui.btnPrimary}>
+            <Plus className="h-4 w-4" aria-hidden />
+            Nueva noticia
+          </Link>
+        }
+      />
+      <AdminPressTableClient
+        secret={secret}
+        items={rows.map((r) => ({ ...r, publishedAt: r.publishedAt.toISOString() }))}
+        showRegion={region === null}
+      />
+    </AdminShell>
   );
 }

@@ -2,13 +2,15 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { Loader2, Trash2 } from 'lucide-react';
+import { cx, ui } from '@/components/admin/ui';
 
-export default function AdminPressDelete({ secret, id }: { secret: string; id: string }) {
+export default function AdminPressDelete({ secret, id, title }: { secret: string; id: string; title?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
   async function del() {
-    if (!window.confirm('¿Eliminar esta publicación?')) return;
+    if (!window.confirm(title ? `¿Eliminar «${title}»? No se puede deshacer.` : '¿Eliminar esta noticia?')) return;
     setBusy(true);
     try {
       const res = await fetch(`/api/admin/${secret}/press/${id}`, {
@@ -16,6 +18,7 @@ export default function AdminPressDelete({ secret, id }: { secret: string; id: s
         credentials: 'include',
       });
       if (res.ok) router.refresh();
+      else window.alert('No se pudo eliminar la noticia.');
     } finally {
       setBusy(false);
     }
@@ -26,9 +29,11 @@ export default function AdminPressDelete({ secret, id }: { secret: string; id: s
       type="button"
       disabled={busy}
       onClick={() => void del()}
-      className="text-red-400 hover:underline disabled:opacity-50"
+      className={cx(ui.iconBtn, 'hover:border-adm-danger/40 hover:text-adm-danger')}
+      title="Eliminar"
+      aria-label={title ? `Eliminar ${title}` : 'Eliminar'}
     >
-      Eliminar
+      {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
     </button>
   );
 }

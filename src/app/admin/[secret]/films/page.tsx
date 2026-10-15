@@ -1,34 +1,47 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { GalleryHorizontalEnd, Plus } from 'lucide-react';
 import { isAdminPathSecretValid } from '@/lib/adminEnv';
 import { requireAdminOrRedirect } from '@/lib/requireAdmin';
 import { getPrisma } from '@/lib/prisma';
 import { getAdminSessionUser } from '@/lib/adminSession';
-import { contentRegionForUser } from '@/lib/adminAuth';
-import AdminNav from '@/components/admin/AdminNav';
-import AdminFilmsTableClient from '@/components/admin/AdminFilmsTableClient';
-type Props = { params: Promise<{ secret: string }> };
+import { canAccessModule, canMutateCanonical, contentRegionForUser } from '@/lib/adminAuth';
+import AdminShell from '@/components/admin/AdminShell';
+import AdminFilmsTableClient, { type FilmStatusFilter } from '@/components/admin/AdminFilmsTableClient';
+import { Notice, PageHeader, ui } from '@/components/admin/ui';
 
-export default async function AdminFilmsPage({ params }: Props) {
+type Props = {
+  params: Promise<{ secret: string }>;
+  searchParams: Promise<{ estado?: string }>;
+};
+
+const STATUS: Record<string, FilmStatusFilter> = {
+  publicada: 'published',
+  borrador: 'draft',
+  banner: 'banner',
+};
+
+export default async function AdminFilmsPage({ params, searchParams }: Props) {
   const { secret } = await params;
   if (!isAdminPathSecretValid(secret)) notFound();
   await requireAdminOrRedirect(secret);
+  const b = `/admin/${secret}`;
 
   const prisma = getPrisma();
   if (!prisma) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-10">
-        <AdminNav secret={secret} />
-        <p className="mt-4 text-amber-200">
-          Configura <code className="text-white">DATABASE_URL</code> y ejecuta{' '}
-          <code className="text-white">npx prisma db push</code> para gestionar películas.
-        </p>
-      </div>
+      <AdminShell secret={secret}>
+        <PageHeader title="Películas" />
+        <Notice tone="warn" title="Sin base de datos">
+          Configurá <code>DATABASE_URL</code> y ejecutá <code>npx prisma db push</code> para gestionar películas.
+        </Notice>
+      </AdminShell>
     );
   }
 
   const user = await getAdminSessionUser();
   const region = user ? contentRegionForUser(user) : null;
+  const canonical = !!user && canMutateCanonical(user);
   const films = await prisma.film.findMany({
     where: region ? { region } : {},
     select: {
@@ -40,32 +53,49 @@ export default async function AdminFilmsPage({ params }: Props) {
       year: true,
       published: true,
       bannerOrder: true,
+      thumbnailUrl: true,
+      region: true,
+      updatedAt: true,
     },
     orderBy: { title: 'asc' },
   });
 
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <AdminNav secret={secret} />
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-white">Películas</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href={`/admin/${secret}/films/new`}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
-          >
-            Nueva película
-          </Link>
-          <Link
-            href={`/admin/${secret}/films/banners`}
-            className="rounded-lg border border-zinc-600 bg-zinc-900 px-4 py-2 text-sm font-semibold text-zinc-100 hover:border-brand-blue/50 hover:bg-zinc-800"
-          >
-            Selecciona banners
-          </Link>
-        </div>
-      </div>
+  const { estado } = await searchParams;
 
-      <AdminFilmsTableClient secret={secret} films={films} />
-    </div>
+  return (
+    <AdminShell secret={secret}>
+      <PageHeader
+        title="Películas"
+        subtitle={
+          canonical
+            ? 'Fichas del catálogo: textos, reparto, imágenes, tráiler y publicación.'
+            : 'Ajustá cómo se ve cada película en tu país. Los cambios no afectan a otros países.'
+        }
+        actions={
+          canonical ? (
+            <>
+              {user && canAccessModule(user, 'home') ? (
+                <Link href={`${b}/films/banners`} className={ui.btnSecondary}>
+                  <GalleryHorizontalEnd className="h-4 w-4" aria-hidden />
+                  Banners de portada
+                </Link>
+              ) : null}
+              <Link href={`${b}/films/new`} className={ui.btnPrimary}>
+                <Plus className="h-4 w-4" aria-hidden />
+                Nueva película
+              </Link>
+            </>
+          ) : null
+        }
+      />
+
+      <AdminFilmsTableClient
+        secret={secret}
+        films={films.map((f) => ({ ...f, updatedAt: f.updatedAt.toISOString() }))}
+        canDelete={canonical}
+        showRegion={region === null}
+        initialStatus={STATUS[estado ?? ''] ?? 'all'}
+      />
+    </AdminShell>
   );
 }

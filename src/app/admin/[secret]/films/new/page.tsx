@@ -1,9 +1,14 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Lock } from 'lucide-react';
 import { isAdminPathSecretValid } from '@/lib/adminEnv';
 import { requireAdminOrRedirect } from '@/lib/requireAdmin';
-import AdminNav from '@/components/admin/AdminNav';
-import AdminBackLink from '@/components/admin/AdminBackLink';
+import { getAdminSessionUser } from '@/lib/adminSession';
+import { canMutateCanonical } from '@/lib/adminAuth';
+import { filmEditorViewer } from '@/lib/adminFilmViewer';
+import AdminShell from '@/components/admin/AdminShell';
 import FilmEditorClient from '@/components/admin/FilmEditorClient';
+import { EmptyState, ui } from '@/components/admin/ui';
 
 type Props = { params: Promise<{ secret: string }> };
 
@@ -11,12 +16,24 @@ export default async function NewFilmPage({ params }: Props) {
   const { secret } = await params;
   if (!isAdminPathSecretValid(secret)) notFound();
   await requireAdminOrRedirect(secret);
+  const user = await getAdminSessionUser();
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <AdminNav secret={secret} />
-      <AdminBackLink href={`/admin/${secret}/films`} label="Volver a Películas" />
-      <FilmEditorClient secret={secret} />
-    </div>
+    <AdminShell secret={secret}>
+      {user && canMutateCanonical(user) ? (
+        <FilmEditorClient secret={secret} viewer={filmEditorViewer(user)} />
+      ) : (
+        <EmptyState
+          icon={Lock}
+          title="Las películas nuevas las carga el equipo regional"
+          description="Desde tu cuenta podés ajustar cómo se ve cada película en tu país."
+          action={
+            <Link href={`/admin/${secret}/films`} className={ui.btnSecondary}>
+              Ir a Películas
+            </Link>
+          }
+        />
+      )}
+    </AdminShell>
   );
 }

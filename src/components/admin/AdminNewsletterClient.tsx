@@ -1,7 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Download, Search, Trash2 } from 'lucide-react';
+import { Download, Globe2, Inbox, Loader2, Mail, Search, Trash2, Users } from 'lucide-react';
+import AdminPager from '@/components/admin/AdminPager';
+import { EmptyState, Notice, PageHeader, StatCard, cx, ui } from '@/components/admin/ui';
 import { COUNTRY_LABELS, type CountryCode } from '@/lib/countries';
 
 type Lead = { id: string; name: string; email: string; country: string; age: number | null; createdAt: string };
@@ -18,6 +20,9 @@ const EXTRA_LABELS: Record<string, string> = { BR: 'Brasil' };
 function countryLabel(code: string): string {
   return COUNTRY_LABELS[code as CountryCode] ?? EXTRA_LABELS[code] ?? code;
 }
+
+const nf = new Intl.NumberFormat('es-AR');
+const dateFmt = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export default function AdminNewsletterClient({ secret }: { secret: string }) {
   const [q, setQ] = useState('');
@@ -66,7 +71,7 @@ export default function AdminNewsletterClient({ secret }: { secret: string }) {
   }, [load]);
 
   async function remove(lead: Lead) {
-    if (!window.confirm(`¿Eliminar ${lead.email}?`)) return;
+    if (!window.confirm(`¿Eliminar ${lead.email} de la lista?`)) return;
     const res = await fetch(`/api/admin/${secret}/newsletter?id=${encodeURIComponent(lead.id)}`, {
       method: 'DELETE',
       credentials: 'include',
@@ -79,132 +84,151 @@ export default function AdminNewsletterClient({ secret }: { secret: string }) {
   }
 
   const totalAll = data?.countries.reduce((n, c) => n + c.count, 0) ?? 0;
-  const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
-  const input =
-    'w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-brand-blue/50 focus:outline-none focus:ring-1 focus:ring-brand-blue/30';
+  const top = data?.countries.slice().sort((a, b) => b.count - a.count)[0];
+
+  const chip = (on: boolean) =>
+    cx(
+      'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors',
+      on ? 'border-adm-accent bg-adm-accent text-white' : 'border-adm-line-strong text-adm-muted hover:border-adm-accent/40 hover:text-adm-fg',
+    );
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            setCountry('');
-            setPage(1);
-          }}
-          className={`rounded-full px-3 py-1.5 text-xs font-medium ${
-            !country ? 'bg-white text-black' : 'bg-zinc-900 text-zinc-400 hover:text-white'
-          }`}
-        >
-          Todos · {totalAll.toLocaleString('es')}
-        </button>
-        {data?.countries.map((c) => (
-          <button
-            key={c.country}
-            type="button"
-            onClick={() => {
-              setCountry(c.country);
-              setPage(1);
-            }}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium ${
-              country === c.country ? 'bg-white text-black' : 'bg-zinc-900 text-zinc-400 hover:text-white'
-            }`}
-          >
-            {countryLabel(c.country)} · {c.count.toLocaleString('es')}
-          </button>
-        ))}
+    <div>
+      <PageHeader
+        title="Newsletter"
+        subtitle="Personas que se suscribieron desde el sitio. Podés filtrar por país y exportar a Excel."
+        actions={
+          <a href={`/api/admin/${secret}/newsletter?${params({ format: 'csv' })}`} className={ui.btnPrimary}>
+            <Download className="h-4 w-4" />
+            Exportar CSV{data ? ` · ${nf.format(data.total)}` : ''}
+          </a>
+        }
+      />
+
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <StatCard label="Contactos" value={nf.format(totalAll)} icon={Users} tone="accent" hint="en tu alcance" />
+        <StatCard label="Países" value={nf.format(data?.countries.length ?? 0)} icon={Globe2} />
+        <StatCard
+          label="País con más contactos"
+          value={top ? countryLabel(top.country) : '—'}
+          hint={top ? `${nf.format(top.count)} contactos` : undefined}
+          icon={Mail}
+        />
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <label className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar por email o nombre…"
-            className={`${input} pl-9`}
-            aria-label="Buscar contactos"
-          />
-        </label>
-        <a
-          href={`/api/admin/${secret}/newsletter?${params({ format: 'csv' })}`}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90"
-        >
-          <Download className="h-4 w-4" />
-          Exportar CSV{data ? ` (${data.total.toLocaleString('es')})` : ''}
-        </a>
-      </div>
-
-      {err ? <p className="text-sm text-red-400">{err}</p> : null}
-
-      <div className="overflow-x-auto rounded-xl border border-zinc-800">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-zinc-900/80 text-xs uppercase tracking-wide text-zinc-500">
-            <tr>
-              <th className="px-4 py-3">Email</th>
-              <th className="px-4 py-3">Nombre</th>
-              <th className="px-4 py-3">País</th>
-              <th className="px-4 py-3">Edad</th>
-              <th className="px-4 py-3">Alta</th>
-              <th className="px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-800/80">
-            {data?.items.map((lead) => (
-              <tr key={lead.id} className="text-zinc-300 hover:bg-zinc-900/40">
-                <td className="px-4 py-2.5 font-medium text-white">{lead.email}</td>
-                <td className="px-4 py-2.5">{lead.name}</td>
-                <td className="px-4 py-2.5">{countryLabel(lead.country)}</td>
-                <td className="px-4 py-2.5 tabular-nums">{lead.age ?? '—'}</td>
-                <td className="px-4 py-2.5 tabular-nums text-zinc-500">
-                  {new Date(lead.createdAt).toLocaleDateString('es')}
-                </td>
-                <td className="px-4 py-2.5 text-right">
-                  <button
-                    type="button"
-                    onClick={() => void remove(lead)}
-                    className="rounded p-1.5 text-zinc-500 hover:bg-zinc-800 hover:text-red-400"
-                    aria-label={`Eliminar ${lead.email}`}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </td>
-              </tr>
-            ))}
-            {data && !data.items.length ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-zinc-500">
-                  Sin resultados.
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="flex items-center justify-between text-sm text-zinc-500">
-        <span>
-          {loading ? 'Cargando…' : data ? `${data.total.toLocaleString('es')} contactos · página ${page} de ${pages}` : ''}
-        </span>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => p - 1)}
-            className="rounded-lg border border-zinc-700 px-3 py-1.5 hover:bg-zinc-800 disabled:opacity-40"
-          >
-            Anterior
-          </button>
-          <button
-            type="button"
-            disabled={page >= pages}
-            onClick={() => setPage((p) => p + 1)}
-            className="rounded-lg border border-zinc-700 px-3 py-1.5 hover:bg-zinc-800 disabled:opacity-40"
-          >
-            Siguiente
-          </button>
+      {err ? (
+        <div className="mb-4">
+          <Notice tone="danger" title={err} />
         </div>
+      ) : null}
+
+      <div className={cx(ui.card, 'overflow-hidden')}>
+        <div className="space-y-3 border-b border-adm-line p-3">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-subtle" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Buscar por email o nombre…"
+              className={cx(ui.input, 'pl-9 pr-9')}
+              aria-label="Buscar contactos"
+            />
+            {loading ? (
+              <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-adm-subtle" />
+            ) : null}
+          </div>
+          <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                setCountry('');
+                setPage(1);
+              }}
+              className={chip(!country)}
+            >
+              Todos <span className="tabular-nums opacity-75">{nf.format(totalAll)}</span>
+            </button>
+            {data?.countries.map((c) => (
+              <button
+                key={c.country}
+                type="button"
+                onClick={() => {
+                  setCountry(c.country);
+                  setPage(1);
+                }}
+                className={chip(country === c.country)}
+              >
+                {countryLabel(c.country)} <span className="tabular-nums opacity-75">{nf.format(c.count)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {data && !data.items.length ? (
+          <EmptyState icon={Inbox} title="Sin resultados" description="No hay contactos con ese filtro." className="m-4" />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[13px]">
+              <thead>
+                <tr className="border-b border-adm-line">
+                  {['Contacto', 'País', 'Edad', 'Alta', ''].map((h, i) => (
+                    <th key={i} className={cx(ui.overline, 'px-4 py-2.5 font-bold', i === 4 && 'w-12')}>
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-adm-line">
+                {data?.items.map((lead) => (
+                  <tr key={lead.id} className="transition-colors hover:bg-adm-raised/50">
+                    <td className="px-4 py-2.5">
+                      <div className="flex items-center gap-3">
+                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-adm-raised text-[11px] font-bold uppercase text-adm-muted">
+                          {(lead.name || lead.email).slice(0, 2)}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-adm-fg">{lead.email}</p>
+                          {lead.name ? <p className="truncate text-xs text-adm-muted">{lead.name}</p> : null}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-2.5 text-adm-muted">{countryLabel(lead.country)}</td>
+                    <td className="px-4 py-2.5 tabular-nums text-adm-muted">{lead.age ?? '—'}</td>
+                    <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-adm-muted">
+                      {dateFmt.format(new Date(lead.createdAt))}
+                    </td>
+                    <td className="px-4 py-2.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => void remove(lead)}
+                        className={cx(ui.iconBtn, 'h-8 w-8 hover:border-adm-danger/40 hover:text-adm-danger')}
+                        aria-label={`Eliminar ${lead.email}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {!data && loading
+                  ? Array.from({ length: 6 }, (_, i) => (
+                      <tr key={i}>
+                        <td colSpan={5} className="px-4 py-3">
+                          <div className="h-8 animate-pulse rounded-[8px] bg-adm-raised" />
+                        </td>
+                      </tr>
+                    ))
+                  : null}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
+
+      {data ? (
+        <div className="mt-4">
+          <AdminPager page={page} total={data.total} pageSize={data.pageSize} onPage={setPage} />
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import type { AdminUser } from '@prisma/client';
+import type { AdminUser, Prisma } from '@prisma/client';
 import {
   ADMIN_MODULES,
   EU_COUNTRIES,
@@ -80,6 +80,13 @@ export function editableSiteSettingsKeys(user: AdminSessionUser): string[] {
   if (user.scope === 'REGIONAL') return latam;
   if (user.scope === 'EU') return eu;
   return user.country ? [user.country] : [];
+}
+
+export function newsletterScopeWhere(user: AdminSessionUser): Prisma.NewsletterLeadWhereInput {
+  if (user.scope === 'SUPERADMIN') return {};
+  if (user.scope === 'EU') return { country: 'ES' };
+  if (user.scope === 'REGIONAL') return { country: { not: 'ES' } };
+  return { country: user.country ?? '__none__' };
 }
 
 export function canAccessRegion(user: AdminSessionUser, region: string): boolean {

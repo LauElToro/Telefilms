@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { requireAdminApi } from '@/lib/adminApiGuard';
-import type { AdminSessionUser } from '@/lib/adminAuth';
+import { newsletterScopeWhere as scopeWhere, type AdminSessionUser } from '@/lib/adminAuth';
 import { getPrisma } from '@/lib/prisma';
 
 export const runtime = 'nodejs';
@@ -9,13 +9,6 @@ export const runtime = 'nodejs';
 type Ctx = { params: Promise<{ secret: string }> };
 
 const PAGE_SIZE = 50;
-
-function scopeWhere(user: AdminSessionUser): Prisma.NewsletterLeadWhereInput {
-  if (user.scope === 'SUPERADMIN') return {};
-  if (user.scope === 'EU') return { country: 'ES' };
-  if (user.scope === 'REGIONAL') return { country: { not: 'ES' } };
-  return { country: user.country ?? '__none__' };
-}
 
 function buildWhere(user: AdminSessionUser, req: NextRequest): Prisma.NewsletterLeadWhereInput {
   const q = (req.nextUrl.searchParams.get('q') ?? '').trim();

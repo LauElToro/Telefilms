@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, Plus, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Plus, Search, UserRound, X } from 'lucide-react';
+import { EmptyState, cx, ui } from '@/components/admin/ui';
 
 export type PickedActor = { id?: string; name: string };
 
@@ -11,8 +12,7 @@ type Props = {
   secret: string;
   value: PickedActor[];
   onChange: (next: PickedActor[]) => void;
-  fieldLabel: string;
-  fieldInput: string;
+  disabled?: boolean;
 };
 
 function key(name: string): string {
@@ -24,7 +24,7 @@ function key(name: string): string {
     .toLowerCase();
 }
 
-export default function AdminActorPicker({ secret, value, onChange, fieldLabel, fieldInput }: Props) {
+export default function AdminActorPicker({ secret, value, onChange, disabled }: Props) {
   const [draft, setDraft] = useState('');
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
@@ -92,68 +92,16 @@ export default function AdminActorPicker({ secret, value, onChange, fieldLabel, 
     onChange(next);
   }
 
+  const rowBtn =
+    'inline-flex h-7 w-7 items-center justify-center rounded-[7px] text-adm-subtle transition-colors hover:bg-adm-card hover:text-adm-fg disabled:opacity-30';
+
   return (
-    <div className="space-y-3">
-      <div>
-        <span className={fieldLabel}>Reparto</span>
-        <p className="mt-1 text-xs text-zinc-500">
-          Buscá entre los actores guardados o escribí un nombre nuevo para crearlo. El orden es el que se muestra en la
-          ficha y es el mismo en ES y EN.
-        </p>
-      </div>
-
-      {value.length ? (
-        <ol className="space-y-1.5">
-          {value.map((a, i) => (
-            <li
-              key={`${a.id ?? 'new'}-${a.name}`}
-              className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2 text-sm text-zinc-200"
-            >
-              <span className="w-5 shrink-0 text-right text-xs tabular-nums text-zinc-600">{i + 1}</span>
-              <span className="min-w-0 flex-1 truncate">{a.name}</span>
-              {!a.id ? (
-                <span className="rounded bg-brand-blue/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-brand-blue">
-                  nuevo
-                </span>
-              ) : null}
-              <button
-                type="button"
-                onClick={() => move(i, -1)}
-                disabled={i === 0}
-                className="rounded p-1 text-zinc-500 hover:text-white disabled:opacity-30"
-                aria-label={`Subir ${a.name}`}
-              >
-                <ChevronUp className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => move(i, 1)}
-                disabled={i === value.length - 1}
-                className="rounded p-1 text-zinc-500 hover:text-white disabled:opacity-30"
-                aria-label={`Bajar ${a.name}`}
-              >
-                <ChevronDown className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onChange(value.filter((_, k) => k !== i))}
-                className="rounded p-1 text-zinc-500 hover:text-red-400"
-                aria-label={`Quitar ${a.name}`}
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="rounded-lg border border-dashed border-zinc-800 px-3 py-2 text-xs text-zinc-500">
-          Sin actores cargados.
-        </p>
-      )}
-
+    <div className={cx('space-y-3', disabled && 'pointer-events-none opacity-60')}>
       <div ref={boxRef} className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-subtle" />
         <input
           value={draft}
+          disabled={disabled}
           onChange={(e) => {
             setDraft(e.target.value);
             setOpen(true);
@@ -174,15 +122,15 @@ export default function AdminActorPicker({ secret, value, onChange, fieldLabel, 
               setOpen(false);
             }
           }}
-          placeholder="Buscar o agregar actor…"
-          className={fieldInput}
+          placeholder="Buscar un actor guardado o escribir uno nuevo…"
+          className={cx(ui.input, 'pl-9')}
           aria-label="Buscar o agregar actor"
           aria-autocomplete="list"
         />
         {open && options.length ? (
           <ul
             role="listbox"
-            className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-zinc-700 bg-zinc-900 py-1 shadow-xl"
+            className="absolute z-20 mt-1.5 max-h-72 w-full overflow-auto rounded-[12px] border border-adm-line-strong bg-adm-card p-1 shadow-2xl"
           >
             {options.map((opt, i) => (
               <li key={`${opt.kind}-${opt.actor.id ?? opt.actor.name}`} role="option" aria-selected={i === active}>
@@ -191,21 +139,22 @@ export default function AdminActorPicker({ secret, value, onChange, fieldLabel, 
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => add(opt.actor)}
                   onMouseEnter={() => setActive(i)}
-                  className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm ${
-                    i === active ? 'bg-zinc-800 text-white' : 'text-zinc-300'
-                  }`}
+                  className={cx(
+                    'flex w-full items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[13px]',
+                    i === active ? 'bg-adm-raised text-adm-fg' : 'text-adm-muted',
+                  )}
                 >
                   {opt.kind === 'new' ? (
                     <>
-                      <Plus className="h-4 w-4 shrink-0 text-brand-blue" />
+                      <Plus className="h-4 w-4 shrink-0 text-adm-accent-fg" />
                       <span>
-                        Crear actor <strong className="text-white">«{opt.actor.name}»</strong>
+                        Crear actor <strong className="text-adm-fg">«{opt.actor.name}»</strong>
                       </span>
                     </>
                   ) : (
                     <>
                       <span className="min-w-0 flex-1 truncate">{opt.actor.name}</span>
-                      <span className="shrink-0 text-xs text-zinc-500">
+                      <span className="shrink-0 text-xs text-adm-subtle">
                         {opt.films} {opt.films === 1 ? 'película' : 'películas'}
                       </span>
                     </>
@@ -216,6 +165,53 @@ export default function AdminActorPicker({ secret, value, onChange, fieldLabel, 
           </ul>
         ) : null}
       </div>
+
+      {value.length ? (
+        <ol className="space-y-1.5">
+          {value.map((a, i) => (
+            <li
+              key={`${a.id ?? 'new'}-${a.name}`}
+              className="flex items-center gap-2.5 rounded-[10px] border border-adm-line bg-adm-raised/50 py-1.5 pl-2 pr-1.5 text-[13px] text-adm-fg"
+            >
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-adm-card text-[11px] font-bold tabular-nums text-adm-muted ring-1 ring-adm-line">
+                {i + 1}
+              </span>
+              <span className="min-w-0 flex-1 truncate font-medium">{a.name}</span>
+              {!a.id ? (
+                <span className="rounded-full bg-adm-accent/12 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-adm-accent-fg">
+                  nuevo
+                </span>
+              ) : null}
+              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className={rowBtn} aria-label={`Subir ${a.name}`}>
+                <ChevronUp className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => move(i, 1)}
+                disabled={i === value.length - 1}
+                className={rowBtn}
+                aria-label={`Bajar ${a.name}`}
+              >
+                <ChevronDown className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onChange(value.filter((_, k) => k !== i))}
+                className={cx(rowBtn, 'hover:text-adm-danger')}
+                aria-label={`Quitar ${a.name}`}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <EmptyState
+          icon={UserRound}
+          title="Sin actores cargados"
+          description="Buscá arriba. Si el actor no existe, se crea al elegir «Crear actor»."
+        />
+      )}
     </div>
   );
 }

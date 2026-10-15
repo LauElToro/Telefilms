@@ -1,9 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ExternalLink, Link2, Loader2, Newspaper, Save, Trash2 } from 'lucide-react';
 import AdminImageUploadOrUrl from '@/components/admin/AdminImageUploadOrUrl';
 import PressRichBodyEditor from '@/components/admin/PressRichBodyEditor';
+import { Badge, Card, Field, Notice, Segmented, Switch, cx, ui } from '@/components/admin/ui';
 
 type Row = {
   id: string;
@@ -34,9 +37,13 @@ type LangTab = 'es' | 'en';
 
 function toLocalInputValue(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(
-    d.getMinutes(),
-  )}`;
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function isoToLocal(v: string | null | undefined): string {
+  if (!v) return '';
+  const d = new Date(v);
+  return Number.isFinite(d.getTime()) ? toLocalInputValue(d) : '';
 }
 
 function localInputToIso(raw: string): string | null {
@@ -46,6 +53,23 @@ function localInputToIso(raw: string): string | null {
   if (!Number.isFinite(d.getTime())) return null;
   return d.toISOString();
 }
+
+function validateUrl(label: string, raw: string): string | null {
+  const ext = raw.trim();
+  if (!ext) return null;
+  try {
+    const u = new URL(ext);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') {
+      return `${label}: el enlace debe comenzar con http:// o https://`;
+    }
+  } catch {
+    return `${label}: la dirección no es válida.`;
+  }
+  return null;
+}
+
+const TITLE_MAX = 120;
+const SUBTITLE_MAX = 200;
 
 export default function PressEditorClient({ secret, articleId }: Props) {
   const router = useRouter();
@@ -82,9 +106,7 @@ export default function PressEditorClient({ secret, articleId }: Props) {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`/api/admin/${secret}/press/${articleId}`, {
-          credentials: 'include',
-        });
+        const res = await fetch(`/api/admin/${secret}/press/${articleId}`, { credentials: 'include' });
         if (!res.ok) {
           router.replace(`/admin/${secret}/press`);
           return;
@@ -98,7 +120,7 @@ export default function PressEditorClient({ secret, articleId }: Props) {
         setAuthor(item.author ?? '');
         setExternalUrl(item.externalUrl ?? '');
         setTitleEn(item.titleEn ?? '');
-        setSubtitleEn(item.subtitleEn === '—' ? '' : item.subtitleEn ?? '');
+        setSubtitleEn(item.subtitleEn === '—' ? '' : (item.subtitleEn ?? ''));
         setBodyEn(item.bodyEn ?? '');
         setCategoryEn(item.categoryEn ?? '');
         setAuthorEn(item.authorEn ?? '');
@@ -106,22 +128,11 @@ export default function PressEditorClient({ secret, articleId }: Props) {
         setImageUrl(item.imageUrl);
         setAuthorImageUrl(item.authorImageUrl ?? '');
         setPublished(item.published);
-        setPublishedAt(() => {
-          const d = new Date(item.publishedAt);
-          return Number.isFinite(d.getTime()) ? toLocalInputValue(d) : toLocalInputValue(new Date());
-        });
+        setPublishedAt(isoToLocal(item.publishedAt) || toLocalInputValue(new Date()));
         setFeaturedOnHome(Boolean(item.featuredOnHome));
         setScheduleEnabled(Boolean(item.publishFrom || item.publishTo));
-        setPublishFrom(() => {
-          if (!item.publishFrom) return '';
-          const d = new Date(item.publishFrom);
-          return Number.isFinite(d.getTime()) ? toLocalInputValue(d) : '';
-        });
-        setPublishTo(() => {
-          if (!item.publishTo) return '';
-          const d = new Date(item.publishTo);
-          return Number.isFinite(d.getTime()) ? toLocalInputValue(d) : '';
-        });
+        setPublishFrom(isoToLocal(item.publishFrom));
+        setPublishTo(isoToLocal(item.publishTo));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -131,34 +142,77 @@ export default function PressEditorClient({ secret, articleId }: Props) {
     };
   }, [articleId, secret, router]);
 
-  function validateUrl(label: string, raw: string): string | null {
-    const ext = raw.trim();
-    if (!ext) return null;
-    try {
-      const u = new URL(ext);
-      if (u.protocol !== 'http:' && u.protocol !== 'https:') {
-        return `${label}: el enlace debe comenzar con http:// o https://`;
-      }
-    } catch {
-      return `${label}: URL no válida.`;
-    }
-    return null;
-  }
+  const snapshot = useMemo(
+    () =>
+      JSON.stringify([
+        title,
+        subtitle,
+        body,
+        category,
+        author,
+        externalUrl,
+        titleEn,
+        subtitleEn,
+        bodyEn,
+        categoryEn,
+        authorEn,
+        externalUrlEn,
+        imageUrl,
+        authorImageUrl,
+        published,
+        publishedAt,
+        scheduleEnabled,
+        publishFrom,
+        publishTo,
+        featuredOnHome,
+      ]),
+    [
+      title,
+      subtitle,
+      body,
+      category,
+      author,
+      externalUrl,
+      titleEn,
+      subtitleEn,
+      bodyEn,
+      categoryEn,
+      authorEn,
+      externalUrlEn,
+      imageUrl,
+      authorImageUrl,
+      published,
+      publishedAt,
+      scheduleEnabled,
+      publishFrom,
+      publishTo,
+      featuredOnHome,
+    ],
+  );
+  const [initial, setInitial] = useState<string | null>(null);
+  useEffect(() => {
+    if (!loading && initial === null) setInitial(snapshot);
+  }, [loading, initial, snapshot]);
+  const dirty = initial !== null && snapshot !== initial;
+
+  useEffect(() => {
+    if (!dirty) return;
+    const h = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', h);
+    return () => window.removeEventListener('beforeunload', h);
+  }, [dirty]);
 
   async function remove() {
-    if (!articleId || !window.confirm('¿Eliminar esta publicación?')) return;
+    if (!articleId || !window.confirm('¿Eliminar esta noticia de forma permanente?')) return;
     setSaving(true);
     setMsg(null);
     try {
-      const res = await fetch(`/api/admin/${secret}/press/${articleId}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
+      const res = await fetch(`/api/admin/${secret}/press/${articleId}`, { method: 'DELETE', credentials: 'include' });
       if (!res.ok) {
-        setMsg('No se pudo eliminar');
-        setSaving(false);
+        setMsg('No se pudo eliminar.');
         return;
       }
+      setInitial(snapshot);
       router.push(`/admin/${secret}/press`);
       router.refresh();
     } finally {
@@ -167,36 +221,27 @@ export default function PressEditorClient({ secret, articleId }: Props) {
   }
 
   async function save() {
-    setSaving(true);
+    if (saving) return;
     setMsg(null);
-
     if (!title.trim()) {
-      setMsg('El título en español es obligatorio.');
       setTab('es');
-      setSaving(false);
+      setMsg('El título en español es obligatorio.');
       return;
     }
     if (scheduleEnabled && !publishFrom.trim()) {
-      setMsg('Elegí una fecha/hora para programar la publicación (o desactivá “Programar publicación”).');
-      setSaving(false);
+      setMsg('Elegí desde cuándo se publica, o desactivá «Programar publicación».');
       return;
     }
-
     const publishedAtIso = localInputToIso(publishedAt);
     if (!publishedAtIso) {
-      setMsg('Elegí una fecha/hora válida para la fecha de la nota.');
-      setSaving(false);
+      setMsg('Elegí una fecha válida para la nota.');
       return;
     }
-
     const ext = externalUrl.trim();
     const extEn = externalUrlEn.trim();
-    const err =
-      validateUrl('Enlace (ES)', ext) ||
-      validateUrl('Enlace (EN)', extEn);
+    const err = validateUrl('Enlace (ES)', ext) || validateUrl('Enlace (EN)', extEn);
     if (err) {
       setMsg(err);
-      setSaving(false);
       return;
     }
 
@@ -222,329 +267,312 @@ export default function PressEditorClient({ secret, articleId }: Props) {
       featuredOnHome,
     };
 
-    const url = articleId
-      ? `/api/admin/${secret}/press/${articleId}`
-      : `/api/admin/${secret}/press`;
-    const res = await fetch(url, {
-      method: articleId ? 'PATCH' : 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) {
-      const j = (await res.json().catch(() => ({}))) as { error?: string };
-      setMsg(j.error ?? 'Error al guardar');
+    setSaving(true);
+    try {
+      const res = await fetch(articleId ? `/api/admin/${secret}/press/${articleId}` : `/api/admin/${secret}/press`, {
+        method: articleId ? 'PATCH' : 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const j = (await res.json().catch(() => ({}))) as { error?: string };
+        setMsg(j.error === 'forbidden' ? 'Tu usuario no tiene permiso para esta acción.' : (j.error ?? 'Error al guardar.'));
+        return;
+      }
+      setInitial(snapshot);
+      router.push(`/admin/${secret}/press`);
+      router.refresh();
+    } finally {
       setSaving(false);
-      return;
     }
-    router.push(`/admin/${secret}/press`);
-    router.refresh();
-    setSaving(false);
   }
 
-  if (loading) return <p className="text-zinc-500">Cargando…</p>;
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        void saveRef.current();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
-  const fieldLabel = 'text-xs font-medium text-zinc-400';
-  const fieldInput =
-    'mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-brand-blue/50 focus:outline-none focus:ring-1 focus:ring-brand-blue/30';
-  const tabBtn = (id: LangTab, label: string) => (
-    <button
-      key={id}
-      type="button"
-      onClick={() => setTab(id)}
-      className={`rounded-t-lg px-4 py-2.5 text-sm font-medium transition-colors ${
-        tab === id
-          ? 'border border-b-0 border-zinc-700 bg-zinc-900 text-white'
-          : 'border border-transparent text-zinc-500 hover:text-zinc-300'
-      }`}
-    >
-      {label}
-    </button>
-  );
+  if (loading) {
+    return (
+      <div className="space-y-4" aria-busy="true">
+        <div className="h-14 animate-pulse rounded-[14px] bg-adm-card" />
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="h-[520px] animate-pulse rounded-[18px] bg-adm-card" />
+          <div className="h-[420px] animate-pulse rounded-[18px] bg-adm-card" />
+        </div>
+      </div>
+    );
+  }
+
+  const isNew = !articleId;
+  const es = tab === 'es';
+  const previewDate = (() => {
+    const d = new Date(publishedAt);
+    return Number.isFinite(d.getTime())
+      ? new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+      : '';
+  })();
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8 pb-12">
-      <div>
-        <h1 className="text-xl font-semibold text-white">
-          {articleId ? 'Editar nota de prensa' : 'Nueva nota de prensa'}
-        </h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          Configurá el texto en español e inglés. En la web, si falta traducción en un campo EN, se muestra el valor en
-          ES. Imagen y publicación son comunes a ambos idiomas.
-        </p>
-      </div>
-
-      <AdminImageUploadOrUrl
-        key={`press-img-${articleId ?? 'new'}`}
-        secret={secret}
-        blobPrefix="press/img"
-        label="Imagen"
-        hint="Subí el archivo o pegá la URL. Misma imagen para /es y /en."
-        idealKind="press"
-        value={imageUrl}
-        onValueChange={setImageUrl}
-        setMsg={setMsg}
-        previewAspect="wide"
-      />
-
-      <AdminImageUploadOrUrl
-        key={`press-author-${articleId ?? 'new'}`}
-        secret={secret}
-        blobPrefix="press/author"
-        label="Foto del autor"
-        hint="Opcional. Si queda vacía, en la web no se muestra ningún retrato (solo nombre y fecha si los cargás)."
-        idealKind="press"
-        value={authorImageUrl}
-        onValueChange={setAuthorImageUrl}
-        setMsg={setMsg}
-        previewAspect="poster"
-      />
-
-      <div className="flex gap-1 border-b border-zinc-800">
-        {tabBtn('es', 'Español')}
-        {tabBtn('en', 'English')}
-      </div>
-
-      {tab === 'es' ? (
-        <section className="space-y-4 rounded-xl rounded-tl-none border border-zinc-800/80 bg-zinc-950/30 p-5">
-          <label className="block">
-            <span className={fieldLabel}>Título</span>
-            <input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className={fieldInput}
-              required
-            />
-          </label>
-          <label className="block">
-            <span className={fieldLabel}>Subtítulo</span>
-            <input
-              value={subtitle}
-              onChange={(e) => setSubtitle(e.target.value)}
-              className={fieldInput}
-              placeholder="Línea secundaria bajo el título"
-            />
-          </label>
-          <label className="block">
-            <span className={fieldLabel}>Cuerpo (ficha interna sin enlace externo)</span>
-            <p className="mt-1 text-xs text-zinc-500">
-              Copiá desde Word o Google Docs y pegá acá: listas, negritas, subtítulos y enlaces se conservan.
+    <div>
+      <div className="sticky top-[60px] z-20 -mx-4 -mt-7 mb-6 border-b border-adm-line bg-adm-header px-4 py-3 backdrop-blur-xl sm:-mx-[26px] sm:px-[26px]">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href={`/admin/${secret}/press`} className={ui.iconBtn} aria-label="Volver a Noticias">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[17px] font-extrabold tracking-[-0.02em] text-adm-fg">
+              {isNew ? 'Nueva noticia' : title.trim() || 'Sin título'}
             </p>
-            <PressRichBodyEditor
-              key="body-es"
-              value={body}
-              onChange={setBody}
-              className="mt-1.5"
-              placeholder="Texto largo opcional para la página /editorial/[id] en español."
-            />
-          </label>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block">
-              <span className={fieldLabel}>Categoría</span>
-              <input
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className={fieldInput}
-                placeholder="Prensa"
-              />
-            </label>
-            <label className="block">
-              <span className={fieldLabel}>Autor</span>
-              <input
-                value={author}
-                onChange={(e) => setAuthor(e.target.value)}
-                className={fieldInput}
-                placeholder="Opcional"
-              />
-            </label>
-          </div>
-          <label className="block">
-            <span className={fieldLabel}>Enlace externo (Ver más)</span>
-            <input
-              type="url"
-              inputMode="url"
-              value={externalUrl}
-              onChange={(e) => setExternalUrl(e.target.value)}
-              className={`${fieldInput} font-mono text-xs`}
-              placeholder="https://…"
-            />
-            <p className="mt-2 text-xs text-zinc-500">
-              Opcional: URL del medio. Vacío = ficha interna con el cuerpo de arriba.
+            <p className="flex items-center gap-2 text-xs text-adm-muted">
+              {dirty ? (
+                <span className="inline-flex items-center gap-1 font-semibold text-adm-warn">
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" /> Cambios sin guardar
+                </span>
+              ) : (
+                <span>{isNew ? 'Escribí la nota y guardá' : 'Todo guardado'}</span>
+              )}
+              <span className="hidden text-adm-subtle sm:inline">· Ctrl+S para guardar</span>
             </p>
-          </label>
-        </section>
-      ) : (
-        <section className="space-y-4 rounded-xl rounded-tr-none border border-zinc-800/80 bg-zinc-950/30 p-5">
-          <p className="text-xs text-zinc-500">
-            Los campos vacíos en inglés usan la versión en español en <code className="text-zinc-400">/en</code>.
-          </p>
-          <label className="block">
-            <span className={fieldLabel}>Title</span>
-            <input
-              value={titleEn}
-              onChange={(e) => setTitleEn(e.target.value)}
-              className={fieldInput}
-              placeholder="English headline"
-            />
-          </label>
-          <label className="block">
-            <span className={fieldLabel}>Subtitle</span>
-            <input
-              value={subtitleEn}
-              onChange={(e) => setSubtitleEn(e.target.value)}
-              className={fieldInput}
-              placeholder="Secondary line"
-            />
-          </label>
-          <label className="block">
-            <span className={fieldLabel}>Body (internal article)</span>
-            <p className="mt-1 text-xs text-zinc-500">
-              Paste from Word or Google Docs: lists, bold, headings and links are kept.
-            </p>
-            <PressRichBodyEditor
-              key="body-en"
-              value={bodyEn}
-              onChange={setBodyEn}
-              className="mt-1.5"
-              placeholder="Long text for /en/editorial/[id] when there is no external link."
-            />
-          </label>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block">
-              <span className={fieldLabel}>Category</span>
-              <input
-                value={categoryEn}
-                onChange={(e) => setCategoryEn(e.target.value)}
-                className={fieldInput}
-                placeholder="Press"
-              />
-            </label>
-            <label className="block">
-              <span className={fieldLabel}>Author</span>
-              <input
-                value={authorEn}
-                onChange={(e) => setAuthorEn(e.target.value)}
-                className={fieldInput}
-                placeholder="Optional"
-              />
-            </label>
           </div>
-          <label className="block">
-            <span className={fieldLabel}>External link (EN)</span>
-            <input
-              type="url"
-              inputMode="url"
-              value={externalUrlEn}
-              onChange={(e) => setExternalUrlEn(e.target.value)}
-              className={`${fieldInput} font-mono text-xs`}
-              placeholder="https://… (optional; falls back to Spanish URL)"
-            />
-          </label>
-        </section>
-      )}
-
-      <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-3">
-        <input
-          type="checkbox"
-          checked={published}
-          onChange={(e) => setPublished(e.target.checked)}
-          className="h-4 w-4 rounded border-zinc-600 text-brand-blue focus:ring-brand-blue/40"
-        />
-        <span className="text-sm text-zinc-300">Publicada (visible en la web)</span>
-      </label>
-
-      <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-3">
-        <input
-          type="checkbox"
-          checked={featuredOnHome}
-          onChange={(e) => setFeaturedOnHome(e.target.checked)}
-          className="h-4 w-4 rounded border-zinc-600 text-brand-blue focus:ring-brand-blue/40"
-        />
-        <span className="text-sm text-zinc-300">Destacar en home (Noticias relevantes)</span>
-      </label>
-
-      <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-3">
-        <span className={fieldLabel}>Fecha de la nota</span>
-        <input
-          type="datetime-local"
-          value={publishedAt}
-          onChange={(e) => setPublishedAt(e.target.value)}
-          className={`${fieldInput} mt-2 max-w-xs`}
-        />
-        <p className="mt-2 text-xs text-zinc-500">
-          Se muestra en la web como fecha de publicación de la nota.
-        </p>
+          <div className="flex items-center gap-2">
+            {articleId ? (
+              <button type="button" onClick={() => void remove()} disabled={saving} className={ui.btnDanger}>
+                <Trash2 className="h-4 w-4" />
+                <span className="hidden sm:inline">Eliminar</span>
+              </button>
+            ) : null}
+            <Link href={`/admin/${secret}/press`} className={cx(ui.btnGhost, 'hidden sm:inline-flex')}>
+              Cancelar
+            </Link>
+            <button type="button" onClick={() => void save()} disabled={saving} className={ui.btnPrimary}>
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              {saving ? 'Guardando…' : isNew ? 'Crear noticia' : 'Guardar'}
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div className="rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-3">
-        <label className="flex cursor-pointer items-center gap-3">
-          <input
-            type="checkbox"
-            checked={scheduleEnabled}
-            onChange={(e) => {
-              const on = e.target.checked;
-              setScheduleEnabled(on);
-              if (!on) setPublishFrom('');
-              if (on && !publishFrom.trim()) setPublishFrom(toLocalInputValue(new Date()));
-            }}
-            className="h-4 w-4 rounded border-zinc-600 text-brand-blue focus:ring-brand-blue/40"
-          />
-          <span className="text-sm text-zinc-300">Programar publicación</span>
-        </label>
-        {scheduleEnabled ? (
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <div>
-              <span className={fieldLabel}>Visible desde</span>
-              <input
-                type="datetime-local"
-                value={publishFrom}
-                onChange={(e) => setPublishFrom(e.target.value)}
-                className={`${fieldInput} max-w-xs`}
-              />
-            </div>
-            <div>
-              <span className={fieldLabel}>Visible hasta</span>
-              <input
-                type="datetime-local"
-                value={publishTo}
-                onChange={(e) => setPublishTo(e.target.value)}
-                className={`${fieldInput} max-w-xs`}
-              />
-            </div>
-          </div>
-        ) : (
-          <p className="mt-2 text-xs text-zinc-500">Desactivado: se publica de forma inmediata.</p>
-        )}
-      </div>
+      {msg ? (
+        <div className="mb-5">
+          <Notice tone="danger" title={msg} />
+        </div>
+      ) : null}
 
-      {msg ? <p className="text-sm text-red-400">{msg}</p> : null}
-
-      <div className="flex flex-wrap gap-3 border-t border-zinc-800 pt-6">
-        <button
-          type="button"
-          onClick={() => void save()}
-          disabled={saving}
-          className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
-        >
-          {saving ? 'Guardando…' : 'Guardar'}
-        </button>
-        {articleId ? (
-          <button
-            type="button"
-            onClick={() => void remove()}
-            disabled={saving}
-            className="rounded-lg border border-red-900/60 bg-red-950/40 px-4 py-2.5 text-sm text-red-200 hover:bg-red-950/70 disabled:opacity-50"
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-5">
+          <Card
+            title="Contenido"
+            description={es ? 'Texto para /es.' : 'Texto para /en. Lo que quede vacío se muestra en español.'}
+            actions={
+              <Segmented
+                size="sm"
+                label="Idioma"
+                value={tab}
+                onChange={setTab}
+                options={[
+                  { value: 'es', label: 'Español' },
+                  { value: 'en', label: 'English' },
+                ]}
+              />
+            }
           >
-            Eliminar
-          </button>
-        ) : null}
-        <button
-          type="button"
-          onClick={() => router.push(`/admin/${secret}/press`)}
-          className="rounded-lg border border-zinc-700 px-4 py-2.5 text-sm text-zinc-300 hover:bg-zinc-800"
-        >
-          Cancelar
-        </button>
+            <div className="space-y-4">
+              <Field label={es ? 'Título' : 'Title'} required={es} optional={!es} count={(es ? title : titleEn).length} max={TITLE_MAX}>
+                <input
+                  value={es ? title : titleEn}
+                  onChange={(e) => (es ? setTitle : setTitleEn)(e.target.value)}
+                  className={cx(ui.input, 'h-11 text-[15px] font-semibold')}
+                  placeholder={es ? 'Titular de la nota' : title || 'English headline'}
+                />
+              </Field>
+              <Field
+                label={es ? 'Bajada' : 'Subtitle'}
+                optional
+                count={(es ? subtitle : subtitleEn).length}
+                max={SUBTITLE_MAX}
+              >
+                <textarea
+                  value={es ? subtitle : subtitleEn}
+                  onChange={(e) => (es ? setSubtitle : setSubtitleEn)(e.target.value)}
+                  rows={2}
+                  className={ui.textarea}
+                  placeholder={es ? 'Línea secundaria bajo el título' : subtitle || 'Secondary line'}
+                />
+              </Field>
+              <Field
+                label={es ? 'Cuerpo' : 'Body'}
+                optional
+                hint={
+                  es
+                    ? 'Podés pegar desde Word o Google Docs: se conservan listas, negritas, subtítulos y enlaces.'
+                    : 'Paste from Word or Google Docs: lists, bold, headings and links are kept.'
+                }
+              >
+                <PressRichBodyEditor
+                  key={`body-${tab}`}
+                  value={es ? body : bodyEn}
+                  onChange={es ? setBody : setBodyEn}
+                  placeholder={es ? 'Texto de la nota…' : 'Article text…'}
+                />
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label={es ? 'Categoría' : 'Category'} optional>
+                  <input
+                    value={es ? category : categoryEn}
+                    onChange={(e) => (es ? setCategory : setCategoryEn)(e.target.value)}
+                    className={ui.input}
+                    placeholder={es ? 'Prensa' : category || 'Press'}
+                  />
+                </Field>
+                <Field label={es ? 'Autor' : 'Author'} optional>
+                  <input
+                    value={es ? author : authorEn}
+                    onChange={(e) => (es ? setAuthor : setAuthorEn)(e.target.value)}
+                    className={ui.input}
+                    placeholder={es ? '' : author}
+                  />
+                </Field>
+              </div>
+              <Field
+                label={es ? 'Enlace externo' : 'External link'}
+                optional
+                hint={
+                  es
+                    ? 'Si la nota está en otro medio, pegá el enlace: el botón «Ver más» lleva ahí. Vacío: se usa el cuerpo de arriba.'
+                    : 'If empty, the Spanish link is used.'
+                }
+              >
+                <div className="relative">
+                  <Link2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-subtle" />
+                  <input
+                    type="url"
+                    inputMode="url"
+                    value={es ? externalUrl : externalUrlEn}
+                    onChange={(e) => (es ? setExternalUrl : setExternalUrlEn)(e.target.value)}
+                    className={cx(ui.input, ui.mono, 'pl-9')}
+                    placeholder="https://…"
+                  />
+                </div>
+              </Field>
+            </div>
+          </Card>
+        </div>
+
+        <aside className="space-y-4 lg:sticky lg:top-[140px]">
+          <Card title="Publicación" bodyClassName="space-y-3 p-4">
+            <Switch checked={published} onChange={setPublished} label="Publicada" description="Visible en la web." />
+            <Switch
+              checked={featuredOnHome}
+              onChange={setFeaturedOnHome}
+              label="Destacada en la portada"
+              description="Aparece en «Noticias relevantes»."
+            />
+            <Field label="Fecha de la nota" hint="Es la fecha que se muestra en la web.">
+              <input
+                type="datetime-local"
+                value={publishedAt}
+                onChange={(e) => setPublishedAt(e.target.value)}
+                className={ui.input}
+              />
+            </Field>
+            <Switch
+              checked={scheduleEnabled}
+              onChange={(on) => {
+                setScheduleEnabled(on);
+                if (!on) setPublishFrom('');
+                if (on && !publishFrom.trim()) setPublishFrom(toLocalInputValue(new Date()));
+              }}
+              label="Programar publicación"
+            />
+            {scheduleEnabled ? (
+              <div className="space-y-3 rounded-[12px] border border-adm-line p-3">
+                <Field label="Visible desde" required>
+                  <input
+                    type="datetime-local"
+                    value={publishFrom}
+                    onChange={(e) => setPublishFrom(e.target.value)}
+                    className={ui.input}
+                  />
+                </Field>
+                <Field label="Visible hasta" optional>
+                  <input
+                    type="datetime-local"
+                    value={publishTo}
+                    onChange={(e) => setPublishTo(e.target.value)}
+                    className={ui.input}
+                  />
+                </Field>
+              </div>
+            ) : null}
+          </Card>
+
+          <Card bodyClassName="p-4">
+            <AdminImageUploadOrUrl
+              key={`press-img-${articleId ?? 'new'}`}
+              secret={secret}
+              blobPrefix="press/img"
+              label="Imagen principal"
+              idealKind="press"
+              value={imageUrl}
+              onValueChange={setImageUrl}
+              setMsg={setMsg}
+              previewAspect="wide"
+            />
+          </Card>
+
+          <Card bodyClassName="p-4">
+            <AdminImageUploadOrUrl
+              key={`press-author-${articleId ?? 'new'}`}
+              secret={secret}
+              blobPrefix="press/author"
+              label="Foto del autor"
+              hint="Opcional"
+              value={authorImageUrl}
+              onValueChange={setAuthorImageUrl}
+              setMsg={setMsg}
+              previewAspect="poster"
+            />
+          </Card>
+
+          <div>
+            <p className={cx(ui.overline, 'mb-2')}>Así se ve en el listado</p>
+            <div className={cx(ui.card, 'overflow-hidden')}>
+              <div className="aspect-video bg-adm-raised">
+                {imageUrl.trim() ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={imageUrl} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full items-center justify-center text-adm-subtle">
+                    <Newspaper className="h-6 w-6" />
+                  </div>
+                )}
+              </div>
+              <div className="space-y-1.5 p-4">
+                <div className="flex items-center gap-2">
+                  <Badge tone="accent">{category.trim() || 'Prensa'}</Badge>
+                  <span className="text-[11px] text-adm-subtle">{previewDate}</span>
+                </div>
+                <p className="line-clamp-2 text-[15px] font-extrabold leading-snug text-adm-fg">{title.trim() || 'Sin título'}</p>
+                {subtitle.trim() ? <p className="line-clamp-2 text-xs text-adm-muted">{subtitle}</p> : null}
+                {externalUrl.trim() ? (
+                  <p className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-adm-accent-fg">
+                    Ver más <ExternalLink className="h-3 w-3" />
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   );

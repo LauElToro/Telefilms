@@ -1,5 +1,8 @@
 'use client';
 
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ui } from '@/components/admin/ui';
+
 export const ADMIN_PAGE_SIZE = 50;
 
 export default function AdminPager({
@@ -15,19 +18,34 @@ export default function AdminPager({
 }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages <= 1) return null;
-  const btn =
-    'rounded-lg border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-800 disabled:opacity-40';
+  const from = (page - 1) * pageSize + 1;
+  const to = Math.min(total, page * pageSize);
   return (
-    <div className="flex items-center justify-between text-sm text-zinc-500">
-      <span>
-        Página {page} de {pages}
+    <div className="flex items-center justify-between gap-3 text-[13px] text-adm-muted">
+      <span className="tabular-nums">
+        {from}–{to} de {total}
       </span>
-      <div className="flex gap-2">
-        <button type="button" className={btn} disabled={page <= 1} onClick={() => onPage(page - 1)}>
-          Anterior
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          className={ui.iconBtn}
+          disabled={page <= 1}
+          onClick={() => onPage(page - 1)}
+          aria-label="Página anterior"
+        >
+          <ChevronLeft className="h-4 w-4" />
         </button>
-        <button type="button" className={btn} disabled={page >= pages} onClick={() => onPage(page + 1)}>
-          Siguiente
+        <span className="min-w-[4.5rem] text-center tabular-nums">
+          {page} / {pages}
+        </span>
+        <button
+          type="button"
+          className={ui.iconBtn}
+          disabled={page >= pages}
+          onClick={() => onPage(page + 1)}
+          aria-label="Página siguiente"
+        >
+          <ChevronRight className="h-4 w-4" />
         </button>
       </div>
     </div>

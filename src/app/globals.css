@@ -20,6 +20,27 @@
   --animate-slide-up: slide-up 0.5s ease-out;
 }
 
+/* inline: las variables --adm-* solo existen dentro de [data-role='admin-shell'], no en :root. */
+@theme inline {
+  --color-adm-bg: var(--adm-bg);
+  --color-adm-side: var(--adm-side);
+  --color-adm-card: var(--adm-card);
+  --color-adm-raised: var(--adm-raised);
+  --color-adm-input: var(--adm-input);
+  --color-adm-line: var(--adm-line);
+  --color-adm-line-strong: var(--adm-line-strong);
+  --color-adm-fg: var(--adm-fg);
+  --color-adm-muted: var(--adm-muted);
+  --color-adm-subtle: var(--adm-subtle);
+  --color-adm-accent: var(--adm-accent);
+  --color-adm-accent-hover: var(--adm-accent-hover);
+  --color-adm-accent-fg: var(--adm-accent-fg);
+  --color-adm-header: var(--adm-header);
+  --color-adm-ok: var(--adm-ok);
+  --color-adm-warn: var(--adm-warn);
+  --color-adm-danger: var(--adm-danger);
+}
+
 :root {
   --tf-brand-blue: #0072ce;
   --tf-brand-silver: #a4a8a7;
@@ -264,41 +285,57 @@
     color: rgb(15 23 42 / 0.72) !important;
   }
 
-  /* Admin (modo claro): el layout y paneles no deben verse negros */
-  html[data-theme='light'] [data-role='admin-shell'] {
-    background-color: #f8fafc !important;
-    color: #0f172a;
+  /* Panel de administración: paleta propia, independiente del tema del sitio público. */
+  [data-role='admin-shell'] {
+    --adm-bg: #000000;
+    --adm-side: #0a0a0a;
+    --adm-card: #0d0f13;
+    --adm-raised: #141820;
+    --adm-input: rgb(15 23 42 / 0.65);
+    --adm-line: rgb(148 163 184 / 0.14);
+    --adm-line-strong: rgb(148 163 184 / 0.26);
+    --adm-fg: #f8fafc;
+    --adm-muted: #94a3b8;
+    --adm-subtle: #64748b;
+    --adm-accent: #0072ce;
+    --adm-accent-hover: #1185e3;
+    --adm-accent-fg: #5eb1ff;
+    --adm-header: rgb(0 0 0 / 0.72);
+    --adm-ok: #34d399;
+    --adm-warn: #fbbf24;
+    --adm-danger: #f87171;
+    --adm-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 20px 40px -24px rgb(0 0 0 / 0.9);
+    color-scheme: dark;
+    background-color: var(--adm-bg);
+    color: var(--adm-fg);
   }
 
-  html[data-theme='light'] [data-role='admin-shell'] [class*='bg-zinc-9'],
-  html[data-theme='light'] [data-role='admin-shell'] [class*='bg-zinc-8'],
-  html[data-theme='light'] [data-role='admin-shell'] [class*='bg-zinc-950'],
-  html[data-theme='light'] [data-role='admin-shell'] [class*='bg-zinc-900'],
-  html[data-theme='light'] [data-role='admin-shell'] [class*='bg-zinc-800'],
-  html[data-theme='light'] [data-role='admin-shell'] [class*='bg-zinc-700'] {
-    background-color: rgb(255 255 255 / 0.92) !important;
+  [data-role='admin-shell'][data-admin-theme='light'] {
+    --adm-bg: #f3f5f8;
+    --adm-side: #ffffff;
+    --adm-card: #ffffff;
+    --adm-raised: #f1f4f8;
+    --adm-input: #f8fafc;
+    --adm-line: rgb(15 23 42 / 0.09);
+    --adm-line-strong: rgb(15 23 42 / 0.18);
+    --adm-fg: #0b1220;
+    --adm-muted: #526174;
+    --adm-subtle: #7a8799;
+    --adm-accent-fg: #005fae;
+    --adm-header: rgb(255 255 255 / 0.8);
+    --adm-ok: #059669;
+    --adm-warn: #b45309;
+    --adm-danger: #dc2626;
+    --adm-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -20px rgb(15 23 42 / 0.25);
+    color-scheme: light;
   }
 
-  html[data-theme='light'] [data-role='admin-shell'] [class*='from-zinc-'],
-  html[data-theme='light'] [data-role='admin-shell'] [class*='to-zinc-'],
-  html[data-theme='light'] [data-role='admin-shell'] [class*='via-zinc-'] {
-    --tw-gradient-from: rgb(255 255 255 / 0.98) !important;
-    --tw-gradient-via: rgb(255 255 255 / 0.94) !important;
-    --tw-gradient-to: rgb(255 255 255 / 0.90) !important;
+  [data-role='admin-shell'][data-admin-theme='light'] .adm-logo {
+    filter: brightness(0.22) contrast(1.25);
   }
 
-  html[data-theme='light'] [data-role='admin-shell'] [class*='border-zinc-'],
-  html[data-theme='light'] [data-role='admin-shell'] [class*='border-white'] {
-    border-color: rgb(15 23 42 / 0.14) !important;
-  }
-
-  html[data-theme='light'] [data-role='admin-shell'] [class*='text-zinc-'],
-  html[data-theme='light'] [data-role='admin-shell'] [class*='text-white'] {
-    color: rgb(15 23 42 / 0.78) !important;
-  }
-
-  html[data-theme='light'] [data-role='admin-shell'] [class*='shadow-black'] {
-    --tw-shadow-color: rgb(15 23 42 / 0.12) !important;
+  [data-role='admin-shell'] ::selection {
+    background: color-mix(in srgb, var(--adm-accent) 40%, transparent);
   }
 }
 
@@ -473,7 +510,7 @@
   float: left;
   height: 0;
   pointer-events: none;
-  color: rgb(82 82 91);
+  color: var(--adm-subtle, rgb(82 82 91));
 }
 
 /* Páginas legales públicas: documento oscuro (fondo negro, texto blanco) */
