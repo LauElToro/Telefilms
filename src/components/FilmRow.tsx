@@ -7,7 +7,7 @@ import React, {
   useLayoutEffect,
   useCallback,
 } from 'react';
-import Image from 'next/image';
+import SafeImage from '@/components/SafeImage';
 import { Clapperboard, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -72,7 +72,7 @@ export function FilmCard({ film, snapStart = false, widthPx }: FilmCardProps) {
       style={fixedStyle}
     >
       <div className={posterWrap}>
-        <Image
+        <SafeImage
           src={film.thumbnail}
           alt={t('posterAlt', {
             title: film.title,

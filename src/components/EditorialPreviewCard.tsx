@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import SafeImage from '@/components/SafeImage';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -32,7 +32,7 @@ export default function EditorialPreviewCard({ editorial, variant = 'default' }:
     const media = (
       <>
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-black">
-          <Image
+          <SafeImage
             src={editorial.image}
             alt={t('imageAlt', { title: editorial.title, category: cat })}
             fill
@@ -71,7 +71,7 @@ export default function EditorialPreviewCard({ editorial, variant = 'default' }:
 
   const img = (
     <>
-      <Image
+      <SafeImage
         src={editorial.image}
         alt={t('imageAlt', {
           title: editorial.title,

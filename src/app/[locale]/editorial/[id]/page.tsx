@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import EditorialArticleClient from '@/components/EditorialArticleClient';
 import Footer from '@/components/Footer';
 import { cmsGetAllEditorialIds, cmsGetEditorialById, cmsGetPublishedEditorials } from '@/lib/cms/press';
-import { getSiteUrl, SITE_NAME } from '@/lib/site';
+import { getSiteUrl, LOGO_PATH, SITE_NAME } from '@/lib/site';
 import { hreflangAlternates } from '@/lib/localeAlternates';
 import { routing } from '@/i18n/routing';
 import { isExternalEditorialLink } from '@/lib/editorialNav';
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: SITE_NAME,
       title,
       description: editorial.subtitle,
-      images: [{ url: editorial.image, alt: editorial.title }],
+      images: [{ url: editorial.image || LOGO_PATH, alt: editorial.title }],
     },
     twitter: {
       card: 'summary_large_image',

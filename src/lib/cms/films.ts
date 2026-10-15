@@ -103,7 +103,7 @@ export async function cmsGetPublishedFilms(country: string): Promise<Film[]> {
   const prisma = getPrisma();
   if (!prisma) return getMockFilms('es');
   const rows = await prisma.film.findMany({
-    where: publicRegionWhere(country),
+    where: { ...publicRegionWhere(country), thumbnailUrl: { not: '' } },
     include: { countryOverrides: { where: { country } }, gallery: true },
     orderBy: { createdAt: 'desc' },
   });
@@ -114,7 +114,7 @@ export async function cmsGetFilmById(id: string, country: string): Promise<Film 
   const prisma = getPrisma();
   if (!prisma) return getMockFilmById(id, 'es');
   const row = await prisma.film.findFirst({
-    where: { id, ...publicRegionWhere(country) },
+    where: { id, ...publicRegionWhere(country), thumbnailUrl: { not: '' } },
     include: { countryOverrides: { where: { country } }, gallery: true },
   });
   if (!row) return undefined;
@@ -125,7 +125,9 @@ export async function cmsGetAllFilmIds(country?: string): Promise<string[]> {
   const prisma = getPrisma();
   if (!prisma) return [...FILM_IDS];
   const rows = await prisma.film.findMany({
-    where: country ? publicRegionWhere(country) : { published: true },
+    where: country
+      ? { ...publicRegionWhere(country), thumbnailUrl: { not: '' } }
+      : { published: true, thumbnailUrl: { not: '' } },
     select: { id: true, countryOverrides: country ? { where: { country } } : false },
   });
   if (!country) return rows.map((r) => r.id);
@@ -137,7 +139,7 @@ export async function cmsGetAllFilmIds(country?: string): Promise<string[]> {
 export async function cmsGetPrincipalBannerFilms(country: string): Promise<Film[]> {
   const prisma = getPrisma();
   if (!prisma) return getMockPrincipalBannerFilms('es');
-  const where = { ...publicRegionWhere(country), bannerOrder: { not: null } };
+  const where = { ...publicRegionWhere(country), thumbnailUrl: { not: '' }, bannerOrder: { not: null } };
   const rows = await prisma.film.findMany({
     where,
     include: { countryOverrides: { where: { country } } },
@@ -172,7 +174,7 @@ export async function cmsGetPrincipalHeroSlides(country: string): Promise<HeroSl
   const where = publicRegionWhere(country);
   const [films, banners] = await Promise.all([
     prisma.film.findMany({
-      where: { ...where, bannerOrder: { not: null } },
+      where: { ...where, thumbnailUrl: { not: '' }, bannerOrder: { not: null } },
       include: { countryOverrides: { where: { country } } },
       orderBy: { bannerOrder: 'asc' },
     }),

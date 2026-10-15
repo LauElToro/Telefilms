@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { Clapperboard } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { Film } from '@/types';
@@ -8,6 +7,7 @@ import { displayFilmGenre } from '@/lib/filmGenresI18n';
 import { formatFilmYear, hasDisplayableFilmMeta } from '@/lib/filmYear';
 import { shouldUnoptimizeRemoteImage } from '@/lib/remoteImagePolicy';
 import { Link } from '@/i18n/navigation';
+import SafeImage from '@/components/SafeImage';
 
 type Props = {
   film: Film;
@@ -46,7 +46,7 @@ export default function CatalogPoster({
         </Heading>
       ) : null}
       <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-black shadow-xl shadow-black/40 ring-1 ring-white/10 md:rounded-xl">
-        <Image
+        <SafeImage
           src={film.thumbnail}
           alt={t('posterAlt', {
             title: film.title,

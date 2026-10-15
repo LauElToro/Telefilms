@@ -25,7 +25,8 @@ import sanitizeHtml from 'sanitize-html';
 const DUMP = new URL('../diamondfilms.com_db_2026-10-15.sql', import.meta.url);
 const DRY = process.argv.includes('--dry');
 const IMG = 'https://diamondfilms.com';
-const FALLBACK_IMG = `${IMG}/img/diamond-films-logo.png`;
+/** Vacío: el sitio muestra su propio reemplazo (`SafeImage`) cuando no hay imagen. */
+const FALLBACK_IMG = '';
 const AS_OF = new Date('2026-10-15T00:00:00Z');
 
 const PAIS = {
@@ -514,8 +515,8 @@ async function main() {
       castText,
       castTextEn: castText,
       youtubeTrailerId: trailer,
-      homeSectionsJson: film.featured && isPublished ? '["featured"]' : '[]',
-      published: isPublished,
+      homeSectionsJson: film.featured && isPublished && poster ? '["featured"]' : '[]',
+      published: isPublished && Boolean(poster),
       region: onlySpain ? 'EU' : 'LATAM',
     };
 
@@ -597,7 +598,7 @@ async function main() {
         authorEn: 'Diamond Films',
         imageUrl: newsUrl(article.image) || newsUrl(article.imageEn) || FALLBACK_IMG,
         publishedAt: Number.isNaN(date.getTime()) ? new Date() : date,
-        published: true,
+        published: Boolean(newsUrl(article.image) || newsUrl(article.imageEn)),
         featuredOnHome: false,
         region: onlySpain ? 'EU' : 'LATAM',
       },

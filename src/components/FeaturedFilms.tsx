@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import SectionReveal from '@/components/SectionReveal';
 import CatalogPoster from '@/components/CatalogPoster';
-import { CHIP_OFF, EYEBROW, PAGE_LEAD } from '@/components/publicUi';
+import { CHIP_OFF } from '@/components/publicUi';
 import type { Film } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
 import { displayFilmGenre } from '@/lib/filmGenresI18n';
@@ -42,17 +42,21 @@ export default function FeaturedFilms({ films, genres = [], anchorId }: Props) {
             {t('contentSeeAll')}
           </Link>
         </div>
-        <p className={PAGE_LEAD}>{tBrowse('lead')}</p>
-
         {genres.length > 0 ? (
-          <div className="mt-6 flex flex-wrap items-center gap-2">
-            <span className={`${EYEBROW} mr-1 w-full sm:w-auto`}>{tBrowse('genresLabel')}</span>
+          <nav
+            aria-label={tBrowse('genresLabel')}
+            className="mt-6 flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,#000_92%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
             {genres.map((g) => (
-              <Link key={g} href={`/browse?genres=${encodeURIComponent(g)}`} className={CHIP_OFF}>
+              <Link
+                key={g}
+                href={`/browse?genres=${encodeURIComponent(g)}`}
+                className={`${CHIP_OFF} shrink-0 whitespace-nowrap`}
+              >
                 {displayFilmGenre(g)}
               </Link>
             ))}
-          </div>
+          </nav>
         ) : null}
 
         <div className="mt-8 grid grid-cols-2 gap-3 min-[380px]:gap-3.5 sm:grid-cols-3 md:grid-cols-5 lg:gap-5" style={{ rowGap: '2.75rem' }}>

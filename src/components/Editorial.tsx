@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import SafeImage from '@/components/SafeImage';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Editorial, Collection } from '@/types';
 import { PAGE_SHELL } from '@/constants/layout';
@@ -21,7 +21,7 @@ function RelatedListItem({ item }: { item: Editorial }) {
   const body = (
     <>
       <span className="relative aspect-video w-28 shrink-0 overflow-hidden bg-black xl:w-32">
-        <Image src={item.image} alt="" fill sizes="128px" className="object-cover" referrerPolicy="no-referrer" />
+        <SafeImage src={item.image} alt="" fill sizes="128px" className="object-cover" referrerPolicy="no-referrer" />
       </span>
       <span className="line-clamp-3 font-ui text-[13px] font-semibold leading-snug text-white transition-colors group-hover:text-brand-highlight">
         {item.title}
@@ -79,7 +79,7 @@ export function EditorialSection({ editorial, related = [] }: EditorialSectionPr
           </header>
 
           <div className="relative mt-8 aspect-video w-full overflow-hidden bg-black lg:mt-10 lg:aspect-[2/1]">
-            <Image
+            <SafeImage
               src={editorial.image}
               alt={t('imageAlt', { title: editorial.title, category: cat })}
               fill
@@ -207,7 +207,7 @@ export function CollectionGrid({ collections, hideIntro = false }: CollectionGri
       <SectionReveal className={`${PAGE_SHELL} grid gap-8 md:grid-cols-3`}>
         {collections.map((collection) => (
           <div key={collection.id} className="group relative aspect-[16/10] overflow-hidden">
-            <Image
+            <SafeImage
               src={collection.image}
               alt={`${collection.title}: ${collection.description}`}
               fill

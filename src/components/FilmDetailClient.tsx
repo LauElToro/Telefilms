@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import SafeImage from '@/components/SafeImage';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Film } from '@/types';
@@ -182,7 +182,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
     <InnerLayout footer={footer}>
       <main className="overflow-x-hidden">
         <div data-role="film-hero" className="relative min-h-[78vh] w-full bg-black">
-          <Image
+          <SafeImage
             src={film.backdrop || film.thumbnail}
             alt=""
             fill
@@ -225,7 +225,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
             </h2>
             <div className="mt-8 grid items-start gap-10 md:grid-cols-2 lg:grid-cols-12">
               <div className="relative mx-auto aspect-[2/3] w-full max-w-[280px] overflow-hidden bg-black md:mx-0 lg:col-span-4">
-                <Image
+                <SafeImage
                   src={film.thumbnail}
                   alt={tFilm('posterAlt', {
                     title: film.title,
@@ -272,7 +272,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
                       style={{ width: 96, height: 96 }}
                     >
                       {photo ? (
-                        <Image
+                        <SafeImage
                           src={photo}
                           alt=""
                           fill
@@ -299,7 +299,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
               <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
                 {stills.map((src, index) => (
                   <div key={`${src}-${index}`} className="relative aspect-video overflow-hidden bg-black">
-                    <Image
+                    <SafeImage
                       src={src}
                       alt=""
                       fill

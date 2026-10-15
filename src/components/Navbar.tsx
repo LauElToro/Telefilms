@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import Image from 'next/image';
+import SafeImage from '@/components/SafeImage';
 import { Search, Menu, X, ArrowRight, Loader2 } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
@@ -134,7 +134,7 @@ function NavSearchForm({
                     className="flex items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-white/10"
                   >
                     <span className="relative h-14 w-10 shrink-0 overflow-hidden rounded">
-                      <Image
+                      <SafeImage
                         src={h.thumbnail}
                         alt=""
                         fill

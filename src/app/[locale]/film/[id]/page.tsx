@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import FilmDetailClient from '@/components/FilmDetailClient';
 import Footer from '@/components/Footer';
 import { cmsGetAllFilmIds, cmsGetFilmById } from '@/lib/cms/films';
-import { getSiteUrl, SITE_NAME } from '@/lib/site';
+import { getSiteUrl, LOGO_PATH, SITE_NAME } from '@/lib/site';
 import { hreflangAlternates } from '@/lib/localeAlternates';
 import { routing } from '@/i18n/routing';
 
@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: SITE_NAME,
       title,
       description: tFilm('metaDescription'),
-      images: [{ url: film.thumbnail, alt: film.title }],
+      images: [{ url: film.thumbnail || LOGO_PATH, alt: film.title }],
     },
     twitter: {
       card: 'summary_large_image',
