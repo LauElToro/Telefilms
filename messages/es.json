@@ -2,7 +2,7 @@
   "meta": {
     "title": "Diamond Films",
     "ogImageAlt": "Logotipo de Diamond Films",
-    "description": "Diamond Films es un catálogo curado de cine con películas en tendencia, estrenos, colecciones temáticas y editorial. Explorá el catálogo y guardá tus favoritos.",
+    "description": "Diamond Films es un catálogo curado de cine con películas en tendencia, estrenos, colecciones temáticas y editorial. Explora el catálogo y guarda tus favoritos.",
     "keywords": [
       "Diamond Films",
       "catálogo de cine",
@@ -20,7 +20,7 @@
     "about": "Sobre nosotros",
     "contact": "Contacto",
     "searchAria": "Buscar",
-    "searchNoHits": "Ningún título alcanza el 80 % de similitud. Probá otras palabras.",
+    "searchNoHits": "Ningún título alcanza el 80 % de similitud. Prueba otras palabras.",
     "searchLoading": "Buscando…",
     "searchPlaceholder": "Ej.: Conclave, Damien Leone, Michelle Yeoh…",
     "searchSubmit": "Buscar en el catálogo",
@@ -101,9 +101,9 @@
     },
     "browse": {
       "metaTitle": "Nuestro catálogo",
-      "metaDescription": "Explora el catálogo de Diamond Films: usá la lupa del menú para buscar (título, director, reparto) y filtrá por género en esta página.",
+      "metaDescription": "Explora el catálogo de Diamond Films: usa la lupa del menú para buscar (título, director, reparto) y filtra por género en esta página.",
       "title": "Nuestro catálogo",
-      "lead": "Títulos en distribución. Buscá por nombre, director o reparto y filtrá por género.",
+      "lead": "Títulos en distribución. Busca por nombre, director o reparto y filtra por género.",
       "filterAll": "Todos",
       "results": "{count, plural, one {# título} other {# títulos}}",
       "genresLabel": "Géneros",
@@ -112,21 +112,21 @@
       "sortLabel": "Ordenar",
       "sortNewest": "Recientes",
       "sortAz": "A-Z",
-      "empty": "No hay títulos que coincidan con estos criterios. Probá otra búsqueda o relajá los filtros."
+      "empty": "No hay títulos que coincidan con estos criterios. Prueba otra búsqueda o relaja los filtros."
     },
     "collections": {
       "metaTitle": "Colecciones",
       "metaDescription": "Explora colecciones temáticas de cine en Diamond Films: noir, nueva ola, obras maestras y más, curadas por nuestro equipo editorial.",
       "title": "Colecciones",
       "lead": "Paquetes temáticos para descubrir películas por estilo, época o movimiento. Cada colección reúne títulos seleccionados por nuestro equipo editorial.",
-      "empty": "Todavía no hay colecciones publicadas. Podés crearlas desde el panel de administración cuando estén disponibles."
+      "empty": "Todavía no hay colecciones publicadas. Puedes crearlas desde el panel de administración cuando estén disponibles."
     },
     "editorial": {
       "metaTitle": "Noticias",
       "metaDescription": "Noticias e información institucional de Diamond Films.",
       "title": "Noticias",
       "lead": "Novedades, proyecciones y notas de la industria.",
-      "empty": "Todavía no hay noticias publicadas. Volvé pronto o visitá el catálogo desde el menú.",
+      "empty": "Todavía no hay noticias publicadas. Vuelve pronto o visita el catálogo desde el menú.",
       "searchLabel": "Buscar en noticias",
       "searchPlaceholder": "Buscar por título, categoría o autor…",
       "searchEmpty": "No hay resultados para esa búsqueda.",
@@ -165,27 +165,27 @@
       "videoLabel": "Vídeo institucional de Diamond Films",
       "contactEyebrow": "Contacto",
       "socialEyebrow": "Redes",
-      "formTitle": "Escribinos"
+      "formTitle": "Escríbenos"
     },
     "contact": {
       "title": "Contacto",
-      "lead": "Escribinos. Respondemos a consultas de prensa, programación y negocio.",
+      "lead": "Escríbenos. Respondemos a consultas de prensa, programación y negocio.",
       "metaTitle": "Información de contacto",
       "metaDescription": "Correo y formulario para contactar con Diamond Films.",
       "emailLabel": "Correo electrónico",
-      "emailHint": "Tocá para abrir tu aplicación de correo.",
+      "emailHint": "Toca para abrir tu aplicación de correo.",
       "formName": "Nombre",
       "formEmail": "Tu correo",
       "formSubject": "Asunto",
       "formMessage": "Mensaje",
       "formSend": "Enviar",
       "formOk": "Mensaje enviado. Te vamos a responder a la brevedad.",
-      "formError": "No se pudo enviar. Probá de nuevo o usá el correo.",
+      "formError": "No se pudo enviar. Prueba de nuevo o usa el correo.",
       "formMailFallback": "Abrimos tu aplicación de correo con el mensaje listo para enviar.",
       "formSending": "Enviando…"
     },
     "newsletter": {
-      "title": "Quedate cerca de los estrenos",
+      "title": "Quédate cerca de los estrenos",
       "lead": "Noticias y novedades de Diamond Films. Sin ruido.",
       "eyebrow": "Newsletter",
       "name": "Nombre",
@@ -196,14 +196,14 @@
       "submitting": "Enviando…",
       "ok": "Listo, ya estás en la lista.",
       "okLead": "Te vamos a escribir cuando haya un estreno o una novedad.",
-      "error": "No se pudo guardar. Probá de nuevo.",
+      "error": "No se pudo guardar. Prueba de nuevo.",
       "close": "Cerrar",
-      "privacy": "Sin spam. Podés darte de baja cuando quieras."
+      "privacy": "Sin spam. Puedes darte de baja cuando quieras."
     },
     "cookies": {
       "title": "Cookies",
       "pageTitle": "Política de cookies",
-      "body": "Usamos cookies técnicas para que el sitio funcione y cookies de medición para entender cómo se navega. Podés aceptarlas o quedarte solo con las técnicas.",
+      "body": "Usamos cookies técnicas para que el sitio funcione y cookies de medición para entender cómo se navega. Puedes aceptarlas o quedarte solo con las técnicas.",
       "privacy": "Política de privacidad",
       "policy": "Política de cookies",
       "accept": "Aceptar",

@@ -1,12 +1,13 @@
 /*
-  Paleta Diamond Web: página oscura #000019; menú y footer en claro #E2E2E5 con texto #000019.
-  Secundario #A4A8A7, acento #FFBC00.
+  Paleta Diamond Web: página oscura #000019; menú y footer en claro #E2E2E5.
+  El texto sobre ese gris usa el azul #162745. Secundario #A4A8A7, acento #FFBC00.
 */
 
 html[data-palette] {
   --p-dark: #000019;
+  --p-blue: #162745;
   --p-chrome-light: #e2e2e5;
-  --p-chrome-text: #000019;
+  --p-chrome-text: var(--p-blue);
   --color-brand-ink: var(--p-dark);
   --color-brand-black: var(--p-dark);
   --tf-brand-black: var(--p-dark);
@@ -33,15 +34,17 @@ html[data-footer='light'] footer {
   background-color: var(--p-chrome-light) !important;
 }
 
-/* Menú y footer claros: texto azul oscuro, secundario gris, bordes oscuros. */
+/* Menú y footer claros: todo el texto sobre el gris va en azul #162745. */
 html[data-footer='light'] footer [class*='text-white'],
-html[data-menu='light'] [data-mobile-menu-panel] [class*='text-white'] {
+html[data-menu='light'] [data-mobile-menu-panel] [class*='text-white'],
+html[data-footer='light'] footer [class*='text-brand-muted'],
+html[data-menu='light'] [data-mobile-menu-panel] [class*='text-brand-muted'] {
   color: var(--p-chrome-text) !important;
 }
 
 html[data-footer='light'] footer [class*='text-white/'],
 html[data-menu='light'] [data-mobile-menu-panel] [class*='text-white/'] {
-  color: #a4a8a7 !important;
+  color: var(--p-chrome-text) !important;
 }
 
 html[data-footer='light'] footer :is([class*='text-white/7'], [class*='text-white/8'], [class*='text-white/9']),
@@ -54,8 +57,9 @@ html[data-menu='light'] [data-mobile-menu-panel] [class*='border-white'] {
   border-color: rgb(0 0 25 / 0.14) !important;
 }
 
-html[data-footer='light'] footer [class*='hover:text-brand-highlight']:hover {
-  color: #a4a8a7 !important;
+html[data-footer='light'] footer [class*='hover:text-brand-highlight']:hover,
+html[data-menu='light'] [data-mobile-menu-panel] [class*='hover:text-brand-highlight']:hover {
+  color: var(--p-dark) !important;
 }
 
 html[data-menu='light'] [data-mobile-menu-panel] img:not([data-search-dropdown] img) {
