@@ -403,16 +403,18 @@ export default function SiteSettingsClient({ secret }: Props) {
               title={section === 'terminos' ? 'Aviso legal' : 'Política de privacidad'}
               description="Pegá el documento desde Word o Google Docs: se conservan títulos, negritas, listas y enlaces. Si el inglés queda vacío, /en muestra el español."
               actions={
-                <Segmented
-                  size="sm"
-                  label="Idioma"
-                  value={legalLang}
-                  onChange={setLegalLang}
-                  options={[
-                    { value: 'es', label: 'Español' },
-                    { value: 'en', label: 'English' },
-                  ]}
-                />
+                <div style={{ display: 'none' }}>
+                  <Segmented
+                    size="sm"
+                    label="Idioma"
+                    value={legalLang}
+                    onChange={setLegalLang}
+                    options={[
+                      { value: 'es', label: 'Español' },
+                      { value: 'en', label: 'English' },
+                    ]}
+                  />
+                </div>
               }
             >
               {(() => {

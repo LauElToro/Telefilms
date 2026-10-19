@@ -374,16 +374,18 @@ export default function PressEditorClient({ secret, articleId }: Props) {
             title="Contenido"
             description={es ? 'Texto para /es.' : 'Texto para /en. Lo que quede vacío se muestra en español.'}
             actions={
-              <Segmented
-                size="sm"
-                label="Idioma"
-                value={tab}
-                onChange={setTab}
-                options={[
-                  { value: 'es', label: 'Español' },
-                  { value: 'en', label: 'English' },
-                ]}
-              />
+              <div style={{ display: 'none' }}>
+                <Segmented
+                  size="sm"
+                  label="Idioma"
+                  value={tab}
+                  onChange={setTab}
+                  options={[
+                    { value: 'es', label: 'Español' },
+                    { value: 'en', label: 'English' },
+                  ]}
+                />
+              </div>
             }
           >
             <div className="space-y-4">

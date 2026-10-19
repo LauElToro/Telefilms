@@ -6,7 +6,7 @@ import { uploadImageRaw, uploadVideoRaw } from '@/lib/mediaUpload';
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 
-/** Subida de medios al disco local (`public/uploads`, servido como `/uploads/…`). */
+/** Subida de medios a Vercel Blob, o al disco local si no hay token. */
 export async function POST(req: NextRequest, ctx: { params: Promise<{ secret: string }> }) {
   const { secret } = await ctx.params;
   const denied = await assertAdminApi(secret);

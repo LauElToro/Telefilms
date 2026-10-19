@@ -777,16 +777,18 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
                 }
                 actions={
                   countryMode ? null : (
-                    <Segmented
-                      size="sm"
-                      label="Idioma de los textos"
-                      value={textLocale}
-                      onChange={setTextLocale}
-                      options={[
-                        { value: 'es', label: 'Español' },
-                        { value: 'en', label: 'English' },
-                      ]}
-                    />
+                    <div style={{ display: 'none' }}>
+                      <Segmented
+                        size="sm"
+                        label="Idioma de los textos"
+                        value={textLocale}
+                        onChange={setTextLocale}
+                        options={[
+                          { value: 'es', label: 'Español' },
+                          { value: 'en', label: 'English' },
+                        ]}
+                      />
+                    </div>
                   )
                 }
               >
