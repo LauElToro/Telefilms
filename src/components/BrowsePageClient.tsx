@@ -164,7 +164,7 @@ export default function BrowsePageClient({ footer, films }: Props) {
               style={{ rowGap: 'clamp(3rem, 6vw, 5.5rem)' }}
             >
               {filtered.map((film) => (
-                <CatalogPoster key={film.id} film={film} titleAbove />
+                <CatalogPoster key={film.id} film={film} />
               ))}
             </SectionReveal>
           )}
