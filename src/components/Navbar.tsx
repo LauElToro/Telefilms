@@ -104,6 +104,7 @@ function NavSearchForm({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.18 }}
+          data-search-dropdown
           className={
             'absolute left-0 right-0 z-[70] mt-2 max-h-[min(70vh,22rem)] overflow-y-auto rounded-xl border border-white/12 ' +
             'bg-brand-black/95 py-2 shadow-2xl shadow-black/60 backdrop-blur-xl'

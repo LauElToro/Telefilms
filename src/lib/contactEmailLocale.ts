@@ -12,12 +12,14 @@ export function getContactEmailLabels(locale: ContactFormLocale) {
 const LABELS = {
   es: {
     htmlName: 'Nombre',
+    htmlEmail: 'Correo',
     htmlSubject: 'Asunto (formulario)',
     emailSubjectPrefix: '[Diamond Films — contacto web]',
     defaultAttachmentName: 'adjunto',
   },
   en: {
     htmlName: 'Name',
+    htmlEmail: 'Email',
     htmlSubject: 'Subject (form)',
     emailSubjectPrefix: '[Diamond Films — website contact]',
     defaultAttachmentName: 'attachment',

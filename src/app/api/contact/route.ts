@@ -41,17 +41,22 @@ export async function POST(req: NextRequest) {
   }
 
   const name = String(formData.get('name') ?? '').trim();
+  const email = String(formData.get('email') ?? '').trim();
   const subject = String(formData.get('subject') ?? '').trim();
   const message = String(formData.get('message') ?? '').trim();
   const locale = parseContactLocale(String(formData.get('locale') ?? ''));
   const labels = getContactEmailLabels(locale);
   const file = formData.get('attachment');
 
-  if (!name || !subject || !message) {
+  if (!name || !email || !subject || !message) {
     return NextResponse.json({ error: 'missing_fields' }, { status: 400 });
   }
 
-  if (name.length > 200 || subject.length > 300 || message.length > 20_000) {
+  if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email)) {
+    return NextResponse.json({ error: 'invalid_email' }, { status: 400 });
+  }
+
+  if (name.length > 200 || email.length > 200 || subject.length > 300 || message.length > 20_000) {
     return NextResponse.json({ error: 'too_long' }, { status: 400 });
   }
 
@@ -88,6 +93,7 @@ export async function POST(req: NextRequest) {
     'Diamond Films <onboarding@resend.dev>';
 
   const html = `<p><strong>${escapeHtml(labels.htmlName)}:</strong> ${escapeHtml(name)}</p>
+<p><strong>${escapeHtml(labels.htmlEmail)}:</strong> ${escapeHtml(email)}</p>
 <p><strong>${escapeHtml(labels.htmlSubject)}:</strong> ${escapeHtml(subject)}</p>
 <hr />
 <p style="white-space:pre-wrap;font-family:system-ui,sans-serif">${escapeHtml(message)}</p>`;
@@ -95,6 +101,7 @@ export async function POST(req: NextRequest) {
   const payload: Record<string, unknown> = {
     from,
     to: [to],
+    reply_to: email,
     subject: `${labels.emailSubjectPrefix} ${subject}`,
     html,
   };

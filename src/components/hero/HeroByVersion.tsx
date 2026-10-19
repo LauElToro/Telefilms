@@ -10,6 +10,8 @@ import { HOME_CATALOG_ANCHOR_ID, PAGE_SHELL } from '@/constants/layout';
 import { formatFilmYear } from '@/lib/filmYear';
 import type { HeroSlide } from '@/lib/cms/films';
 import { MOTION_DURATION, MOTION_EASE, MOTION_HERO_CROSSFADE } from '@/lib/motion';
+import { Link } from '@/i18n/navigation';
+import { CTA_SOLID } from '@/components/publicUi';
 const CAROUSEL_MS = 7500;
 
 type Slide = HeroSlide;
@@ -32,6 +34,15 @@ function slideBackdrop(s: Slide): { src: string; altTitle: string; year: number 
 
 function slideTitle(s: Slide): string {
   return s.kind === 'film' ? s.film.title : (s.banner.title ?? '').trim();
+}
+
+function slideSynopsis(s: Slide): string {
+  return (s.kind === 'film' ? s.film.description : s.banner.subtitle ?? '').trim();
+}
+
+function slideHref(s: Slide): string | null {
+  if (s.kind === 'film') return `/film/${s.film.id}`;
+  return s.banner.linkUrl?.trim() || null;
 }
 
 function useHeroCarousel(slides: Slide[]) {
@@ -91,9 +102,9 @@ function HeroPrincipalNav({
         {t('carouselStatus', { current: index + 1, total: slides.length })}
       </span>
 
-      <div className="pointer-events-none absolute inset-y-0 left-0 right-0 z-[24] hidden md:block">
-        {/* Zonas de hover: solo se muestran flechas al pasar por los extremos */}
-        <div className="pointer-events-auto group/hero-prev absolute inset-y-0 left-0 flex w-16 items-center justify-start px-1 sm:w-20 sm:px-3 md:w-24 md:px-5 lg:w-28">
+      <div className="pointer-events-none absolute inset-y-0 left-0 right-0 z-[24]">
+        {/* La flecha anterior aparece al pasar por el borde izquierdo; la siguiente queda siempre visible. */}
+        <div className="pointer-events-auto group/hero-prev absolute inset-y-0 left-0 hidden w-16 items-center justify-start px-1 sm:w-20 sm:px-3 md:flex md:w-24 md:px-5 lg:w-28">
           <button
             type="button"
             onClick={() => go(-1)}
@@ -104,11 +115,11 @@ function HeroPrincipalNav({
           </button>
         </div>
 
-        <div className="pointer-events-auto group/hero-next absolute inset-y-0 right-0 flex w-16 items-center justify-end px-1 sm:w-20 sm:px-3 md:w-24 md:px-5 lg:w-28">
+        <div className="absolute inset-y-0 right-0 flex items-center justify-end px-3 sm:px-3 md:px-5">
           <button
             type="button"
             onClick={() => go(1)}
-            className={`${arrowBtn} opacity-0 transition-opacity group-hover/hero-next:opacity-100`}
+            className={arrowBtn}
             aria-label={t('carouselNextAria')}
           >
             <ChevronRight size={24} strokeWidth={2.25} />
@@ -149,6 +160,9 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
   const reduceMotion = useReducedMotion();
   const { index, slide, go, goTo, replayKey } = useHeroCarousel(slides);
   const backdrop = slideBackdrop(slide);
+  const title = slideTitle(slide);
+  const synopsis = slideSynopsis(slide);
+  const href = slideHref(slide);
 
   return (
     <section data-role="hero" className="group/banner relative w-full overflow-hidden">
@@ -202,10 +216,11 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
       <div
         data-hero-copy
         className={
-          `relative z-10 flex min-h-[100dvh] w-full flex-col justify-end ${PAGE_SHELL} ` +
-          `pb-28 pt-[9.5rem] max-[420px]:pt-[10rem] md:pb-32 md:pt-28 lg:pb-36`
+          `pointer-events-none relative z-[25] flex min-h-[100dvh] w-full flex-col justify-end ${PAGE_SHELL} ` +
+          `pb-28 pt-[9.5rem] max-[420px]:pt-[10rem] md:pb-24 md:pt-28 lg:pb-28`
         }
       >
+        <h1 className="sr-only">{t('h1Sr')}</h1>
         <AnimatePresence mode="wait" initial={false}>
           <m.div
             key={slideKey(slide)}
@@ -213,37 +228,32 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: reduceMotion ? 0 : MOTION_DURATION, ease: MOTION_EASE }}
-            className={
-              slides.length > 1 ? 'max-w-2xl md:ml-12 lg:ml-14' : 'max-w-2xl'
-            }
+            className="pointer-events-auto max-w-[min(100%,34rem)] pr-14 md:pr-0"
           >
-            <h1 className="sr-only">{t('h1Sr')}</h1>
             <div data-hero-text>
-              {slides.length > 0 ? (
-                <ul className="mb-4 flex max-w-3xl flex-col gap-2">
-                  {slides.map((item, i) => {
-                    const title = slideTitle(item);
-                    if (!title) return null;
-                    const active = i === index;
-                    return (
-                      <li key={slideKey(item)}>
-                        <button
-                          type="button"
-                          onClick={() => goTo(i)}
-                          className={
-                            active
-                              ? 'text-left font-ui font-bold leading-[1.04] tracking-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)]'
-                              : 'pr-[0.2em] text-left font-ui text-sm font-semibold uppercase leading-normal tracking-[0.16em] text-white/75 transition-colors hover:text-brand-highlight'
-                          }
-                          style={active ? { fontSize: 'clamp(1.85rem, 8vw, 5.6rem)' } : undefined}
-                          aria-current={active ? 'true' : undefined}
-                        >
-                          {title}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
+              {title ? (
+                <h2
+                  className="font-ui font-bold leading-[1.05] tracking-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)]"
+                  style={{ fontSize: 'clamp(1.6rem, 4.2vw, 3.1rem)' }}
+                >
+                  {title}
+                </h2>
+              ) : null}
+              {synopsis ? (
+                <p className="mt-3 line-clamp-3 font-sans text-sm leading-relaxed text-white/80 drop-shadow-[0_1px_8px_rgba(0,0,0,0.8)] md:text-[0.95rem]">
+                  {synopsis}
+                </p>
+              ) : null}
+              {href ? (
+                /^https?:\/\//i.test(href) ? (
+                  <a href={href} target="_blank" rel="noopener noreferrer" className={`${CTA_SOLID} mt-5`}>
+                    {t('readMore')}
+                  </a>
+                ) : (
+                  <Link href={href} className={`${CTA_SOLID} mt-5`}>
+                    {t('readMore')}
+                  </Link>
+                )
               ) : null}
             </div>
           </m.div>

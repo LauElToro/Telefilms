@@ -49,6 +49,7 @@ function rebrandLegacyCopy(text: string): string {
 function publicContactEmail(email: string | null | undefined): string {
   const value = email?.trim() ?? '';
   if (/telefilms/i.test(value)) return '';
+  if (value.toLowerCase() === 'andrea@diamondfilms.com.ar') return DEFAULT_SITE_SETTINGS.contactEmail;
   return value;
 }
 

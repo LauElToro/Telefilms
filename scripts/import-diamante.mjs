@@ -626,8 +626,9 @@ async function main() {
   for (const office of dump.offices) {
     const country = PAIS[office.id];
     if (!country || country === 'BR' || !KNOWN.includes(country)) continue;
-    const email = goodEmail(office.email);
-    if (!email || email === 'admin@admin.com') continue;
+    const rawEmail = goodEmail(office.email);
+    if (!rawEmail || rawEmail === 'admin@admin.com') continue;
+    const email = rawEmail === 'andrea@diamondfilms.com.ar' ? 'info@diamondfilms.com' : rawEmail;
     const contactPhone = decode(office.phone).trim();
     const contactAddress = decode(office.address).trim();
     const current = await prisma.siteSettings.findUnique({ where: { country } });

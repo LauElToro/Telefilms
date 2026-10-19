@@ -175,11 +175,14 @@
       "emailLabel": "Correo electrónico",
       "emailHint": "Tocá para abrir tu aplicación de correo.",
       "formName": "Nombre",
+      "formEmail": "Tu correo",
       "formSubject": "Asunto",
       "formMessage": "Mensaje",
       "formSend": "Enviar",
       "formOk": "Mensaje enviado. Te vamos a responder a la brevedad.",
-      "formError": "No se pudo enviar. Probá de nuevo o usá el correo."
+      "formError": "No se pudo enviar. Probá de nuevo o usá el correo.",
+      "formMailFallback": "Abrimos tu aplicación de correo con el mensaje listo para enviar.",
+      "formSending": "Enviando…"
     },
     "newsletter": {
       "title": "Quedate cerca de los estrenos",

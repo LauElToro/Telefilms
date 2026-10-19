@@ -12,6 +12,7 @@ import { CHIP_OFF, CHIP_ON, EYEBROW } from '@/components/publicUi';
 import type { Film } from '@/types';
 import { displayFilmGenre } from '@/lib/filmGenresI18n';
 import { filmMatchesBrowseQuery } from '@/lib/filmSearch';
+import { CATALOG_SHELL } from '@/constants/layout';
 
 type Props = {
   footer: ReactNode;
@@ -20,8 +21,7 @@ type Props = {
 
 type SortMode = 'newest' | 'az';
 
-const BROWSE_SHELL =
-  'mx-auto w-full max-w-[1920px] px-5 sm:px-8 md:px-12 lg:px-[clamp(3.5rem,7vw,9rem)]';
+const BROWSE_SHELL = CATALOG_SHELL;
 
 function parseGenresParam(raw: string | null): Set<string> {
   if (!raw) return new Set();
