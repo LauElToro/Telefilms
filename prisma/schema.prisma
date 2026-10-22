@@ -36,13 +36,18 @@ model Film {
   publishFrom      DateTime?
   publishTo        DateTime?
   bannerOrder      Int?
+  /** Segundos en pantalla dentro del carrusel regional. Null: el valor por defecto del sitio. */
+  bannerSeconds    Int?
   /** LATAM | EU — no se cruzan. */
   region           String   @default("LATAM")
+  /** ISO de país: la película existe solo en ese país. Null: en toda la región. */
+  country          String?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
   countryOverrides FilmCountryOverride[]
   gallery          FilmImage[]
   actors           FilmActor[]
+  countrySlots     HomeCountrySlot[]
 }
 
 model Actor {
@@ -50,6 +55,8 @@ model Actor {
   name      String
   /** Nombre sin tildes ni mayúsculas: evita duplicar «Ana de Armas» y «ana de armas». */
   nameKey   String      @unique
+  /** El sitio solo muestra en el reparto a los actores que tienen foto. */
+  photoUrl  String      @default("")
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
   films     FilmActor[]
@@ -138,6 +145,8 @@ model PressArticle {
   published      Boolean  @default(true)
   featuredOnHome Boolean  @default(false)
   region         String   @default("LATAM")
+  /** ISO de país: la noticia se ve solo en ese país. Null: en toda la región. */
+  country        String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   countryOverrides PressCountryOverride[]
@@ -173,10 +182,28 @@ model HomeBanner {
   publishFrom DateTime?
   publishTo   DateTime?
   bannerOrder Int?
+  bannerSeconds Int?
   region      String   @default("LATAM")
+  /** ISO de país: el banner solo se puede usar en ese país. Null: en toda la región. */
+  country     String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   countryOverrides BannerCountryOverride[]
+  countrySlots     HomeCountrySlot[]
+}
+
+/** Sexto banner del carrusel: lo que cada país quiera sumar después de los 5 regionales. */
+model HomeCountrySlot {
+  country   String      @id
+  filmId    String?
+  bannerId  String?
+  seconds   Int?
+  updatedAt DateTime    @updatedAt
+  film      Film?       @relation(fields: [filmId], references: [id], onDelete: SetNull)
+  banner    HomeBanner? @relation(fields: [bannerId], references: [id], onDelete: SetNull)
+
+  @@index([filmId])
+  @@index([bannerId])
 }
 
 model BannerCountryOverride {

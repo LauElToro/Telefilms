@@ -5,7 +5,14 @@ import { isAdminPathSecretValid } from '@/lib/adminEnv';
 import { requireAdminOrRedirect } from '@/lib/requireAdmin';
 import { getPrisma } from '@/lib/prisma';
 import { getAdminSessionUser } from '@/lib/adminSession';
-import { canAccessModule, canMutateCanonical, contentRegionForUser, resolveAdminRegion } from '@/lib/adminAuth';
+import {
+  canAccessModule,
+  canMutateCanonical,
+  contentRegionForUser,
+  countryChoicesForUser,
+  resolveAdminRegion,
+} from '@/lib/adminAuth';
+import { COUNTRY_LABELS, regionForCountry } from '@/lib/countries';
 import AdminShell from '@/components/admin/AdminShell';
 import AdminBannerPickerClient from '@/components/admin/AdminBannerPickerClient';
 import { EmptyState, Notice, PageHeader, cx, ui } from '@/components/admin/ui';
@@ -33,7 +40,9 @@ export default async function AdminBannersPage({ params, searchParams }: Props) 
   }
 
   const user = await getAdminSessionUser();
-  if (!user || !canAccessModule(user, 'home') || !canMutateCanonical(user)) {
+  const canonical = !!user && canMutateCanonical(user);
+  const countryUser = !!user && user.scope === 'COUNTRY' && !!user.country;
+  if (!user || !canAccessModule(user, 'home') || (!canonical && !countryUser)) {
     return (
       <AdminShell secret={secret}>
         <EmptyState
@@ -53,15 +62,29 @@ export default async function AdminBannersPage({ params, searchParams }: Props) 
   const { region: requested } = await searchParams;
   const region = resolveAdminRegion(user, requested);
   const canSwitch = contentRegionForUser(user) === null;
+  const countries = countryChoicesForUser(user)
+    .filter((c) => regionForCountry(c) === region)
+    .map((code) => ({ code, label: COUNTRY_LABELS[code] }));
+  const countryCodes = countries.map((c) => c.code);
+  const visibleCountry = canonical ? {} : { OR: [{ country: null }, { country: user.country }] };
 
-  const [films, banners] = await Promise.all([
+  const [films, banners, slots] = await Promise.all([
     prisma.film.findMany({
-      where: { region },
-      orderBy: { title: 'asc' },
-      select: { id: true, title: true, year: true, thumbnailUrl: true, published: true, bannerOrder: true },
+      where: { region, ...visibleCountry },
+      orderBy: { updatedAt: 'desc' },
+      select: {
+        id: true,
+        title: true,
+        year: true,
+        thumbnailUrl: true,
+        published: true,
+        bannerOrder: true,
+        bannerSeconds: true,
+        country: true,
+      },
     }),
     prisma.homeBanner.findMany({
-      where: { region },
+      where: { region, ...visibleCountry },
       orderBy: [{ bannerOrder: 'asc' }, { updatedAt: 'desc' }],
       select: {
         id: true,
@@ -73,7 +96,13 @@ export default async function AdminBannersPage({ params, searchParams }: Props) 
         year: true,
         published: true,
         bannerOrder: true,
+        bannerSeconds: true,
+        country: true,
       },
+    }),
+    prisma.homeCountrySlot.findMany({
+      where: { country: { in: countryCodes } },
+      select: { country: true, filmId: true, bannerId: true, seconds: true },
     }),
   ]);
 
@@ -96,8 +125,11 @@ export default async function AdminBannersPage({ params, searchParams }: Props) 
         key={region}
         secret={secret}
         region={region}
+        canEditRegional={canonical}
+        countries={countries}
         films={films}
         banners={banners}
+        slots={slots}
         regionSwitch={
           canSwitch ? (
             <div className="flex items-center gap-3">

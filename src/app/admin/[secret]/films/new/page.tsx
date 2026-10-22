@@ -20,13 +20,13 @@ export default async function NewFilmPage({ params }: Props) {
 
   return (
     <AdminShell secret={secret}>
-      {user && canMutateCanonical(user) ? (
+      {user && (canMutateCanonical(user) || (user.scope === 'COUNTRY' && user.country)) ? (
         <FilmEditorClient secret={secret} viewer={filmEditorViewer(user)} />
       ) : (
         <EmptyState
           icon={Lock}
           title="Las películas nuevas las carga el equipo regional"
-          description="Desde tu cuenta podés ajustar cómo se ve cada película en tu país."
+          description="Tu usuario no tiene un país asignado para cargar películas propias."
           action={
             <Link href={`/admin/${secret}/films`} className={ui.btnSecondary}>
               Ir a Películas

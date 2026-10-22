@@ -18,12 +18,15 @@ type FilmRow = {
   bannerOrder: number | null;
   thumbnailUrl: string;
   region: string;
+  country: string | null;
   updatedAt: string;
 };
 
 export type FilmStatusFilter = 'all' | 'published' | 'draft' | 'banner';
 type SortKey = 'title' | 'year' | 'updated';
 type RegionFilter = 'all' | 'LATAM' | 'EU';
+/** `all`, `regional` (sin país) o un código de país. */
+type CountryFilter = string;
 
 function normalize(s: string) {
   return s
@@ -39,24 +42,42 @@ export default function AdminFilmsTableClient({
   secret,
   films,
   canDelete,
+  ownCountry = null,
   showRegion,
+  countries = [],
   initialStatus = 'all',
 }: {
   secret: string;
   films: FilmRow[];
   canDelete: boolean;
+  /** Usuario de un país: puede borrar las películas propias de su país. */
+  ownCountry?: string | null;
   showRegion: boolean;
+  countries?: { code: string; label: string }[];
   initialStatus?: FilmStatusFilter;
 }) {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<FilmStatusFilter>(initialStatus);
   const [regionF, setRegionF] = useState<RegionFilter>('all');
-  const [sort, setSort] = useState<SortKey>('title');
+  const [countryF, setCountryF] = useState<CountryFilter>('all');
+  const [sort, setSort] = useState<SortKey>('updated');
   const qn = normalize(q);
+  const labelOf = (code: string) => countries.find((c) => c.code === code)?.label ?? code;
+  const usedCountries = useMemo(
+    () => [...new Set(films.map((f) => f.country).filter((c): c is string => Boolean(c)))],
+    [films],
+  );
+  const countryOptions = countries.filter((c) => usedCountries.includes(c.code) || c.code === ownCountry);
 
   const inRegion = useMemo(
-    () => (regionF === 'all' ? films : films.filter((f) => f.region === regionF)),
-    [films, regionF],
+    () =>
+      films.filter((f) => {
+        if (regionF !== 'all' && f.region !== regionF) return false;
+        if (countryF === 'regional') return !f.country;
+        if (countryF !== 'all') return f.country === countryF;
+        return true;
+      }),
+    [films, regionF, countryF],
   );
 
   const counts = useMemo(
@@ -87,7 +108,7 @@ export default function AdminFilmsTableClient({
   }, [inRegion, qn, status, sort]);
 
   const [page, setPage] = useState(1);
-  useEffect(() => setPage(1), [qn, status, sort, regionF]);
+  useEffect(() => setPage(1), [qn, status, sort, regionF, countryF]);
   const pageRows = visible.slice((page - 1) * ADMIN_PAGE_SIZE, page * ADMIN_PAGE_SIZE);
 
   return (
@@ -118,15 +139,31 @@ export default function AdminFilmsTableClient({
               ]}
             />
           ) : null}
+          {countryOptions.length ? (
+            <select
+              value={countryF}
+              onChange={(e) => setCountryF(e.target.value)}
+              className={ui.selectInline}
+              aria-label="Filtrar por país"
+            >
+              <option value="all">Todos los países</option>
+              <option value="regional">Solo regionales</option>
+              {countryOptions.map((c) => (
+                <option key={c.code} value={c.code}>
+                  Solo {c.label}
+                </option>
+              ))}
+            </select>
+          ) : null}
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
             className={ui.selectInline}
             aria-label="Ordenar"
           >
+            <option value="updated">Editadas recientemente</option>
             <option value="title">Título A–Z</option>
             <option value="year">Año, más nuevas</option>
-            <option value="updated">Editadas recientemente</option>
           </select>
         </div>
       </div>
@@ -204,7 +241,11 @@ export default function AdminFilmsTableClient({
                           {f.bannerOrder != null ? <Badge tone="accent">Banner #{f.bannerOrder}</Badge> : null}
                         </span>
                       </span>
-                      {showRegion ? (
+                      {f.country ? (
+                        <span className="ml-auto hidden shrink-0 sm:block">
+                          <Badge tone="accent">Solo {labelOf(f.country)}</Badge>
+                        </span>
+                      ) : showRegion ? (
                         <span className="ml-auto hidden shrink-0 sm:block">
                           <Badge>{f.region === 'EU' ? 'España' : 'LATAM'}</Badge>
                         </span>
@@ -229,7 +270,9 @@ export default function AdminFilmsTableClient({
                       <Link href={href} className={ui.iconBtn} title="Editar" aria-label={`Editar ${f.title}`}>
                         <Pencil className="h-4 w-4" />
                       </Link>
-                      {canDelete ? <AdminFilmDelete secret={secret} id={f.id} title={f.title} /> : null}
+                      {canDelete || (ownCountry && f.country === ownCountry) ? (
+                        <AdminFilmDelete secret={secret} id={f.id} title={f.title} />
+                      ) : null}
                     </span>
                   </li>
                 );

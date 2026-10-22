@@ -24,6 +24,7 @@ import {
 import AdminImageUploadOrUrl from '@/components/admin/AdminImageUploadOrUrl';
 import AdminVideoUrlOrUpload from '@/components/admin/AdminVideoUrlOrUpload';
 import AdminActorPicker, { type PickedActor } from '@/components/admin/AdminActorPicker';
+import AdminCountrySelect, { type CountryOption } from '@/components/admin/AdminCountrySelect';
 import { Badge, Card, Field, Notice, Segmented, Switch, cx, ui } from '@/components/admin/ui';
 import { extractYoutubeVideoId, youtubeWatchUrl } from '@/lib/youtube';
 import { translateFilmGenreToEnglish } from '@/lib/filmGenresI18n';
@@ -250,10 +251,19 @@ type FilmRow = {
   publishTo: string | null;
   gallery?: { url: string }[];
   countryOverrides?: OverrideRow[];
+  country?: string | null;
 };
 
-/** `country` solo viene para usuarios de un país: editan su versión, no la ficha regional. */
-export type FilmEditorViewer = { country: string | null; countryLabel: string | null; fields: string[] };
+/**
+ * `country` solo viene para usuarios de un país: en las películas regionales editan su versión;
+ * las películas propias de su país las editan completas.
+ */
+export type FilmEditorViewer = {
+  country: string | null;
+  countryLabel: string | null;
+  fields: string[];
+  countryChoices: CountryOption[];
+};
 
 type Props = { secret: string; filmId?: string; viewer: FilmEditorViewer };
 
@@ -281,6 +291,7 @@ function namesToActors(raw: string): PickedActor[] {
 const ERRORS: Record<string, string> = {
   forbidden: 'Tu usuario no tiene permiso para esta acción.',
   forbidden_region: 'Esta película pertenece a otra región.',
+  invalid_country: 'Elegí un país de tu región.',
   invalid_json: 'No se pudo enviar el formulario.',
 };
 
@@ -380,7 +391,9 @@ function PreviewCard({
 
 export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
   const router = useRouter();
-  const countryMode = Boolean(viewer.country);
+  const [contentCountry, setContentCountry] = useState(viewer.country && !filmId ? viewer.country : '');
+  const ownCountryFilm = Boolean(viewer.country) && contentCountry === viewer.country;
+  const countryMode = Boolean(viewer.country) && !ownCountryFilm;
   const canEdit = (field: string) => !countryMode || viewer.fields.includes(field);
 
   const [loading, setLoading] = useState(!!filmId);
@@ -427,7 +440,9 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
         }
         const { item } = (await res.json()) as { item: FilmRow };
         if (cancelled) return;
-        const ov = countryMode ? item.countryOverrides?.[0] : undefined;
+        setContentCountry(item.country ?? '');
+        const overrideMode = Boolean(viewer.country) && item.country !== viewer.country;
+        const ov = overrideMode ? item.countryOverrides?.[0] : undefined;
         const pick = <T,>(o: T | null | undefined, base: T): T => (o !== null && o !== undefined ? o : base);
 
         setTitle(pick(ov?.title, item.title));
@@ -468,7 +483,7 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [filmId, secret, router, countryMode]);
+  }, [filmId, secret, router, viewer.country]);
 
   const values = useMemo(
     () => ({
@@ -495,8 +510,10 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
       publishFrom,
       publishTo,
       gallery: gallery.join('|'),
+      contentCountry,
     }),
     [
+      contentCountry,
       title,
       subtitle,
       year,
@@ -622,6 +639,7 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
           publishFrom: scheduleEnabled ? publishFrom.trim() || null : null,
           publishTo: scheduleEnabled ? publishTo.trim() || null : null,
           gallery,
+          ...(viewer.country ? {} : { country: contentCountry }),
         };
 
     setSaving(true);
@@ -752,6 +770,12 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
         <div className="mb-5">
           <Notice icon={Info} title={`Estás editando la versión de ${viewer.countryLabel}`}>
             Lo que cambies se ve solo en {viewer.countryLabel}. Lo que dejes igual se sigue tomando de la ficha regional.
+          </Notice>
+        </div>
+      ) : ownCountryFilm ? (
+        <div className="mb-5">
+          <Notice icon={Info} title={`Película propia de ${viewer.countryLabel}`}>
+            Se ve solo en {viewer.countryLabel}. Ningún otro país la ve.
           </Notice>
         </div>
       ) : null}
@@ -1013,6 +1037,14 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
                   />
                 ) : (
                   <>
+                    <div className="rounded-[12px] border border-adm-line bg-adm-raised/50 px-4 py-3">
+                      <AdminCountrySelect
+                        value={contentCountry}
+                        onChange={setContentCountry}
+                        options={viewer.countryChoices}
+                        lockedLabel={ownCountryFilm ? viewer.countryLabel : null}
+                      />
+                    </div>
                     <Switch
                       checked={published}
                       onChange={setPublished}

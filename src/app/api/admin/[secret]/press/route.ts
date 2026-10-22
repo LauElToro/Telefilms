@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdminApi } from '@/lib/adminApiGuard';
-import { contentRegionForUser } from '@/lib/adminAuth';
+import { adminContentWhere, resolveContentTarget } from '@/lib/adminAuth';
 import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { sanitizePressBodyForSave } from '@/lib/editorialHtml';
@@ -18,9 +18,8 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
 
-  const region = contentRegionForUser(auth.user);
   const rows = await prisma.pressArticle.findMany({
-    where: region ? { region } : {},
+    where: adminContentWhere(auth.user),
     orderBy: { updatedAt: 'desc' },
   });
   return NextResponse.json({ items: rows });
@@ -43,6 +42,9 @@ export async function POST(req: NextRequest, ctx: Ctx) {
 
   const title = String(body.title ?? '').trim();
   if (!title) return NextResponse.json({ error: 'title_required' }, { status: 400 });
+
+  const target = resolveContentTarget(auth.user, body.country, body.region);
+  if (!target.ok) return NextResponse.json({ error: target.error }, { status: 400 });
 
   const publishedAt =
     typeof body.publishedAt === 'string' && body.publishedAt
@@ -110,7 +112,8 @@ export async function POST(req: NextRequest, ctx: Ctx) {
           typeof body.publishTo === 'string' && body.publishTo
             ? new Date(body.publishTo)
             : null,
-        region: contentRegionForUser(auth.user) ?? 'LATAM',
+        region: target.region,
+        country: target.country,
       },
     });
     await purgeAfterMediaOrCatalogUpdate({

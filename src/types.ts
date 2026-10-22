@@ -19,6 +19,8 @@ export interface Film {
   avgRating?: number;
   /** Nombres de reparto (texto plano), si viene del CMS o del catálogo doc. */
   cast?: string;
+  /** Reparto con foto cargada en el panel; la ficha solo muestra a estos actores. */
+  castMembers?: { name: string; photo: string }[];
   gallery?: string[];
   /** Elegida para el bloque destacado del home (máximo 2). */
   featuredOnHome?: boolean;

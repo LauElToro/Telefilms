@@ -19,13 +19,6 @@ type Props = {
   footer: ReactNode;
 };
 
-function castNames(cast: string | undefined): string[] {
-  return (cast ?? '')
-    .split(/[,;\n]/)
-    .map((name) => name.trim())
-    .filter(Boolean);
-}
-
 type YTPlayer = { destroy: () => void };
 type YTNamespace = {
   Player: new (
@@ -153,8 +146,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
   const t = useTranslations('pages.film');
   const tFilm = useTranslations('film');
   const year = formatFilmYear(film.year);
-  const names = castNames(film.cast);
-  const castList = names.length > 0 ? names : ['Alex Rivera', 'María Costa', 'Leo Duarte', 'Nina Vidal'];
+  const castList = (film.castMembers ?? []).filter((m) => m.photo.trim());
   const stills = exampleStills(film);
   const youtubeWatchUrl =
     film.videoUrl && isLikelyYoutubeUrl(film.videoUrl)
@@ -258,38 +250,33 @@ export default function FilmDetailClient({ film, footer }: Props) {
             </div>
           </section>
 
-          <section className="mt-16 border-t border-white/10 pt-12 md:mt-20" aria-labelledby="film-cast-heading">
-            <h2 id="film-cast-heading" className="font-ui text-sm font-semibold uppercase tracking-[0.22em] text-white">
-              {t('castTitle')}
-            </h2>
-            <ul className="mt-8 flex gap-6 overflow-x-auto pb-2">
-              {castList.map((name, index) => {
-                const photo = stills[index % Math.max(stills.length, 1)];
-                return (
-                  <li key={name} className="w-28 shrink-0 text-center">
+          {castList.length > 0 ? (
+            <section className="mt-16 border-t border-white/10 pt-12 md:mt-20" aria-labelledby="film-cast-heading">
+              <h2 id="film-cast-heading" className="font-ui text-sm font-semibold uppercase tracking-[0.22em] text-white">
+                {t('castTitle')}
+              </h2>
+              <ul className="mt-8 flex gap-6 overflow-x-auto pb-2">
+                {castList.map((member) => (
+                  <li key={member.name} className="w-28 shrink-0 text-center">
                     <div
                       className="relative mx-auto overflow-hidden rounded-full bg-white/10"
                       style={{ width: 96, height: 96 }}
                     >
-                      {photo ? (
-                        <SafeImage
-                          src={photo}
-                          alt=""
-                          fill
-                          className="object-cover"
-                          sizes="96px"
-                          unoptimized={shouldUnoptimizeRemoteImage(photo)}
-                        />
-                      ) : (
-                        <span className="flex h-full items-center justify-center font-ui text-2xl">{name.charAt(0)}</span>
-                      )}
+                      <SafeImage
+                        src={member.photo}
+                        alt={member.name}
+                        fill
+                        className="object-cover"
+                        sizes="96px"
+                        unoptimized={shouldUnoptimizeRemoteImage(member.photo)}
+                      />
                     </div>
-                    <p className="mt-3 text-sm leading-snug text-white/85">{name}</p>
+                    <p className="mt-3 text-sm leading-snug text-white/85">{member.name}</p>
                   </li>
-                );
-              })}
-            </ul>
-          </section>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           {stills.length > 0 ? (
             <section className="mt-16 border-t border-white/10 pt-12 md:mt-20" aria-labelledby="film-gallery-heading">

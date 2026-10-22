@@ -6,10 +6,13 @@ import {
   getPrincipalBannerFilms as getMockPrincipalBannerFilms,
 } from '@/data/mockData';
 import { getPrisma } from '@/lib/prisma';
-import type { Film as PrismaFilm, FilmCountryOverride } from '@prisma/client';
+import type { Film as PrismaFilm, FilmCountryOverride, Prisma } from '@prisma/client';
 import { publicRegionWhere } from '@/lib/visibility';
 import { isHidden } from '@/lib/visibility';
 import { homeSectionsIncludeFeatured } from '@/lib/cms/homeFeatured';
+import { actorNameKey } from '@/lib/actors';
+import { HERO_REGIONAL_MAX } from '@/lib/heroCarousel';
+import { isCountryCode } from '@/lib/countries';
 
 function splitLegacyDescriptionAndCast(
   description: string,
@@ -118,7 +121,28 @@ export async function cmsGetFilmById(id: string, country: string): Promise<Film 
     include: { countryOverrides: { where: { country } }, gallery: true },
   });
   if (!row) return undefined;
-  return toPublicFilm(row, country) ?? undefined;
+  const film = toPublicFilm(row, country);
+  if (!film) return undefined;
+  film.castMembers = await castMembersWithPhoto(film.cast);
+  return film;
+}
+
+/** Busca la foto de cada nombre del reparto (también si el país lo reescribió) y descarta los que no tienen. */
+async function castMembersWithPhoto(cast: string | undefined): Promise<{ name: string; photo: string }[]> {
+  const prisma = getPrisma();
+  const names = (cast ?? '')
+    .split(/[,;\n]/)
+    .map((name) => name.trim())
+    .filter(Boolean);
+  if (!prisma || names.length === 0) return [];
+  const actors = await prisma.actor.findMany({
+    where: { nameKey: { in: names.map(actorNameKey) }, photoUrl: { not: '' } },
+    select: { nameKey: true, photoUrl: true },
+  });
+  const photoByKey = new Map(actors.map((a) => [a.nameKey, a.photoUrl]));
+  return names
+    .map((name) => ({ name, photo: photoByKey.get(actorNameKey(name)) ?? '' }))
+    .filter((m) => m.photo);
 }
 
 export async function cmsGetAllFilmIds(country?: string): Promise<string[]> {
@@ -150,20 +174,36 @@ export async function cmsGetPrincipalBannerFilms(country: string): Promise<Film[
   return (await cmsGetPublishedFilms(country)).slice(0, 5);
 }
 
+type HeroBanner = {
+  id: string;
+  imageUrl: string;
+  videoUrl?: string;
+  linkUrl?: string;
+  title?: string;
+  subtitle?: string;
+  year?: number;
+};
+
+/** `seconds`: tiempo en pantalla elegido en el panel; si falta, el carrusel usa su valor por defecto. */
 export type HeroSlide =
-  | { kind: 'film'; film: Film }
-  | {
-      kind: 'banner';
-      banner: {
-        id: string;
-        imageUrl: string;
-        videoUrl?: string;
-        linkUrl?: string;
-        title?: string;
-        subtitle?: string;
-        year?: number;
-      };
-    };
+  | { kind: 'film'; film: Film; seconds?: number }
+  | { kind: 'banner'; banner: HeroBanner; seconds?: number };
+
+type BannerWithOverrides = Prisma.HomeBannerGetPayload<{ include: { countryOverrides: true } }>;
+
+function toHeroBanner(b: BannerWithOverrides, country: string): HeroBanner | null {
+  const ov = b.countryOverrides.find((o) => o.country === country);
+  if (ov?.hidden) return null;
+  return {
+    id: b.id,
+    imageUrl: ov?.imageUrl?.trim() || b.imageUrl,
+    videoUrl: b.videoUrl?.trim() || undefined,
+    linkUrl: (ov?.linkUrl ?? b.linkUrl).trim() || undefined,
+    title: (ov?.title ?? b.title).trim() || undefined,
+    subtitle: (ov?.subtitle ?? b.subtitle).trim() || undefined,
+    year: b.year ?? undefined,
+  };
+}
 
 export async function cmsGetPrincipalHeroSlides(country: string): Promise<HeroSlide[]> {
   const prisma = getPrisma();
@@ -172,50 +212,79 @@ export async function cmsGetPrincipalHeroSlides(country: string): Promise<HeroSl
   }
 
   const where = publicRegionWhere(country);
-  const [films, banners] = await Promise.all([
+  const [films, banners, slot] = await Promise.all([
     prisma.film.findMany({
-      where: { ...where, thumbnailUrl: { not: '' }, bannerOrder: { not: null } },
+      where: { ...where, country: null, thumbnailUrl: { not: '' }, bannerOrder: { not: null } },
       include: { countryOverrides: { where: { country } } },
       orderBy: { bannerOrder: 'asc' },
     }),
     prisma.homeBanner.findMany({
-      where: { ...where, bannerOrder: { not: null } },
+      where: { ...where, country: null, bannerOrder: { not: null } },
       include: { countryOverrides: { where: { country } } },
       orderBy: { bannerOrder: 'asc' },
     }),
+    isCountryCode(country) ? prisma.homeCountrySlot.findUnique({ where: { country } }) : null,
   ]);
 
   const filmSlides = films
     .map((r) => {
       const film = toPublicFilm(r, country);
-      return film ? { kind: 'film' as const, order: r.bannerOrder ?? 999, film } : null;
-    })
-    .filter((x): x is { kind: 'film'; order: number; film: Film } => Boolean(x));
-
-  const bannerSlides = banners
-    .map((b) => {
-      const ov = b.countryOverrides.find((o) => o.country === country);
-      if (ov?.hidden) return null;
-      return {
-        kind: 'banner' as const,
-        order: b.bannerOrder ?? 999,
-        banner: {
-          id: b.id,
-          imageUrl: ov?.imageUrl?.trim() || b.imageUrl,
-          videoUrl: b.videoUrl?.trim() || undefined,
-          linkUrl: (ov?.linkUrl ?? b.linkUrl).trim() || undefined,
-          title: (ov?.title ?? b.title).trim() || undefined,
-          subtitle: (ov?.subtitle ?? b.subtitle).trim() || undefined,
-          year: b.year ?? undefined,
-        },
-      };
+      return film
+        ? { order: r.bannerOrder ?? 999, slide: { kind: 'film' as const, film, seconds: r.bannerSeconds ?? undefined } }
+        : null;
     })
     .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
-  return [...filmSlides, ...bannerSlides]
+  const bannerSlides = banners
+    .map((b) => {
+      const banner = toHeroBanner(b, country);
+      return banner
+        ? { order: b.bannerOrder ?? 999, slide: { kind: 'banner' as const, banner, seconds: b.bannerSeconds ?? undefined } }
+        : null;
+    })
+    .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+  const slides: HeroSlide[] = [...filmSlides, ...bannerSlides]
     .sort((a, b) => a.order - b.order)
-    .slice(0, 5)
-    .map((x) => (x.kind === 'film' ? { kind: 'film', film: x.film } : { kind: 'banner', banner: x.banner }));
+    .slice(0, HERO_REGIONAL_MAX)
+    .map((x) => x.slide);
+
+  const extra = slot ? await countrySlotSlide(slot, country) : null;
+  if (extra) {
+    const dup = slides.some((s) =>
+      s.kind === 'film' && extra.kind === 'film' ? s.film.id === extra.film.id : s.kind === 'banner' && extra.kind === 'banner' && s.banner.id === extra.banner.id,
+    );
+    if (!dup) slides.push(extra);
+  }
+  return slides;
+}
+
+/** Banner 6: lo que eligió el país, si sigue publicado y visible ahí. */
+async function countrySlotSlide(
+  slot: { filmId: string | null; bannerId: string | null; seconds: number | null },
+  country: string,
+): Promise<HeroSlide | null> {
+  const prisma = getPrisma();
+  if (!prisma) return null;
+  const where = publicRegionWhere(country);
+  const seconds = slot.seconds ?? undefined;
+  if (slot.filmId) {
+    const row = await prisma.film.findFirst({
+      where: { ...where, id: slot.filmId, thumbnailUrl: { not: '' } },
+      include: { countryOverrides: { where: { country } } },
+    });
+    const film = row ? toPublicFilm(row, country) : null;
+    return film ? { kind: 'film', film, seconds } : null;
+  }
+  if (slot.bannerId) {
+    const row = await prisma.homeBanner.findFirst({
+      where: { ...where, id: slot.bannerId },
+      include: { countryOverrides: { where: { country } } },
+    });
+    const banner = row ? toHeroBanner(row, country) : null;
+    return banner ? { kind: 'banner', banner, seconds } : null;
+  }
+  return null;
 }
 
 export { PRINCIPAL_BANNER_FILM_IDS } from '@/data/mockData';

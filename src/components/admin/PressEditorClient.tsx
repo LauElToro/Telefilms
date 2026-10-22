@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ExternalLink, Link2, Loader2, Newspaper, Save, Trash2 } from 'lucide-react';
 import AdminImageUploadOrUrl from '@/components/admin/AdminImageUploadOrUrl';
 import PressRichBodyEditor from '@/components/admin/PressRichBodyEditor';
+import AdminCountrySelect, { type CountryOption } from '@/components/admin/AdminCountrySelect';
 import { Badge, Card, Field, Notice, Segmented, Switch, cx, ui } from '@/components/admin/ui';
 
 type Row = {
@@ -29,9 +30,16 @@ type Row = {
   publishFrom: string | null;
   publishTo?: string | null;
   featuredOnHome?: boolean;
+  country?: string | null;
 };
 
-type Props = { secret: string; articleId?: string };
+type Props = {
+  secret: string;
+  articleId?: string;
+  countryChoices: CountryOption[];
+  /** Usuario de un país: sus noticias nuevas quedan solo en su país. */
+  ownCountry: CountryOption | null;
+};
 
 type LangTab = 'es' | 'en';
 
@@ -71,8 +79,9 @@ function validateUrl(label: string, raw: string): string | null {
 const TITLE_MAX = 120;
 const SUBTITLE_MAX = 200;
 
-export default function PressEditorClient({ secret, articleId }: Props) {
+export default function PressEditorClient({ secret, articleId, countryChoices, ownCountry }: Props) {
   const router = useRouter();
+  const [contentCountry, setContentCountry] = useState(ownCountry && !articleId ? ownCountry.code : '');
   const [loading, setLoading] = useState(!!articleId);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -113,6 +122,7 @@ export default function PressEditorClient({ secret, articleId }: Props) {
         }
         const { item } = (await res.json()) as { item: Row };
         if (cancelled) return;
+        setContentCountry(item.country ?? '');
         setTitle(item.title);
         setSubtitle(item.subtitle === '—' ? '' : item.subtitle);
         setBody(item.body ?? '');
@@ -165,8 +175,10 @@ export default function PressEditorClient({ secret, articleId }: Props) {
         publishFrom,
         publishTo,
         featuredOnHome,
+        contentCountry,
       ]),
     [
+      contentCountry,
       title,
       subtitle,
       body,
@@ -265,6 +277,7 @@ export default function PressEditorClient({ secret, articleId }: Props) {
       publishFrom: scheduleEnabled ? publishFrom.trim() || null : null,
       publishTo: scheduleEnabled ? publishTo.trim() || null : null,
       featuredOnHome,
+      ...(ownCountry ? {} : { country: contentCountry }),
     };
 
     setSaving(true);
@@ -472,6 +485,13 @@ export default function PressEditorClient({ secret, articleId }: Props) {
 
         <aside className="space-y-4 lg:sticky lg:top-[140px]">
           <Card title="Publicación" bodyClassName="space-y-3 p-4">
+            {ownCountry ? (
+              contentCountry ? (
+                <AdminCountrySelect value={contentCountry} onChange={setContentCountry} options={[]} lockedLabel={ownCountry.label} />
+              ) : null
+            ) : (
+              <AdminCountrySelect value={contentCountry} onChange={setContentCountry} options={countryChoices} />
+            )}
             <Switch checked={published} onChange={setPublished} label="Publicada" description="Visible en la web." />
             <Switch
               checked={featuredOnHome}

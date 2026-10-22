@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import {
   ChevronRight,
   Clapperboard,
+  Contact,
   ExternalLink,
   GalleryHorizontalEnd,
   Globe,
@@ -25,13 +26,14 @@ import { LOGO_SRC } from '@/components/admin/AdminLogo';
 import { applyAdminTheme, readAdminTheme, type AdminTheme } from '@/components/admin/adminTheme';
 import { cx, ui } from '@/components/admin/ui';
 
-export type AdminNavKey = 'dashboard' | 'films' | 'banners' | 'press' | 'site' | 'newsletter' | 'users';
+export type AdminNavKey = 'dashboard' | 'films' | 'actors' | 'banners' | 'press' | 'site' | 'newsletter' | 'users';
 
 type NavItem = { key: AdminNavKey; label: string; path: string; icon: LucideIcon };
 
 const ITEMS: Record<AdminNavKey, NavItem> = {
   dashboard: { key: 'dashboard', label: 'Panel', path: '', icon: LayoutDashboard },
   films: { key: 'films', label: 'Películas', path: '/films', icon: Clapperboard },
+  actors: { key: 'actors', label: 'Actores', path: '/actors', icon: Contact },
   banners: { key: 'banners', label: 'Banners de portada', path: '/films/banners', icon: GalleryHorizontalEnd },
   press: { key: 'press', label: 'Noticias', path: '/press', icon: Newspaper },
   site: { key: 'site', label: 'Sitio web', path: '/site', icon: Globe },
@@ -41,13 +43,14 @@ const ITEMS: Record<AdminNavKey, NavItem> = {
 
 const GROUPS: { label: string | null; keys: AdminNavKey[] }[] = [
   { label: null, keys: ['dashboard'] },
-  { label: 'Contenido', keys: ['films', 'banners', 'press'] },
+  { label: 'Contenido', keys: ['films', 'actors', 'banners', 'press'] },
   { label: 'Sitio', keys: ['site', 'newsletter'] },
   { label: 'Administración', keys: ['users'] },
 ];
 
 const CRUMB_LABELS: Record<string, string> = {
   films: 'Películas',
+  actors: 'Actores',
   banners: 'Banners de portada',
   press: 'Noticias',
   site: 'Sitio web',
@@ -60,6 +63,7 @@ const CRUMB_LABELS: Record<string, string> = {
 function activeKey(rest: string): AdminNavKey {
   if (rest.startsWith('/films/banners')) return 'banners';
   if (rest.startsWith('/films')) return 'films';
+  if (rest.startsWith('/actors')) return 'actors';
   if (rest.startsWith('/press')) return 'press';
   if (rest.startsWith('/site')) return 'site';
   if (rest.startsWith('/newsletter')) return 'newsletter';

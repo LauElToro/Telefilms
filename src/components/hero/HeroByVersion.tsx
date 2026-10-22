@@ -12,7 +12,7 @@ import type { HeroSlide } from '@/lib/cms/films';
 import { MOTION_DURATION, MOTION_EASE, MOTION_HERO_CROSSFADE } from '@/lib/motion';
 import { Link } from '@/i18n/navigation';
 import { CTA_SOLID } from '@/components/publicUi';
-const CAROUSEL_MS = 7500;
+import { DEFAULT_BANNER_SECONDS } from '@/lib/heroCarousel';
 
 type Slide = HeroSlide;
 
@@ -69,14 +69,16 @@ function useHeroCarousel(slides: Slide[]) {
     [bump],
   );
 
+  const slideMs = (slide?.seconds ?? DEFAULT_BANNER_SECONDS) * 1000;
+
   useEffect(() => {
     if (slides.length <= 1 || reduceMotion) return;
     const id = window.setTimeout(() => {
       setIndex((i) => (i + 1) % slides.length);
       setReplayKey((k) => k + 1);
-    }, CAROUSEL_MS);
+    }, slideMs);
     return () => window.clearTimeout(id);
-  }, [index, slides.length, reduceMotion]);
+  }, [index, slides.length, reduceMotion, slideMs]);
 
   return { index, slide, go, goTo, replayKey };
 }

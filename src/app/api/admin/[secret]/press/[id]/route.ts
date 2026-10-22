@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdminApi } from '@/lib/adminApiGuard';
-import { canAccessRegion } from '@/lib/adminAuth';
+import { canAccessRegion, canMutateCanonical, canSeeCountryContent, resolveContentTarget } from '@/lib/adminAuth';
 import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { sanitizePressBodyForSave } from '@/lib/editorialHtml';
@@ -20,7 +20,7 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
 
   const row = await prisma.pressArticle.findUnique({ where: { id } });
   if (!row) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  if (!canAccessRegion(auth.user, row.region)) {
+  if (!canAccessRegion(auth.user, row.region) || !canSeeCountryContent(auth.user, row.country)) {
     return NextResponse.json({ error: 'forbidden_region' }, { status: 403 });
   }
   return NextResponse.json({ item: row });
@@ -45,11 +45,17 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   // o poder leer el estado actual de la fila.
   const current = await prisma.pressArticle.findUnique({ where: { id } });
   if (!current) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  if (!canAccessRegion(auth.user, current.region)) {
+  if (!canAccessRegion(auth.user, current.region) || !canSeeCountryContent(auth.user, current.country)) {
     return NextResponse.json({ error: 'forbidden_region' }, { status: 403 });
   }
 
   const data: Record<string, unknown> = {};
+  if (canMutateCanonical(auth.user) && body.country !== undefined) {
+    const target = resolveContentTarget(auth.user, body.country, current.region);
+    if (!target.ok) return NextResponse.json({ error: target.error }, { status: 400 });
+    data.country = target.country;
+    data.region = target.region;
+  }
   if (body.title != null) data.title = String(body.title).trim();
   if (body.subtitle != null) data.subtitle = String(body.subtitle).trim();
   if (body.body != null) data.body = sanitizePressBodyForSave(String(body.body));
@@ -157,9 +163,9 @@ export async function DELETE(_req: NextRequest, ctx: Ctx) {
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
 
   try {
-    const current = await prisma.pressArticle.findUnique({ where: { id }, select: { region: true } });
+    const current = await prisma.pressArticle.findUnique({ where: { id }, select: { region: true, country: true } });
     if (!current) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-    if (!canAccessRegion(auth.user, current.region)) {
+    if (!canAccessRegion(auth.user, current.region) || !canSeeCountryContent(auth.user, current.country)) {
       return NextResponse.json({ error: 'forbidden_region' }, { status: 403 });
     }
     await prisma.pressArticle.delete({ where: { id } });

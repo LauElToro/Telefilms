@@ -6,7 +6,7 @@ import { Segmented, cx, ui } from '@/components/admin/ui';
 
 type SourceMode = 'url' | 'upload';
 
-type IdealKind = 'poster' | 'banner' | 'press';
+type IdealKind = 'poster' | 'banner' | 'press' | 'actor';
 
 type Props = {
   secret: string;
@@ -38,6 +38,13 @@ const IDEAL: Record<IdealKind, { short: string; rows: [string, string][] }> = {
       ['Hero desktop (16:9)', '1920×1080 px · mínimo 1280×720 px'],
       ['Ultra-wide (21:9)', '2560×1080 px · mínimo 1920×823 px'],
       ['Banner tarjeta (3:1)', '1500×500 px o 1800×600 px'],
+    ],
+  },
+  actor: {
+    short: 'Ideal 600×600 px (cuadrada)',
+    rows: [
+      ['Retrato (1:1)', '600×600 px · mínimo 300×300 px'],
+      ['Encuadre', 'Cara centrada: en el sitio se muestra en un círculo'],
     ],
   },
   press: {
@@ -73,6 +80,8 @@ export default function AdminImageUploadOrUrl({
   const [mode, setMode] = useState<SourceMode>(() => (value.trim() ? 'url' : 'upload'));
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  /** Mientras se escribe la URL a mano, el campo no se reemplaza por la vista previa. */
+  const [typingUrl, setTypingUrl] = useState(false);
 
   const clearFileInput = () => {
     if (fileRef.current) fileRef.current.value = '';
@@ -138,7 +147,7 @@ export default function AdminImageUploadOrUrl({
   );
 
   const ideal = idealKind ? IDEAL[idealKind] : null;
-  const hasImage = isPreviewable(value);
+  const hasImage = isPreviewable(value) && !typingUrl;
   const previewBox = previewAspect === 'wide' ? 'aspect-video w-full' : 'aspect-[2/3] w-full max-w-[180px]';
 
   return (
@@ -203,7 +212,15 @@ export default function AdminImageUploadOrUrl({
           value={value}
           onChange={(e) => {
             clearFileInput();
+            setTypingUrl(true);
             onValueChange(e.target.value);
+          }}
+          onBlur={() => setTypingUrl(false)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              setTypingUrl(false);
+            }
           }}
           className={cx(ui.input, ui.mono)}
           aria-label={`URL de ${label}`}

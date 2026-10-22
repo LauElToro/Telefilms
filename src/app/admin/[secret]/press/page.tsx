@@ -5,7 +5,8 @@ import { isAdminPathSecretValid } from '@/lib/adminEnv';
 import { requireAdminOrRedirect } from '@/lib/requireAdmin';
 import { getPrisma } from '@/lib/prisma';
 import { getAdminSessionUser } from '@/lib/adminSession';
-import { contentRegionForUser } from '@/lib/adminAuth';
+import { adminContentWhere, contentRegionForUser } from '@/lib/adminAuth';
+import { countryLabel } from '@/lib/countries';
 import AdminShell from '@/components/admin/AdminShell';
 import AdminPressTableClient from '@/components/admin/AdminPressTableClient';
 import { Notice, PageHeader, ui } from '@/components/admin/ui';
@@ -32,7 +33,7 @@ export default async function AdminPressPage({ params }: Props) {
   const user = await getAdminSessionUser();
   const region = user ? contentRegionForUser(user) : null;
   const rows = await prisma.pressArticle.findMany({
-    where: region ? { region } : {},
+    where: user ? adminContentWhere(user) : {},
     select: {
       id: true,
       title: true,
@@ -46,8 +47,10 @@ export default async function AdminPressPage({ params }: Props) {
       featuredOnHome: true,
       externalUrl: true,
       region: true,
+      country: true,
+      updatedAt: true,
     },
-    orderBy: { publishedAt: 'desc' },
+    orderBy: { updatedAt: 'desc' },
   });
 
   return (
@@ -64,7 +67,12 @@ export default async function AdminPressPage({ params }: Props) {
       />
       <AdminPressTableClient
         secret={secret}
-        items={rows.map((r) => ({ ...r, publishedAt: r.publishedAt.toISOString() }))}
+        items={rows.map((r) => ({
+          ...r,
+          publishedAt: r.publishedAt.toISOString(),
+          updatedAt: r.updatedAt.toISOString(),
+          countryLabel: countryLabel(r.country),
+        }))}
         showRegion={region === null}
       />
     </AdminShell>

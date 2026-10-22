@@ -20,10 +20,13 @@ type PressRow = {
   featuredOnHome: boolean;
   externalUrl: string;
   region: string;
+  country: string | null;
+  countryLabel: string;
+  updatedAt: string;
 };
 
 type Status = 'all' | 'published' | 'draft' | 'featured';
-type SortKey = 'recent' | 'oldest' | 'title';
+type SortKey = 'updated' | 'recent' | 'oldest' | 'title';
 
 function normalize(s: string) {
   return s
@@ -46,7 +49,7 @@ export default function AdminPressTableClient({
 }) {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<Status>('all');
-  const [sort, setSort] = useState<SortKey>('recent');
+  const [sort, setSort] = useState<SortKey>('updated');
   const qn = normalize(q);
 
   const counts = useMemo(
@@ -69,6 +72,7 @@ export default function AdminPressTableClient({
     });
     filtered.sort((a, b) => {
       if (sort === 'title') return a.title.localeCompare(b.title, 'es', { sensitivity: 'base' });
+      if (sort === 'updated') return b.updatedAt.localeCompare(a.updatedAt);
       const r = a.publishedAt.localeCompare(b.publishedAt);
       return sort === 'oldest' ? r : -r;
     });
@@ -99,6 +103,7 @@ export default function AdminPressTableClient({
           className={ui.selectInline}
           aria-label="Ordenar"
         >
+          <option value="updated">Editadas recientemente</option>
           <option value="recent">Más recientes</option>
           <option value="oldest">Más antiguas</option>
           <option value="title">Título A–Z</option>
@@ -173,7 +178,11 @@ export default function AdminPressTableClient({
                           </Badge>
                         ) : null}
                         {!a.titleEn?.trim() ? <Badge>Sin inglés</Badge> : null}
-                        {showRegion ? <Badge>{a.region === 'EU' ? 'España' : 'LATAM'}</Badge> : null}
+                        {a.country ? (
+                          <Badge tone="accent">Solo {a.countryLabel}</Badge>
+                        ) : showRegion ? (
+                          <Badge>{a.region === 'EU' ? 'España' : 'LATAM'}</Badge>
+                        ) : null}
                       </span>
                     </span>
                   </Link>

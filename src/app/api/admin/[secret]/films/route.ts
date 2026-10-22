@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdminApi } from '@/lib/adminApiGuard';
-import { canMutateCanonical, contentRegionForUser } from '@/lib/adminAuth';
+import { adminContentWhere, canMutateCanonical, resolveContentTarget } from '@/lib/adminAuth';
 import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
@@ -23,9 +23,8 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
     return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
   }
 
-  const region = contentRegionForUser(auth.user);
   const rows = await prisma.film.findMany({
-    where: region ? { region } : {},
+    where: adminContentWhere(auth.user),
     include:
       auth.user.scope === 'COUNTRY' && auth.user.country
         ? { countryOverrides: { where: { country: auth.user.country } } }
@@ -39,9 +38,6 @@ export async function POST(req: NextRequest, ctx: Ctx) {
   const { secret } = await ctx.params;
   const auth = await requireAdminApi(secret, 'films');
   if (auth.denied) return auth.denied;
-  if (!canMutateCanonical(auth.user)) {
-    return NextResponse.json({ error: 'forbidden_country_create' }, { status: 403 });
-  }
 
   const prisma = getPrisma();
   if (!prisma) {
@@ -54,6 +50,10 @@ export async function POST(req: NextRequest, ctx: Ctx) {
   } catch {
     return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
   }
+
+  const target = resolveContentTarget(auth.user, body.country, body.region);
+  if (!target.ok) return NextResponse.json({ error: target.error }, { status: 400 });
+  const canonical = canMutateCanonical(auth.user);
 
   const title = String(body.title ?? '').trim();
   if (!title) return NextResponse.json({ error: 'title_required' }, { status: 400 });
@@ -125,12 +125,13 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         published: bool(body.published, true),
         publishFrom: publishFrom && Number.isFinite(publishFrom.getTime()) ? publishFrom : null,
         bannerOrder: (() => {
-          if (body.bannerOrder === null || body.bannerOrder === '') return null;
+          if (!canonical || body.bannerOrder == null || body.bannerOrder === '') return null;
           const n = Math.round(Number(body.bannerOrder));
           return Number.isFinite(n) ? n : null;
         })(),
         homeSectionsJson: homeSectionsJsonWithFeatured('[]', body.featuredOnHome === true),
-        region: contentRegionForUser(auth.user) ?? 'LATAM',
+        region: target.region,
+        country: target.country,
         publishTo:
           typeof body.publishTo === 'string' && body.publishTo
             ? new Date(body.publishTo)

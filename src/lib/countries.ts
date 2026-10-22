@@ -68,6 +68,11 @@ export function isCountryCode(value: string | undefined | null): value is Countr
   return !!value && (COUNTRIES as readonly string[]).includes(value);
 }
 
+export function countryLabel(code: string | null | undefined): string {
+  if (!code) return '';
+  return COUNTRY_LABELS[code as CountryCode] ?? code;
+}
+
 export function regionForCountry(country: string): ContentRegion {
   return country === 'ES' ? 'EU' : 'LATAM';
 }

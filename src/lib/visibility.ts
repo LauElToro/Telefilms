@@ -11,8 +11,10 @@ export function publicScheduleWhere(now = new Date()) {
 }
 
 export function publicRegionWhere(country: string, now = new Date()) {
+  const schedule = publicScheduleWhere(now);
   return {
-    ...publicScheduleWhere(now),
+    ...schedule,
+    AND: [...schedule.AND, { OR: [{ country: null }, { country }] }],
     region: regionForCountry(country),
   };
 }

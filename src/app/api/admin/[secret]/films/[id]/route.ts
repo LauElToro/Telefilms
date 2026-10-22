@@ -4,7 +4,10 @@ import {
   canAccessRegion,
   canEditField,
   canMutateCanonical,
+  canSeeCountryContent,
   FIELD_TO_FILM_KEYS,
+  ownsCountryContent,
+  resolveContentTarget,
 } from '@/lib/adminAuth';
 import type { FieldPermission } from '@/lib/countries';
 import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
@@ -41,7 +44,7 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
     },
   });
   if (!row) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  if (!canAccessRegion(auth.user, row.region)) {
+  if (!canAccessRegion(auth.user, row.region) || !canSeeCountryContent(auth.user, row.country)) {
     return NextResponse.json({ error: 'forbidden_region' }, { status: 403 });
   }
   const { actors, ...item } = row;
@@ -65,11 +68,12 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
   const current = await prisma.film.findUnique({ where: { id } });
   if (!current) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  if (!canAccessRegion(auth.user, current.region)) {
+  if (!canAccessRegion(auth.user, current.region) || !canSeeCountryContent(auth.user, current.country)) {
     return NextResponse.json({ error: 'forbidden_region' }, { status: 403 });
   }
+  const ownFilm = ownsCountryContent(auth.user, current.country);
 
-  if (auth.user.scope === 'COUNTRY' && auth.user.country) {
+  if (auth.user.scope === 'COUNTRY' && auth.user.country && !ownFilm) {
     const allowed = new Set(
       (Object.keys(FIELD_TO_FILM_KEYS) as FieldPermission[]).filter((f) => canEditField(auth.user, f)),
     );
@@ -101,11 +105,22 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     return NextResponse.json({ item, override: true });
   }
 
-  if (!canMutateCanonical(auth.user)) {
+  const canonical = canMutateCanonical(auth.user);
+  if (!canonical && !ownFilm) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
 
   const data: Record<string, unknown> = {};
+  if (canonical && body.country !== undefined) {
+    const target = resolveContentTarget(auth.user, body.country, current.region);
+    if (!target.ok) return NextResponse.json({ error: target.error }, { status: 400 });
+    data.country = target.country;
+    data.region = target.region;
+    if (target.country || target.region !== current.region) {
+      data.bannerOrder = null;
+      data.bannerSeconds = null;
+    }
+  }
   if (body.title != null) data.title = String(body.title).trim();
   if (body.subtitle !== undefined) data.subtitle = strOrNull(body.subtitle);
   if (body.year != null) data.year = Math.round(Number(body.year));
@@ -148,7 +163,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
       data.publishFrom = null;
     }
   }
-  if (body.bannerOrder !== undefined) {
+  if (canonical && body.bannerOrder !== undefined) {
     data.bannerOrder =
       body.bannerOrder === null || body.bannerOrder === ''
         ? null
@@ -238,9 +253,6 @@ export async function DELETE(_req: NextRequest, ctx: Ctx) {
   const { secret, id } = await ctx.params;
   const auth = await requireAdminApi(secret, 'films');
   if (auth.denied) return auth.denied;
-  if (!canMutateCanonical(auth.user)) {
-    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
-  }
 
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
@@ -248,9 +260,12 @@ export async function DELETE(_req: NextRequest, ctx: Ctx) {
   try {
     const before = await prisma.film.findUnique({
       where: { id },
-      select: { thumbnailUrl: true, backdropUrl: true, videoUrl: true, region: true },
+      select: { thumbnailUrl: true, backdropUrl: true, videoUrl: true, region: true, country: true },
     });
     if (!before) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+    if (!canMutateCanonical(auth.user) && !ownsCountryContent(auth.user, before.country)) {
+      return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+    }
     if (!canAccessRegion(auth.user, before.region)) {
       return NextResponse.json({ error: 'forbidden_region' }, { status: 403 });
     }

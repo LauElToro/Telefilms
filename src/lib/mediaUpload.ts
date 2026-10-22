@@ -77,7 +77,7 @@ export async function uploadImageRaw(
   const ext = lower.includes('.') ? lower.split('.').pop() ?? '' : '';
   const input = Buffer.from(await file.arrayBuffer());
 
-  let body = input;
+  let body: Buffer = input;
   let name = `${safeBase}-${randomSuffix()}`;
   let mime = file.type?.trim() || 'application/octet-stream';
 

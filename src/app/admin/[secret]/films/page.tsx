@@ -5,7 +5,9 @@ import { isAdminPathSecretValid } from '@/lib/adminEnv';
 import { requireAdminOrRedirect } from '@/lib/requireAdmin';
 import { getPrisma } from '@/lib/prisma';
 import { getAdminSessionUser } from '@/lib/adminSession';
-import { canAccessModule, canMutateCanonical, contentRegionForUser } from '@/lib/adminAuth';
+import { adminContentWhere, canAccessModule, canMutateCanonical, contentRegionForUser } from '@/lib/adminAuth';
+import { countryOptionsForUser } from '@/lib/adminFilmViewer';
+import { countryLabel } from '@/lib/countries';
 import AdminShell from '@/components/admin/AdminShell';
 import AdminFilmsTableClient, { type FilmStatusFilter } from '@/components/admin/AdminFilmsTableClient';
 import { Notice, PageHeader, ui } from '@/components/admin/ui';
@@ -42,8 +44,9 @@ export default async function AdminFilmsPage({ params, searchParams }: Props) {
   const user = await getAdminSessionUser();
   const region = user ? contentRegionForUser(user) : null;
   const canonical = !!user && canMutateCanonical(user);
+  const ownCountry = user?.scope === 'COUNTRY' ? user.country : null;
   const films = await prisma.film.findMany({
-    where: region ? { region } : {},
+    where: user ? adminContentWhere(user) : {},
     select: {
       id: true,
       title: true,
@@ -55,9 +58,10 @@ export default async function AdminFilmsPage({ params, searchParams }: Props) {
       bannerOrder: true,
       thumbnailUrl: true,
       region: true,
+      country: true,
       updatedAt: true,
     },
-    orderBy: { title: 'asc' },
+    orderBy: { updatedAt: 'desc' },
   });
 
   const { estado } = await searchParams;
@@ -69,23 +73,23 @@ export default async function AdminFilmsPage({ params, searchParams }: Props) {
         subtitle={
           canonical
             ? 'Fichas del catálogo: textos, reparto, imágenes, tráiler y publicación.'
-            : 'Ajustá cómo se ve cada película en tu país. Los cambios no afectan a otros países.'
+            : `Ajustá cómo se ve cada película en ${countryLabel(ownCountry) || 'tu país'} o cargá películas propias que solo se ven ahí.`
         }
         actions={
-          canonical ? (
-            <>
-              {user && canAccessModule(user, 'home') ? (
-                <Link href={`${b}/films/banners`} className={ui.btnSecondary}>
-                  <GalleryHorizontalEnd className="h-4 w-4" aria-hidden />
-                  Banners de portada
-                </Link>
-              ) : null}
+          <>
+            {canonical && user && canAccessModule(user, 'home') ? (
+              <Link href={`${b}/films/banners`} className={ui.btnSecondary}>
+                <GalleryHorizontalEnd className="h-4 w-4" aria-hidden />
+                Banners de portada
+              </Link>
+            ) : null}
+            {canonical || ownCountry ? (
               <Link href={`${b}/films/new`} className={ui.btnPrimary}>
                 <Plus className="h-4 w-4" aria-hidden />
-                Nueva película
+                {canonical ? 'Nueva película' : `Nueva película de ${countryLabel(ownCountry)}`}
               </Link>
-            </>
-          ) : null
+            ) : null}
+          </>
         }
       />
 
@@ -93,7 +97,9 @@ export default async function AdminFilmsPage({ params, searchParams }: Props) {
         secret={secret}
         films={films.map((f) => ({ ...f, updatedAt: f.updatedAt.toISOString() }))}
         canDelete={canonical}
+        ownCountry={ownCountry}
         showRegion={region === null}
+        countries={user ? countryOptionsForUser(user) : []}
         initialStatus={STATUS[estado ?? ''] ?? 'all'}
       />
     </AdminShell>

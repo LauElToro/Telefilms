@@ -60,6 +60,19 @@ export async function resolveActors(db: Db, inputs: ActorInput[]) {
   return result;
 }
 
+/** Vuelve a armar `castText` de las películas desde su reparto (p. ej. tras renombrar un actor). */
+export async function recomputeFilmsCast(db: Db, filmIds: string[]): Promise<void> {
+  for (const filmId of [...new Set(filmIds)]) {
+    const links = await db.filmActor.findMany({
+      where: { filmId },
+      orderBy: { sortOrder: 'asc' },
+      select: { actor: { select: { name: true } } },
+    });
+    const castText = links.map((l) => l.actor.name).join(', ');
+    await db.film.update({ where: { id: filmId }, data: { castText, castTextEn: castText } });
+  }
+}
+
 /** Reemplaza el reparto de la película y devuelve el texto para `castText`. */
 export async function syncFilmActors(db: Db, filmId: string, inputs: ActorInput[]): Promise<string> {
   const actors = await resolveActors(db, inputs);
