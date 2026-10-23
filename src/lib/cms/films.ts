@@ -127,22 +127,21 @@ export async function cmsGetFilmById(id: string, country: string): Promise<Film 
   return film;
 }
 
-/** Busca la foto de cada nombre del reparto (también si el país lo reescribió) y descarta los que no tienen. */
+/** Busca la foto de cada nombre del reparto (también si el país lo reescribió). Sin foto queda `photo: ''`. */
 async function castMembersWithPhoto(cast: string | undefined): Promise<{ name: string; photo: string }[]> {
   const prisma = getPrisma();
   const names = (cast ?? '')
     .split(/[,;\n]/)
     .map((name) => name.trim())
     .filter(Boolean);
-  if (!prisma || names.length === 0) return [];
+  if (names.length === 0) return [];
+  if (!prisma) return names.map((name) => ({ name, photo: '' }));
   const actors = await prisma.actor.findMany({
     where: { nameKey: { in: names.map(actorNameKey) }, photoUrl: { not: '' } },
     select: { nameKey: true, photoUrl: true },
   });
   const photoByKey = new Map(actors.map((a) => [a.nameKey, a.photoUrl]));
-  return names
-    .map((name) => ({ name, photo: photoByKey.get(actorNameKey(name)) ?? '' }))
-    .filter((m) => m.photo);
+  return names.map((name) => ({ name, photo: photoByKey.get(actorNameKey(name)) ?? '' }));
 }
 
 export async function cmsGetAllFilmIds(country?: string): Promise<string[]> {

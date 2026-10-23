@@ -146,7 +146,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
   const t = useTranslations('pages.film');
   const tFilm = useTranslations('film');
   const year = formatFilmYear(film.year);
-  const castList = (film.castMembers ?? []).filter((m) => m.photo.trim());
+  const castList = (film.castMembers ?? []).filter((m) => m.name.trim());
   const stills = exampleStills(film);
   const youtubeWatchUrl =
     film.videoUrl && isLikelyYoutubeUrl(film.videoUrl)
@@ -255,23 +255,25 @@ export default function FilmDetailClient({ film, footer }: Props) {
               <h2 id="film-cast-heading" className="font-ui text-sm font-semibold uppercase tracking-[0.22em] text-white">
                 {t('castTitle')}
               </h2>
-              <ul className="mt-8 flex gap-6 overflow-x-auto pb-2">
+              <ul className="mt-8 flex items-end gap-6 overflow-x-auto pb-2">
                 {castList.map((member) => (
                   <li key={member.name} className="w-28 shrink-0 text-center">
-                    <div
-                      className="relative mx-auto overflow-hidden rounded-full bg-white/10"
-                      style={{ width: 96, height: 96 }}
-                    >
-                      <SafeImage
-                        src={member.photo}
-                        alt={member.name}
-                        fill
-                        className="object-cover"
-                        sizes="96px"
-                        unoptimized={shouldUnoptimizeRemoteImage(member.photo)}
-                      />
-                    </div>
-                    <p className="mt-3 text-sm leading-snug text-white/85">{member.name}</p>
+                    {member.photo.trim() ? (
+                      <div
+                        className="relative mx-auto mb-3 overflow-hidden rounded-full bg-white/10"
+                        style={{ width: 96, height: 96 }}
+                      >
+                        <SafeImage
+                          src={member.photo}
+                          alt={member.name}
+                          fill
+                          className="object-cover"
+                          sizes="96px"
+                          unoptimized={shouldUnoptimizeRemoteImage(member.photo)}
+                        />
+                      </div>
+                    ) : null}
+                    <p className="text-sm leading-snug text-white/85">{member.name}</p>
                   </li>
                 ))}
               </ul>
