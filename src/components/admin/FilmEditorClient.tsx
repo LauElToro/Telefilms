@@ -26,7 +26,7 @@ import AdminVideoUrlOrUpload from '@/components/admin/AdminVideoUrlOrUpload';
 import AdminActorPicker, { type PickedActor } from '@/components/admin/AdminActorPicker';
 import AdminCountrySelect, { type CountryOption } from '@/components/admin/AdminCountrySelect';
 import { Badge, Card, Field, Notice, Segmented, Switch, cx, ui } from '@/components/admin/ui';
-import { extractYoutubeVideoId, youtubeWatchUrl } from '@/lib/youtube';
+import { editorTrailerValue, isPlayableTrailerUrl } from '@/lib/mediaUrl';
 import { translateFilmGenreToEnglish } from '@/lib/filmGenresI18n';
 import { homeSectionsIncludeFeatured } from '@/lib/cms/homeFeatured';
 
@@ -466,9 +466,13 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
         setSubtitleEn(item.subtitleEn ?? '');
         setDirectorEn(item.directorEn ?? '');
         setDurationEn(item.durationEn ?? '');
-        const trailerId = ov && (ov.youtubeTrailerId || ov.videoUrl) ? ov.youtubeTrailerId : item.youtubeTrailerId;
-        const trailerUrl = ov && (ov.youtubeTrailerId || ov.videoUrl) ? ov.videoUrl : item.videoUrl;
-        setVideoUrl(trailerId ? youtubeWatchUrl(trailerId) : (trailerUrl ?? ''));
+        const useOverride = Boolean(ov && (ov.youtubeTrailerId || ov.videoUrl));
+        setVideoUrl(
+          editorTrailerValue(
+            useOverride ? ov?.videoUrl : item.videoUrl,
+            useOverride ? ov?.youtubeTrailerId : item.youtubeTrailerId,
+          ),
+        );
         setPublished(item.published);
         setHiddenInCountry(Boolean(ov?.hidden));
         setFeaturedOnHome(homeSectionsIncludeFeatured(item.homeSectionsJson));
@@ -707,7 +711,7 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
     </Badge>
   );
 
-  const trailerOk = Boolean(videoUrl.trim() && (extractYoutubeVideoId(videoUrl) || videoUrl.trim().startsWith('/')));
+  const trailerOk = isPlayableTrailerUrl(videoUrl);
   const checklist: { label: string; ok: boolean; tab: Tab }[] = [
     { label: 'Título', ok: Boolean(title.trim()), tab: 'ficha' },
     { label: 'Sinopsis', ok: description.trim().length >= 40, tab: 'ficha' },

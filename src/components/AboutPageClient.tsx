@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl';
 import InnerLayout from '@/components/InnerLayout';
 import { PAGE_SHELL } from '@/constants/layout';
 
-/** Reel institucional público de Diamond Films (el del moodboard). */
+/** Reel institucional. Vive en Vercel Blob, carpeta `diamontfilms/site`. */
 const ABOUT_VIDEO_SRC =
-  'https://apsydzwokyskxevodckn.supabase.co/storage/v1/object/public/strapi_uploads/onboarding/onboarding.webm';
+  'https://iuw1gnctn1hxzcnx.public.blob.vercel-storage.com/diamontfilms/site/about.webm';
 
 type Props = {
   footer: ReactNode;

@@ -10,6 +10,8 @@ import EditorialShare from '@/components/EditorialShare';
 import { SEE_ALL } from '@/components/publicUi';
 import { Link } from '@/i18n/navigation';
 import { getEditorialInternalPath, isExternalEditorialLink } from '@/lib/editorialNav';
+import { isDirectVideoFileUrl } from '@/lib/blobMedia';
+import { extractYoutubeVideoId } from '@/lib/youtube';
 
 interface EditorialSectionProps {
   editorial: Editorial;
@@ -47,7 +49,12 @@ export function EditorialSection({ editorial, related = [] }: EditorialSectionPr
   const rawCat = editorial.category?.trim();
   const cat =
     rawCat && locale === 'en' && rawCat === 'Prensa' ? t('defaultCategory') : rawCat || t('defaultCategory');
-  const hasVideoBlock = Boolean(editorial.videoUrl || editorial.youtubeId);
+  const fileVideo = editorial.videoUrl && isDirectVideoFileUrl(editorial.videoUrl) ? editorial.videoUrl : '';
+  const youtubeId =
+    editorial.youtubeId?.trim() ||
+    (editorial.videoUrl ? extractYoutubeVideoId(editorial.videoUrl) : null) ||
+    '';
+  const hasVideoBlock = Boolean(fileVideo || youtubeId);
   const author = editorial.author && editorial.author !== '—' ? editorial.author : '';
 
   return (
@@ -70,7 +77,16 @@ export function EditorialSection({ editorial, related = [] }: EditorialSectionPr
             ) : null}
             <div className="mt-8 flex flex-col gap-4 border-y border-white/10 py-4 sm:flex-row sm:items-center sm:justify-between lg:hidden">
               <p className="font-sans text-sm text-brand-muted">
-                {author ? <span className="text-white">{author}</span> : null}
+                {author ? (
+                  <span className="inline-flex items-center gap-2 text-white">
+                    {editorial.authorImage ? (
+                      <span className="relative h-8 w-8 overflow-hidden rounded-full bg-white/10">
+                        <SafeImage src={editorial.authorImage} alt="" fill sizes="32px" className="object-cover" />
+                      </span>
+                    ) : null}
+                    {author}
+                  </span>
+                ) : null}
                 {author && editorial.date ? <span aria-hidden> · </span> : null}
                 {editorial.date ? <time>{editorial.date}</time> : null}
               </p>
@@ -100,11 +116,11 @@ export function EditorialSection({ editorial, related = [] }: EditorialSectionPr
 
           {hasVideoBlock ? (
             <div className="mt-12 max-w-4xl space-y-8">
-              {editorial.youtubeId ? (
+              {youtubeId ? (
                 <div className="aspect-video w-full overflow-hidden bg-black">
                   <iframe
                     title={editorial.title}
-                    src={`https://www.youtube-nocookie.com/embed/${editorial.youtubeId}?rel=0`}
+                    src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0`}
                     className="h-full w-full min-h-[200px]"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
@@ -113,8 +129,8 @@ export function EditorialSection({ editorial, related = [] }: EditorialSectionPr
                   />
                 </div>
               ) : null}
-              {editorial.videoUrl ? (
-                <video className="w-full bg-black" controls playsInline preload="metadata" src={editorial.videoUrl}>
+              {fileVideo ? (
+                <video className="w-full bg-black" controls playsInline preload="metadata" src={fileVideo}>
                   <track kind="captions" />
                 </video>
               ) : null}
@@ -126,7 +142,16 @@ export function EditorialSection({ editorial, related = [] }: EditorialSectionPr
           <div className="sticky top-28 space-y-10">
             <div className="space-y-5 border-y border-white/10 py-5">
               <p className="font-sans text-sm text-brand-muted">
-                {author ? <span className="block text-base text-white">{author}</span> : null}
+                {author ? (
+                  <span className="flex items-center gap-2 text-base text-white">
+                    {editorial.authorImage ? (
+                      <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-white/10">
+                        <SafeImage src={editorial.authorImage} alt="" fill sizes="36px" className="object-cover" />
+                      </span>
+                    ) : null}
+                    {author}
+                  </span>
+                ) : null}
                 {editorial.date ? <time>{editorial.date}</time> : null}
               </p>
               <EditorialShare title={editorial.title} />

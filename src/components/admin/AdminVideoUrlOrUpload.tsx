@@ -3,13 +3,15 @@
 import { useCallback, useId, useRef, useState } from 'react';
 import { Film, Loader2, PlayCircle, Trash2 } from 'lucide-react';
 import { extractYoutubeVideoId } from '@/lib/youtube';
+import { isDirectVideoFileUrl } from '@/lib/blobMedia';
+import { uploadVideoFile } from '@/lib/clientMediaUpload';
 import { Segmented, cx, ui } from '@/components/admin/ui';
 
 type SourceMode = 'url' | 'upload';
 
 type Props = {
   secret: string;
-  /** Carpeta bajo `/uploads/…`. Por defecto `films/video`. */
+  /** Carpeta dentro de `diamontfilms/`. Por defecto `films/video`. */
   blobPrefix?: string;
   label?: string;
   hint?: string;
@@ -42,27 +44,11 @@ export default function AdminVideoUrlOrUpload({
   const upload = useCallback(
     async (file: File | null) => {
       if (!file) return;
-      if (!file.type.startsWith('video/')) {
-        setMsg('Elegí un archivo de vídeo.');
-        return;
-      }
       setMsg(null);
       setUploading(true);
       try {
-        const form = new FormData();
-        form.append('file', file);
-        form.append('kind', 'video');
-        form.append('prefix', blobPrefix);
-        const res = await fetch(`/api/admin/${encodeURIComponent(secret)}/upload`, {
-          method: 'POST',
-          body: form,
-          credentials: 'include',
-        });
-        const data = (await res.json()) as { url?: string; error?: string; detail?: string };
-        if (!res.ok) {
-          throw new Error(data.detail || data.error || 'Error al subir el vídeo');
-        }
-        if (data.url) onValueChange(data.url);
+        const url = await uploadVideoFile(secret, blobPrefix, file);
+        onValueChange(url);
         clearFileInput();
       } catch (e) {
         setMsg(e instanceof Error ? e.message : 'Error al subir el vídeo');
@@ -75,7 +61,7 @@ export default function AdminVideoUrlOrUpload({
 
   const trimmed = value.trim();
   const ytId = trimmed ? extractYoutubeVideoId(trimmed) : null;
-  const isFile = !ytId && (trimmed.startsWith('/') || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(trimmed));
+  const isFile = !ytId && isDirectVideoFileUrl(trimmed);
 
   return (
     <div className={cx('space-y-3', disabled && 'pointer-events-none opacity-60')}>

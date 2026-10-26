@@ -1,17 +1,16 @@
 /**
- * Sincroniza posters/backdrops desde carpeta local a `public/uploads`
- * y actualiza URLs en la DB para que apunten a archivos locales.
+ * Sincroniza posters/backdrops desde carpeta local a Vercel Blob (`diamontfilms/films/…`)
+ * y actualiza las URLs en la DB.
  *
  * Convención:
  * - Fuente: `seed-assets/films/posters/<slug>.(png|jpg|jpeg|webp)`
  * - Fuente: `seed-assets/films/backdrops/<slug>.(png|jpg|jpeg|webp)`
- * - Destino: `public/uploads/films/posters/<slug>.<ext>`
- * - Destino: `public/uploads/films/backdrops/<slug>.<ext>`
  *
  * Si no existe `seed-assets/…` no hace nada (no falla).
  */
-import { existsSync, mkdirSync, readdirSync, copyFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { put } from '@vercel/blob';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -21,11 +20,8 @@ const SRC_BASE = join(ROOT, 'seed-assets', 'films');
 const SRC_POSTERS = join(SRC_BASE, 'posters');
 const SRC_BACKDROPS = join(SRC_BASE, 'backdrops');
 
-const DST_BASE = join(ROOT, 'public', 'uploads', 'films');
-const DST_POSTERS = join(DST_BASE, 'posters');
-const DST_BACKDROPS = join(DST_BASE, 'backdrops');
-
 const exts = new Set(['.png', '.jpg', '.jpeg', '.webp']);
+const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 
 function listBySlug(dir) {
   if (!existsSync(dir)) return new Map();
@@ -42,13 +38,17 @@ function listBySlug(dir) {
   return m;
 }
 
-function ensureDirs() {
-  mkdirSync(DST_POSTERS, { recursive: true });
-  mkdirSync(DST_BACKDROPS, { recursive: true });
-}
-
-function toPublicUrl(kind, filename) {
-  return `/uploads/films/${kind}/${filename}`;
+async function uploadSeed(kind, filename, bytes, ext) {
+  const token = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+  if (!token) throw new Error('Falta BLOB_READ_WRITE_TOKEN');
+  const blob = await put(`diamontfilms/films/${kind}/${filename}`, bytes, {
+    access: 'public',
+    token,
+    contentType: MIME[ext] || 'application/octet-stream',
+    addRandomSuffix: false,
+    allowOverwrite: true,
+  });
+  return blob.url;
 }
 
 async function main() {
@@ -59,8 +59,6 @@ async function main() {
     console.log('[sync-posters] No hay imágenes en seed-assets; omito.');
     return;
   }
-
-  ensureDirs();
 
   const films = await prisma.film.findMany({ select: { id: true, title: true } });
   let copied = 0;
@@ -80,20 +78,14 @@ async function main() {
     const patch = {};
 
     if (p) {
-      const src = join(SRC_POSTERS, p.name);
       const dstName = `${slug}${p.ext}`;
-      const dst = join(DST_POSTERS, dstName);
-      copyFileSync(src, dst);
-      patch.thumbnailUrl = toPublicUrl('posters', dstName);
+      patch.thumbnailUrl = await uploadSeed('posters', dstName, readFileSync(join(SRC_POSTERS, p.name)), p.ext);
       copied += 1;
     }
 
     if (b) {
-      const src = join(SRC_BACKDROPS, b.name);
       const dstName = `${slug}${b.ext}`;
-      const dst = join(DST_BACKDROPS, dstName);
-      copyFileSync(src, dst);
-      patch.backdropUrl = toPublicUrl('backdrops', dstName);
+      patch.backdropUrl = await uploadSeed('backdrops', dstName, readFileSync(join(SRC_BACKDROPS, b.name)), b.ext);
       copied += 1;
     }
 

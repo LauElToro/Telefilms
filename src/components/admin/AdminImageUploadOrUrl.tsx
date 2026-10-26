@@ -3,6 +3,7 @@
 import { useCallback, useId, useRef, useState } from 'react';
 import { ImagePlus, Link2, Loader2, Trash2, Upload } from 'lucide-react';
 import { Segmented, cx, ui } from '@/components/admin/ui';
+import { uploadImageFile } from '@/lib/clientMediaUpload';
 
 type SourceMode = 'url' | 'upload';
 
@@ -10,7 +11,7 @@ type IdealKind = 'poster' | 'banner' | 'press' | 'actor';
 
 type Props = {
   secret: string;
-  /** Carpeta bajo `/uploads/…`, ej. `films/img` o `press/img`. */
+  /** Carpeta dentro de `diamontfilms/`, ej. `films/img` o `press/img`. */
   blobPrefix: string;
   label: string;
   hint?: string;
@@ -112,20 +113,8 @@ export default function AdminImageUploadOrUrl({
       setMsg(null);
       setUploading(true);
       try {
-        const form = new FormData();
-        form.append('file', file);
-        form.append('kind', 'image');
-        form.append('prefix', blobPrefix);
-        const res = await fetch(`/api/admin/${encodeURIComponent(secret)}/upload`, {
-          method: 'POST',
-          body: form,
-          credentials: 'include',
-        });
-        const data = (await res.json()) as { url?: string; error?: string; detail?: string };
-        if (!res.ok) {
-          throw new Error(data.detail || data.error || 'Error al subir la imagen');
-        }
-        if (data.url) onValueChange(data.url);
+        const url = await uploadImageFile(secret, blobPrefix, file);
+        onValueChange(url);
         clearFileInput();
       } catch (e) {
         setMsg(e instanceof Error ? e.message : 'Error al subir la imagen');

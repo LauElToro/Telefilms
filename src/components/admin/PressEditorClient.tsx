@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ExternalLink, Link2, Loader2, Newspaper, Save, Trash2 } from 'lucide-react';
 import AdminImageUploadOrUrl from '@/components/admin/AdminImageUploadOrUrl';
+import AdminVideoUrlOrUpload from '@/components/admin/AdminVideoUrlOrUpload';
+import { editorTrailerValue } from '@/lib/mediaUrl';
 import PressRichBodyEditor from '@/components/admin/PressRichBodyEditor';
 import AdminCountrySelect, { type CountryOption } from '@/components/admin/AdminCountrySelect';
 import { Badge, Card, Field, Notice, Segmented, Switch, cx, ui } from '@/components/admin/ui';
@@ -23,6 +25,8 @@ type Row = {
   authorEn: string;
   imageUrl: string;
   authorImageUrl: string;
+  videoUrl?: string | null;
+  youtubeId?: string | null;
   externalUrl: string;
   externalUrlEn: string;
   published: boolean;
@@ -103,6 +107,7 @@ export default function PressEditorClient({ secret, articleId, countryChoices, o
 
   const [imageUrl, setImageUrl] = useState('');
   const [authorImageUrl, setAuthorImageUrl] = useState('');
+  const [videoUrl, setVideoUrl] = useState('');
   const [published, setPublished] = useState(true);
   const [publishedAt, setPublishedAt] = useState(() => toLocalInputValue(new Date()));
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
@@ -137,6 +142,7 @@ export default function PressEditorClient({ secret, articleId, countryChoices, o
         setExternalUrlEn(item.externalUrlEn ?? '');
         setImageUrl(item.imageUrl);
         setAuthorImageUrl(item.authorImageUrl ?? '');
+        setVideoUrl(editorTrailerValue(item.videoUrl, item.youtubeId));
         setPublished(item.published);
         setPublishedAt(isoToLocal(item.publishedAt) || toLocalInputValue(new Date()));
         setFeaturedOnHome(Boolean(item.featuredOnHome));
@@ -169,6 +175,7 @@ export default function PressEditorClient({ secret, articleId, countryChoices, o
         externalUrlEn,
         imageUrl,
         authorImageUrl,
+        videoUrl,
         published,
         publishedAt,
         scheduleEnabled,
@@ -193,6 +200,7 @@ export default function PressEditorClient({ secret, articleId, countryChoices, o
       externalUrlEn,
       imageUrl,
       authorImageUrl,
+      videoUrl,
       published,
       publishedAt,
       scheduleEnabled,
@@ -270,6 +278,7 @@ export default function PressEditorClient({ secret, articleId, countryChoices, o
       authorEn: authorEn.trim(),
       imageUrl,
       authorImageUrl: authorImageUrl.trim(),
+      videoUrl,
       externalUrl: ext,
       externalUrlEn: extEn,
       published,
@@ -563,6 +572,19 @@ export default function PressEditorClient({ secret, articleId, countryChoices, o
               onValueChange={setAuthorImageUrl}
               setMsg={setMsg}
               previewAspect="poster"
+            />
+          </Card>
+
+          <Card bodyClassName="p-4">
+            <AdminVideoUrlOrUpload
+              key={`press-video-${articleId ?? 'new'}`}
+              secret={secret}
+              blobPrefix="press/video"
+              label="Vídeo"
+              hint="Opcional. YouTube o un archivo. Si es un archivo, se reproduce en la nota."
+              value={videoUrl}
+              onValueChange={setVideoUrl}
+              setMsg={setMsg}
             />
           </Card>
 

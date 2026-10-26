@@ -5,6 +5,7 @@ import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { sanitizePressBodyForSave } from '@/lib/editorialHtml';
 import { getPrisma } from '@/lib/prisma';
+import { trailerFieldsFromUrl } from '@/lib/youtube';
 
 export const runtime = 'nodejs';
 
@@ -68,8 +69,13 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   if (body.authorEn != null) data.authorEn = String(body.authorEn).trim();
   if (body.imageUrl != null) data.imageUrl = String(body.imageUrl).trim();
   if (body.authorImageUrl != null) data.authorImageUrl = String(body.authorImageUrl).trim();
-  if (body.videoUrl !== undefined) data.videoUrl = strOrNull(body.videoUrl);
-  if (body.youtubeId !== undefined) data.youtubeId = strOrNull(body.youtubeId);
+  if (body.videoUrl !== undefined) {
+    const trailer = trailerFieldsFromUrl(body.videoUrl);
+    data.videoUrl = trailer.videoUrl;
+    data.youtubeId = trailer.youtubeTrailerId;
+  } else if (body.youtubeId !== undefined) {
+    data.youtubeId = strOrNull(body.youtubeId);
+  }
   if (body.externalUrl !== undefined) data.externalUrl = String(body.externalUrl ?? '').trim();
   if (body.externalUrlEn !== undefined) data.externalUrlEn = String(body.externalUrlEn ?? '').trim();
   if (body.published != null) data.published = Boolean(body.published);

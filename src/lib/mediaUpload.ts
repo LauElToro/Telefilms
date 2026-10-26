@@ -1,78 +1,48 @@
-import { put } from '@vercel/blob';
-import { randomBytes } from 'crypto';
-import { createWriteStream } from 'fs';
-import { mkdir, writeFile } from 'fs/promises';
-import path from 'path';
-import { pipeline } from 'stream/promises';
-import { Readable } from 'stream';
+import { createFolder, del, put } from '@vercel/blob';
+import { BLOB_MEDIA_ROOT, blobObjectPath, isIncomingBlobUrl, randomSuffix } from '@/lib/blobMedia';
 
 const IMAGE_MAX_W = 2560;
 const WEBP_QUALITY = 90;
 
-function uploadRoot(): string {
-  return path.join(process.cwd(), 'public', 'uploads');
-}
-
-function randomSuffix(): string {
-  return randomBytes(6).toString('hex');
-}
-
 function blobToken(): string {
-  return process.env.BLOB_READ_WRITE_TOKEN?.trim() ?? '';
+  const token = process.env.BLOB_READ_WRITE_TOKEN?.trim() ?? '';
+  if (!token) {
+    throw new Error('Falta BLOB_READ_WRITE_TOKEN. Las imágenes y los vídeos se guardan en Vercel Blob.');
+  }
+  return token;
 }
 
-function isServerless(): boolean {
-  return Boolean(
-    process.env.NETLIFY ||
-      process.env.NETLIFY_LOCAL ||
-      process.env.VERCEL ||
-      process.env.AWS_LAMBDA_FUNCTION_NAME ||
-      process.env.LAMBDA_TASK_ROOT,
-  );
+let folderReady: Promise<void> | null = null;
+
+function ensureMediaFolder(): Promise<void> {
+  if (!folderReady) {
+    const token = blobToken();
+    folderReady = createFolder(`${BLOB_MEDIA_ROOT}/`, { access: 'public', token })
+      .then(() => undefined)
+      .catch(() => undefined);
+  }
+  return folderReady;
 }
 
-function objectPath(safePrefix: string, filename: string): string {
-  return ['uploads', safePrefix.replace(/^\/+|\/+$/g, ''), filename].filter(Boolean).join('/');
-}
-
-function toPublicUploadUrl(safePrefix: string, filename: string): string {
-  return `/${objectPath(safePrefix, filename)}`.replace(/\/+/g, '/');
-}
-
-async function storeFile(
-  safePrefix: string,
-  filename: string,
-  body: Buffer,
-  contentType: string,
-): Promise<string> {
+async function storeFile(prefix: string, filename: string, body: Buffer, contentType: string): Promise<string> {
   const token = blobToken();
-  const pathname = objectPath(safePrefix, filename);
-  if (token) {
-    const blob = await put(pathname, body, {
-      access: 'public',
-      contentType,
-      token,
-      addRandomSuffix: false,
-      allowOverwrite: true,
-    });
-    return blob.url;
-  }
-  if (isServerless()) {
-    throw new Error('No se puede guardar el archivo en este servidor. Falta BLOB_READ_WRITE_TOKEN.');
-  }
-  const dir = path.join(uploadRoot(), safePrefix);
-  await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, filename), body);
-  return toPublicUploadUrl(safePrefix, filename);
+  await ensureMediaFolder();
+  const blob = await put(blobObjectPath(prefix, filename), body, {
+    access: 'public',
+    contentType,
+    token,
+    addRandomSuffix: false,
+    allowOverwrite: true,
+  });
+  return blob.url;
 }
 
 export async function uploadImageRaw(
   pathnamePrefix: string,
   file: File,
 ): Promise<{ url: string; mime: string }> {
-  const safePrefix = pathnamePrefix.replace(/[^a-zA-Z0-9/_-]/g, '').slice(0, 64) || 'images';
   const safeBaseRaw = file.name.replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 80);
-  const safeBase = safeBaseRaw.replace(/\.[a-zA-Z0-9]{1,6}$/i, '');
+  const safeBase = safeBaseRaw.replace(/\.[a-zA-Z0-9]{1,6}$/i, '') || 'imagen';
   const lower = file.name.toLowerCase();
   const ext = lower.includes('.') ? lower.split('.').pop() ?? '' : '';
   const input = Buffer.from(await file.arrayBuffer());
@@ -94,7 +64,7 @@ export async function uploadImageRaw(
     mime = 'image/webp';
   } catch {
     if (ext === 'tif' || ext === 'tiff') {
-      throw new Error('tiff_requires_optimizer');
+      throw new Error('El TIFF no se pudo convertir. Probá con JPG o PNG.');
     }
     const inferredExt =
       ext && /^[a-zA-Z0-9]{1,6}$/.test(ext)
@@ -115,13 +85,28 @@ export async function uploadImageRaw(
     }
   }
 
-  const url = await storeFile(safePrefix, name, body, mime);
+  const url = await storeFile(pathnamePrefix, name, body, mime);
   return { url, mime };
 }
 
+export async function optimizeIncomingImage(sourceUrl: string, prefix: string): Promise<{ url: string; mime: string }> {
+  if (!isIncomingBlobUrl(sourceUrl)) throw new Error('La imagen de origen no es válida.');
+  const token = blobToken();
+  const res = await fetch(sourceUrl);
+  if (!res.ok) throw new Error('No se pudo leer la imagen subida.');
+  const filename = decodeURIComponent(new URL(sourceUrl).pathname.split('/').pop() || 'imagen');
+  const type = res.headers.get('content-type') || 'application/octet-stream';
+  const bytes = Buffer.from(await res.arrayBuffer());
+  const file = new File([bytes], filename, { type });
+  try {
+    return await uploadImageRaw(prefix, file);
+  } finally {
+    await del(sourceUrl, { token }).catch(() => undefined);
+  }
+}
+
 export async function uploadVideoRaw(pathnamePrefix: string, file: File): Promise<{ url: string }> {
-  const safePrefix = pathnamePrefix.replace(/[^a-zA-Z0-9/_-]/g, '').slice(0, 64) || 'videos';
-  const safeBase = file.name.replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 80);
+  const safeBase = file.name.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/\.[a-zA-Z0-9]{1,8}$/i, '').slice(0, 80) || 'video';
   const lower = file.name.toLowerCase();
   const extFromName = lower.includes('.') ? lower.split('.').pop() ?? '' : '';
   const ext =
@@ -134,25 +119,14 @@ export async function uploadVideoRaw(pathnamePrefix: string, file: File): Promis
           : '.mp4';
   const name = `${safeBase}-${randomSuffix()}${ext}`;
   const token = blobToken();
-  if (token) {
-    const blob = await put(objectPath(safePrefix, name), file, {
-      access: 'public',
-      contentType: file.type || 'video/mp4',
-      token,
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      multipart: file.size > 4 * 1024 * 1024,
-    });
-    return { url: blob.url };
-  }
-  if (isServerless()) {
-    throw new Error('No se puede guardar el archivo en este servidor. Falta BLOB_READ_WRITE_TOKEN.');
-  }
-  const dir = path.join(uploadRoot(), safePrefix);
-  await mkdir(dir, { recursive: true });
-  const dest = path.join(dir, name);
-  const webStream = file.stream();
-  const nodeReadable = Readable.fromWeb(webStream as import('stream/web').ReadableStream);
-  await pipeline(nodeReadable, createWriteStream(dest));
-  return { url: toPublicUploadUrl(safePrefix, name) };
+  await ensureMediaFolder();
+  const blob = await put(blobObjectPath(pathnamePrefix, name), file, {
+    access: 'public',
+    contentType: file.type || 'video/mp4',
+    token,
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    multipart: file.size > 4 * 1024 * 1024,
+  });
+  return { url: blob.url };
 }

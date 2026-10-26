@@ -5,6 +5,7 @@ import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
 import { sanitizePressBodyForSave } from '@/lib/editorialHtml';
 import { getPrisma } from '@/lib/prisma';
+import { trailerFieldsFromUrl } from '@/lib/youtube';
 
 export const runtime = 'nodejs';
 
@@ -86,6 +87,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       format: 'text',
     });
 
+    const trailer = trailerFieldsFromUrl(body.videoUrl);
     const row = await prisma.pressArticle.create({
       data: {
         title: tTitle.es,
@@ -104,8 +106,8 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         imageUrl: String(body.imageUrl ?? '').trim() || '',
         externalUrl,
         externalUrlEn,
-        videoUrl: null,
-        youtubeId: null,
+        videoUrl: trailer.videoUrl,
+        youtubeId: trailer.youtubeTrailerId,
         published: body.published !== false,
         featuredOnHome: body.featuredOnHome === true,
         publishTo:
@@ -117,7 +119,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
       },
     });
     await purgeAfterMediaOrCatalogUpdate({
-      mediaPathsOrUrls: [row.imageUrl, row.authorImageUrl ?? ''].filter(Boolean),
+      mediaPathsOrUrls: [row.imageUrl, row.authorImageUrl ?? '', row.videoUrl ?? ''].filter(Boolean),
       pressId: row.id,
     });
     return NextResponse.json({ item: row });

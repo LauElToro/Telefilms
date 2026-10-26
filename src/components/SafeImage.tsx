@@ -3,6 +3,7 @@
 import Image, { type ImageProps } from 'next/image';
 import { useState } from 'react';
 import { LOGO_SRC } from '@/components/Logo';
+import { shouldUnoptimizeRemoteImage } from '@/lib/remoteImagePolicy';
 
 /** `next/image` que, si la URL falta o no carga, muestra el logo sobre fondo oscuro en lugar del cuadro roto. */
 export default function SafeImage({ src, className = '', fill, ...props }: ImageProps) {
@@ -20,12 +21,15 @@ export default function SafeImage({ src, className = '', fill, ...props }: Image
     );
   }
 
+  const srcText = typeof src === 'string' ? src : '';
+
   return (
     <Image
       {...props}
       src={src}
       fill={fill}
       className={className}
+      unoptimized={Boolean(props.unoptimized) || shouldUnoptimizeRemoteImage(srcText)}
       onError={(event) => {
         setFailedSrc(src);
         props.onError?.(event);

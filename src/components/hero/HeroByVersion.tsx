@@ -13,6 +13,8 @@ import { MOTION_DURATION, MOTION_EASE, MOTION_HERO_CROSSFADE } from '@/lib/motio
 import { Link } from '@/i18n/navigation';
 import { CTA_SOLID } from '@/components/publicUi';
 import { DEFAULT_BANNER_SECONDS } from '@/lib/heroCarousel';
+import { isDirectVideoFileUrl } from '@/lib/blobMedia';
+import { extractYoutubeVideoId } from '@/lib/youtube';
 
 type Slide = HeroSlide;
 
@@ -43,6 +45,14 @@ function slideSynopsis(s: Slide): string {
 function slideHref(s: Slide): string | null {
   if (s.kind === 'film') return `/film/${s.film.id}`;
   return s.banner.linkUrl?.trim() || null;
+}
+
+function bannerLoop(s: Slide): { file: string; youtubeId: string | null } {
+  if (s.kind !== 'banner') return { file: '', youtubeId: null };
+  const url = s.banner.videoUrl?.trim() ?? '';
+  if (!url) return { file: '', youtubeId: null };
+  if (isDirectVideoFileUrl(url)) return { file: url, youtubeId: null };
+  return { file: '', youtubeId: extractYoutubeVideoId(url) };
 }
 
 function useHeroCarousel(slides: Slide[]) {
@@ -162,6 +172,7 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
   const reduceMotion = useReducedMotion();
   const { index, slide, go, goTo, replayKey } = useHeroCarousel(slides);
   const backdrop = slideBackdrop(slide);
+  const loop = bannerLoop(slide);
   const title = slideTitle(slide);
   const synopsis = slideSynopsis(slide);
   const href = slideHref(slide);
@@ -189,6 +200,27 @@ function HeroCinematic({ slides }: { slides: Slide[] }) {
               className="object-cover"
               referrerPolicy="no-referrer"
             />
+            {loop.file && !reduceMotion ? (
+              <video
+                className="absolute inset-0 h-full w-full object-cover"
+                src={loop.file}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-hidden
+              />
+            ) : null}
+            {loop.youtubeId && !reduceMotion ? (
+              <iframe
+                title="Vídeo de fondo"
+                src={`https://www.youtube-nocookie.com/embed/${loop.youtubeId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${loop.youtubeId}&playsinline=1&rel=0`}
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2"
+                allow="autoplay; encrypted-media"
+                tabIndex={-1}
+              />
+            ) : null}
           </m.div>
         </AnimatePresence>
         <div
