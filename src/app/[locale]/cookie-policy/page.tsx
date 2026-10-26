@@ -27,7 +27,7 @@ export default async function CookiePolicyPage({ params }: Props) {
       <main>
         <PublicPageHeader title={t('pageTitle')} />
         <div className={`${PAGE_SHELL} pb-16 md:pb-24`}>
-          <div className="legal-page-paper mx-auto max-w-5xl overflow-x-auto border-t border-white/10 pt-10">
+          <div className="legal-page-paper mx-auto max-w-5xl overflow-x-auto pt-10">
             <LegalDocument text={readLegalHtml('cookies')} />
           </div>
         </div>

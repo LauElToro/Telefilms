@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     cmsGetAllEditorialIds(),
   ]);
 
-  const staticPaths = ['', '/browse', '/editorial', '/contact', '/about'];
+  const staticPaths = ['', '/browse', '/editorial', '/about'];
 
   for (const locale of routing.locales) {
     for (const suffix of staticPaths) {

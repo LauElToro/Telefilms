@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { ExternalLink, Newspaper, Pencil, Search, SearchX, Star } from 'lucide-react';
+import { ExternalLink, GalleryHorizontalEnd, Newspaper, Pencil, Search, SearchX, Star } from 'lucide-react';
 import AdminPressDelete from '@/components/admin/AdminPressDelete';
 import AdminPager, { ADMIN_PAGE_SIZE } from '@/components/admin/AdminPager';
 import { Badge, EmptyState, Segmented, cx, ui } from '@/components/admin/ui';
@@ -18,6 +18,7 @@ type PressRow = {
   publishedAt: string;
   imageUrl: string;
   featuredOnHome: boolean;
+  featuredInCarousel: boolean;
   externalUrl: string;
   region: string;
   country: string | null;
@@ -25,7 +26,7 @@ type PressRow = {
   updatedAt: string;
 };
 
-type Status = 'all' | 'published' | 'draft' | 'featured';
+type Status = 'all' | 'published' | 'draft' | 'featured' | 'carousel';
 type SortKey = 'updated' | 'recent' | 'oldest' | 'title';
 
 function normalize(s: string) {
@@ -58,6 +59,7 @@ export default function AdminPressTableClient({
       published: items.filter((a) => a.published).length,
       draft: items.filter((a) => !a.published).length,
       featured: items.filter((a) => a.featuredOnHome).length,
+      carousel: items.filter((a) => a.featuredInCarousel).length,
     }),
     [items],
   );
@@ -67,6 +69,7 @@ export default function AdminPressTableClient({
       if (status === 'published' && !a.published) return false;
       if (status === 'draft' && a.published) return false;
       if (status === 'featured' && !a.featuredOnHome) return false;
+      if (status === 'carousel' && !a.featuredInCarousel) return false;
       if (!qn) return true;
       return normalize([a.title, a.titleEn, a.category, a.categoryEn, a.author].join(' ')).includes(qn);
     });
@@ -95,6 +98,7 @@ export default function AdminPressTableClient({
             { value: 'published', label: 'Publicadas', count: counts.published },
             { value: 'draft', label: 'Borradores', count: counts.draft },
             { value: 'featured', label: 'Destacadas', count: counts.featured },
+            { value: 'carousel', label: 'Carrusel', count: counts.carousel },
           ]}
         />
         <select
@@ -170,6 +174,11 @@ export default function AdminPressTableClient({
                         {a.featuredOnHome ? (
                           <Badge tone="accent">
                             <Star className="h-3 w-3 fill-current" /> Destacada
+                          </Badge>
+                        ) : null}
+                        {a.featuredInCarousel ? (
+                          <Badge tone="accent">
+                            <GalleryHorizontalEnd className="h-3 w-3" /> Carrusel
                           </Badge>
                         ) : null}
                         {a.externalUrl?.trim() ? (

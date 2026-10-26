@@ -22,7 +22,7 @@ const MODULE_LABELS: Record<string, { label: string; desc: string }> = {
   films: { label: 'Películas', desc: 'Fichas del catálogo' },
   home: { label: 'Banners de portada', desc: 'Carrusel principal' },
   press: { label: 'Noticias', desc: 'Notas de prensa' },
-  site: { label: 'Sitio web', desc: 'Contacto, redes y legales' },
+  site: { label: 'Sitio web', desc: 'Redes, nosotros y legales' },
   newsletter: { label: 'Newsletter', desc: 'Contactos y exportación' },
   users: { label: 'Usuarios', desc: 'Cuentas y permisos' },
 };

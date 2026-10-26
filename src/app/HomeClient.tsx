@@ -42,7 +42,7 @@ export default function HomeClient({
             <section
               aria-labelledby="home-press-heading"
               data-surface="soft"
-              className="border-t border-white/10 pb-14 md:pb-20"
+              className="pb-14 md:pb-20"
             >
               <div className={`${PAGE_SHELL} pt-10 md:pt-14`}>
                 <h2

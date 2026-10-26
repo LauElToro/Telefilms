@@ -12,9 +12,6 @@ export const runtime = 'nodejs';
 type Ctx = { params: Promise<{ secret: string }> };
 
 const EMPTY = {
-  contactEmail: '',
-  contactPhone: '',
-  contactAddress: '',
   aboutBody: '',
   termsOfUseText: '',
   termsOfUseTextEn: '',
@@ -75,7 +72,6 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
 
-  const str = (v: unknown) => (v != null ? String(v).trim() : undefined);
   const legal = (v: unknown) => (v != null ? sanitizeLegalForSave(String(v)) : undefined);
   const social =
     body.social && typeof body.social === 'object'
@@ -87,9 +83,6 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
       : undefined;
 
   const fields = {
-    contactEmail: str(body.contactEmail),
-    contactPhone: str(body.contactPhone),
-    contactAddress: str(body.contactAddress),
     aboutBody: body.aboutBody != null ? String(body.aboutBody) : undefined,
     termsOfUseText: legal(body.termsOfUseText),
     termsOfUseTextEn: legal(body.termsOfUseTextEn),

@@ -7,6 +7,7 @@ import { ArrowLeft, ExternalLink, Link2, Loader2, Newspaper, Save, Trash2 } from
 import AdminImageUploadOrUrl from '@/components/admin/AdminImageUploadOrUrl';
 import AdminVideoUrlOrUpload from '@/components/admin/AdminVideoUrlOrUpload';
 import { editorTrailerValue } from '@/lib/mediaUrl';
+import { NEWS_CAROUSEL_MAX } from '@/lib/heroCarousel';
 import PressRichBodyEditor from '@/components/admin/PressRichBodyEditor';
 import AdminCountrySelect, { type CountryOption } from '@/components/admin/AdminCountrySelect';
 import { Badge, Card, Field, Notice, Segmented, Switch, cx, ui } from '@/components/admin/ui';
@@ -34,6 +35,7 @@ type Row = {
   publishFrom: string | null;
   publishTo?: string | null;
   featuredOnHome?: boolean;
+  featuredInCarousel?: boolean;
   country?: string | null;
 };
 
@@ -114,6 +116,7 @@ export default function PressEditorClient({ secret, articleId, countryChoices, o
   const [publishFrom, setPublishFrom] = useState('');
   const [publishTo, setPublishTo] = useState('');
   const [featuredOnHome, setFeaturedOnHome] = useState(false);
+  const [featuredInCarousel, setFeaturedInCarousel] = useState(false);
 
   useEffect(() => {
     if (!articleId) return;
@@ -146,6 +149,7 @@ export default function PressEditorClient({ secret, articleId, countryChoices, o
         setPublished(item.published);
         setPublishedAt(isoToLocal(item.publishedAt) || toLocalInputValue(new Date()));
         setFeaturedOnHome(Boolean(item.featuredOnHome));
+        setFeaturedInCarousel(Boolean(item.featuredInCarousel));
         setScheduleEnabled(Boolean(item.publishFrom || item.publishTo));
         setPublishFrom(isoToLocal(item.publishFrom));
         setPublishTo(isoToLocal(item.publishTo));
@@ -182,6 +186,7 @@ export default function PressEditorClient({ secret, articleId, countryChoices, o
         publishFrom,
         publishTo,
         featuredOnHome,
+        featuredInCarousel,
         contentCountry,
       ]),
     [
@@ -207,6 +212,7 @@ export default function PressEditorClient({ secret, articleId, countryChoices, o
       publishFrom,
       publishTo,
       featuredOnHome,
+      featuredInCarousel,
     ],
   );
   const [initial, setInitial] = useState<string | null>(null);
@@ -286,6 +292,7 @@ export default function PressEditorClient({ secret, articleId, countryChoices, o
       publishFrom: scheduleEnabled ? publishFrom.trim() || null : null,
       publishTo: scheduleEnabled ? publishTo.trim() || null : null,
       featuredOnHome,
+      featuredInCarousel,
       ...(ownCountry ? {} : { country: contentCountry }),
     };
 
@@ -507,6 +514,12 @@ export default function PressEditorClient({ secret, articleId, countryChoices, o
               onChange={setFeaturedOnHome}
               label="Destacada en la portada"
               description="Aparece en «Noticias relevantes»."
+            />
+            <Switch
+              checked={featuredInCarousel}
+              onChange={setFeaturedInCarousel}
+              label="En el carrusel de Noticias"
+              description={`Se muestran las ${NEWS_CAROUSEL_MAX} más recientes marcadas.`}
             />
             <Field label="Fecha de la nota" hint="Es la fecha que se muestra en la web.">
               <input

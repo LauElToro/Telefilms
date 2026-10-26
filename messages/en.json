@@ -18,7 +18,6 @@
     "content": "Content",
     "press": "Press",
     "about": "About us",
-    "contact": "Contact us",
     "searchAria": "Search",
     "searchNoHits": "No title reaches 80% similarity. Try different words.",
     "searchLoading": "Searching…",
@@ -69,7 +68,6 @@
   },
   "footer": {
     "copyright": "© 2026 Diamond Films All Rights Reserved.",
-    "contact": "CONTACT US",
     "terms": "LEGAL NOTICE",
     "privacy": "PRIVACY POLICY",
     "cookies": "COOKIE POLICY",
@@ -122,7 +120,11 @@
       "searchLabel": "Search press",
       "searchPlaceholder": "Search by title, category, or author…",
       "searchEmpty": "No results for that search.",
-      "searchCount": "{shown} of {total}"
+      "searchCount": "{shown} of {total}",
+      "carouselPrevAria": "Previous story",
+      "carouselNextAria": "Next story",
+      "carouselStatus": "Story {current} of {total}",
+      "scrollDownAria": "Scroll down to see all press"
     },
     "article": {
       "backToEditorial": "Back to press",
@@ -148,12 +150,6 @@
       "trailerLead": "Play the embedded clip (YouTube).",
       "trailerYoutubeLink": "Open the trailer link on YouTube",
       "noTrailer": "No trailer is available for this title yet."
-    },
-    "contact": {
-      "metaTitle": "Contact information",
-      "metaDescription": "Email to get in touch with Diamond Films.",
-      "emailLabel": "Email",
-      "emailHint": "Tap to open your mail app."
     }
   }
 }

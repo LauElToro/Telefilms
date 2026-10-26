@@ -22,7 +22,7 @@ export default function FeaturedFilms({ films, anchorId }: Props) {
       id={anchorId}
       aria-label={tBrowse('title')}
       data-surface="band"
-      className="border-t border-white/10 bg-brand-ink"
+      className="bg-brand-ink"
     >
       <SectionReveal className={`${CATALOG_SHELL} py-12 md:py-16`}>
         <div className="flex justify-end">

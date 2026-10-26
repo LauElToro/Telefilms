@@ -60,6 +60,9 @@ const baseConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [{ source: '/:locale/contact', destination: '/:locale', permanent: true }];
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: '120mb',

@@ -83,6 +83,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     data.publishedAt = new Date(body.publishedAt);
   }
   if (body.featuredOnHome != null) data.featuredOnHome = Boolean(body.featuredOnHome);
+  if (body.featuredInCarousel != null) data.featuredInCarousel = Boolean(body.featuredInCarousel);
   if (body.publishTo !== undefined) {
     if (typeof body.publishTo === 'string' && body.publishTo) {
       const d = new Date(body.publishTo);

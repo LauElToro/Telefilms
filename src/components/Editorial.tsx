@@ -184,7 +184,7 @@ export function EditorialSection({ editorial, related = [] }: EditorialSectionPr
         <section
           aria-labelledby="related-news-heading"
           data-surface="soft"
-          className="border-t border-white/10 pb-14 md:pb-20 lg:hidden"
+          className="pb-14 md:pb-20 lg:hidden"
         >
           <div className={`${PAGE_SHELL} pt-10 md:pt-14`}>
             <div className="flex items-end justify-between gap-6">

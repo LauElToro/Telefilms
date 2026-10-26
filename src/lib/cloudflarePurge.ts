@@ -170,7 +170,6 @@ export async function purgeAfterMediaOrCatalogUpdate(options: PurgeCatalogOption
     urls.add(`${base}/${country}`);
     urls.add(`${base}/${country}/browse`);
     urls.add(`${base}/${country}/about`);
-    urls.add(`${base}/${country}/contact`);
     if (options.filmId) {
       urls.add(`${base}/${country}/film/${options.filmId}`);
     }

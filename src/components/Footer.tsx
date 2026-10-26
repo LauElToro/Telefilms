@@ -15,12 +15,12 @@ const linkClass =
 export default function Footer() {
   const t = useTranslations('footer');
   const tNews = useTranslations('pages.newsletter');
-  const { social, contactPhone } = useSiteSettings();
+  const { social } = useSiteSettings();
   const hasSocial = Object.values(social ?? {}).some(Boolean);
   const [subscribed, setSubscribed] = useState(false);
 
   return (
-    <footer className="border-t border-white/10 bg-brand-ink text-white">
+    <footer className="bg-brand-ink text-white">
       <div className={`${PAGE_SHELL} grid gap-12 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] lg:gap-16`}>
         <div className="grid content-start gap-10 sm:grid-cols-2 lg:grid-cols-1">
           {hasSocial ? (
@@ -59,18 +59,6 @@ export default function Footer() {
                   {t('news')}
                 </Link>
               </li>
-              <li>
-                <Link href="/contact" className={linkClass}>
-                  {t('contact')}
-                </Link>
-              </li>
-              {contactPhone ? (
-                <li>
-                  <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className={linkClass}>
-                    {contactPhone}
-                  </a>
-                </li>
-              ) : null}
             </ul>
           </nav>
         </div>
@@ -93,7 +81,7 @@ export default function Footer() {
           </div>
         </section>
       </div>
-      <p className={`${PAGE_SHELL} border-t border-white/10 pb-36 pt-5 text-center text-[11px] tracking-[0.04em] text-brand-muted md:pb-5 md:text-left`}>
+      <p className={`${PAGE_SHELL} pb-36 pt-5 text-center text-[11px] tracking-[0.04em] text-brand-muted md:pb-5 md:text-left`}>
         {t('copyright')}
       </p>
     </footer>

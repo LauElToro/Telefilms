@@ -45,6 +45,7 @@ export default async function AdminPressPage({ params }: Props) {
       publishedAt: true,
       imageUrl: true,
       featuredOnHome: true,
+      featuredInCarousel: true,
       externalUrl: true,
       region: true,
       country: true,

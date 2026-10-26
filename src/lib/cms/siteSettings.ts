@@ -11,9 +11,8 @@ import { socialForCountry } from '@/lib/socialByCountry';
 export const CMS_SITE_SETTINGS_CACHE_TAG = 'cms-site-settings';
 
 export type PublicSiteSettings = {
+  /** Destino de los avisos de nuevas suscripciones al newsletter. */
   contactEmail: string;
-  contactPhone: string;
-  contactAddress: string;
   aboutBody: string;
   termsOfUseText: string;
   termsOfUseTextEn: string;
@@ -28,8 +27,6 @@ function filledSocial(social: Record<string, string>): Record<string, string> {
 
 export const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   contactEmail: 'info@diamondfilms.com',
-  contactPhone: '',
-  contactAddress: '',
   aboutBody: '',
   termsOfUseText: '',
   termsOfUseTextEn: '',
@@ -67,8 +64,6 @@ function parseSocial(raw: string | null | undefined): Record<string, string> {
 
 function mapRow(row: {
   contactEmail: string;
-  contactPhone?: string | null;
-  contactAddress: string;
   aboutBody?: string | null;
   termsOfUseText: string;
   termsOfUseTextEn: string;
@@ -78,8 +73,6 @@ function mapRow(row: {
 }): PublicSiteSettings {
   return {
     contactEmail: publicContactEmail(row.contactEmail),
-    contactPhone: row.contactPhone?.trim() ?? '',
-    contactAddress: rebrandLegacyCopy(row.contactAddress?.trim() ?? ''),
     aboutBody: rebrandLegacyCopy(row.aboutBody?.trim() ?? ''),
     termsOfUseText: rebrandLegacyCopy(row.termsOfUseText?.trim() ?? ''),
     termsOfUseTextEn: rebrandLegacyCopy(row.termsOfUseTextEn?.trim() ?? ''),
@@ -93,8 +86,6 @@ function mergeSettings(base: PublicSiteSettings, over: PublicSiteSettings | null
   if (!over) return base;
   return {
     contactEmail: over.contactEmail || base.contactEmail,
-    contactPhone: over.contactPhone || base.contactPhone,
-    contactAddress: over.contactAddress || base.contactAddress,
     aboutBody: over.aboutBody || base.aboutBody,
     termsOfUseText: over.termsOfUseText || base.termsOfUseText,
     termsOfUseTextEn: over.termsOfUseTextEn || base.termsOfUseTextEn,
@@ -116,8 +107,6 @@ async function cmsGetSiteSettingsFromDb(country?: string): Promise<PublicSiteSet
   ]);
   const base = mapRow(regional ?? legacy ?? {
     contactEmail: DEFAULT_SITE_SETTINGS.contactEmail,
-    contactPhone: '',
-    contactAddress: '',
     aboutBody: '',
     termsOfUseText: '',
     termsOfUseTextEn: '',
@@ -154,7 +143,7 @@ async function loadSiteSettings(country?: string): Promise<PublicSiteSettings> {
   const key = country || '_default';
   const cached = unstable_cache(
     () => cmsGetSiteSettingsFromDb(country),
-    ['cms-site-settings-public-v8', key],
+    ['cms-site-settings-public-v9', key],
     { revalidate: 300, tags: [CMS_SITE_SETTINGS_CACHE_TAG] },
   );
   return cached();

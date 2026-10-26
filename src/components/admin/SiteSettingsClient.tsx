@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, FileText, Info, Loader2, Mail, Save, Share2, ShieldCheck, Undo2, UsersRound, type LucideIcon } from 'lucide-react';
+import { Check, FileText, Info, Loader2, Save, Share2, ShieldCheck, Undo2, UsersRound, type LucideIcon } from 'lucide-react';
 import PressRichBodyEditor from '@/components/admin/PressRichBodyEditor';
 import { Card, Field, Notice, PageHeader, Segmented, cx, ui } from '@/components/admin/ui';
 import { COUNTRY_LABELS, type CountryCode } from '@/lib/countries';
@@ -35,9 +35,6 @@ function parseSocial(raw?: string): Record<SocialKey, string> {
 
 type Row = {
   country: string;
-  contactEmail: string;
-  contactPhone?: string;
-  contactAddress: string;
   aboutBody?: string;
   socialJson?: string;
   termsOfUseText: string;
@@ -48,10 +45,9 @@ type Row = {
 
 type Props = { secret: string };
 
-type Section = 'contacto' | 'redes' | 'nosotros' | 'terminos' | 'privacidad';
+type Section = 'redes' | 'nosotros' | 'terminos' | 'privacidad';
 
 const SECTIONS: { id: Section; label: string; icon: LucideIcon }[] = [
-  { id: 'contacto', label: 'Contacto', icon: Mail },
   { id: 'redes', label: 'Redes sociales', icon: Share2 },
   { id: 'nosotros', label: 'Quiénes somos', icon: UsersRound },
   { id: 'terminos', label: 'Aviso legal', icon: FileText },
@@ -63,7 +59,7 @@ export default function SiteSettingsClient({ secret }: Props) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const [section, setSection] = useState<Section>('contacto');
+  const [section, setSection] = useState<Section>('redes');
   const [legalLang, setLegalLang] = useState<'es' | 'en'>('es');
   const [error, setError] = useState<string | null>(null);
 
@@ -71,11 +67,8 @@ export default function SiteSettingsClient({ secret }: Props) {
   const [settingsKey, setSettingsKey] = useState<string | null>(null);
   const [inherited, setInherited] = useState<Row | null>(null);
 
-  const [contactEmail, setContactEmail] = useState('');
-  const [contactPhone, setContactPhone] = useState('');
   const [aboutBody, setAboutBody] = useState('');
   const [social, setSocial] = useState<Record<SocialKey, string>>(parseSocial());
-  const [contactAddress, setContactAddress] = useState('');
   const [termsOfUseText, setTermsOfUseText] = useState('');
   const [termsOfUseTextEn, setTermsOfUseTextEn] = useState('');
   const [privacyPolicyText, setPrivacyPolicyText] = useState('');
@@ -83,11 +76,8 @@ export default function SiteSettingsClient({ secret }: Props) {
   const baseline = useRef<Row | null>(null);
 
   function applyRow(item: Row) {
-    setContactEmail(item.contactEmail ?? '');
-    setContactPhone(item.contactPhone ?? '');
     setAboutBody(item.aboutBody ?? '');
     setSocial(parseSocial(item.socialJson));
-    setContactAddress(item.contactAddress ?? '');
     setTermsOfUseText(item.termsOfUseText ?? '');
     setTermsOfUseTextEn(item.termsOfUseTextEn ?? '');
     setPrivacyPolicyText(item.privacyPolicyText ?? '');
@@ -132,10 +122,7 @@ export default function SiteSettingsClient({ secret }: Props) {
     const b = baseline.current;
     const baseSocial = parseSocial(b.socialJson);
     return (
-      (b.contactEmail ?? '') !== contactEmail ||
-      (b.contactPhone ?? '') !== contactPhone ||
       (b.aboutBody ?? '') !== aboutBody ||
-      (b.contactAddress ?? '') !== contactAddress ||
       (b.termsOfUseText ?? '') !== termsOfUseText ||
       (b.termsOfUseTextEn ?? '') !== termsOfUseTextEn ||
       (b.privacyPolicyText ?? '') !== privacyPolicyText ||
@@ -143,10 +130,7 @@ export default function SiteSettingsClient({ secret }: Props) {
       SOCIAL_KEYS.some((k) => baseSocial[k] !== social[k].trim())
     );
   }, [
-    contactEmail,
-    contactPhone,
     aboutBody,
-    contactAddress,
     privacyPolicyText,
     privacyPolicyTextEn,
     termsOfUseText,
@@ -176,9 +160,6 @@ export default function SiteSettingsClient({ secret }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           key: settingsKey,
-          contactEmail,
-          contactPhone,
-          contactAddress,
           aboutBody,
           social,
           termsOfUseText,
@@ -231,7 +212,7 @@ export default function SiteSettingsClient({ secret }: Props) {
     <div>
       <PageHeader
         title="Sitio web"
-        subtitle="Datos de contacto, redes y textos legales que se muestran en el pie de página."
+        subtitle="Redes, «Quiénes somos» y textos legales que se muestran en el sitio."
         actions={
           <>
             <button type="button" onClick={resetToBaseline} disabled={saving || !dirty} className={ui.btnGhost}>
@@ -324,42 +305,6 @@ export default function SiteSettingsClient({ secret }: Props) {
         </nav>
 
         <div className="min-w-0">
-          {section === 'contacto' ? (
-            <Card title="Contacto" description="Se muestra en «Contactanos» y en el pie de página. La dirección solo aparece si está cargada.">
-              <div className="grid gap-5 md:grid-cols-2">
-                <Field label="Correo público" htmlFor="site-email" hint="Usá el correo corporativo.">
-                  <input
-                    id="site-email"
-                    type="email"
-                    value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
-                    className={ui.input}
-                    placeholder={inherited?.contactEmail || 'info@diamondfilms.com'}
-                  />
-                </Field>
-                <Field label="Teléfono" optional htmlFor="site-phone">
-                  <input
-                    id="site-phone"
-                    className={ui.input}
-                    value={contactPhone}
-                    onChange={(e) => setContactPhone(e.target.value)}
-                    placeholder={inherited?.contactPhone || '+54 11 0000 0000'}
-                  />
-                </Field>
-                <Field label="Dirección" optional htmlFor="site-address" className="md:col-span-2">
-                  <textarea
-                    id="site-address"
-                    value={contactAddress}
-                    onChange={(e) => setContactAddress(e.target.value)}
-                    rows={4}
-                    className={ui.textarea}
-                    placeholder={inherited?.contactAddress || 'Calle y número\nCiudad · Código postal\nPaís'}
-                  />
-                </Field>
-              </div>
-            </Card>
-          ) : null}
-
           {section === 'redes' ? (
             <Card
               title="Redes sociales"

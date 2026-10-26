@@ -33,7 +33,7 @@ export default async function PrivacyPolicyPage({ params }: Props) {
       <main>
         <PublicPageHeader title={t('title')} />
         <div className={`${PAGE_SHELL} pb-16 md:pb-24`}>
-          <div className="legal-page-paper mx-auto max-w-3xl border-t border-white/10 pt-10">
+          <div className="legal-page-paper mx-auto max-w-3xl pt-10">
             <LegalDocument text={body} />
           </div>
         </div>

@@ -15,7 +15,6 @@ const MENU_LINKS = [
   { href: '/browse', key: 'content' },
   { href: '/editorial', key: 'press' },
   { href: '/about', key: 'about' },
-  { href: '/contact', key: 'contact' },
 ] as const;
 import { PAGE_SHELL } from '@/constants/layout';
 import { shouldUnoptimizeRemoteImage } from '@/lib/remoteImagePolicy';

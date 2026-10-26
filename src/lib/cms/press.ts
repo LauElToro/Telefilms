@@ -84,7 +84,7 @@ function applyPressOverride(row: PressArticle, override?: PressCountryOverride |
 
 export async function cmsGetPublishedEditorials(
   locale: string,
-  opts?: { limit?: number; featuredOnly?: boolean },
+  opts?: { limit?: number; featuredOnly?: boolean; carouselOnly?: boolean },
 ): Promise<Editorial[]> {
   const limit = opts?.limit;
   const prisma = getPrisma();
@@ -93,6 +93,7 @@ export async function cmsGetPublishedEditorials(
       ...e,
       body: e.body ? editorialBodyForDisplay(e.body) : undefined,
     }));
+    if (opts?.carouselOnly) return [];
     return typeof limit === 'number' ? list.slice(0, limit) : list;
   }
   const rows = await prisma.pressArticle.findMany({
@@ -100,6 +101,7 @@ export async function cmsGetPublishedEditorials(
       ...publicRegionWhere(locale),
       imageUrl: { not: '' },
       ...(opts?.featuredOnly ? { featuredOnHome: true } : {}),
+      ...(opts?.carouselOnly ? { featuredInCarousel: true } : {}),
     },
     /** Los listados no muestran el cuerpo; con él la respuesta supera el límite de 5 MB de Prisma Accelerate. */
     omit: { body: true, bodyEn: true },

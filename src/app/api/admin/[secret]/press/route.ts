@@ -110,6 +110,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         youtubeId: trailer.youtubeTrailerId,
         published: body.published !== false,
         featuredOnHome: body.featuredOnHome === true,
+        featuredInCarousel: body.featuredInCarousel === true,
         publishTo:
           typeof body.publishTo === 'string' && body.publishTo
             ? new Date(body.publishTo)

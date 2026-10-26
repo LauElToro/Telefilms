@@ -144,6 +144,8 @@ model PressArticle {
   youtubeId      String?
   published      Boolean  @default(true)
   featuredOnHome Boolean  @default(false)
+  /** Carrusel de la página de Noticias: se muestran las 3 más recientes marcadas. */
+  featuredInCarousel Boolean @default(false)
   region         String   @default("LATAM")
   /** ISO de país: la noticia se ve solo en ese país. Null: en toda la región. */
   country        String?

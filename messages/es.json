@@ -18,7 +18,6 @@
     "content": "Contenido",
     "press": "Noticias",
     "about": "Sobre nosotros",
-    "contact": "Contacto",
     "searchAria": "Buscar",
     "searchNoHits": "Ningún título alcanza el 80 % de similitud. Prueba otras palabras.",
     "searchLoading": "Buscando…",
@@ -70,7 +69,6 @@
   },
   "footer": {
     "copyright": "© 2026 Diamond Films. Todos los derechos reservados.",
-    "contact": "CONTACTO" ,
     "terms": "AVISO LEGAL",
     "privacy": "POLÍTICA DE PRIVACIDAD",
     "cookies": "POLÍTICA DE COOKIES",
@@ -130,7 +128,11 @@
       "searchLabel": "Buscar en noticias",
       "searchPlaceholder": "Buscar por título, categoría o autor…",
       "searchEmpty": "No hay resultados para esa búsqueda.",
-      "searchCount": "{shown} de {total}"
+      "searchCount": "{shown} de {total}",
+      "carouselPrevAria": "Noticia anterior",
+      "carouselNextAria": "Siguiente noticia",
+      "carouselStatus": "Noticia {current} de {total}",
+      "scrollDownAria": "Bajar para ver todas las noticias"
     },
     "article": {
       "backToEditorial": "Volver a noticias",
@@ -162,27 +164,7 @@
     "about": {
       "title": "Quiénes somos",
       "lead": "Distribuidor de cine independiente para Latinoamérica y España, con acceso directo a Hollywood.",
-      "videoLabel": "Vídeo institucional de Diamond Films",
-      "contactEyebrow": "Contacto",
-      "socialEyebrow": "Redes",
-      "formTitle": "Escríbenos"
-    },
-    "contact": {
-      "title": "Contacto",
-      "lead": "Escríbenos. Respondemos a consultas de prensa, programación y negocio.",
-      "metaTitle": "Información de contacto",
-      "metaDescription": "Correo y formulario para contactar con Diamond Films.",
-      "emailLabel": "Correo electrónico",
-      "emailHint": "Toca para abrir tu aplicación de correo.",
-      "formName": "Nombre",
-      "formEmail": "Tu correo",
-      "formSubject": "Asunto",
-      "formMessage": "Mensaje",
-      "formSend": "Enviar",
-      "formOk": "Mensaje enviado. Te vamos a responder a la brevedad.",
-      "formError": "No se pudo enviar. Prueba de nuevo o usa el correo.",
-      "formMailFallback": "Abrimos tu aplicación de correo con el mensaje listo para enviar.",
-      "formSending": "Enviando…"
+      "videoLabel": "Vídeo institucional de Diamond Films"
     },
     "newsletter": {
       "title": "Quédate cerca de los estrenos",

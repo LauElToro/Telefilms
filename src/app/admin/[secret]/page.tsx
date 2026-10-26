@@ -88,7 +88,7 @@ export default async function AdminDashboardPage({ params }: Props) {
       show: can('home') && !!user && canMutateCanonical(user),
     },
     { href: `${b}/press/new`, label: 'Nueva noticia', desc: 'Prensa y novedades', icon: Newspaper, show: can('press') },
-    { href: `${b}/site`, label: 'Sitio web', desc: 'Contacto y redes', icon: Globe, show: can('site') },
+    { href: `${b}/site`, label: 'Sitio web', desc: 'Redes y textos legales', icon: Globe, show: can('site') },
     { href: `${b}/newsletter`, label: 'Newsletter', desc: 'Contactos y exportar', icon: Mail, show: can('newsletter') },
     {
       href: `${b}/users`,

@@ -251,7 +251,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
           </section>
 
           {castList.length > 0 ? (
-            <section className="mt-16 border-t border-white/10 pt-12 md:mt-20" aria-labelledby="film-cast-heading">
+            <section className="mt-16 pt-12 md:mt-20" aria-labelledby="film-cast-heading">
               <h2 id="film-cast-heading" className="font-ui text-sm font-semibold uppercase tracking-[0.22em] text-white">
                 {t('castTitle')}
               </h2>
@@ -281,7 +281,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
           ) : null}
 
           {stills.length > 0 ? (
-            <section className="mt-16 border-t border-white/10 pt-12 md:mt-20" aria-labelledby="film-gallery-heading">
+            <section className="mt-16 pt-12 md:mt-20" aria-labelledby="film-gallery-heading">
               <h2 id="film-gallery-heading" className="font-ui text-sm font-semibold uppercase tracking-[0.22em] text-white">
                 {t('galleryTitle')}
               </h2>
