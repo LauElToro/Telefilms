@@ -17,7 +17,7 @@ export const BACK_LINK =
   'inline-flex w-fit items-center gap-2 font-sans text-sm font-normal text-white/55 transition-colors duration-300 hover:text-white';
 
 export const CHIP_OFF =
-  'rounded-full border border-white/12 bg-white/[0.06] px-4 py-2 font-sans text-sm font-normal text-white/80 transition-colors duration-300 hover:border-white/25 hover:bg-white/10 hover:text-white';
+  'rounded-full border border-white/12 bg-white/[0.06] px-4 py-2 font-sans text-sm font-normal text-white/80 transition-colors duration-300 hover:border-brand-highlight hover:text-brand-highlight';
 
 export const CHIP_ON =
   'rounded-full border border-brand-highlight bg-brand-highlight px-4 py-2 font-sans text-sm font-normal text-black';

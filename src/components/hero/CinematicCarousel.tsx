@@ -220,6 +220,14 @@ export default function CinematicCarousel({ slides, labels, scrollTargetId, srHe
               'linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.18) 34%, transparent 62%)',
           }}
         />
+        {/* Funde el negro del banner con el fondo #000019 de la sección siguiente. */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 md:h-56"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(0, 0, 25, 0) 0%, rgba(0, 0, 25, 0.7) 55%, #000019 100%)',
+          }}
+        />
       </div>
 
       <div

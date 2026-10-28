@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import SafeImage from '@/components/SafeImage';
 import { useTranslations } from 'next-intl';
+import { Play } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { Film } from '@/types';
 import { extractYoutubeVideoId, isLikelyYoutubeUrl } from '@/lib/youtube';
@@ -202,9 +203,21 @@ export default function FilmDetailClient({ film, footer }: Props) {
                 href={youtubeWatchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 w-fit font-sans text-xs font-normal uppercase tracking-[0.18em] text-brand-highlight underline-offset-4 hover:underline"
+                aria-label={t('trailerYoutubeLink')}
+                title={t('trailerYoutubeLink')}
+                className="group/play relative mt-8 flex h-20 w-20 items-center justify-center rounded-full border-[3px] border-brand-highlight text-white transition-colors duration-300 hover:bg-black/35 md:h-24 md:w-24"
               >
-                {t('trailerYoutubeLink')}
+                <Play
+                  className="h-8 w-8 translate-x-0.5 transition-opacity duration-300 group-hover/play:opacity-0 md:h-9 md:w-9"
+                  strokeWidth={1.25}
+                  aria-hidden
+                />
+                <span
+                  aria-hidden
+                  className="absolute inset-0 flex items-center justify-center px-3 text-center font-ui text-[11px] font-bold uppercase leading-tight tracking-wide opacity-0 transition-opacity duration-300 group-hover/play:opacity-100 md:text-xs"
+                >
+                  {t('trailerPlay')}
+                </span>
               </a>
             ) : null}
           </div>

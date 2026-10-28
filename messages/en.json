@@ -149,6 +149,7 @@
       "trailerTitle": "Trailer",
       "trailerLead": "Play the embedded clip (YouTube).",
       "trailerYoutubeLink": "Open the trailer link on YouTube",
+      "trailerPlay": "Play trailer",
       "noTrailer": "No trailer is available for this title yet."
     }
   }

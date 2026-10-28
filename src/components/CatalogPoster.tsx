@@ -45,7 +45,7 @@ export default function CatalogPoster({
           fill
           sizes={sizes}
           quality={90}
-          className="object-cover text-transparent transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+          className="object-cover text-transparent"
           referrerPolicy="no-referrer"
           unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
         />

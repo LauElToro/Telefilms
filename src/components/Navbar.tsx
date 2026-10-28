@@ -27,13 +27,7 @@ type SearchHit = {
   score: number;
 };
 
-function NavSearchForm({
-  compact,
-  onSubmitted,
-}: {
-  compact?: boolean;
-  onSubmitted?: () => void;
-}) {
+function NavSearchForm() {
   const t = useTranslations('nav');
   const router = useRouter();
   const locale = useLocale();
@@ -85,7 +79,6 @@ function NavSearchForm({
     setSearchQuery('');
     setHits([]);
     setFocused(false);
-    onSubmitted?.();
   };
 
   const inputClass =
@@ -129,7 +122,6 @@ function NavSearchForm({
                       setSearchQuery('');
                       setHits([]);
                       setFocused(false);
-                      onSubmitted?.();
                     }}
                     className="flex items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-white/10"
                   >
@@ -156,54 +148,6 @@ function NavSearchForm({
       ) : null}
     </AnimatePresence>
   );
-
-  if (compact) {
-    return (
-      <div ref={wrapRef} className="relative w-full">
-        <form
-          onSubmit={submitSearch}
-          className={
-            'flex h-11 w-full items-stretch overflow-hidden rounded-full border border-white/12 ' +
-            'bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md ' +
-            'transition-[border-color,box-shadow] duration-200 hover:border-white/18 ' +
-            'focus-within:border-brand-highlight/40 focus-within:shadow-[0_0_0_1px_rgba(255,188,0,0.28),0_8px_32px_-12px_rgba(255,188,0,0.2)]'
-          }
-          role="search"
-          aria-label={t('searchAria')}
-        >
-          <div
-            className="flex w-11 shrink-0 items-center justify-center text-white/45"
-            aria-hidden
-          >
-            <Search size={18} strokeWidth={2.25} />
-          </div>
-          <div className="flex min-w-0 flex-1 items-center gap-1 pr-1">
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onFocus={() => setFocused(true)}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') setFocused(false);
-              }}
-              placeholder={t('searchPlaceholder')}
-              size={1}
-              className={`${inputClass} min-w-0`}
-              autoComplete="off"
-              enterKeyHint="search"
-            />
-            <button
-              type="submit"
-              className="mr-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-highlight text-black shadow-md shadow-black/30 ring-1 ring-white/10 transition hover:bg-[#ffd24d] active:scale-[0.96]"
-              aria-label={t('searchSubmit')}
-            >
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden />
-            </button>
-          </div>
-        </form>
-        {dropdownPanel}
-      </div>
-    );
-  }
 
   const widthShell =
     'relative w-[min(72vw,280px)] max-w-[min(92vw,20rem)] md:w-10 md:group-hover/navsearch:w-72 md:group-focus-within/navsearch:w-72 ' +
@@ -313,14 +257,13 @@ export default function Navbar() {
     return () => obs.disconnect();
   }, []);
 
-  const navShell =
+  const navShell = isScrolled ? 'py-3 md:py-4' : 'py-3 md:py-6';
+
+  /* Capa de fondo que solo cambia de opacidad: alternar backdrop-filter y borde dejaba una línea al volver arriba. */
+  const navBackdrop =
     theme === 'light'
-      ? isScrolled
-        ? 'bg-white/80 backdrop-blur-xl border-b border-slate-900/10 py-3 md:py-4'
-        : 'bg-transparent py-3 md:py-6'
-      : isScrolled
-        ? 'bg-brand-black/80 backdrop-blur-xl border-b border-white/5 py-3 md:py-4'
-        : 'bg-transparent py-3 md:py-6';
+      ? 'pointer-events-none absolute inset-0 -z-10 bg-white/80 backdrop-blur-xl transition-opacity duration-500'
+      : 'pointer-events-none absolute inset-0 -z-10 bg-brand-black/80 backdrop-blur-xl transition-opacity duration-500';
 
   const iconBtn =
     theme === 'light'
@@ -369,21 +312,11 @@ export default function Navbar() {
                 type="button"
                 onClick={() => setIsMobileMenuOpen(false)}
                 aria-label={t('closeMenuAria')}
-                className="font-sans inline-flex items-center gap-3 text-xs font-normal uppercase tracking-[0.28em] text-white"
+                className="inline-flex items-center text-white transition-colors hover:text-brand-highlight"
+                data-menu-link
               >
                 <X size={22} strokeWidth={1.75} />
-                {t('close')}
               </button>
-            </div>
-
-            <div data-mobile-menu-search className="w-0 min-w-full border-b border-white/10 pb-3">
-              <p className="mb-2 font-sans text-xs font-normal uppercase tracking-wider text-brand-muted">
-                {t('searchAria')}
-              </p>
-              <NavSearchForm
-                compact
-                onSubmitted={() => setIsMobileMenuOpen(false)}
-              />
             </div>
 
             <div
@@ -399,7 +332,8 @@ export default function Navbar() {
                 <button
                   key={item.href}
                   type="button"
-                  className="text-left"
+                  className="text-left transition-colors duration-200 hover:text-brand-highlight"
+                  data-menu-link
                   onClick={() => {
                     router.push(item.href);
                     setIsMobileMenuOpen(false);
@@ -419,8 +353,9 @@ export default function Navbar() {
     <>
       <nav
         data-role="navbar"
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out max-md:pt-[env(safe-area-inset-top,0px)] ${navShell}`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-[padding] duration-500 ease-out max-md:pt-[env(safe-area-inset-top,0px)] ${navShell}`}
       >
+        <div aria-hidden className={navBackdrop} style={{ opacity: isScrolled ? 1 : 0 }} />
         <div className={`${PAGE_SHELL}`}>
           {/* Móvil: solo logo + burger. El resto va dentro del panel. */}
           <div className="relative flex h-14 items-center justify-between">

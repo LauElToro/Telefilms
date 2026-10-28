@@ -81,7 +81,7 @@ export function FilmCard({ film, snapStart = false, widthPx }: FilmCardProps) {
           })}
           fill
           sizes="(max-width: 640px) 160px, (max-width: 768px) 176px, 208px"
-          className="object-contain transition-[transform,filter] duration-500 ease-out group-hover:scale-[1.045] group-hover:brightness-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          className="object-contain transition-[filter] duration-500 ease-out group-hover:brightness-110 motion-reduce:transition-none"
           referrerPolicy="no-referrer"
           unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
         />
