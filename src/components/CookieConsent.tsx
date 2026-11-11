@@ -94,7 +94,7 @@ export default function CookieConsent() {
   if (!show) return null;
 
   return (
-    <div className={pending && !blocking ? 'fixed inset-x-0 bottom-0 z-[90]' : 'fixed inset-0 z-[90]'}>
+    <div className={pending && !blocking ? 'fixed inset-x-0 bottom-20 z-[90]' : 'fixed inset-0 z-[90]'}>
       {blocking ? (
         <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" aria-hidden />
       ) : !pending ? (
@@ -110,7 +110,7 @@ export default function CookieConsent() {
         aria-modal={blocking}
         aria-labelledby="cookie-consent-title"
         aria-describedby="cookie-consent-body"
-        className={`${pending && !blocking ? 'relative' : 'absolute inset-x-0 bottom-0'} border-t border-white/12 bg-[#050505]/96 p-4 shadow-[0_-24px_80px_-28px_rgba(0,0,0,0.85)] backdrop-blur-md`}
+        className={`${pending && !blocking ? 'relative' : 'absolute inset-x-0 bottom-20'} border-t border-white/12 bg-[#050505]/96 p-4 pb-5 shadow-[0_-24px_80px_-28px_rgba(0,0,0,0.85)] backdrop-blur-md`}
       >
         <div className={`${PAGE_SHELL} flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-8`}>
           <div className="min-w-0 max-w-2xl">
