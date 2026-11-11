@@ -7,7 +7,6 @@ import EditorialNewsBanner from '@/components/EditorialNewsBanner';
 import EditorialPreviewCard from '@/components/EditorialPreviewCard';
 import PublicPageHeader from '@/components/PublicPageHeader';
 import SectionReveal from '@/components/SectionReveal';
-import { PAGE_SHELL } from '@/constants/layout';
 import type { Editorial } from '@/types';
 
 const BANNER_COUNT = 3;
@@ -23,13 +22,13 @@ export default function EditorialIndexClient({ footer, editorials }: Props) {
   const rest = editorials.slice(BANNER_COUNT);
 
   return (
-    <InnerLayout footer={footer}>
+    <InnerLayout footer={footer} page="news">
       <main className="min-h-[50vh]">
-        <PublicPageHeader title={t('title')} lead={t('lead')} />
+        <PublicPageHeader title={t('title')} lead={t('lead')} shellClassName="news-shell" />
         {editorials.length === 0 ? (
-          <p className={`${PAGE_SHELL} py-16 text-center text-base text-white/55`}>{t('empty')}</p>
+          <p className="news-shell py-16 text-center text-base text-[#162745]/70">{t('empty')}</p>
         ) : (
-          <div className={`${PAGE_SHELL} pb-16 md:pb-24`}>
+          <div className="news-shell pb-16 md:pb-24">
             <EditorialNewsBanner items={banner} />
             {rest.length > 0 ? (
               <SectionReveal className="mt-10 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 md:mt-14 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">

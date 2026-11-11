@@ -44,7 +44,7 @@ export default function EditorialNewsBanner({ items }: { items: Editorial[] }) {
     <section
       aria-roledescription="carousel"
       aria-label={t('title')}
-      className="relative flex flex-col overflow-hidden md:-mr-8 md:grid md:min-h-[clamp(20rem,36vw,36rem)] md:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]"
+      className="relative flex flex-col overflow-hidden md:grid md:min-h-[clamp(20rem,36vw,36rem)] md:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -95,14 +95,14 @@ export default function EditorialNewsBanner({ items }: { items: Editorial[] }) {
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: reduceMotion ? 0 : MOTION_DURATION, ease: MOTION_EASE }}
           >
-            <h2 className="line-clamp-5 font-ui font-normal uppercase leading-[1.15] text-white [font-size:clamp(1.3rem,2.3vw,2.25rem)]">
+            <h2 className="line-clamp-5 font-ui font-normal uppercase leading-[1.15] text-[#162745] [font-size:clamp(1.3rem,2.3vw,2.25rem)]">
               {item.title}
             </h2>
           </m.div>
         </AnimatePresence>
 
         {total > 1 ? (
-          <div className="relative z-[2] flex gap-1.5 md:absolute md:bottom-6 md:left-0">
+          <div data-news-dots className="relative z-[2] flex gap-1.5 md:absolute md:bottom-6 md:left-0">
             {items.map((entry, i) => (
               <button
                 key={entry.id}
@@ -113,7 +113,7 @@ export default function EditorialNewsBanner({ items }: { items: Editorial[] }) {
                 className={
                   i === index
                     ? 'h-1.5 w-6 bg-brand-highlight'
-                    : 'h-1.5 w-1.5 bg-white/40 transition-colors hover:bg-white'
+                    : 'h-1.5 w-1.5 bg-[#162745]/35 transition-colors hover:bg-[#162745]'
                 }
               />
             ))}
