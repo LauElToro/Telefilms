@@ -1,11 +1,19 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import EditorialIndexClient from '@/components/EditorialIndexClient';
 import Footer from '@/components/Footer';
-import { cmsGetPublishedEditorials } from '@/lib/cms/press';
+import { cmsCountPublishedEditorials, cmsGetPublishedEditorials } from '@/lib/cms/press';
 import { getSiteUrl, SITE_NAME } from '@/lib/site';
 import { hreflangAlternates } from '@/lib/localeAlternates';
-type Props = { params: Promise<{ locale: string }> };
+
+const BANNER_COUNT = 3;
+const PAGE_SIZE = 16;
+
+type Props = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ page?: string }>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -39,11 +47,40 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function EditorialPage({ params }: Props) {
+export default async function EditorialPage({ params, searchParams }: Props) {
   const { locale } = await params;
+  const { page: pageParam } = await searchParams;
   setRequestLocale(locale);
 
-  const editorials = await cmsGetPublishedEditorials(locale);
+  const totalAll = await cmsCountPublishedEditorials(locale);
+  const total = Math.max(0, totalAll - BANNER_COUNT);
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const parsed = Number.parseInt(pageParam ?? '', 10);
+  const requested = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+  const page = Math.min(requested, pages);
+  if (pageParam && (requested !== page || page === 1)) {
+    redirect(page <= 1 ? `/${locale}/editorial` : `/${locale}/editorial?page=${page}`);
+  }
 
-  return <EditorialIndexClient footer={<Footer />} editorials={editorials} />;
+  const banner =
+    totalAll > 0 ? await cmsGetPublishedEditorials(locale, { limit: BANNER_COUNT }) : [];
+  const rest =
+    total > 0
+      ? await cmsGetPublishedEditorials(locale, {
+          skip: BANNER_COUNT + (page - 1) * PAGE_SIZE,
+          limit: PAGE_SIZE,
+        })
+      : [];
+
+  return (
+    <EditorialIndexClient
+      footer={<Footer />}
+      banner={banner}
+      rest={rest}
+      page={page}
+      pages={pages}
+      total={total}
+      pageSize={PAGE_SIZE}
+    />
+  );
 }

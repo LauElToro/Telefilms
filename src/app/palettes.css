@@ -174,8 +174,13 @@ html[data-footer='light'] footer textarea::placeholder {
   color: var(--color-brand-highlight) !important;
 }
 
+/* Sobre el gris el plateado se apaga. Se oscurece sin convertir el diamante en una mancha. */
 [data-page='news'] [data-role='navbar'] .pointer-events-none img {
-  filter: brightness(0);
+  filter: brightness(0.42) contrast(1.55);
+}
+
+[data-page='news'] section[aria-roledescription='carousel']:hover h2 {
+  color: var(--color-brand-highlight) !important;
 }
 
 [data-page='news'] [data-role='navbar'] form {

@@ -125,7 +125,12 @@
       "carouselPrevAria": "Previous story",
       "carouselNextAria": "Next story",
       "carouselStatus": "Story {current} of {total}",
-      "scrollDownAria": "Scroll down to see all press"
+      "scrollDownAria": "Scroll down to see all press",
+      "pageLabel": "Pages",
+      "pagePrev": "Previous",
+      "pageNext": "Next",
+      "pageStatus": "Page {page} of {pages}",
+      "pageRange": "{from}–{to} of {total}"
     },
     "article": {
       "backToEditorial": "Back to press",

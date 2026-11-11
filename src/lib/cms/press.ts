@@ -82,11 +82,28 @@ function applyPressOverride(row: PressArticle, override?: PressCountryOverride |
   };
 }
 
+function publishedPressWhere(locale: string, opts?: { featuredOnly?: boolean; carouselOnly?: boolean }) {
+  return {
+    ...publicRegionWhere(locale),
+    imageUrl: { not: '' },
+    NOT: { countryOverrides: { some: { country: locale, hidden: true } } },
+    ...(opts?.featuredOnly ? { featuredOnHome: true } : {}),
+    ...(opts?.carouselOnly ? { featuredInCarousel: true } : {}),
+  };
+}
+
+export async function cmsCountPublishedEditorials(locale: string): Promise<number> {
+  const prisma = getPrisma();
+  if (!prisma) return EDITORIALS.length;
+  return prisma.pressArticle.count({ where: publishedPressWhere(locale) });
+}
+
 export async function cmsGetPublishedEditorials(
   locale: string,
-  opts?: { limit?: number; featuredOnly?: boolean; carouselOnly?: boolean },
+  opts?: { limit?: number; skip?: number; featuredOnly?: boolean; carouselOnly?: boolean },
 ): Promise<Editorial[]> {
   const limit = opts?.limit;
+  const skip = opts?.skip ?? 0;
   const prisma = getPrisma();
   if (!prisma) {
     const list = EDITORIALS.map((e) => ({
@@ -94,19 +111,16 @@ export async function cmsGetPublishedEditorials(
       body: e.body ? editorialBodyForDisplay(e.body) : undefined,
     }));
     if (opts?.carouselOnly) return [];
-    return typeof limit === 'number' ? list.slice(0, limit) : list;
+    const sliced = list.slice(skip);
+    return typeof limit === 'number' ? sliced.slice(0, limit) : sliced;
   }
   const rows = await prisma.pressArticle.findMany({
-    where: {
-      ...publicRegionWhere(locale),
-      imageUrl: { not: '' },
-      ...(opts?.featuredOnly ? { featuredOnHome: true } : {}),
-      ...(opts?.carouselOnly ? { featuredInCarousel: true } : {}),
-    },
+    where: publishedPressWhere(locale, opts),
     /** Los listados no muestran el cuerpo; con él la respuesta supera el límite de 5 MB de Prisma Accelerate. */
     omit: { body: true, bodyEn: true },
     include: { countryOverrides: { where: { country: locale }, omit: { body: true } } },
-    orderBy: { publishedAt: 'desc' },
+    orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
+    ...(skip > 0 ? { skip } : {}),
     ...(typeof limit === 'number' ? { take: limit } : {}),
   });
   return rows

@@ -133,7 +133,12 @@
       "carouselPrevAria": "Noticia anterior",
       "carouselNextAria": "Siguiente noticia",
       "carouselStatus": "Noticia {current} de {total}",
-      "scrollDownAria": "Bajar para ver todas las noticias"
+      "scrollDownAria": "Bajar para ver todas las noticias",
+      "pageLabel": "Páginas",
+      "pagePrev": "Anterior",
+      "pageNext": "Siguiente",
+      "pageStatus": "Página {page} de {pages}",
+      "pageRange": "{from}–{to} de {total}"
     },
     "article": {
       "backToEditorial": "Volver a noticias",
