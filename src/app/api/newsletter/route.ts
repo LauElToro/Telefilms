@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { COUNTRY_LABELS, isCountryCode } from '@/lib/countries';
 import { cmsGetSiteSettings } from '@/lib/cms/siteSettings';
 import { getPrisma } from '@/lib/prisma';
+import { utmFromBody } from '@/lib/utm';
 
 export const runtime = 'nodejs';
 
@@ -25,8 +26,17 @@ export async function POST(req: NextRequest) {
   const prisma = getPrisma();
   if (!prisma) return NextResponse.json({ error: 'database_unconfigured' }, { status: 503 });
 
+  const utm = utmFromBody(body.utm);
   const lead = await prisma.newsletterLead.create({
-    data: { name, email, country, age },
+    data: {
+      name,
+      email,
+      country,
+      age,
+      utmSource: utm?.source ?? null,
+      utmMedium: utm?.medium ?? null,
+      utmCampaign: utm?.campaign ?? null,
+    },
   });
 
   const settings = await cmsGetSiteSettings(country);
@@ -43,10 +53,14 @@ export async function POST(req: NextRequest) {
         from: process.env.RESEND_FROM_EMAIL?.trim() || 'Diamond Films <onboarding@resend.dev>',
         to: [to],
         subject: `[Diamond Films — newsletter] ${name}`,
-        html: `<p><strong>Nombre:</strong> ${name}</p><p><strong>Email:</strong> ${email}</p><p><strong>País:</strong> ${COUNTRY_LABELS[country]}</p><p><strong>Edad:</strong> ${age}</p>`,
+        html: `<p><strong>Nombre:</strong> ${name}</p><p><strong>Email:</strong> ${email}</p><p><strong>País:</strong> ${COUNTRY_LABELS[country]}</p><p><strong>Edad:</strong> ${age}</p>${utm ? `<p><strong>Campaña:</strong> ${escapeHtml([utm.source, utm.medium, utm.campaign].filter(Boolean).join(' / '))}</p>` : ''}`,
       }),
     }).catch(() => {});
   }
 
   return NextResponse.json({ ok: true, id: lead.id });
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }

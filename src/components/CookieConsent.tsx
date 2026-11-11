@@ -2,12 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { PAGE_SHELL } from '@/constants/layout';
 
 export const COOKIE_CONSENT_KEY = 'df_cookie_consent';
+const COOKIE_CONSENT_AT_KEY = 'df_cookie_consent_at';
 export const COOKIE_CONSENT_EVENT = 'df-cookie-consent';
 export const COOKIE_CONSENT_OPEN_EVENT = 'df-open-cookie-consent';
+
+/** La AEPD pide volver a preguntar como máximo cada 24 meses; usamos 12. */
+const CONSENT_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
+
+/** Páginas que hay que poder leer antes de elegir: ahí el aviso no bloquea la pantalla. */
+const READABLE_WHILE_PENDING = ['/cookie-policy', '/privacy-policy'];
 
 export function requiresCookieConsent(country?: string | null): boolean {
   return (country ?? '').toUpperCase() === 'ES';
@@ -16,8 +23,13 @@ export function requiresCookieConsent(country?: string | null): boolean {
 export function readCookieConsent(): 'accepted' | 'rejected' | null {
   try {
     const value = localStorage.getItem(COOKIE_CONSENT_KEY);
-    if (value === 'accepted' || value === 'rejected') return value;
-    return null;
+    if (value !== 'accepted' && value !== 'rejected') return null;
+    const at = Number(localStorage.getItem(COOKIE_CONSENT_AT_KEY));
+    if (!Number.isFinite(at) || at <= 0) {
+      localStorage.setItem(COOKIE_CONSENT_AT_KEY, String(Date.now()));
+      return value;
+    }
+    return Date.now() - at > CONSENT_MAX_AGE_MS ? null : value;
   } catch {
     return null;
   }
@@ -33,41 +45,48 @@ export function hasAnalyticsConsent(country?: string | null): boolean {
   return readCookieConsent() === 'accepted';
 }
 
+export function openCookieConsent() {
+  window.dispatchEvent(new Event(COOKIE_CONSENT_OPEN_EVENT));
+}
+
 export default function CookieConsent() {
   const t = useTranslations('pages.cookies');
   const locale = useLocale();
+  const pathname = usePathname();
   const [show, setShow] = useState(false);
-  const [mandatory, setMandatory] = useState(false);
+  const [pending, setPending] = useState(false);
+  const blocking = pending && !READABLE_WHILE_PENDING.includes(pathname);
 
   useEffect(() => {
-    const pending = requiresCookieConsent(locale) && readCookieConsent() === null;
-    setShow(pending);
-    setMandatory(pending);
+    const isPending = requiresCookieConsent(locale) && readCookieConsent() === null;
+    setShow(isPending);
+    setPending(isPending);
 
     const open = () => {
       setShow(true);
-      setMandatory(requiresCookieConsent(locale) && readCookieConsent() === null);
+      setPending(requiresCookieConsent(locale) && readCookieConsent() === null);
     };
     window.addEventListener(COOKIE_CONSENT_OPEN_EVENT, open);
     return () => window.removeEventListener(COOKIE_CONSENT_OPEN_EVENT, open);
   }, [locale]);
 
   useEffect(() => {
-    if (!mandatory || !show) return;
+    if (!blocking || !show) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [mandatory, show]);
+  }, [blocking, show]);
 
   function choose(value: 'accepted' | 'rejected') {
     try {
       localStorage.setItem(COOKIE_CONSENT_KEY, value);
+      localStorage.setItem(COOKIE_CONSENT_AT_KEY, String(Date.now()));
     } catch {
       /* ignore */
     }
-    setMandatory(false);
+    setPending(false);
     setShow(false);
     window.dispatchEvent(new Event(COOKIE_CONSENT_EVENT));
   }
@@ -75,23 +94,23 @@ export default function CookieConsent() {
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 z-[90]">
-      {mandatory ? (
+    <div className={pending && !blocking ? 'fixed inset-x-0 bottom-0 z-[90]' : 'fixed inset-0 z-[90]'}>
+      {blocking ? (
         <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" aria-hidden />
-      ) : (
+      ) : !pending ? (
         <button
           type="button"
           aria-label={t('close')}
           className="absolute inset-0 bg-black/40"
           onClick={() => setShow(false)}
         />
-      )}
+      ) : null}
       <div
         role="dialog"
-        aria-modal={mandatory}
+        aria-modal={blocking}
         aria-labelledby="cookie-consent-title"
         aria-describedby="cookie-consent-body"
-        className="absolute inset-x-0 bottom-0 border-t border-white/12 bg-[#050505]/96 p-4 shadow-[0_-24px_80px_-28px_rgba(0,0,0,0.85)] backdrop-blur-md"
+        className={`${pending && !blocking ? 'relative' : 'absolute inset-x-0 bottom-0'} border-t border-white/12 bg-[#050505]/96 p-4 shadow-[0_-24px_80px_-28px_rgba(0,0,0,0.85)] backdrop-blur-md`}
       >
         <div className={`${PAGE_SHELL} flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-8`}>
           <div className="min-w-0 max-w-2xl">

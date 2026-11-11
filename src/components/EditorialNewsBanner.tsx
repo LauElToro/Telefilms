@@ -44,7 +44,7 @@ export default function EditorialNewsBanner({ items }: { items: Editorial[] }) {
     <section
       aria-roledescription="carousel"
       aria-label={t('title')}
-      className="relative flex flex-col overflow-hidden rounded-xl bg-[#162745] ring-1 ring-white/10 md:grid md:min-h-[clamp(20rem,34vw,34rem)] md:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]"
+      className="relative flex flex-col overflow-hidden md:-mr-8 md:grid md:min-h-[clamp(20rem,36vw,36rem)] md:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -74,23 +74,19 @@ export default function EditorialNewsBanner({ items }: { items: Editorial[] }) {
             />
           </m.div>
         </AnimatePresence>
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/3 bg-linear-to-r from-[#162745] to-transparent md:block"
-        />
         {total > 1 ? (
           <button
             type="button"
             onClick={() => goTo(index + 1)}
             aria-label={t('carouselNextAria')}
-            className="absolute right-3 top-1/2 z-[2] -translate-y-1/2 rounded-full border border-white/25 bg-black/55 p-2.5 text-white shadow-lg backdrop-blur-md transition-colors hover:border-brand-highlight hover:text-brand-highlight md:right-5"
+            className="absolute right-3 top-1/2 z-[2] -translate-y-1/2 rounded-full bg-black/85 p-2 text-white shadow-lg transition-colors hover:text-brand-highlight md:right-5"
           >
-            <ChevronRight size={24} strokeWidth={2.25} />
+            <ChevronRight size={20} strokeWidth={2.5} />
           </button>
         ) : null}
       </div>
 
-      <div className="relative flex flex-col justify-center gap-6 p-6 sm:p-8 md:order-1 md:p-10 lg:p-14">
+      <div className="relative flex flex-col justify-center gap-6 py-6 md:order-1 md:py-10 md:pr-10 lg:pr-14">
         <AnimatePresence mode="wait" initial={false}>
           <m.div
             key={item.id}
@@ -99,23 +95,14 @@ export default function EditorialNewsBanner({ items }: { items: Editorial[] }) {
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: reduceMotion ? 0 : MOTION_DURATION, ease: MOTION_EASE }}
           >
-            <p className="font-ui text-[10px] font-semibold uppercase tracking-[0.28em] text-brand-highlight">
-              {category}
-              <span className="text-brand-muted"> · {item.date}</span>
-            </p>
-            <h2 className="mt-4 line-clamp-4 font-ui font-semibold uppercase leading-[1.15] tracking-tight text-white [font-size:clamp(1.3rem,2.3vw,2.25rem)]">
+            <h2 className="line-clamp-5 font-ui font-normal uppercase leading-[1.15] text-white [font-size:clamp(1.3rem,2.3vw,2.25rem)]">
               {item.title}
             </h2>
-            {item.subtitle ? (
-              <p className="mt-4 line-clamp-2 font-sans text-sm leading-relaxed text-brand-muted md:text-[0.95rem]">
-                {item.subtitle}
-              </p>
-            ) : null}
           </m.div>
         </AnimatePresence>
 
         {total > 1 ? (
-          <div className="relative z-[2] flex gap-2">
+          <div className="relative z-[2] flex gap-1.5 md:absolute md:bottom-6 md:left-0">
             {items.map((entry, i) => (
               <button
                 key={entry.id}
@@ -125,8 +112,8 @@ export default function EditorialNewsBanner({ items }: { items: Editorial[] }) {
                 aria-current={i === index ? 'true' : undefined}
                 className={
                   i === index
-                    ? 'h-1.5 w-7 bg-brand-highlight'
-                    : 'h-1.5 w-1.5 bg-white/55 transition-colors hover:bg-white'
+                    ? 'h-1.5 w-6 bg-brand-highlight'
+                    : 'h-1.5 w-1.5 bg-white/40 transition-colors hover:bg-white'
                 }
               />
             ))}

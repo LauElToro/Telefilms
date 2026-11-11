@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getPrisma } from '@/lib/prisma';
+import { utmFromBody } from '@/lib/utm';
 
 export const runtime = 'nodejs';
 
@@ -28,8 +29,15 @@ export async function POST(req: NextRequest) {
 
   try {
     if (type === 'pageview') {
+      const utm = utmFromBody(o.utm);
       await prisma.pageView.create({
-        data: { path, locale },
+        data: {
+          path,
+          locale,
+          utmSource: utm?.source ?? null,
+          utmMedium: utm?.medium ?? null,
+          utmCampaign: utm?.campaign ?? null,
+        },
       });
     } else {
       const normX = typeof o.normX === 'number' ? Math.min(1, Math.max(0, o.normX)) : null;

@@ -42,6 +42,10 @@ model Film {
   region           String   @default("LATAM")
   /** ISO de país: la película existe solo en ese país. Null: en toda la región. */
   country          String?
+  /** Fecha de estreno regional; cada país la puede reemplazar en su override. */
+  releaseDate      DateTime?
+  /** `[{ name, url }]`: cines donde comprar entradas. */
+  ticketsJson      String   @default("[]")
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
   countryOverrides FilmCountryOverride[]
@@ -89,6 +93,9 @@ model FilmCountryOverride {
   genresJson       String?
   youtubeTrailerId String?
   videoUrl         String?
+  releaseDate      DateTime?
+  /** Null: usa los cines de la ficha regional. */
+  ticketsJson      String?
   hidden           Boolean  @default(false)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
@@ -244,14 +251,21 @@ model NewsletterLead {
   country   String
   /** El formulario nuevo lo exige. Los contactos viejos a veces no tenían edad. */
   age       Int?
+  /** Campaña con la que llegó la persona (primer `utm_*` de la sesión). */
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
   createdAt DateTime @default(now())
 }
 
 model PageView {
-  id        String   @id @default(cuid())
-  path      String
-  locale    String?
-  createdAt DateTime @default(now())
+  id          String   @id @default(cuid())
+  path        String
+  locale      String?
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  createdAt   DateTime @default(now())
 }
 
 model HeatmapClick {

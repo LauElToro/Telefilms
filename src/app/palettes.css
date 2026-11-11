@@ -58,6 +58,10 @@ html[data-menu='light'] [data-mobile-menu-panel] [class*='border-white'] {
 }
 
 html[data-footer='light'] footer [class*='hover:text-brand-highlight']:hover,
+html[data-footer='light'] footer [class*='hover:text-brand-highlight']:focus-visible {
+  color: var(--color-brand-highlight) !important;
+}
+
 html[data-menu='light'] [data-mobile-menu-panel] [class*='hover:text-brand-highlight']:hover {
   color: var(--p-dark) !important;
 }

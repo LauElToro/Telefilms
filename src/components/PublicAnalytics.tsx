@@ -5,13 +5,14 @@ import { useSearchParams } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
 import { COOKIE_CONSENT_EVENT, hasAnalyticsConsent } from '@/components/CookieConsent';
+import { rememberSessionUtm, stripUtm, utmFromSearch } from '@/lib/utm';
 
 const CLICK_THROTTLE_MS = 400;
 const PATH_MAX = 480;
 
 function buildAnalyticsPath(locale: string, pathname: string, search: string): string {
   const base = `/${locale}${pathname === '/' ? '' : pathname}`;
-  const qs = search.trim();
+  const qs = stripUtm(search.trim());
   const full = qs ? `${base}?${qs}` : base;
   return full.length > PATH_MAX ? full.slice(0, PATH_MAX) : full;
 }
@@ -37,10 +38,12 @@ export default function PublicAnalytics() {
     if (pathname.includes('/admin')) return;
 
     const path = buildAnalyticsPath(locale, pathname, qs);
+    const utm = utmFromSearch(qs);
+    if (utm) rememberSessionUtm(utm);
     fetch('/api/analytics/collect', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'pageview', path, locale }),
+      body: JSON.stringify({ type: 'pageview', path, locale, utm }),
     }).catch(() => {});
   }, [allowed, pathname, locale, qs]);
 

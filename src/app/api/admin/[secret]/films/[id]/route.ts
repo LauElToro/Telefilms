@@ -17,6 +17,7 @@ import { getPrisma } from '@/lib/prisma';
 import { homeSectionsJsonWithFeatured } from '@/lib/cms/homeFeatured';
 import { parseActorInputs, syncFilmActors } from '@/lib/actors';
 import { trailerFieldsFromUrl } from '@/lib/youtube';
+import { parseTicketLinks, releaseDateFromInput } from '@/lib/tickets';
 
 export const runtime = 'nodejs';
 
@@ -97,6 +98,12 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
       Object.assign(ov, trailerFieldsFromUrl(body.videoUrl));
     }
     if (allowed.has('visibility') && body.hidden != null) ov.hidden = Boolean(body.hidden);
+    // Estreno y cines cambian en cada país: no dependen de los permisos por campo.
+    if (body.releaseDate !== undefined) ov.releaseDate = releaseDateFromInput(body.releaseDate);
+    if (body.tickets !== undefined) {
+      const tickets = parseTicketLinks(body.tickets);
+      ov.ticketsJson = tickets ? JSON.stringify(tickets) : null;
+    }
     const item = await prisma.filmCountryOverride.upsert({
       where: { filmId_country: { filmId: id, country: auth.user.country } },
       create: { filmId: id, country: auth.user.country, ...ov },
@@ -111,8 +118,12 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   }
 
   const data: Record<string, unknown> = {};
-  if (canonical && body.country !== undefined) {
-    const target = resolveContentTarget(auth.user, body.country, current.region);
+  if (canonical && (body.country !== undefined || body.region !== undefined)) {
+    const target = resolveContentTarget(
+      auth.user,
+      body.country !== undefined ? body.country : current.country,
+      body.region ?? current.region,
+    );
     if (!target.ok) return NextResponse.json({ error: target.error }, { status: 400 });
     data.country = target.country;
     data.region = target.region;
@@ -145,6 +156,8 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   if (body.subtitleEn !== undefined) data.subtitleEn = strOrNull(body.subtitleEn);
   if (body.directorEn !== undefined) data.directorEn = strOrNull(body.directorEn);
   if (body.videoUrl !== undefined) Object.assign(data, trailerFieldsFromUrl(body.videoUrl));
+  if (body.releaseDate !== undefined) data.releaseDate = releaseDateFromInput(body.releaseDate);
+  if (body.tickets !== undefined) data.ticketsJson = JSON.stringify(parseTicketLinks(body.tickets) ?? []);
   if (body.avgRating != null) data.avgRating = Number(body.avgRating);
   if (body.published != null) data.published = Boolean(body.published);
   if (body.publishTo !== undefined) {

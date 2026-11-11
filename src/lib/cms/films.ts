@@ -13,6 +13,7 @@ import { homeSectionsIncludeFeatured } from '@/lib/cms/homeFeatured';
 import { actorNameKey } from '@/lib/actors';
 import { HERO_REGIONAL_MAX } from '@/lib/heroCarousel';
 import { isCountryCode } from '@/lib/countries';
+import { releaseDateToInput, ticketLinksFromJson } from '@/lib/tickets';
 
 function splitLegacyDescriptionAndCast(
   description: string,
@@ -45,6 +46,8 @@ function applyFilmOverride(row: PrismaFilm, override?: FilmCountryOverride | nul
     genresJson: override.genresJson?.trim() || row.genresJson,
     youtubeTrailerId: override.youtubeTrailerId ?? row.youtubeTrailerId,
     videoUrl: override.videoUrl ?? row.videoUrl,
+    releaseDate: override.releaseDate ?? row.releaseDate,
+    ticketsJson: override.ticketsJson ?? row.ticketsJson,
   };
 }
 
@@ -82,6 +85,8 @@ function mapRow(f: PrismaFilm): Film {
     videoUrl: f.videoUrl ?? undefined,
     avgRating: f.avgRating,
     featuredOnHome: homeSectionsIncludeFeatured(f.homeSectionsJson),
+    releaseDate: releaseDateToInput(f.releaseDate) || undefined,
+    tickets: ticketLinksFromJson(f.ticketsJson),
   };
 }
 

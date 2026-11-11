@@ -1,9 +1,10 @@
 'use client';
 
 import { useCallback, useId, useRef, useState } from 'react';
-import { ImagePlus, Link2, Loader2, Trash2, Upload } from 'lucide-react';
+import { ImagePlus, Link2, Trash2, Upload } from 'lucide-react';
+import AdminUploadProgress from '@/components/admin/AdminUploadProgress';
 import { Segmented, cx, ui } from '@/components/admin/ui';
-import { uploadImageFile } from '@/lib/clientMediaUpload';
+import { uploadImageFile, type MediaUploadProgress } from '@/lib/clientMediaUpload';
 
 type SourceMode = 'url' | 'upload';
 
@@ -79,7 +80,7 @@ export default function AdminImageUploadOrUrl({
   const id = useId();
   const fileRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<SourceMode>(() => (value.trim() ? 'url' : 'upload'));
-  const [uploading, setUploading] = useState(false);
+  const [upload, setUpload] = useState<{ fileName: string; progress: MediaUploadProgress } | null>(null);
   const [dragOver, setDragOver] = useState(false);
   /** Mientras se escribe la URL a mano, el campo no se reemplaza por la vista previa. */
   const [typingUrl, setTypingUrl] = useState(false);
@@ -100,7 +101,7 @@ export default function AdminImageUploadOrUrl({
     clearFileInput();
   };
 
-  const upload = useCallback(
+  const sendFile = useCallback(
     async (file: File | null) => {
       const name = file?.name?.toLowerCase?.() ?? '';
       const ext = name.includes('.') ? name.split('.').pop() ?? '' : '';
@@ -111,15 +112,17 @@ export default function AdminImageUploadOrUrl({
         return;
       }
       setMsg(null);
-      setUploading(true);
+      setUpload({ fileName: file.name, progress: { phase: 'upload', loaded: 0, total: file.size, percentage: 0 } });
       try {
-        const url = await uploadImageFile(secret, blobPrefix, file);
+        const url = await uploadImageFile(secret, blobPrefix, file, (progress) => {
+          setUpload({ fileName: file.name, progress });
+        });
         onValueChange(url);
         clearFileInput();
       } catch (e) {
         setMsg(e instanceof Error ? e.message : 'Error al subir la imagen');
       } finally {
-        setUploading(false);
+        setUpload(null);
       }
     },
     [blobPrefix, onValueChange, secret, setMsg],
@@ -130,9 +133,9 @@ export default function AdminImageUploadOrUrl({
       e.preventDefault();
       e.stopPropagation();
       setDragOver(false);
-      void upload(e.dataTransfer.files?.[0] ?? null);
+      void sendFile(e.dataTransfer.files?.[0] ?? null);
     },
-    [upload],
+    [sendFile],
   );
 
   const ideal = idealKind ? IDEAL[idealKind] : null;
@@ -171,7 +174,11 @@ export default function AdminImageUploadOrUrl({
         ) : null}
       </div>
 
-      {hasImage ? (
+      {upload ? (
+        <div className="overflow-hidden rounded-[14px] border border-adm-accent/40 bg-adm-card">
+          <AdminUploadProgress kind="image" fileName={upload.fileName} progress={upload.progress} />
+        </div>
+      ) : hasImage ? (
         <div className="group relative overflow-hidden rounded-[14px] border border-adm-line bg-adm-raised">
           <div className={cx('mx-auto', previewAspect === 'wide' ? '' : 'flex justify-center p-3')}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -183,10 +190,10 @@ export default function AdminImageUploadOrUrl({
               {value}
             </p>
             <label htmlFor={id} className={cx(ui.btnGhost, ui.btnSm, 'cursor-pointer')}>
-              {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+              <Upload className="h-3.5 w-3.5" />
               Reemplazar
             </label>
-            <button type="button" onClick={removeImage} disabled={uploading} className={cx(ui.btnGhost, ui.btnSm, 'hover:text-adm-danger')}>
+            <button type="button" onClick={removeImage} className={cx(ui.btnGhost, ui.btnSm, 'hover:text-adm-danger')}>
               <Trash2 className="h-3.5 w-3.5" />
               Quitar
             </button>
@@ -220,7 +227,6 @@ export default function AdminImageUploadOrUrl({
           className={cx(
             'flex min-h-[148px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[14px] border-2 border-dashed px-4 py-6 text-center transition-colors',
             dragOver ? 'border-adm-accent bg-adm-accent/8' : 'border-adm-line-strong hover:border-adm-accent/50 hover:bg-adm-raised/50',
-            uploading && 'pointer-events-none opacity-70',
           )}
           onDragOver={(e) => {
             e.preventDefault();
@@ -230,11 +236,9 @@ export default function AdminImageUploadOrUrl({
           onDrop={onDrop}
         >
           <span className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] bg-adm-raised text-adm-accent-fg">
-            {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
+            <ImagePlus className="h-5 w-5" />
           </span>
-          <span className="text-[13px] font-semibold text-adm-fg">
-            {uploading ? 'Subiendo y optimizando…' : 'Arrastrá una imagen o hacé clic para elegirla'}
-          </span>
+          <span className="text-[13px] font-semibold text-adm-fg">Arrastrá una imagen o hacé clic para elegirla</span>
           <span className="text-xs text-adm-muted">JPG, PNG, WebP o TIFF · se convierte a WebP</span>
         </label>
       )}
@@ -245,8 +249,8 @@ export default function AdminImageUploadOrUrl({
         type="file"
         accept="image/*,.tif,.tiff"
         className="sr-only"
-        disabled={uploading || disabled}
-        onChange={(e) => void upload(e.target.files?.[0] ?? null)}
+        disabled={upload !== null || disabled}
+        onChange={(e) => void sendFile(e.target.files?.[0] ?? null)}
       />
 
       {ideal ? (

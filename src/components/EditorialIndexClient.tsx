@@ -32,7 +32,7 @@ export default function EditorialIndexClient({ footer, editorials }: Props) {
           <div className={`${PAGE_SHELL} pb-16 md:pb-24`}>
             <EditorialNewsBanner items={banner} />
             {rest.length > 0 ? (
-              <SectionReveal className="mt-14 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 md:mt-20 lg:grid-cols-4 lg:gap-x-10 lg:gap-y-16">
+              <SectionReveal className="mt-10 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 md:mt-14 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
                 {rest.map((editorial, index) => (
                   <EditorialPreviewCard
                     key={editorial.id}

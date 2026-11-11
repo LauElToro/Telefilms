@@ -1,13 +1,7 @@
 import { generateClientTokenFromReadWriteToken } from '@vercel/blob/client';
 import { NextRequest, NextResponse } from 'next/server';
 import { assertAdminApi } from '@/lib/adminApiGuard';
-import {
-  BLOB_MEDIA_ROOT,
-  IMAGE_MAX_BYTES,
-  OPTIMIZE_IMAGE_MAX,
-  VIDEO_MAX_BYTES,
-  blobObjectPath,
-} from '@/lib/blobMedia';
+import { BLOB_MEDIA_ROOT, OPTIMIZE_IMAGE_MAX, blobObjectPath } from '@/lib/blobMedia';
 import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { optimizeIncomingImage, uploadImageRaw, uploadVideoRaw } from '@/lib/mediaUpload';
 
@@ -52,10 +46,8 @@ async function issueClientToken(body: TokenBody) {
   const isVideo = kind === 'video';
   if (isVideo) {
     if (!VIDEO_TYPES.has(contentType)) return fail('Elegí un vídeo MP4, WebM o MOV.');
-    if (size > VIDEO_MAX_BYTES) return fail('El vídeo supera el máximo de 500 MB.');
-  } else {
-    if (!IMAGE_TYPES.has(contentType)) return fail('Elegí una imagen JPG, PNG, WebP o TIFF.');
-    if (size > IMAGE_MAX_BYTES) return fail('La imagen supera el máximo de 80 MB.');
+  } else if (!IMAGE_TYPES.has(contentType)) {
+    return fail('Elegí una imagen JPG, PNG, WebP o TIFF.');
   }
 
   const optimize = !isVideo && size <= OPTIMIZE_IMAGE_MAX;
@@ -71,10 +63,9 @@ async function issueClientToken(body: TokenBody) {
     token,
     pathname,
     allowedContentTypes: [contentType],
-    maximumSizeInBytes: isVideo ? VIDEO_MAX_BYTES : IMAGE_MAX_BYTES,
     addRandomSuffix: false,
     allowOverwrite: false,
-    validUntil: Date.now() + 15 * 60 * 1000,
+    validUntil: Date.now() + 6 * 60 * 60 * 1000,
   });
 
   return NextResponse.json({ clientToken, pathname, optimize });

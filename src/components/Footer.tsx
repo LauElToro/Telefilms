@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { openCookieConsent, requiresCookieConsent } from '@/components/CookieConsent';
 import { PAGE_SHELL } from '@/constants/layout';
 import { Link } from '@/i18n/navigation';
 import SocialLinks from '@/components/SocialLinks';
@@ -15,6 +16,7 @@ const linkClass =
 export default function Footer() {
   const t = useTranslations('footer');
   const tNews = useTranslations('pages.newsletter');
+  const locale = useLocale();
   const { social } = useSiteSettings();
   const hasSocial = Object.values(social ?? {}).some(Boolean);
   const [subscribed, setSubscribed] = useState(false);
@@ -54,6 +56,13 @@ export default function Footer() {
                   {t('cookies')}
                 </Link>
               </li>
+              {requiresCookieConsent(locale) ? (
+                <li>
+                  <button type="button" onClick={openCookieConsent} className={linkClass}>
+                    {t('cookieSettings')}
+                  </button>
+                </li>
+              ) : null}
               <li>
                 <Link href="/editorial" className={linkClass}>
                   {t('news')}

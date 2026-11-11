@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { COUNTRIES, COUNTRY_LABELS, type CountryCode } from '@/lib/countries';
 import { CTA_SOLID, FIELD } from '@/components/publicUi';
+import { readSessionUtm } from '@/lib/utm';
 
 type Props = {
   onSuccess?: () => void;
@@ -30,7 +31,7 @@ export default function NewsletterForm({ onSuccess, variant = 'popup' }: Props) 
       const res = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, country, age: submittedAge }),
+        body: JSON.stringify({ name, email, country, age: submittedAge, utm: readSessionUtm() }),
       });
       if (res.ok) {
         onSuccess?.();

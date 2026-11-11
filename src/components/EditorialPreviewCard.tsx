@@ -31,7 +31,7 @@ export default function EditorialPreviewCard({ editorial, variant = 'default' }:
   if (variant === 'plain') {
     const media = (
       <>
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-black">
+        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-md bg-black">
           <SafeImage
             src={editorial.image}
             alt={t('imageAlt', { title: editorial.title, category: cat })}
@@ -44,7 +44,7 @@ export default function EditorialPreviewCard({ editorial, variant = 'default' }:
         </div>
         <h2
           title={editorial.title}
-          className="mt-2.5 line-clamp-2 font-ui text-[13px] font-semibold leading-snug text-white transition-colors group-hover:text-brand-highlight"
+          className="mt-2 line-clamp-2 font-ui text-[12px] font-normal leading-snug text-white/90 transition-colors group-hover:text-brand-highlight"
         >
           {editorial.title}
         </h2>

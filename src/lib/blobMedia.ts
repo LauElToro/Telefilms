@@ -4,9 +4,6 @@ export const BLOB_MEDIA_ROOT = 'diamontfilms';
 /** Por encima de esto el archivo queda como vino: Sharp en el servidor no lo reencoda. */
 export const OPTIMIZE_IMAGE_MAX = 25 * 1024 * 1024;
 
-export const VIDEO_MAX_BYTES = 500 * 1024 * 1024;
-export const IMAGE_MAX_BYTES = 80 * 1024 * 1024;
-
 const VIDEO_EXT = /\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i;
 
 export function randomSuffix(): string {

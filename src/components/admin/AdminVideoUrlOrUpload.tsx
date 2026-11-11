@@ -1,10 +1,11 @@
 'use client';
 
 import { useCallback, useId, useRef, useState } from 'react';
-import { Film, Loader2, PlayCircle, Trash2 } from 'lucide-react';
+import { Film, PlayCircle, Trash2 } from 'lucide-react';
+import AdminUploadProgress from '@/components/admin/AdminUploadProgress';
 import { extractYoutubeVideoId } from '@/lib/youtube';
 import { isDirectVideoFileUrl } from '@/lib/blobMedia';
-import { uploadVideoFile } from '@/lib/clientMediaUpload';
+import { uploadVideoFile, type MediaUploadProgress } from '@/lib/clientMediaUpload';
 import { Segmented, cx, ui } from '@/components/admin/ui';
 
 type SourceMode = 'url' | 'upload';
@@ -34,26 +35,28 @@ export default function AdminVideoUrlOrUpload({
   const id = useId();
   const fileRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<SourceMode>('url');
-  const [uploading, setUploading] = useState(false);
+  const [upload, setUpload] = useState<{ fileName: string; progress: MediaUploadProgress } | null>(null);
   const [dragOver, setDragOver] = useState(false);
 
   const clearFileInput = () => {
     if (fileRef.current) fileRef.current.value = '';
   };
 
-  const upload = useCallback(
+  const sendFile = useCallback(
     async (file: File | null) => {
       if (!file) return;
       setMsg(null);
-      setUploading(true);
+      setUpload({ fileName: file.name, progress: { phase: 'upload', loaded: 0, total: file.size, percentage: 0 } });
       try {
-        const url = await uploadVideoFile(secret, blobPrefix, file);
+        const url = await uploadVideoFile(secret, blobPrefix, file, (progress) => {
+          setUpload({ fileName: file.name, progress });
+        });
         onValueChange(url);
         clearFileInput();
       } catch (e) {
         setMsg(e instanceof Error ? e.message : 'Error al subir el vídeo');
       } finally {
-        setUploading(false);
+        setUpload(null);
       }
     },
     [blobPrefix, onValueChange, secret, setMsg],
@@ -87,7 +90,11 @@ export default function AdminVideoUrlOrUpload({
         ) : null}
       </div>
 
-      {mode === 'url' || trimmed ? (
+      {upload ? (
+        <div className="overflow-hidden rounded-[14px] border border-adm-accent/40 bg-adm-card">
+          <AdminUploadProgress kind="video" fileName={upload.fileName} progress={upload.progress} />
+        </div>
+      ) : mode === 'url' || trimmed ? (
         <div className="relative">
           <PlayCircle className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-adm-subtle" />
           <input
@@ -123,7 +130,6 @@ export default function AdminVideoUrlOrUpload({
           className={cx(
             'flex min-h-[132px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[14px] border-2 border-dashed px-4 py-6 text-center transition-colors',
             dragOver ? 'border-adm-accent bg-adm-accent/8' : 'border-adm-line-strong hover:border-adm-accent/50 hover:bg-adm-raised/50',
-            uploading && 'pointer-events-none opacity-70',
           )}
           onDragOver={(e) => {
             e.preventDefault();
@@ -133,15 +139,13 @@ export default function AdminVideoUrlOrUpload({
           onDrop={(e) => {
             e.preventDefault();
             setDragOver(false);
-            void upload(e.dataTransfer.files?.[0] ?? null);
+            void sendFile(e.dataTransfer.files?.[0] ?? null);
           }}
         >
           <span className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] bg-adm-raised text-adm-accent-fg">
-            {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Film className="h-5 w-5" />}
+            <Film className="h-5 w-5" />
           </span>
-          <span className="text-[13px] font-semibold text-adm-fg">
-            {uploading ? 'Subiendo vídeo…' : 'Arrastrá un vídeo o hacé clic para elegirlo'}
-          </span>
+          <span className="text-[13px] font-semibold text-adm-fg">Arrastrá un vídeo o hacé clic para elegirlo</span>
           <span className="text-xs text-adm-muted">MP4 o WebM</span>
         </label>
       )}
@@ -152,8 +156,8 @@ export default function AdminVideoUrlOrUpload({
         type="file"
         accept="video/*"
         className="sr-only"
-        disabled={uploading || disabled}
-        onChange={(e) => void upload(e.target.files?.[0] ?? null)}
+        disabled={upload !== null || disabled}
+        onChange={(e) => void sendFile(e.target.files?.[0] ?? null)}
       />
 
       {ytId ? (

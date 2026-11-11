@@ -11,6 +11,13 @@ type TokenResponse = {
   detail?: string;
 };
 
+export type MediaUploadProgress = {
+  phase: 'upload' | 'optimize';
+  loaded: number;
+  total: number;
+  percentage: number;
+};
+
 const IMAGE_TYPES: Record<string, string> = {
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
@@ -64,11 +71,17 @@ async function clientToken(
   return { clientToken: data.clientToken, pathname: data.pathname, optimize: Boolean(data.optimize) };
 }
 
-export async function uploadVideoFile(secret: string, prefix: string, file: File): Promise<string> {
+export async function uploadVideoFile(
+  secret: string,
+  prefix: string,
+  file: File,
+  onProgress?: (progress: MediaUploadProgress) => void,
+): Promise<string> {
   const contentType = videoContentType(file);
   if (!contentType) throw new Error('Elegí un vídeo MP4, WebM o MOV.');
   const ext = contentType === 'video/webm' ? 'webm' : contentType === 'video/quicktime' ? 'mov' : contentType === 'video/ogg' ? 'ogg' : 'mp4';
   const base = file.name.replace(/\.[a-z0-9]{1,8}$/i, '').slice(0, 60) || 'video';
+  onProgress?.({ phase: 'upload', loaded: 0, total: file.size, percentage: 0 });
   const issued = await clientToken(secret, {
     kind: 'video',
     prefix,
@@ -81,16 +94,25 @@ export async function uploadVideoFile(secret: string, prefix: string, file: File
     token: issued.clientToken,
     contentType,
     multipart: file.size > MULTIPART_FROM,
+    onUploadProgress: ({ loaded, total, percentage }) => {
+      onProgress?.({ phase: 'upload', loaded, total, percentage });
+    },
   });
   return blob.url;
 }
 
-export async function uploadImageFile(secret: string, prefix: string, file: File): Promise<string> {
+export async function uploadImageFile(
+  secret: string,
+  prefix: string,
+  file: File,
+  onProgress?: (progress: MediaUploadProgress) => void,
+): Promise<string> {
   const contentType = imageContentType(file);
   if (!contentType) throw new Error('Elegí una imagen JPG, PNG, WebP o TIFF.');
   const ext = extensionOf(file.name) || (contentType === 'image/png' ? 'png' : contentType === 'image/webp' ? 'webp' : 'jpg');
   const base = file.name.replace(/\.[a-z0-9]{1,8}$/i, '').slice(0, 60) || 'imagen';
   const filename = `${base}-${randomSuffix()}.${ext}`;
+  onProgress?.({ phase: 'upload', loaded: 0, total: file.size, percentage: 0 });
   const issued = await clientToken(secret, {
     kind: 'image',
     prefix,
@@ -103,8 +125,13 @@ export async function uploadImageFile(secret: string, prefix: string, file: File
     token: issued.clientToken,
     contentType,
     multipart: file.size > MULTIPART_FROM,
+    onUploadProgress: ({ loaded, total, percentage }) => {
+      onProgress?.({ phase: 'upload', loaded, total, percentage });
+    },
   });
   if (!issued.optimize) return blob.url;
+
+  onProgress?.({ phase: 'optimize', loaded: file.size, total: file.size, percentage: 100 });
 
   const res = await fetch(`/api/admin/${encodeURIComponent(secret)}/upload`, {
     method: 'POST',

@@ -8,6 +8,7 @@ import { getPrisma } from '@/lib/prisma';
 import { homeSectionsJsonWithFeatured } from '@/lib/cms/homeFeatured';
 import { parseActorInputs, syncFilmActors } from '@/lib/actors';
 import { trailerFieldsFromUrl } from '@/lib/youtube';
+import { parseTicketLinks, releaseDateFromInput } from '@/lib/tickets';
 
 export const runtime = 'nodejs';
 
@@ -132,6 +133,8 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         homeSectionsJson: homeSectionsJsonWithFeatured('[]', body.featuredOnHome === true),
         region: target.region,
         country: target.country,
+        releaseDate: releaseDateFromInput(body.releaseDate),
+        ticketsJson: JSON.stringify(parseTicketLinks(body.tickets) ?? []),
         publishTo:
           typeof body.publishTo === 'string' && body.publishTo
             ? new Date(body.publishTo)

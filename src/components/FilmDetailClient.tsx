@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import SafeImage from '@/components/SafeImage';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Play } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { Film } from '@/types';
@@ -14,6 +14,7 @@ import { BACK_LINK, EYEBROW } from '@/components/publicUi';
 import { displayFilmGenre } from '@/lib/filmGenresI18n';
 import { formatFilmYear, hasDisplayableFilmMeta } from '@/lib/filmYear';
 import { shouldUnoptimizeRemoteImage } from '@/lib/remoteImagePolicy';
+import { withTicketUtm } from '@/lib/tickets';
 
 type Props = {
   film: Film;
@@ -25,6 +26,7 @@ type YTNamespace = {
   Player: new (
     el: HTMLElement,
     opts: {
+      host?: string;
       videoId: string;
       playerVars: Record<string, string | number>;
       events: { onError: () => void };
@@ -58,6 +60,7 @@ function MutedYoutube({ videoId }: { videoId: string }) {
       const yt = (window as unknown as { YT?: YTNamespace }).YT;
       if (!yt?.Player || destroyed || !hostRef.current) return;
       player = new yt.Player(hostRef.current, {
+        host: 'https://www.youtube-nocookie.com',
         videoId,
         playerVars: {
           autoplay: 1,
@@ -143,9 +146,22 @@ function MutedBanner({ film }: { film: Film }) {
   return null;
 }
 
+function formatReleaseDate(iso: string | undefined, country: string): string | null {
+  if (!iso) return null;
+  const d = new Date(`${iso}T12:00:00Z`);
+  if (!Number.isFinite(d.getTime())) return null;
+  return new Intl.DateTimeFormat(`es-${country}`, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(d);
+}
+
 export default function FilmDetailClient({ film, footer }: Props) {
   const t = useTranslations('pages.film');
   const tFilm = useTranslations('film');
+  const locale = useLocale();
   const year = formatFilmYear(film.year);
   const castList = (film.castMembers ?? []).filter((m) => m.name.trim());
   const stills = exampleStills(film);
@@ -156,16 +172,20 @@ export default function FilmDetailClient({ film, footer }: Props) {
         ? `https://www.youtube.com/watch?v=${film.youtubeTrailerId}`
         : null;
 
+  const releaseDate = formatReleaseDate(film.releaseDate, locale);
+  const tickets = (film.tickets ?? []).filter((x) => x.name.trim() && x.url.trim());
+
   const facts: { label: string; value: string }[] = [];
   if (year) facts.push({ label: t('yearLabel'), value: year });
   if (hasDisplayableFilmMeta(film.director)) {
     facts.push({ label: t('directorLabel'), value: film.director.trim() });
   }
-  if (hasDisplayableFilmMeta(film.duration)) {
-    facts.push({ label: t('durationLabel'), value: film.duration.trim() });
-  }
   if (film.genres.length > 0) {
     facts.push({ label: t('genreLabel'), value: film.genres.map(displayFilmGenre).join(' · ') });
+  }
+  if (releaseDate) facts.push({ label: t('releaseDateLabel'), value: releaseDate });
+  if (hasDisplayableFilmMeta(film.duration)) {
+    facts.push({ label: t('durationLabel'), value: film.duration.trim() });
   }
   if (hasDisplayableFilmMeta(film.rating)) {
     facts.push({ label: t('ratingLabel'), value: film.rating.trim() });
@@ -228,8 +248,8 @@ export default function FilmDetailClient({ film, footer }: Props) {
             <h2 id="film-sheet-heading" className="font-ui text-sm font-semibold uppercase tracking-[0.22em] text-white">
               {t('sheetTitle')}
             </h2>
-            <div className="mt-8 grid items-start gap-10 md:grid-cols-2 lg:grid-cols-12">
-              <div className="relative mx-auto aspect-[2/3] w-full max-w-[280px] overflow-hidden bg-black md:mx-0 lg:col-span-4">
+            <div className="mt-8 flex flex-col items-start gap-8 md:flex-row md:gap-10">
+              <div className="relative mx-auto aspect-[2/3] w-full max-w-[260px] shrink-0 overflow-hidden bg-black md:mx-0 md:w-[220px] lg:w-[260px]">
                 <SafeImage
                   src={film.thumbnail}
                   alt={tFilm('posterAlt', {
@@ -239,26 +259,44 @@ export default function FilmDetailClient({ film, footer }: Props) {
                   })}
                   fill
                   className="object-cover"
-                  sizes="280px"
+                  sizes="260px"
                   quality={90}
                   referrerPolicy="no-referrer"
                   unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}
                 />
               </div>
-              <div className="lg:col-span-8">
+              <div className="w-full min-w-0 max-w-3xl md:flex-1">
                 {film.description.trim() ? (
-                  <p className="max-w-3xl text-base leading-[1.85] text-white/78 md:text-lg">
-                    {film.description.trim()}
-                  </p>
+                  <p className="text-base leading-[1.8] text-white/78">{film.description.trim()}</p>
                 ) : null}
-                <dl className="mt-8 grid gap-x-10 gap-y-5 sm:grid-cols-2">
+                <dl className="mt-6 grid gap-x-10 gap-y-4 sm:grid-cols-2">
                   {facts.map((fact) => (
                     <div key={fact.label} className="border-t border-white/10 pt-3">
                       <dt className={EYEBROW}>{fact.label}</dt>
-                      <dd className="mt-2 text-base text-white">{fact.value}</dd>
+                      <dd className="mt-1.5 text-[15px] text-white">{fact.value}</dd>
                     </div>
                   ))}
                 </dl>
+                {tickets.length > 0 ? (
+                  <div className="mt-7">
+                    <p className={EYEBROW}>{t('ticketsTitle', { country: locale })}</p>
+                    <ul className="mt-3 flex flex-wrap gap-x-7 gap-y-2">
+                      {tickets.map((ticket) => (
+                        <li key={`${ticket.name}-${ticket.url}`}>
+                          <a
+                            href={withTicketUtm(ticket.url, film.id, locale)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={t('ticketsLinkAria', { cinema: ticket.name, title: film.title })}
+                            className="font-ui text-base font-semibold text-white transition-colors hover:text-brand-highlight"
+                          >
+                            {ticket.name}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
               </div>
             </div>
           </section>

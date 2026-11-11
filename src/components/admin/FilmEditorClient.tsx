@@ -6,11 +6,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   CalendarClock,
+  CalendarDays,
   CheckCircle2,
   Circle,
   Clapperboard,
   Eye,
   EyeOff,
+  Globe2,
   Images,
   Info,
   Loader2,
@@ -18,6 +20,7 @@ import {
   Plus,
   Save,
   Star,
+  Ticket,
   Trash2,
   X,
 } from 'lucide-react';
@@ -29,6 +32,14 @@ import { Badge, Card, Field, Notice, Segmented, Switch, cx, ui } from '@/compone
 import { editorTrailerValue, isPlayableTrailerUrl } from '@/lib/mediaUrl';
 import { translateFilmGenreToEnglish } from '@/lib/filmGenresI18n';
 import { homeSectionsIncludeFeatured } from '@/lib/cms/homeFeatured';
+import {
+  CINEMA_SUGGESTIONS,
+  normalizeTicketUrl,
+  releaseDateToInput,
+  ticketLinksFromJson,
+  type TicketLink,
+} from '@/lib/tickets';
+import { LATAM_COUNTRIES, isCountryCode, regionForCountry, type ContentRegion } from '@/lib/countries';
 
 const GENRE_SUGGESTIONS = [
   'Acción',
@@ -221,6 +232,8 @@ type OverrideRow = {
   genresJson: string | null;
   youtubeTrailerId: string | null;
   videoUrl: string | null;
+  releaseDate: string | null;
+  ticketsJson: string | null;
   hidden: boolean;
 };
 
@@ -252,6 +265,9 @@ type FilmRow = {
   gallery?: { url: string }[];
   countryOverrides?: OverrideRow[];
   country?: string | null;
+  region: string;
+  releaseDate: string | null;
+  ticketsJson: string;
 };
 
 /**
@@ -263,11 +279,98 @@ export type FilmEditorViewer = {
   countryLabel: string | null;
   fields: string[];
   countryChoices: CountryOption[];
+  /** Región fija del usuario. Null: puede elegir (superadmin). */
+  region: ContentRegion | null;
 };
 
 type Props = { secret: string; filmId?: string; viewer: FilmEditorViewer };
 
-type Tab = 'ficha' | 'reparto' | 'medios' | 'publicacion';
+type Tab = 'ficha' | 'reparto' | 'medios' | 'estreno' | 'publicacion';
+
+const REGION_LABELS: Record<ContentRegion, string> = { LATAM: 'Latinoamérica', EU: 'España' };
+
+type TicketRow = TicketLink & { key: number };
+
+let ticketKey = 0;
+const toTicketRows = (links: TicketLink[]): TicketRow[] => links.map((l) => ({ ...l, key: ++ticketKey }));
+
+function TicketLinksField({
+  rows,
+  setRows,
+  suggestions,
+}: {
+  rows: TicketRow[];
+  setRows: React.Dispatch<React.SetStateAction<TicketRow[]>>;
+  suggestions: string[];
+}) {
+  const used = new Set(rows.map((r) => r.name.trim().toLowerCase()));
+  const pending = suggestions.filter((s) => !used.has(s.toLowerCase()));
+  const update = (key: number, patch: Partial<TicketLink>) =>
+    setRows((prev) => prev.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+
+  return (
+    <div className="space-y-4">
+      {rows.length ? (
+        <ul className="space-y-2">
+          {rows.map((r) => {
+            const badUrl = r.url.trim() !== '' && !normalizeTicketUrl(r.url);
+            return (
+              <li key={r.key} className="grid gap-2 sm:grid-cols-[180px_minmax(0,1fr)_auto]">
+                <input
+                  value={r.name}
+                  onChange={(e) => update(r.key, { name: e.target.value })}
+                  className={ui.input}
+                  placeholder="Cine"
+                  aria-label="Nombre del cine"
+                />
+                <input
+                  value={r.url}
+                  onChange={(e) => update(r.key, { url: e.target.value })}
+                  className={cx(ui.input, badUrl && 'border-adm-danger')}
+                  placeholder="https://… página de la película en el cine"
+                  aria-label={`Link de ${r.name || 'el cine'}`}
+                  inputMode="url"
+                />
+                <button
+                  type="button"
+                  onClick={() => setRows((prev) => prev.filter((x) => x.key !== r.key))}
+                  className={ui.iconBtn}
+                  aria-label={`Quitar ${r.name || 'cine'}`}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="text-xs text-adm-muted">Sin cines cargados: la ficha no muestra «Compra tus boletos».</p>
+      )}
+      <div className="flex flex-wrap gap-1.5">
+        {pending.map((name) => (
+          <button
+            key={name}
+            type="button"
+            onClick={() => setRows((prev) => [...prev, { name, url: '', key: ++ticketKey }])}
+            className="inline-flex h-7 items-center gap-1 rounded-full border border-adm-line-strong px-3 text-xs font-semibold text-adm-muted transition-colors hover:border-adm-accent/40 hover:text-adm-fg"
+          >
+            <Plus className="h-3 w-3" />
+            {name}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => setRows((prev) => [...prev, { name: '', url: '', key: ++ticketKey }])}
+          className="inline-flex h-7 items-center gap-1 rounded-full border border-dashed border-adm-line-strong px-3 text-xs font-semibold text-adm-muted hover:text-adm-fg"
+        >
+          <Plus className="h-3 w-3" />
+          Otro cine
+        </button>
+      </div>
+      <p className="text-xs text-adm-subtle">Solo se muestran los cines con nombre y un link válido.</p>
+    </div>
+  );
+}
 
 function toLocalInputValue(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -392,6 +495,7 @@ function PreviewCard({
 export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
   const router = useRouter();
   const [contentCountry, setContentCountry] = useState(viewer.country && !filmId ? viewer.country : '');
+  const [region, setRegion] = useState<ContentRegion>(viewer.region ?? 'LATAM');
   const ownCountryFilm = Boolean(viewer.country) && contentCountry === viewer.country;
   const countryMode = Boolean(viewer.country) && !ownCountryFilm;
   const canEdit = (field: string) => !countryMode || viewer.fields.includes(field);
@@ -426,6 +530,8 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
   const [publishTo, setPublishTo] = useState('');
   const [gallery, setGallery] = useState<string[]>([]);
   const [galleryDraft, setGalleryDraft] = useState('');
+  const [releaseDate, setReleaseDate] = useState('');
+  const [tickets, setTickets] = useState<TicketRow[]>([]);
   const [textLocale, setTextLocale] = useState<'es' | 'en'>('es');
 
   useEffect(() => {
@@ -441,6 +547,7 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
         const { item } = (await res.json()) as { item: FilmRow };
         if (cancelled) return;
         setContentCountry(item.country ?? '');
+        setRegion(item.region === 'EU' ? 'EU' : 'LATAM');
         const overrideMode = Boolean(viewer.country) && item.country !== viewer.country;
         const ov = overrideMode ? item.countryOverrides?.[0] : undefined;
         const pick = <T,>(o: T | null | undefined, base: T): T => (o !== null && o !== undefined ? o : base);
@@ -480,6 +587,8 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
         setPublishFrom(isoToLocal(item.publishFrom));
         setPublishTo(isoToLocal(item.publishTo));
         setGallery((item.gallery ?? []).map((g) => g.url).filter(Boolean));
+        setReleaseDate(releaseDateToInput(ov?.releaseDate ?? item.releaseDate));
+        setTickets(toTicketRows(ticketLinksFromJson(ov?.ticketsJson ?? item.ticketsJson)));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -515,9 +624,15 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
       publishTo,
       gallery: gallery.join('|'),
       contentCountry,
+      region,
+      releaseDate,
+      tickets: JSON.stringify(tickets.map(({ name, url }) => ({ name, url }))),
     }),
     [
       contentCountry,
+      region,
+      releaseDate,
+      tickets,
       title,
       subtitle,
       year,
@@ -601,7 +716,15 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
       if (!changed.has(key) || !canEdit(field)) continue;
       p[key === 'hiddenInCountry' ? 'hidden' : key] = get();
     }
+    if (changed.has('releaseDate')) p.releaseDate = releaseDate || null;
+    if (changed.has('tickets')) p.tickets = ticketsPayload();
     return p;
+  }
+
+  function ticketsPayload(): TicketLink[] {
+    return tickets
+      .map((t) => ({ name: t.name.trim(), url: normalizeTicketUrl(t.url) ?? '' }))
+      .filter((t) => t.name && t.url);
   }
 
   async function save() {
@@ -615,6 +738,12 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
     if (scheduleEnabled && !publishFrom.trim()) {
       setTab('publicacion');
       setMsg('Elegí desde cuándo se publica, o desactivá «Programar publicación».');
+      return;
+    }
+    const badTicket = tickets.find((t) => (t.name.trim() || t.url.trim()) && (!t.name.trim() || !normalizeTicketUrl(t.url)));
+    if (badTicket) {
+      setTab('estreno');
+      setMsg(`Revisá el cine «${badTicket.name.trim() || 'sin nombre'}»: necesita nombre y un link válido.`);
       return;
     }
     const y = Math.round(Number(year));
@@ -643,7 +772,9 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
           publishFrom: scheduleEnabled ? publishFrom.trim() || null : null,
           publishTo: scheduleEnabled ? publishTo.trim() || null : null,
           gallery,
-          ...(viewer.country ? {} : { country: contentCountry }),
+          releaseDate: releaseDate || null,
+          tickets: ticketsPayload(),
+          ...(viewer.country ? {} : { country: contentCountry, region }),
         };
 
     setSaving(true);
@@ -727,8 +858,20 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
     { value: 'ficha', label: 'Ficha' },
     { value: 'reparto', label: `Reparto${actors.length ? ` · ${actors.length}` : ''}` },
     { value: 'medios', label: 'Imágenes y tráiler' },
+    { value: 'estreno', label: 'Estreno y cines' },
     { value: 'publicacion', label: 'Publicación' },
   ];
+
+  const regionCountries = viewer.countryChoices.filter((c) => regionForCountry(c.code) === region);
+  const ticketCountry = viewer.country ?? (contentCountry || (region === 'EU' ? 'ES' : ''));
+  const cinemaSuggestions = isCountryCode(ticketCountry)
+    ? CINEMA_SUGGESTIONS[ticketCountry]
+    : [...new Set(LATAM_COUNTRIES.flatMap((c) => CINEMA_SUGGESTIONS[c]))];
+  const ticketScopeLabel = countryMode
+    ? viewer.countryLabel
+    : ticketCountry
+      ? (viewer.countryChoices.find((c) => c.code === ticketCountry)?.label ?? ticketCountry)
+      : null;
 
   return (
     <div>
@@ -796,6 +939,52 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
 
           {tab === 'ficha' ? (
             <>
+              {!countryMode ? (
+                <Card title="Dónde se ve" icon={Globe2} description="Cada región tiene su propio catálogo: no se cruzan.">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field
+                      label="Región"
+                      hint={
+                        viewer.region
+                          ? 'Tu usuario carga solo en esta región.'
+                          : filmId && changed.has('region')
+                            ? 'Al cambiar de región, la película sale del carrusel de la portada.'
+                            : undefined
+                      }
+                    >
+                      {viewer.region ? (
+                        <p className={cx(ui.input, 'flex items-center gap-2 bg-adm-raised/60 text-adm-muted')}>
+                          <Lock className="h-4 w-4 shrink-0" aria-hidden />
+                          {REGION_LABELS[viewer.region]}
+                        </p>
+                      ) : (
+                        <Segmented
+                          label="Región"
+                          value={region}
+                          onChange={(r) => {
+                            setRegion(r);
+                            if (contentCountry && regionForCountry(contentCountry) !== r) setContentCountry('');
+                          }}
+                          options={[
+                            { value: 'LATAM', label: REGION_LABELS.LATAM },
+                            { value: 'EU', label: REGION_LABELS.EU },
+                          ]}
+                        />
+                      )}
+                    </Field>
+                    <AdminCountrySelect
+                      value={contentCountry}
+                      onChange={(code) => {
+                        setContentCountry(code);
+                        if (code) setRegion(regionForCountry(code));
+                      }}
+                      options={regionCountries}
+                      lockedLabel={ownCountryFilm ? viewer.countryLabel : null}
+                    />
+                  </div>
+                </Card>
+              ) : null}
+
               <Card
                 title="Datos de la película"
                 description={
@@ -1024,6 +1213,52 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
             </>
           ) : null}
 
+          {tab === 'estreno' ? (
+            <>
+              {!countryMode && !contentCountry && region === 'LATAM' ? (
+                <Notice icon={Info} title="Cada país carga su fecha y sus cines">
+                  Lo que pongas acá se ve en los países de Latinoamérica que no hayan cargado los suyos. Las cuentas de cada
+                  país lo pueden cambiar desde su versión de la ficha.
+                </Notice>
+              ) : null}
+              <Card
+                title="Fecha de estreno"
+                icon={CalendarDays}
+                description={
+                  ticketScopeLabel
+                    ? `Se muestra en la ficha de ${ticketScopeLabel}, debajo de «Dirección».`
+                    : 'Se muestra en la ficha, debajo de «Dirección».'
+                }
+              >
+                <div className="flex flex-wrap items-end gap-3">
+                  <Field label="Estreno en cines" optional>
+                    <input
+                      type="date"
+                      value={releaseDate}
+                      onChange={(e) => setReleaseDate(e.target.value)}
+                      className={cx(ui.input, 'w-auto')}
+                    />
+                  </Field>
+                  {releaseDate ? (
+                    <button type="button" onClick={() => setReleaseDate('')} className={cx(ui.btnGhost, ui.btnSm)}>
+                      Quitar fecha
+                    </button>
+                  ) : null}
+                </div>
+                {countryMode ? (
+                  <p className={cx(ui.hint, 'mt-2')}>Sin fecha propia, se usa la de la ficha regional.</p>
+                ) : null}
+              </Card>
+              <Card
+                title="Compra tus boletos"
+                icon={Ticket}
+                description={`Link de la película en cada cine${ticketScopeLabel ? ` de ${ticketScopeLabel}` : ''}. Actualizalo cuando el cine publique los horarios.`}
+              >
+                <TicketLinksField rows={tickets} setRows={setTickets} suggestions={cinemaSuggestions} />
+              </Card>
+            </>
+          ) : null}
+
           {tab === 'publicacion' ? (
             <Card title="Publicación" icon={CalendarClock} description="Cuándo y dónde se ve esta película.">
               <div className="space-y-3">
@@ -1041,14 +1276,6 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
                   />
                 ) : (
                   <>
-                    <div className="rounded-[12px] border border-adm-line bg-adm-raised/50 px-4 py-3">
-                      <AdminCountrySelect
-                        value={contentCountry}
-                        onChange={setContentCountry}
-                        options={viewer.countryChoices}
-                        lockedLabel={ownCountryFilm ? viewer.countryLabel : null}
-                      />
-                    </div>
                     <Switch
                       checked={published}
                       onChange={setPublished}

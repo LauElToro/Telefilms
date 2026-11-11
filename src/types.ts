@@ -24,6 +24,10 @@ export interface Film {
   gallery?: string[];
   /** Elegida para el bloque destacado del home (máximo 2). */
   featuredOnHome?: boolean;
+  /** `YYYY-MM-DD`, ya con la fecha del país si la cambió. */
+  releaseDate?: string;
+  /** Cines donde comprar entradas en el país. */
+  tickets?: { name: string; url: string }[];
 }
 
 export interface Collection {

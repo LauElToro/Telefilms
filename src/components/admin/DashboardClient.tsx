@@ -1,13 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BarChart2, Eye, Map, MousePointer2, Search, Tags } from 'lucide-react';
+import { BarChart2, Eye, Map, Megaphone, MousePointer2, Search, Tags } from 'lucide-react';
 import { Card, EmptyState, Notice, StatCard, ui } from '@/components/admin/ui';
 
 type TopPathRow = { path: string; count: number; title: string; detail: string };
 type NamedCount = { name: string; count: number };
+type CampaignRow = { source: string; medium: string | null; campaign: string | null; visits: number; leads: number };
 
 type Stats = {
+  topCampaigns: CampaignRow[];
   db: boolean;
   pageViews7d: number;
   topPaths: TopPathRow[];
@@ -149,6 +151,44 @@ export default function DashboardClient({ secret }: { secret: string }) {
           )}
         </Card>
       </div>
+
+      <Card
+        title="Campañas (UTM)"
+        description="Visitas que llegaron con utm_source en el link, en los últimos 7 días, y suscripciones al newsletter que trajeron."
+        icon={Megaphone}
+      >
+        {(data.topCampaigns ?? []).length === 0 ? (
+          <EmptyState
+            title="Sin campañas"
+            description="Agregá ?utm_source=instagram&utm_medium=social&utm_campaign=estreno a los links que compartas y van a aparecer acá."
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[13px]">
+              <thead>
+                <tr className={ui.overline}>
+                  <th className="px-3 pb-2 font-semibold">Fuente</th>
+                  <th className="px-3 pb-2 font-semibold">Medio</th>
+                  <th className="px-3 pb-2 font-semibold">Campaña</th>
+                  <th className="px-3 pb-2 text-right font-semibold">Visitas</th>
+                  <th className="px-3 pb-2 text-right font-semibold">Newsletter</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.topCampaigns.map((r) => (
+                  <tr key={`${r.source}|${r.medium}|${r.campaign}`} className="border-t border-adm-line">
+                    <td className="px-3 py-2 font-semibold text-adm-fg">{r.source}</td>
+                    <td className="px-3 py-2 text-adm-muted">{r.medium ?? '—'}</td>
+                    <td className="px-3 py-2 text-adm-muted">{r.campaign ?? '—'}</td>
+                    <td className="px-3 py-2 text-right font-bold tabular-nums text-adm-fg">{nf.format(r.visits)}</td>
+                    <td className="px-3 py-2 text-right tabular-nums text-adm-muted">{nf.format(r.leads)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
 
       <Card
         title="Mapa de calor"

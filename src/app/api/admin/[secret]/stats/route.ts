@@ -14,6 +14,7 @@ type Ctx = { params: Promise<{ secret: string }> };
 
 type TopPathRow = { path: string; count: number; title: string; detail: string };
 type NamedCount = { name: string; count: number };
+type CampaignRow = { source: string; medium: string | null; campaign: string | null; visits: number; leads: number };
 
 const HEATMAP_GRID = 28;
 const PV_SAMPLE = 12000;
@@ -33,6 +34,7 @@ export async function GET(_req: Request, ctx: Ctx) {
       topPaths: [] as TopPathRow[],
       topBrowseQueries: [] as NamedCount[],
       topBrowseGenres: [] as NamedCount[],
+      topCampaigns: [] as CampaignRow[],
       heatmapGrid: null as number[][] | null,
       heatmapMax: 1,
       heatmapPath: null as string | null,
@@ -77,6 +79,31 @@ export async function GET(_req: Request, ctx: Ctx) {
       genreCounts.set(g, (genreCounts.get(g) ?? 0) + 1);
     }
   }
+
+  const [utmGroups, utmLeads] = await Promise.all([
+    prisma.pageView.groupBy({
+      by: ['utmSource', 'utmMedium', 'utmCampaign'],
+      where: { createdAt: { gte: since }, utmSource: { not: null } },
+      _count: { id: true },
+      orderBy: { _count: { id: 'desc' } },
+      take: 20,
+    }),
+    prisma.newsletterLead.groupBy({
+      by: ['utmSource', 'utmMedium', 'utmCampaign'],
+      where: { createdAt: { gte: since }, utmSource: { not: null } },
+      _count: { id: true },
+    }),
+  ]);
+  const utmKey = (r: { utmSource: string | null; utmMedium: string | null; utmCampaign: string | null }) =>
+    [r.utmSource, r.utmMedium ?? '', r.utmCampaign ?? ''].join('\u0000');
+  const leadsByUtm = new Map(utmLeads.map((r) => [utmKey(r), r._count.id]));
+  const topCampaigns: CampaignRow[] = utmGroups.map((r) => ({
+    source: r.utmSource ?? '',
+    medium: r.utmMedium,
+    campaign: r.utmCampaign,
+    visits: r._count.id,
+    leads: leadsByUtm.get(utmKey(r)) ?? 0,
+  }));
 
   const toSortedList = (m: Map<string, number>, take: number): NamedCount[] =>
     [...m.entries()]
@@ -145,6 +172,7 @@ export async function GET(_req: Request, ctx: Ctx) {
     topPaths,
     topBrowseQueries,
     topBrowseGenres,
+    topCampaigns,
     heatmapGrid,
     heatmapMax,
     heatmapPath,
