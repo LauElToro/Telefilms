@@ -171,16 +171,15 @@ html[data-footer='light'] footer textarea::placeholder {
 }
 
 [data-page='news'] [data-role='navbar'] button[aria-expanded]:hover {
-  color: var(--color-brand-highlight) !important;
-}
-
-/* Sobre el gris el plateado se apaga. Se oscurece sin convertir el diamante en una mancha. */
-[data-page='news'] [data-role='navbar'] .pointer-events-none img {
-  filter: brightness(0.42) contrast(1.55);
+  color: #000019 !important;
 }
 
 [data-page='news'] section[aria-roledescription='carousel']:hover h2 {
-  color: var(--color-brand-highlight) !important;
+  color: #000019 !important;
+}
+
+[data-page='news'] section[aria-roledescription='carousel'] button[class*='bg-black']:hover {
+  color: #fff !important;
 }
 
 [data-page='news'] [data-role='navbar'] form {
@@ -214,5 +213,16 @@ html[data-footer='light'] footer textarea::placeholder {
 
 [data-page='news'] [data-role='editorial-card'] a:hover h2,
 [data-page='news'] [data-role='editorial-card'] a:focus-visible h2 {
-  color: var(--color-brand-highlight) !important;
+  color: #000019 !important;
+}
+
+[data-page='news'] [data-news-pages] a:hover,
+[data-page='news'] [data-news-pages] a:focus-visible {
+  background-color: #162745;
+  color: #fff;
+}
+
+[data-page='news'] [data-news-pages] [aria-current='page'] {
+  background-color: #162745;
+  color: #fff;
 }

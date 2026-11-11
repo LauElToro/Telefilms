@@ -39,7 +39,7 @@ function pageWindow(page: number, pages: number): Array<number | 'gap'> {
 }
 
 const pageBtn =
-  'inline-flex h-9 min-w-9 items-center justify-center rounded-full px-2.5 font-sans text-sm text-[#162745] transition-colors hover:bg-brand-highlight hover:text-[#162745]';
+  'inline-flex h-9 min-w-9 items-center justify-center rounded-full px-2.5 font-sans text-sm text-[#162745] transition-colors';
 
 export default function EditorialIndexClient({
   footer,
@@ -76,7 +76,7 @@ export default function EditorialIndexClient({
               </SectionReveal>
             ) : null}
             {pages > 1 ? (
-              <nav aria-label={t('pageLabel')} className="mt-12 flex flex-col items-center gap-4 md:mt-16">
+              <nav data-news-pages aria-label={t('pageLabel')} className="mt-12 flex flex-col items-center gap-4 md:mt-16">
                 <p className="font-sans text-sm text-[#162745]/70">
                   {t('pageRange', { from, to, total })}
                 </p>
@@ -101,7 +101,7 @@ export default function EditorialIndexClient({
                       <span
                         key={item}
                         aria-current="page"
-                        className="inline-flex h-9 min-w-9 items-center justify-center rounded-full bg-brand-highlight px-2.5 font-sans text-sm font-semibold text-[#162745]"
+                        className="inline-flex h-9 min-w-9 items-center justify-center rounded-full px-2.5 font-sans text-sm font-semibold"
                       >
                         {item}
                       </span>
