@@ -174,8 +174,10 @@ html[data-footer='light'] footer textarea::placeholder {
   color: #000019 !important;
 }
 
-[data-page='news'] section[aria-roledescription='carousel']:hover h2 {
-  color: #000019 !important;
+[data-page='news'] section[aria-roledescription='carousel']:hover h2,
+[data-page='news'] section[aria-roledescription='carousel']:focus-within h2 {
+  color: #162745 !important;
+  font-weight: 700 !important;
 }
 
 [data-page='news'] section[aria-roledescription='carousel'] button[class*='bg-black']:hover {
@@ -211,9 +213,15 @@ html[data-footer='light'] footer textarea::placeholder {
   color: #162745 !important;
 }
 
+[data-role='editorial-card'] a:hover h2,
+[data-role='editorial-card'] a:focus-visible h2 {
+  font-weight: 700;
+}
+
 [data-page='news'] [data-role='editorial-card'] a:hover h2,
 [data-page='news'] [data-role='editorial-card'] a:focus-visible h2 {
-  color: #000019 !important;
+  color: #162745 !important;
+  font-weight: 700 !important;
 }
 
 [data-page='news'] [data-news-pages] a:hover,

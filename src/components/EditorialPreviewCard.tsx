@@ -44,7 +44,7 @@ export default function EditorialPreviewCard({ editorial, variant = 'default' }:
         </div>
         <h2
           title={editorial.title}
-          className="mt-2 line-clamp-2 font-ui text-[12px] font-normal leading-snug text-white/90 transition-colors group-hover:text-brand-highlight"
+          className="mt-2 line-clamp-2 font-ui text-[12px] font-normal leading-snug text-white/90"
         >
           {editorial.title}
         </h2>
