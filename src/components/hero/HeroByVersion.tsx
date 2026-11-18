@@ -4,11 +4,21 @@ import { useTranslations } from 'next-intl';
 import { HOME_CATALOG_ANCHOR_ID } from '@/constants/layout';
 import { formatFilmYear } from '@/lib/filmYear';
 import type { HeroSlide } from '@/lib/cms/films';
+import type { Film } from '@/types';
 import { isDirectVideoFileUrl } from '@/lib/blobMedia';
 import { extractYoutubeVideoId } from '@/lib/youtube';
 import CinematicCarousel, { type CinematicSlide } from '@/components/hero/CinematicCarousel';
 
 type BackdropAlt = (title: string, year: number) => string;
+
+function filmPlayback(film: Film): Pick<CinematicSlide, 'videoFile' | 'youtubeId'> {
+  const video = film.videoUrl?.trim() ?? '';
+  const youtubeFromUrl = video ? extractYoutubeVideoId(video) : null;
+  if (video && !youtubeFromUrl && isDirectVideoFileUrl(video)) {
+    return { videoFile: video, youtubeId: null };
+  }
+  return { youtubeId: film.youtubeTrailerId?.trim() || youtubeFromUrl || null };
+}
 
 function toCinematic(s: HeroSlide, backdropAlt: BackdropAlt): CinematicSlide {
   if (s.kind === 'film') {
@@ -20,6 +30,7 @@ function toCinematic(s: HeroSlide, backdropAlt: BackdropAlt): CinematicSlide {
       synopsis: s.film.description.trim(),
       href: `/film/${s.film.id}`,
       seconds: s.seconds,
+      ...filmPlayback(s.film),
     };
   }
   const title = (s.banner.title ?? '').trim();

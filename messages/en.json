@@ -104,7 +104,11 @@
       "genresLabel": "Genres",
       "clearGenres": "Clear genres",
       "clearFilters": "Clear filters",
-      "empty": "No titles match these criteria. Try another search or relax the filters."
+      "empty": "No titles match these criteria. Try another search or relax the filters.",
+      "pageLabel": "Pages",
+      "pagePrev": "Previous",
+      "pageNext": "Next",
+      "pageRange": "{from}–{to} of {total}"
     },
     "collections": {
       "metaTitle": "Collections",

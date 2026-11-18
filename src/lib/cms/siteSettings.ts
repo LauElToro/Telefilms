@@ -6,7 +6,7 @@ import {
   SETTINGS_REGIONAL_EU,
   SETTINGS_REGIONAL_LATAM,
 } from '@/lib/countries';
-import { socialForCountry } from '@/lib/socialByCountry';
+import { resolveSocialLinks, socialForCountry } from '@/lib/socialByCountry';
 
 export const CMS_SITE_SETTINGS_CACHE_TAG = 'cms-site-settings';
 
@@ -119,8 +119,7 @@ async function cmsGetSiteSettingsFromDb(country?: string): Promise<PublicSiteSet
   return {
     ...merged,
     contactEmail: merged.contactEmail || DEFAULT_SITE_SETTINGS.contactEmail,
-    // Regional < cuentas oficiales del país < lo cargado en el panel para ese país.
-    social: { ...base.social, ...socialForCountry(country), ...(localRow?.social ?? {}) },
+    social: resolveSocialLinks(country, base.social, localRow?.social),
   };
   } catch {
     try {

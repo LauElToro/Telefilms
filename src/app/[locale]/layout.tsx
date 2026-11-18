@@ -6,10 +6,12 @@ import { routing } from '@/i18n/routing';
 import LocaleHtmlLang from '@/components/LocaleHtmlLang';
 import { LocaleTransitionProvider } from '@/components/LocaleTransitionProvider';
 import PublicAnalytics from '@/components/PublicAnalytics';
+import MetaPixel from '@/components/MetaPixel';
 import CookieConsent from '@/components/CookieConsent';
 import NewsletterPopup from '@/components/NewsletterPopup';
 import { SiteSettingsBoundary } from '@/components/SiteSettingsBoundary';
 import { MotionLazyProvider } from '@/components/MotionLazyProvider';
+import { metaPixelIdForCountry } from '@/lib/meta/service';
 
 /** Catálogo y CMS viven en SQLite; el seed corre al arrancar Docker, no en `next build`. Sin esto, el HTML queda vacío (SSG con BD de build). */
 export const dynamic = 'force-dynamic';
@@ -31,6 +33,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   setRequestLocale(locale);
   const messages = await getMessages();
+  const pixelId = await metaPixelIdForCountry(locale);
 
   return (
     <NextIntlClientProvider messages={messages}>
@@ -41,6 +44,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             <Suspense fallback={null}>
               <PublicAnalytics />
             </Suspense>
+            {pixelId ? <MetaPixel pixelId={pixelId} country={locale} /> : null}
             <NewsletterPopup />
             <CookieConsent />
             {children}

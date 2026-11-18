@@ -14,7 +14,7 @@ export const COOKIE_CONSENT_OPEN_EVENT = 'df-open-cookie-consent';
 const CONSENT_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
 
 /** Páginas que hay que poder leer antes de elegir: ahí el aviso no bloquea la pantalla. */
-const READABLE_WHILE_PENDING = ['/cookie-policy', '/privacy-policy'];
+const READABLE_WHILE_PENDING = ['/cookie-policy', '/privacy-policy', '/eliminacion-datos-meta'];
 
 export function requiresCookieConsent(country?: string | null): boolean {
   return (country ?? '').toUpperCase() === 'ES';

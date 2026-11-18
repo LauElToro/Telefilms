@@ -5,7 +5,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, FileText, Info, Loader2, Save, Share2, ShieldCheck, Undo2, UsersRound, type LucideIcon } from 'lucide-react';
 import PressRichBodyEditor from '@/components/admin/PressRichBodyEditor';
 import { Card, Field, Notice, PageHeader, Segmented, cx, ui } from '@/components/admin/ui';
-import { COUNTRY_LABELS, type CountryCode } from '@/lib/countries';
+import { COUNTRY_LABELS, countriesForRegion, regionForCountry, type ContentRegion, type CountryCode } from '@/lib/countries';
+import { resolveSocialLinks, socialForCountry } from '@/lib/socialByCountry';
 
 const SOCIAL_KEYS = ['instagram', 'facebook', 'x', 'youtube', 'tiktok'] as const;
 type SocialKey = (typeof SOCIAL_KEYS)[number];
@@ -31,6 +32,20 @@ function parseSocial(raw?: string): Record<SocialKey, string> {
     /* json inválido: se trata como vacío */
   }
   return Object.fromEntries(SOCIAL_KEYS.map((k) => [k, String(s[k] ?? '')])) as Record<SocialKey, string>;
+}
+
+function officialSocial(key: string | null): Record<SocialKey, string> {
+  const raw = socialForCountry(key);
+  return Object.fromEntries(SOCIAL_KEYS.map((k) => [k, raw[k] ?? ''])) as Record<SocialKey, string>;
+}
+
+function regionalSettingsKey(key: string): string {
+  return regionForCountry(key) === 'EU' ? '_EU' : '_LATAM';
+}
+
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
 }
 
 type Row = {
@@ -66,6 +81,7 @@ export default function SiteSettingsClient({ secret }: Props) {
   const [keys, setKeys] = useState<string[]>([]);
   const [settingsKey, setSettingsKey] = useState<string | null>(null);
   const [inherited, setInherited] = useState<Row | null>(null);
+  const [socialByKey, setSocialByKey] = useState<Record<string, string>>({});
 
   const [aboutBody, setAboutBody] = useState('');
   const [social, setSocial] = useState<Record<SocialKey, string>>(parseSocial());
@@ -100,11 +116,18 @@ export default function SiteSettingsClient({ secret }: Props) {
           );
           return;
         }
-        const j = (await res.json()) as { item: Row; inherited: Row | null; key: string; keys: string[] };
+        const j = (await res.json()) as {
+          item: Row;
+          inherited: Row | null;
+          key: string;
+          keys: string[];
+          socialByKey?: Record<string, string>;
+        };
         if (cancelled) return;
         setError(null);
         baseline.current = j.item;
         setInherited(j.inherited);
+        setSocialByKey(j.socialByKey ?? {});
         setKeys(j.keys);
         if (!settingsKey) setSettingsKey(j.key);
         applyRow(j.item);
@@ -146,7 +169,36 @@ export default function SiteSettingsClient({ secret }: Props) {
   }, [dirty]);
 
   const isCountryRow = Boolean(settingsKey && !settingsKey.startsWith('_'));
-  const inheritedSocial = parseSocial(inherited?.socialJson);
+  const viewRegion: ContentRegion = settingsKey === '_EU' ? 'EU' : 'LATAM';
+
+  function storedSocial(key: string): Record<SocialKey, string> {
+    if (key === settingsKey) {
+      return Object.fromEntries(SOCIAL_KEYS.map((k) => [k, social[k].trim()])) as Record<SocialKey, string>;
+    }
+    return parseSocial(socialByKey[key]);
+  }
+
+  function fallbackSocial(key: string): Record<SocialKey, string> {
+    if (!key || key.startsWith('_')) return parseSocial();
+    const resolved = resolveSocialLinks(key, storedSocial(regionalSettingsKey(key)), {});
+    return Object.fromEntries(SOCIAL_KEYS.map((k) => [k, resolved[k] ?? ''])) as Record<SocialKey, string>;
+  }
+
+  function publishedSocial(key: string): Record<SocialKey, string> {
+    if (!key || key.startsWith('_')) return storedSocial(key);
+    const resolved = resolveSocialLinks(key, storedSocial(regionalSettingsKey(key)), storedSocial(key));
+    return Object.fromEntries(SOCIAL_KEYS.map((k) => [k, resolved[k] ?? ''])) as Record<SocialKey, string>;
+  }
+
+  const countryAccounts = countriesForRegion(viewRegion).map((code) => ({
+    code,
+    label: COUNTRY_LABELS[code],
+    social: publishedSocial(code),
+  }));
+  const loadedAccounts = countryAccounts.filter((row) => SOCIAL_KEYS.some((k) => row.social[k]));
+  const accountsWithoutOwn = countryAccounts
+    .filter((row) => !SOCIAL_KEYS.some((k) => officialSocial(row.code)[k] || storedSocial(row.code)[k]))
+    .map((row) => row.label);
 
   async function save() {
     if (!settingsKey) return;
@@ -177,6 +229,9 @@ export default function SiteSettingsClient({ secret }: Props) {
       if (j.item) {
         baseline.current = j.item;
         applyRow(j.item);
+        if (j.item.socialJson != null) {
+          setSocialByKey((prev) => ({ ...prev, [settingsKey]: j.item!.socialJson! }));
+        }
       }
       setMsg(`Guardado. Los cambios ya se ven en ${keyLabel(settingsKey)}.`);
       router.refresh();
@@ -269,8 +324,8 @@ export default function SiteSettingsClient({ secret }: Props) {
         <p className="flex max-w-md items-start gap-2 text-[13px] leading-relaxed text-adm-muted">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-adm-accent-fg" />
           {isCountryRow
-            ? `Lo que dejes vacío se toma de ${inheritFrom}. Ese valor aparece en gris dentro del campo.`
-            : 'Estos valores valen para todos los países de la región que no tengan uno propio.'}
+            ? 'La URL que ves es la que ya se publica. Escribí otra solo si este país debe usar un enlace distinto.'
+            : 'Cada país usa su cuenta. Los campos de abajo son el respaldo para los que no tienen una propia.'}
         </p>
         {loading ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-adm-muted" /> : null}
       </div>
@@ -306,27 +361,104 @@ export default function SiteSettingsClient({ secret }: Props) {
 
         <div className="min-w-0">
           {section === 'redes' ? (
-            <Card
-              title="Redes sociales"
-              description={
-                isCountryRow
-                  ? 'Vacío: se usa la cuenta oficial del país o la regional.'
-                  : 'Enlaces completos a cada perfil. Vacío: el ícono no se muestra.'
-              }
-            >
-              <div className="grid gap-4 md:grid-cols-2">
-                {SOCIAL_KEYS.map((k) => (
-                  <Field key={k} label={SOCIAL_LABELS[k]} optional>
-                    <input
-                      className={cx(ui.input, ui.mono)}
-                      value={social[k]}
-                      onChange={(e) => setSocial((s) => ({ ...s, [k]: e.target.value }))}
-                      placeholder={inheritedSocial[k] || 'https://…'}
-                    />
-                  </Field>
-                ))}
-              </div>
-            </Card>
+            <div className="space-y-6">
+              {!isCountryRow ? (
+                <Card
+                  title="Cuentas cargadas"
+                  description={
+                    viewRegion === 'EU'
+                      ? 'Esta es la cuenta que se ve hoy en España.'
+                      : 'Estas son las redes que se ven hoy en el sitio. LATAM no comparte un solo perfil: cada país tiene el suyo.'
+                  }
+                >
+                  {loadedAccounts.length ? (
+                    <div className="grid gap-3">
+                      {loadedAccounts.map((row) => (
+                        <div key={row.code} className={cx(ui.inset, 'p-3.5')}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (dirty && !window.confirm('Hay cambios sin guardar. ¿Descartarlos y cambiar?')) return;
+                              setSettingsKey(row.code);
+                            }}
+                            className="text-[14px] font-extrabold text-adm-fg hover:text-adm-accent-fg"
+                          >
+                            {row.label}
+                          </button>
+                          <dl className="mt-2.5 grid gap-1.5">
+                            {SOCIAL_KEYS.filter((k) => row.social[k]).map((k) => (
+                              <div key={k} className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-2">
+                                <dt className="text-[12px] font-semibold text-adm-muted">{SOCIAL_LABELS[k]}</dt>
+                                <dd className="min-w-0 truncate font-mono text-[12px]">
+                                  <a
+                                    href={row.social[k]}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="text-adm-accent-fg hover:underline"
+                                  >
+                                    {row.social[k]}
+                                  </a>
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-adm-muted">Todavía no hay cuentas cargadas para esta región.</p>
+                  )}
+                  {accountsWithoutOwn.length ? (
+                    <p className={cx(ui.hint, 'mt-4')}>
+                      Sin cuenta propia: {joinNames(accountsWithoutOwn)}. Usan el respaldo regional.
+                    </p>
+                  ) : null}
+                </Card>
+              ) : null}
+
+              <Card
+                title={isCountryRow ? 'Redes sociales' : 'Respaldo regional'}
+                description={
+                  isCountryRow
+                    ? 'Se muestra la cuenta publicada. Cambiala solo si este país debe usar otro enlace.'
+                    : accountsWithoutOwn.length
+                      ? `${joinNames(accountsWithoutOwn)} usan estos enlaces si no tienen uno propio. Vacío: el ícono no se muestra.`
+                      : 'Respaldo para un país de la región que todavía no tenga cuenta propia. Vacío: el ícono no se muestra.'
+                }
+              >
+                <div className="grid gap-4 md:grid-cols-2">
+                  {SOCIAL_KEYS.map((k) => {
+                    const fallback = settingsKey ? fallbackSocial(settingsKey)[k] : '';
+                    const own = social[k];
+                    const shown = own.trim() ? own : fallback;
+                    const official = settingsKey ? officialSocial(settingsKey)[k] : '';
+                    const hint = own.trim()
+                      ? 'Enlace propio de este país.'
+                      : official
+                        ? 'Cuenta oficial. Es la que se ve en el sitio.'
+                        : fallback
+                          ? `Viene de ${inheritFrom}.`
+                          : undefined;
+                    return (
+                      <Field key={k} label={SOCIAL_LABELS[k]} optional hint={hint}>
+                        <input
+                          className={cx(ui.input, ui.mono)}
+                          value={shown}
+                          onChange={(e) => {
+                            const next = e.target.value;
+                            setSocial((s) => ({
+                              ...s,
+                              [k]: next.trim() === fallback.trim() ? '' : next,
+                            }));
+                          }}
+                          placeholder="https://…"
+                        />
+                      </Field>
+                    );
+                  })}
+                </div>
+              </Card>
+            </div>
           ) : null}
 
           {section === 'nosotros' ? (

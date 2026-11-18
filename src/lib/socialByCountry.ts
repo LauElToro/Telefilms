@@ -57,3 +57,20 @@ export function socialForCountry(country?: string | null): Record<string, string
   if (!country) return {};
   return SOCIAL_BY_COUNTRY[country as CountryCode] ?? {};
 }
+
+function filledLinks(source?: Record<string, string> | null): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(source ?? {})
+      .map(([key, value]) => [key, String(value ?? '').trim()] as const)
+      .filter(([, value]) => value),
+  );
+}
+
+/** Regional < cuenta oficial del país < lo guardado para ese país. */
+export function resolveSocialLinks(
+  country: string | null | undefined,
+  regional?: Record<string, string> | null,
+  local?: Record<string, string> | null,
+): Record<string, string> {
+  return { ...filledLinks(regional), ...filledLinks(socialForCountry(country)), ...filledLinks(local) };
+}

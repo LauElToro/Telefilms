@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   LogOut,
   Mail,
+  Megaphone,
   Menu,
   Moon,
   Newspaper,
@@ -26,7 +27,7 @@ import { LOGO_SRC } from '@/components/admin/AdminLogo';
 import { applyAdminTheme, readAdminTheme, type AdminTheme } from '@/components/admin/adminTheme';
 import { cx, ui } from '@/components/admin/ui';
 
-export type AdminNavKey = 'dashboard' | 'films' | 'actors' | 'banners' | 'press' | 'site' | 'newsletter' | 'users';
+export type AdminNavKey = 'dashboard' | 'films' | 'actors' | 'banners' | 'press' | 'site' | 'newsletter' | 'meta' | 'users';
 
 type NavItem = { key: AdminNavKey; label: string; path: string; icon: LucideIcon };
 
@@ -38,13 +39,14 @@ const ITEMS: Record<AdminNavKey, NavItem> = {
   press: { key: 'press', label: 'Noticias', path: '/press', icon: Newspaper },
   site: { key: 'site', label: 'Sitio web', path: '/site', icon: Globe },
   newsletter: { key: 'newsletter', label: 'Newsletter', path: '/newsletter', icon: Mail },
+  meta: { key: 'meta', label: 'Meta', path: '/meta', icon: Megaphone },
   users: { key: 'users', label: 'Usuarios', path: '/users', icon: Users },
 };
 
 const GROUPS: { label: string | null; keys: AdminNavKey[] }[] = [
   { label: null, keys: ['dashboard'] },
   { label: 'Contenido', keys: ['films', 'actors', 'banners', 'press'] },
-  { label: 'Sitio', keys: ['site', 'newsletter'] },
+  { label: 'Sitio', keys: ['site', 'newsletter', 'meta'] },
   { label: 'Administración', keys: ['users'] },
 ];
 
@@ -55,6 +57,7 @@ const CRUMB_LABELS: Record<string, string> = {
   press: 'Noticias',
   site: 'Sitio web',
   newsletter: 'Newsletter',
+  meta: 'Meta',
   users: 'Usuarios',
   new: 'Nueva',
   edit: 'Editar',
@@ -67,6 +70,7 @@ function activeKey(rest: string): AdminNavKey {
   if (rest.startsWith('/press')) return 'press';
   if (rest.startsWith('/site')) return 'site';
   if (rest.startsWith('/newsletter')) return 'newsletter';
+  if (rest.startsWith('/meta')) return 'meta';
   if (rest.startsWith('/users')) return 'users';
   return 'dashboard';
 }

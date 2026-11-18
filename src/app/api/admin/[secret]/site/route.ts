@@ -39,9 +39,13 @@ export async function GET(req: NextRequest, ctx: Ctx) {
   if (!keys.includes(key)) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
 
   const regionalKey = regionalKeyFor(key);
-  const [row, regional] = await Promise.all([
+  const [row, regional, socialRows] = await Promise.all([
     prisma.siteSettings.findUnique({ where: { country: key } }),
     regionalKey ? prisma.siteSettings.findUnique({ where: { country: regionalKey } }) : null,
+    prisma.siteSettings.findMany({
+      where: { country: { in: keys } },
+      select: { country: true, socialJson: true },
+    }),
   ]);
 
   return NextResponse.json({
@@ -49,6 +53,7 @@ export async function GET(req: NextRequest, ctx: Ctx) {
     inherited: regional,
     key,
     keys,
+    socialByKey: Object.fromEntries(socialRows.map((r) => [r.country, r.socialJson])),
   });
 }
 

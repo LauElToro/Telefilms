@@ -14,6 +14,7 @@ function navFor(user: AdminSessionUser | null): AdminNavKey[] {
   if (canAccessModule(user, 'press')) keys.push('press');
   if (canAccessModule(user, 'site')) keys.push('site');
   if (canAccessModule(user, 'newsletter')) keys.push('newsletter');
+  keys.push('meta');
   if (user.scope !== 'COUNTRY' || canAccessModule(user, 'users')) keys.push('users');
   return keys;
 }

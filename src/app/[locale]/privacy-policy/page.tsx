@@ -6,6 +6,7 @@ import LegalDocument from '@/components/LegalDocument';
 import PublicPageHeader from '@/components/PublicPageHeader';
 import { PAGE_SHELL } from '@/constants/layout';
 import { cmsGetSiteSettings } from '@/lib/cms/siteSettings';
+import MetaPrivacyNote from '@/components/MetaPrivacyNote';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -35,6 +36,7 @@ export default async function PrivacyPolicyPage({ params }: Props) {
         <div className={`${PAGE_SHELL} pb-16 md:pb-24`}>
           <div className="legal-page-paper mx-auto max-w-3xl pt-10">
             <LegalDocument text={body} />
+            <MetaPrivacyNote />
           </div>
         </div>
       </main>

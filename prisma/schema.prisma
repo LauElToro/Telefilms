@@ -277,3 +277,30 @@ model HeatmapClick {
   viewportH Int?
   createdAt DateTime @default(now())
 }
+
+/** Una conexión de Meta por país. El token va cifrado; desconectar borra la fila. */
+model MetaConnection {
+  id              String    @id @default(cuid())
+  country         String    @unique
+  businessId      String    @default("")
+  businessName    String    @default("")
+  adAccountId     String    @default("")
+  adAccountName   String    @default("")
+  pixelId         String    @default("")
+  pixelName       String    @default("")
+  pageId          String    @default("")
+  pageName        String    @default("")
+  pageCategory    String    @default("")
+  catalogId       String    @default("")
+  catalogName     String    @default("")
+  accessTokenEnc  String    @default("")
+  tokenType       String    @default("user")
+  tokenExpiresAt  DateTime?
+  scopes          String    @default("")
+  connectedFbUser String    @default("")
+  connectedById   String    @default("")
+  lastSyncAt      DateTime?
+  lastSyncSummary String    @default("")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
