@@ -176,14 +176,13 @@ export default function FilmDetailClient({ film, footer }: Props) {
   const tickets = (film.tickets ?? []).filter((x) => x.name.trim() && x.url.trim());
 
   const facts: { label: string; value: string }[] = [];
-  if (year) facts.push({ label: t('yearLabel'), value: year });
   if (hasDisplayableFilmMeta(film.director)) {
     facts.push({ label: t('directorLabel'), value: film.director.trim() });
   }
+  if (releaseDate) facts.push({ label: t('releaseDateLabel'), value: releaseDate });
   if (film.genres.length > 0) {
     facts.push({ label: t('genreLabel'), value: film.genres.map(displayFilmGenre).join(' · ') });
   }
-  if (releaseDate) facts.push({ label: t('releaseDateLabel'), value: releaseDate });
   if (hasDisplayableFilmMeta(film.duration)) {
     facts.push({ label: t('durationLabel'), value: film.duration.trim() });
   }
