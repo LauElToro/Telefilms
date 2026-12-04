@@ -13,7 +13,8 @@ import { homeSectionsIncludeFeatured } from '@/lib/cms/homeFeatured';
 import { actorNameKey } from '@/lib/actors';
 import { HERO_REGIONAL_MAX } from '@/lib/heroCarousel';
 import { isCountryCode } from '@/lib/countries';
-import { releaseDateToInput, ticketLinksFromJson } from '@/lib/tickets';
+import { cinemasForCountry } from '@/lib/cms/cinemas';
+import { releaseDateToInput, resolvePublicTickets, ticketLinksFromJson } from '@/lib/tickets';
 
 function splitLegacyDescriptionAndCast(
   description: string,
@@ -128,6 +129,14 @@ export async function cmsGetFilmById(id: string, country: string): Promise<Film 
   if (!row) return undefined;
   const film = toPublicFilm(row, country);
   if (!film) return undefined;
+  const override = pickOverride(row.countryOverrides, country);
+  film.tickets = resolvePublicTickets(
+    row.ticketsJson,
+    override?.ticketsJson,
+    row.country,
+    country,
+    await cinemasForCountry(country),
+  );
   film.castMembers = await castMembersWithPhoto(film.cast);
   return film;
 }

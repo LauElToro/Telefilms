@@ -7,6 +7,7 @@ function navFor(user: AdminSessionUser | null): AdminNavKey[] {
   if (!user) return ['dashboard'];
   const keys: AdminNavKey[] = ['dashboard'];
   if (canAccessModule(user, 'films')) keys.push('films');
+  keys.push('cinemas');
   if (canAccessModule(user, 'films') && canMutateCanonical(user)) keys.push('actors');
   if (canAccessModule(user, 'home') && (canMutateCanonical(user) || (user.scope === 'COUNTRY' && user.country))) {
     keys.push('banners');

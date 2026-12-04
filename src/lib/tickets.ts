@@ -1,23 +1,28 @@
-import type { CountryCode } from '@/lib/countries';
+import { defaultCinemas } from '@/lib/cinemas';
+import { COUNTRIES, type CountryCode } from '@/lib/countries';
 
 export type TicketLink = { name: string; url: string };
 
-const NAME_MAX = 40;
-const LINKS_MAX = 12;
+const NAME_MAX = 80;
+const LINKS_MAX = 24;
 
-/** Cadenas habituales de cada país, para no tipearlas cada vez. Se puede agregar cualquier otra. */
-export const CINEMA_SUGGESTIONS: Record<CountryCode, string[]> = {
-  AR: ['Cinemark Hoyts', 'Cinépolis', 'Showcase', 'Atlas Cines'],
-  MX: ['Cinépolis', 'Cinemex'],
-  CL: ['Cinemark', 'Cinépolis', 'Cineplanet', 'Muvix'],
-  PE: ['Cinépolis', 'Cinemark', 'Cineplanet', 'Movie Time', 'Cine Star', 'UVK'],
-  CO: ['Cine Colombia', 'Cinemark', 'Cinépolis', 'Procinal', 'Royal Films'],
-  BO: ['Cinemark', 'Multicine', 'Cine Center'],
+/** Países que no venían en la planilla: nombres para no tipearlos, sin URL hasta que el país la cargue. */
+const EXTRA_CINEMA_NAMES: Partial<Record<CountryCode, string[]>> = {
   UY: ['Movie', 'Grupocine', 'Life Cinemas'],
   PY: ['Cinemark'],
   EC: ['Supercines', 'Cinemark', 'Multicines'],
   ES: ['Cinesa', 'Yelmo', 'Kinépolis', 'Ocine'],
 };
+
+function suggestionNames(code: CountryCode): string[] {
+  const fromSheet = defaultCinemas(code).map((c) => c.name);
+  return fromSheet.length ? fromSheet : (EXTRA_CINEMA_NAMES[code] ?? []);
+}
+
+/** Cadenas habituales de cada país, para no tipearlas cada vez. Se puede agregar cualquier otra. */
+export const CINEMA_SUGGESTIONS: Record<CountryCode, string[]> = Object.fromEntries(
+  COUNTRIES.map((code) => [code, suggestionNames(code)]),
+) as Record<CountryCode, string[]>;
 
 export function normalizeTicketUrl(raw: string): string | null {
   const s = raw.trim();
@@ -54,6 +59,31 @@ export function ticketLinksFromJson(json: string | null | undefined): TicketLink
   } catch {
     return [];
   }
+}
+
+/**
+ * Qué cines ve el visitante en la ficha.
+ * Links propios del país (o de una película solo de ese país) pisan la lista general.
+ * Si no hay, se usan los cines cargados para el país. El respaldo regional queda para
+ * los países que todavía no tienen lista.
+ */
+export function resolvePublicTickets(
+  regionalJson: string | null | undefined,
+  overrideJson: string | null | undefined,
+  filmCountry: string | null | undefined,
+  visitorCountry: string,
+  catalog: TicketLink[],
+): TicketLink[] {
+  if (overrideJson != null) {
+    const own = ticketLinksFromJson(overrideJson);
+    if (own.length) return own;
+  }
+  if (filmCountry && filmCountry === visitorCountry) {
+    const own = ticketLinksFromJson(regionalJson);
+    if (own.length) return own;
+  }
+  if (catalog.length) return catalog;
+  return ticketLinksFromJson(regionalJson);
 }
 
 /** Fecha `YYYY-MM-DD` del panel → mediodía UTC, así no cambia de día en ningún huso horario. */

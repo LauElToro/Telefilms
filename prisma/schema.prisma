@@ -128,6 +128,13 @@ model SiteSettings {
   updatedAt           DateTime @updatedAt
 }
 
+/** Cadenas de cine de un país. Si no hay fila, el sitio usa la lista inicial. */
+model CountryCinema {
+  country     String   @id
+  cinemasJson String   @default("[]")
+  updatedAt   DateTime @updatedAt
+}
+
 model PressArticle {
   id             String   @id @default(cuid())
   title          String

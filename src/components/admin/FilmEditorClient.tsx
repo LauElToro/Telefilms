@@ -32,6 +32,7 @@ import { Badge, Card, Field, Notice, Segmented, Switch, cx, ui } from '@/compone
 import { editorTrailerValue, isPlayableTrailerUrl } from '@/lib/mediaUrl';
 import { translateFilmGenreToEnglish } from '@/lib/filmGenresI18n';
 import { homeSectionsIncludeFeatured } from '@/lib/cms/homeFeatured';
+import { defaultCinemas } from '@/lib/cinemas';
 import {
   CINEMA_SUGGESTIONS,
   normalizeTicketUrl,
@@ -301,10 +302,10 @@ function TicketLinksField({
 }: {
   rows: TicketRow[];
   setRows: React.Dispatch<React.SetStateAction<TicketRow[]>>;
-  suggestions: string[];
+  suggestions: TicketLink[];
 }) {
   const used = new Set(rows.map((r) => r.name.trim().toLowerCase()));
-  const pending = suggestions.filter((s) => !used.has(s.toLowerCase()));
+  const pending = suggestions.filter((s) => s.name.trim() && !used.has(s.name.trim().toLowerCase()));
   const update = (key: number, patch: Partial<TicketLink>) =>
     setRows((prev) => prev.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
@@ -347,15 +348,15 @@ function TicketLinksField({
         <p className="text-xs text-adm-muted">Sin cines cargados: la ficha no muestra «Compra tus boletos».</p>
       )}
       <div className="flex flex-wrap gap-1.5">
-        {pending.map((name) => (
+        {pending.map((s) => (
           <button
-            key={name}
+            key={s.name}
             type="button"
-            onClick={() => setRows((prev) => [...prev, { name, url: '', key: ++ticketKey }])}
+            onClick={() => setRows((prev) => [...prev, { name: s.name, url: s.url, key: ++ticketKey }])}
             className="inline-flex h-7 items-center gap-1 rounded-full border border-adm-line-strong px-3 text-xs font-semibold text-adm-muted transition-colors hover:border-adm-accent/40 hover:text-adm-fg"
           >
             <Plus className="h-3 w-3" />
-            {name}
+            {s.name}
           </button>
         ))}
         <button
@@ -532,7 +533,9 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
   const [galleryDraft, setGalleryDraft] = useState('');
   const [releaseDate, setReleaseDate] = useState('');
   const [tickets, setTickets] = useState<TicketRow[]>([]);
+  const [catalog, setCatalog] = useState<TicketLink[]>([]);
   const [textLocale, setTextLocale] = useState<'es' | 'en'>('es');
+  const ticketCountry = viewer.country ?? (contentCountry || (region === 'EU' ? 'ES' : ''));
 
   useEffect(() => {
     if (!filmId) return;
@@ -588,7 +591,7 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
         setPublishTo(isoToLocal(item.publishTo));
         setGallery((item.gallery ?? []).map((g) => g.url).filter(Boolean));
         setReleaseDate(releaseDateToInput(ov?.releaseDate ?? item.releaseDate));
-        setTickets(toTicketRows(ticketLinksFromJson(ov?.ticketsJson ?? item.ticketsJson)));
+        setTickets(toTicketRows(ticketLinksFromJson(overrideMode ? ov?.ticketsJson : item.ticketsJson)));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -597,6 +600,28 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
       cancelled = true;
     };
   }, [filmId, secret, router, viewer.country]);
+
+  useEffect(() => {
+    if (!isCountryCode(ticketCountry)) {
+      setCatalog([]);
+      return;
+    }
+    setCatalog(defaultCinemas(ticketCountry));
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/admin/${secret}/cinemas?country=${ticketCountry}`, { credentials: 'include' });
+        if (!res.ok) return;
+        const data = (await res.json()) as { cinemas?: TicketLink[] };
+        if (!cancelled && Array.isArray(data.cinemas)) setCatalog(data.cinemas);
+      } catch {
+        /* queda la lista inicial */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [secret, ticketCountry]);
 
   const values = useMemo(
     () => ({
@@ -863,10 +888,12 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
   ];
 
   const regionCountries = viewer.countryChoices.filter((c) => regionForCountry(c.code) === region);
-  const ticketCountry = viewer.country ?? (contentCountry || (region === 'EU' ? 'ES' : ''));
-  const cinemaSuggestions = isCountryCode(ticketCountry)
+  const fallbackNames = isCountryCode(ticketCountry)
     ? CINEMA_SUGGESTIONS[ticketCountry]
     : [...new Set(LATAM_COUNTRIES.flatMap((c) => CINEMA_SUGGESTIONS[c]))];
+  const cinemaSuggestions: TicketLink[] = catalog.length
+    ? catalog
+    : fallbackNames.map((name) => ({ name, url: '' }));
   const ticketScopeLabel = countryMode
     ? viewer.countryLabel
     : ticketCountry
@@ -1217,8 +1244,11 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
             <>
               {!countryMode && !contentCountry && region === 'LATAM' ? (
                 <Notice icon={Info} title="Cada país carga su fecha y sus cines">
-                  Lo que pongas acá se ve en los países de Latinoamérica que no hayan cargado los suyos. Las cuentas de cada
-                  país lo pueden cambiar desde su versión de la ficha.
+                  La fecha de acá se ve en los países que no cargaron la suya. Los cines se cargan en{' '}
+                  <Link href={`/admin/${secret}/cinemas`} className="font-semibold text-adm-fg underline-offset-2 hover:underline">
+                    Cines
+                  </Link>{' '}
+                  y se ven en todas las fichas de ese país. Los links de abajo quedan para un país que todavía no tiene lista.
                 </Notice>
               ) : null}
               <Card
@@ -1249,10 +1279,23 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
                   <p className={cx(ui.hint, 'mt-2')}>Sin fecha propia, se usa la de la ficha regional.</p>
                 ) : null}
               </Card>
+              {isCountryCode(ticketCountry) && catalog.length > 0 ? (
+                <Notice icon={Ticket} title={`Cines de ${ticketScopeLabel ?? ticketCountry}`}>
+                  {catalog.map((c) => c.name).join(', ')}. Se ven en esta ficha para quien entra desde ese país.{' '}
+                  <Link href={`/admin/${secret}/cinemas`} className="font-semibold text-adm-fg underline-offset-2 hover:underline">
+                    Editar cines
+                  </Link>
+                  . Los links de abajo son solo para esta película: si los cargás, reemplazan esa lista.
+                </Notice>
+              ) : null}
               <Card
-                title="Compra tus boletos"
+                title="Links de esta película"
                 icon={Ticket}
-                description={`Link de la película en cada cine${ticketScopeLabel ? ` de ${ticketScopeLabel}` : ''}. Actualizalo cuando el cine publique los horarios.`}
+                description={
+                  isCountryCode(ticketCountry)
+                    ? `Opcional. Si el cine publica la página de esta película en ${ticketScopeLabel ?? 'el país'}, pegá ese link.`
+                    : 'Respaldo para los países que todavía no cargaron sus cines. Actualizalo cuando el cine publique los horarios.'
+                }
               >
                 <TicketLinksField rows={tickets} setRows={setTickets} suggestions={cinemaSuggestions} />
               </Card>

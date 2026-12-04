@@ -8,6 +8,7 @@ import {
   Mail,
   Newspaper,
   Plus,
+  Ticket,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -80,6 +81,7 @@ export default async function AdminDashboardPage({ params }: Props) {
 
   const actions: { href: string; label: string; desc: string; icon: LucideIcon; show: boolean }[] = [
     { href: `${b}/films/new`, label: 'Nueva película', desc: 'Ficha, reparto, tráiler', icon: Plus, show: can('films') },
+    { href: `${b}/cinemas`, label: 'Cines', desc: 'Dónde comprar entradas', icon: Ticket, show: !!user },
     {
       href: `${b}/films/banners`,
       label: 'Banners de portada',
