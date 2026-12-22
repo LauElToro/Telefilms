@@ -366,19 +366,64 @@ async function main() {
     console.log('[seed] Superadmin creado:', adminUser);
   }
 
-  const avisoLegal = readFileSync(join(__dirname, '../src/content/legal/aviso-legal.html'), 'utf8');
-  const privacyLegal = readFileSync(join(__dirname, '../src/content/legal/privacidad.html'), 'utf8');
+  const avisoLegalEs = readFileSync(join(__dirname, '../src/content/legal/aviso-legal.html'), 'utf8');
+  const privacyLegalEs = readFileSync(join(__dirname, '../src/content/legal/privacidad.html'), 'utf8');
+  const avisoLegalLatam = readFileSync(join(__dirname, '../src/content/legal/aviso-legal-latam.html'), 'utf8');
+  const privacyLegalLatam = readFileSync(join(__dirname, '../src/content/legal/privacidad-latam.html'), 'utf8');
+  const aboutEs =
+    'Diamond Films España es una distribuidora independiente de cine, con sede en Madrid. Lleva a las salas españolas películas de calidad para todos los públicos.\n\nEn estos años ha estrenado títulos como La Asistenta, la saga After, John Wick 4, Lion, Háblame y Moonlight. La Asistenta se convirtió en la película más taquillera de la historia de la distribuidora en España.\n\nEl equipo trabaja con productoras y estudios para acercar estrenos, campañas y materiales al circuito de cines de España, con fechas y comunicación adaptadas al territorio.\n\nEste recorrido posiciona a Diamond Films España como un socio estratégico para la distribución de contenidos de alto valor comercial.';
+
+  async function ensureSettingsRow(country, data) {
+    const existing = await prisma.siteSettings.findUnique({ where: { country } });
+    if (existing) return existing;
+    const max = await prisma.siteSettings.aggregate({ _max: { id: true } });
+    return prisma.siteSettings.create({
+      data: { id: (max._max.id ?? 0) + 1, country, ...data },
+    });
+  }
+
+  await ensureSettingsRow('_LATAM', {
+    contactEmail: 'info@diamondfilms.com',
+    termsOfUseText: avisoLegalLatam,
+    privacyPolicyText: privacyLegalLatam,
+  });
+  await ensureSettingsRow('_EU', {
+    contactEmail: 'info@diamondfilms.es',
+    aboutBody: aboutEs,
+    termsOfUseText: avisoLegalEs,
+    privacyPolicyText: privacyLegalEs,
+  });
+
   const siteRows = await prisma.siteSettings.findMany();
   for (const currentSite of siteRows) {
     const patch = {};
-    if (!currentSite.termsOfUseText?.includes('DIAMOND FILMS ESPAÑA DISTRIBUCIÓN')) {
-      patch.termsOfUseText = avisoLegal;
-    }
-    if (!currentSite.privacyPolicyText?.includes('DIAMOND FILMS ESPAÑA DISTRIBUCIÓN')) {
-      patch.privacyPolicyText = privacyLegal;
+    const isEu = currentSite.country === '_EU' || currentSite.country === 'ES';
+    const terms = currentSite.termsOfUseText ?? '';
+    const privacy = currentSite.privacyPolicyText ?? '';
+    if (isEu) {
+      if (!terms.includes('DIAMOND FILMS ESPAÑA DISTRIBUCIÓN') || terms.includes('diamondfils')) {
+        patch.termsOfUseText = avisoLegalEs;
+      }
+      if (!privacy.includes('DIAMOND FILMS ESPAÑA DISTRIBUCIÓN') || privacy.includes('diamondfils')) {
+        patch.privacyPolicyText = privacyLegalEs;
+      }
+      if (!currentSite.aboutBody?.trim()) patch.aboutBody = aboutEs;
+      if (!currentSite.contactEmail?.trim() || currentSite.contactEmail === 'info@diamondfilms.com') {
+        patch.contactEmail = 'info@diamondfilms.es';
+      }
+    } else if (currentSite.country === '_LATAM') {
+      if (!terms.trim() || terms.includes('DIAMOND FILMS ESPAÑA DISTRIBUCIÓN') || terms.includes('diamondfils')) {
+        patch.termsOfUseText = avisoLegalLatam;
+      }
+      if (!privacy.trim() || privacy.includes('DIAMOND FILMS ESPAÑA DISTRIBUCIÓN') || privacy.includes('diamondfils')) {
+        patch.privacyPolicyText = privacyLegalLatam;
+      }
+    } else if (terms.includes('diamondfils') || privacy.includes('diamondfils')) {
+      patch.termsOfUseText = terms.replaceAll('diamondfils', 'diamondfilms');
+      patch.privacyPolicyText = privacy.replaceAll('diamondfils', 'diamondfilms');
     }
     if (/telefilms/i.test(currentSite.contactEmail ?? '')) {
-      patch.contactEmail = 'info@diamondfilms.com';
+      patch.contactEmail = isEu ? 'info@diamondfilms.es' : 'info@diamondfilms.com';
     }
     if (Object.keys(patch).length) {
       await prisma.siteSettings.update({ where: { id: currentSite.id }, data: patch });

@@ -148,7 +148,7 @@ async function loadSiteSettings(country?: string): Promise<PublicSiteSettings> {
   const key = country || '_default';
   const cached = unstable_cache(
     () => cmsGetSiteSettingsFromDb(country),
-    ['cms-site-settings-public-v10', key],
+    ['cms-site-settings-public-v11', key],
     { revalidate: 300, tags: [CMS_SITE_SETTINGS_CACHE_TAG] },
   );
   return cached();

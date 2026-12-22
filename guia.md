@@ -17,7 +17,7 @@ Sitio público:
 
 ## 2. Tamaños y pesos ideales
 
-El panel convierte las imágenes a WebP y, si superan 2560 px de ancho, las reduce. Conviene subirlas ya en el tamaño correcto. Hay pósters viejos de 45–55 MB (por ejemplo *Tigre de Papel* y *Quiero tu Sexo*) que frenan el catálogo.
+El panel convierte las imágenes a WebP y, si superan 2560 px de ancho, las reduce. Conviene subirlas ya en el tamaño correcto. Los pósters de *Tigre de Papel* y *Quiero tu Sexo* ya están en versión web liviana.
 
 | Material | Proporción | Tamaño ideal | Mínimo | Peso ideal | Dónde se usa |
 |---|---|---|---|---|---|
@@ -82,11 +82,11 @@ Qué se ve bien:
 - Catálogo propio, distinto del de Argentina.
 - En *Hokum* hay fecha de estreno y cines Cinesa, Yelmo y Kinépolis.
 
-Qué conviene corregir en el contenido:
+Contenido de España ya corregido:
 
-- Pósters que no cargan y quedan con el logo: *Sed de Sangre*, *Animal Friends*, *Spa Weekend*, *Entrega al Límite*. El de *Sed de Sangre* apunta a `diamondfilms.es` y esa URL da 404.
-- Pósters enormes que tardan en aparecer: *Tigre de Papel* (~55 MB) y *Quiero tu Sexo* (~45 MB).
-- Géneros duplicados o con error: `Thriler` / `Thriller`, `Aventura` / `Aventuras`, `Ciencia ficción` / `Ciencia-Ficción`, `Thriller. Drama`.
-- **Sobre nosotros** en España muestra el mismo texto de LATAM. Se puede cargar un texto propio en **Sitio web**, eligiendo Europa o España.
-- En el aviso legal figura `info@diamondfils.es` (falta la “m”).
-- La política de cookies es la misma para todos los países y está redactada para Diamond Films España. En `/AR` también aparece ese texto.
+- Pósters de *Sed de Sangre*, *Animal Friends*, *Spa Weekend* y *Entrega al Límite*.
+- Pósters de *Tigre de Papel* y *Quiero tu Sexo* pasados a versión web liviana.
+- Géneros unificados: `Thriller`, `Aventura`, `Ciencia ficción`, y `Thriller` + `Drama`.
+- **Sobre nosotros** en España tiene texto propio de Diamond Films España.
+- El aviso legal usa `info@diamondfilms.es`.
+- La política de cookies de `/ES` es la de España. En `/AR` se muestra la de Latinoamérica.

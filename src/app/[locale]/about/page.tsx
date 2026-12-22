@@ -28,7 +28,7 @@ export default async function AboutPage({ params }: Props) {
   return (
     <AboutPageClient
       footer={<Footer />}
-      aboutBody={settings.aboutBody || tHome('aboutBody')}
+      aboutBody={settings.aboutBody || (locale === 'ES' ? tHome('aboutBodyEs') : tHome('aboutBody'))}
       aboutVideoUrl={settings.aboutVideoUrl}
     />
   );

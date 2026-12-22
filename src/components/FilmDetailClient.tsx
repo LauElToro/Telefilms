@@ -154,7 +154,7 @@ export default function FilmDetailClient({ film, footer }: Props) {
   const locale = useLocale();
   const year = formatFilmYear(film.year);
   const castList = (film.castMembers ?? []).filter((m) => m.name.trim());
-  const stills = exampleStills(film);
+  const stills = filmStills(film);
   const youtubeWatchUrl =
     film.videoUrl && isLikelyYoutubeUrl(film.videoUrl)
       ? film.videoUrl.trim()

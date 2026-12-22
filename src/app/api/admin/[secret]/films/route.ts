@@ -3,7 +3,7 @@ import { requireAdminApi } from '@/lib/adminApiGuard';
 import { adminContentWhere, canMutateCanonical, resolveContentTarget } from '@/lib/adminAuth';
 import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
-import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
+import { normalizeFilmGenres, translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
 import { getPrisma } from '@/lib/prisma';
 import { homeSectionsJsonWithFeatured } from '@/lib/cms/homeFeatured';
 import { parseActorInputs, syncFilmActors } from '@/lib/actors';
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
   const genres = Array.isArray(body.genres)
     ? (body.genres as unknown[]).map((g) => String(g).trim()).filter(Boolean)
     : [];
-  const g = genres.length ? genres : ['General'];
+  const g = normalizeFilmGenres(genres.length ? genres : ['General']);
 
   try {
     const titleEnAuto = await autoTranslateIfMissing({

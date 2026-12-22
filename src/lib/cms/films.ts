@@ -15,6 +15,7 @@ import { HERO_REGIONAL_MAX } from '@/lib/heroCarousel';
 import { isCountryCode } from '@/lib/countries';
 import { cinemasForCountry } from '@/lib/cms/cinemas';
 import { releaseDateToInput, resolvePublicTickets, ticketLinksFromJson } from '@/lib/tickets';
+import { normalizeFilmGenres } from '@/lib/filmGenresI18n';
 
 function splitLegacyDescriptionAndCast(
   description: string,
@@ -67,6 +68,7 @@ function mapRow(f: PrismaFilm): Film {
   } catch {
     genres = [];
   }
+  genres = normalizeFilmGenres(genres.map((g) => String(g)));
 
   const split = splitLegacyDescriptionAndCast(f.description, f.castText);
   return {

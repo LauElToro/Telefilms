@@ -6,9 +6,17 @@ function genreKey(s: string): string {
   return s
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
+    .replace(/[-_/]+/g, ' ')
+    .replace(/\s+/g, ' ')
     .toLowerCase()
     .trim();
 }
+
+const GENRE_ALIASES: Record<string, string> = {
+  thriler: 'Thriller',
+  aventuras: 'Aventura',
+  'ciencia ficcion': 'Ciencia ficción',
+};
 
 /** Etiqueta ES (normalizada) → etiqueta EN para la UI en inglés. */
 const ES_TO_EN_LABEL: Record<string, string> = {
@@ -56,18 +64,45 @@ const ES_DISPLAY: Record<string, string> = {
   general: 'General',
 };
 
+function canonicalGenreLabel(label: string): string {
+  const trimmed = label.trim();
+  if (!trimmed) return '';
+  const k = genreKey(trimmed);
+  return GENRE_ALIASES[k] ?? ES_DISPLAY[k] ?? trimmed;
+}
+
+/** Parte «Thriller. Drama» y unifica typos como Thriler o Ciencia-Ficción. */
+export function normalizeFilmGenres(genres: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of genres) {
+    const parts = String(raw)
+      .split(/[.|/,;]+/)
+      .map((part) => canonicalGenreLabel(part))
+      .filter(Boolean);
+    for (const genre of parts) {
+      const key = genreKey(genre);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      out.push(genre);
+    }
+  }
+  return out;
+}
+
 export function displayFilmGenre(label: string): string {
-  const k = genreKey(label);
+  const canonical = canonicalGenreLabel(label);
+  const k = genreKey(canonical);
   if (!k) return label.trim();
-  return ES_DISPLAY[k] ?? label.trim();
+  return ES_DISPLAY[k] ?? canonical;
 }
 
 export function translateFilmGenreToEnglish(label: string): string {
-  const k = genreKey(label);
+  const k = genreKey(canonicalGenreLabel(label));
   if (!k) return label;
   return ES_TO_EN_LABEL[k] ?? label;
 }
 
 export function translateFilmGenresToEnglish(genres: string[]): string[] {
-  return genres.map((g) => translateFilmGenreToEnglish(g.trim())).filter(Boolean);
+  return normalizeFilmGenres(genres).map((g) => translateFilmGenreToEnglish(g)).filter(Boolean);
 }

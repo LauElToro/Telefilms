@@ -12,7 +12,7 @@ import {
 import type { FieldPermission } from '@/lib/countries';
 import { purgeAfterMediaOrCatalogUpdate } from '@/lib/cloudflarePurge';
 import { autoTranslateIfMissing } from '@/lib/autoTranslate';
-import { translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
+import { normalizeFilmGenres, translateFilmGenresToEnglish } from '@/lib/filmGenresI18n';
 import { getPrisma } from '@/lib/prisma';
 import { homeSectionsJsonWithFeatured } from '@/lib/cms/homeFeatured';
 import { parseActorInputs, syncFilmActors } from '@/lib/actors';
@@ -91,7 +91,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     if (allowed.has('duration') && body.duration != null) ov.duration = String(body.duration).trim();
     if (allowed.has('genres') && Array.isArray(body.genres)) {
       ov.genresJson = JSON.stringify(
-        (body.genres as unknown[]).map((g) => String(g).trim()).filter(Boolean),
+        normalizeFilmGenres((body.genres as unknown[]).map((g) => String(g).trim()).filter(Boolean)),
       );
     }
     if (allowed.has('trailer') && body.videoUrl !== undefined) {
@@ -143,7 +143,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   if (body.durationEn !== undefined) data.durationEn = strOrNull(body.durationEn);
   if (body.genres != null && Array.isArray(body.genres)) {
     const genres = (body.genres as unknown[]).map((g) => String(g).trim()).filter(Boolean);
-    const g = genres.length ? genres : ['General'];
+    const g = normalizeFilmGenres(genres.length ? genres : ['General']);
     data.genresJson = JSON.stringify(g);
     data.genresJsonEn = JSON.stringify(translateFilmGenresToEnglish(g));
   }

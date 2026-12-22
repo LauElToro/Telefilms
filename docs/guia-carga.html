@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Guía de carga y cuidado del sitio · Diamond Films</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 16mm 20mm 16mm;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      color: #1a1a1a;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      font-size: 10.6pt;
+      line-height: 1.48;
+      background: #fff;
+    }
+    h1, h2, h3, h4 { font-weight: 700; line-height: 1.2; color: #0b0b1a; }
+    h1 { font-size: 26pt; margin: 0 0 8px; letter-spacing: -0.03em; }
+    h2 {
+      font-size: 15.5pt;
+      margin: 18px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #111;
+      page-break-after: avoid;
+    }
+    h3 { font-size: 12pt; margin: 16px 0 6px; page-break-after: avoid; }
+    h4 { font-size: 10.8pt; margin: 12px 0 4px; page-break-after: avoid; }
+    p { margin: 0 0 8px; }
+    ul, ol { margin: 0 0 10px; padding-left: 18px; }
+    li { margin: 0 0 4px; }
+    a { color: #0b3a82; text-decoration: none; }
+    strong { font-weight: 700; }
+    em { font-style: italic; }
+    .cover {
+      min-height: 250mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+    }
+    .brand {
+      letter-spacing: 0.28em;
+      font-size: 10pt;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .cover-lead {
+      font-size: 13pt;
+      color: #333;
+      max-width: 150mm;
+    }
+    .meta {
+      color: #444;
+      font-size: 10pt;
+    }
+    .toc { page-break-after: always; }
+    .toc ol { padding-left: 22px; }
+    .toc li { margin-bottom: 6px; }
+    .section { page-break-before: auto; }
+    .section + .section { margin-top: 8px; }
+    .keep { page-break-inside: avoid; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 9.2pt;
+    }
+    th, td {
+      border: 1px solid #cfcfcf;
+      padding: 5px 6px;
+      vertical-align: top;
+      text-align: left;
+    }
+    td.nowrap, th.nowrap { white-space: nowrap; }
+    th { background: #111; color: #fff; font-weight: 600; }
+    tr:nth-child(even) td { background: #f6f6f6; }
+    .note, .ok, .warn, .bad {
+      border-left: 4px solid #111;
+      padding: 8px 10px;
+      margin: 8px 0 12px;
+      background: #f4f4f4;
+      page-break-inside: avoid;
+    }
+    .ok { border-color: #1f7a3a; background: #eef7f0; }
+    .warn { border-color: #9a6b00; background: #fff7e6; }
+    .bad { border-color: #9b1c1c; background: #fdeeee; }
+    h3 + .ok, h3 + .bad, h3 + .warn, h3 + .note { page-break-before: avoid; }
+    .steps { counter-reset: step; list-style: none; padding-left: 0; }
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding: 0 0 8px 28px;
+    }
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #111;
+      color: #fff;
+      font-size: 9pt;
+      font-weight: 700;
+      text-align: center;
+      line-height: 20px;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .card {
+      border: 1px solid #ddd;
+      padding: 8px 10px;
+      page-break-inside: avoid;
+    }
+    .small { font-size: 9.4pt; color: #333; }
+    .footer-note { margin-top: 18px; font-size: 9pt; color: #555; }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9.2pt;
+      background: #f0f0f0;
+      padding: 0 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <section class="cover">
+    <div>
+      <p class="brand">Diamond Films</p>
+      <h1>Guía de carga y cuidado del sitio</h1>
+      <p class="cover-lead">Manual operativo para el equipo de contenidos: materiales, proporciones, pesos, banners, galería, fechas por país, cines, Sobre nosotros, cookies y revisión de España.</p>
+    </div>
+    <div class="meta">
+      <p>Sitio Argentina: https://diamond-films.netlify.app/AR<br />
+      Sitio España: https://diamond-films.netlify.app/ES<br />
+      Países publicados: Argentina, México, Chile, Perú, Colombia, Bolivia, Uruguay, Paraguay, Ecuador y España.</p>
+      <p>Versión de trabajo: diciembre 2026. Los cambios de home en imagen, galería solo con stills, título «¿Quiénes somos?» y reel editable quedan visibles en el sitio publicado cuando se despliega esa versión.</p>
+    </div>
+  </section>
+
+  <section class="toc">
+    <h2>Índice</h2>
+    <ol>
+      <li>Cómo está organizado el sitio y el panel</li>
+      <li>Qué cambió en la web</li>
+      <li>Tamaños, proporciones y pesos de cada material</li>
+      <li>Manual detallado de cuidado, material por material</li>
+      <li>Cómo subir archivos desde el panel</li>
+      <li>Banners de la home</li>
+      <li>Ficha de película: póster, fondo, tráiler y galería</li>
+      <li>Fecha de estreno por país y cines</li>
+      <li>Sobre nosotros: texto y reel anual</li>
+      <li>Noticias y actores</li>
+      <li>Preview de España y cookies</li>
+      <li>Checklist antes de publicar</li>
+      <li>Errores frecuentes y cómo evitarlos</li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <h2>1. Cómo está organizado el sitio y el panel</h2>
+    <p>El sitio público se abre por país. Cada visitante entra a una ruta como <code>/AR</code> o <code>/ES</code>. Latinoamérica y España <strong>no comparten catálogo</strong>: una película de LATAM no aparece en España, y una de España no aparece en Argentina.</p>
+    <p>El panel de carga tiene estas secciones útiles para el día a día:</p>
+    <table>
+      <thead>
+        <tr><th>Sección</th><th>Para qué se usa</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Películas</td><td>Alta y edición de fichas: textos, póster, fondo, tráiler, galería, fecha y publicación.</td></tr>
+        <tr><td>Cines</td><td>Lista de cadenas y links de cada país. Esa lista se ve en las fichas de ese país.</td></tr>
+        <tr><td>Actores</td><td>Nombre y foto de cada persona del reparto.</td></tr>
+        <tr><td>Banners de portada</td><td>Orden del carrusel de la home, segundos en pantalla y banner propio de cada país.</td></tr>
+        <tr><td>Noticias</td><td>Notas, imagen principal, foto de autor y vídeo opcional.</td></tr>
+        <tr><td>Sitio web</td><td>Redes, texto de «¿Quiénes somos?», reel institucional y textos legales.</td></tr>
+      </tbody>
+    </table>
+    <h3>Quién carga qué</h3>
+    <ul>
+      <li><strong>Equipo regional LATAM:</strong> carga la ficha general de las películas de Latinoamérica, los 5 banners regionales y la fecha general de estreno.</li>
+      <li><strong>Usuario de un país</strong> (por ejemplo Argentina o México): abre la misma película y puede cargar <em>su</em> fecha, <em>sus</em> textos si tiene permiso, y ocultarla solo en su país. Si deja un campo vacío, se usa el dato regional.</li>
+      <li><strong>Equipo de Europa / España:</strong> trabaja el catálogo de España, los banners de España y los textos de Europa.</li>
+      <li><strong>Superadmin:</strong> puede entrar a cualquier país o región.</li>
+    </ul>
+    <div class="note">
+      <strong>Regla práctica.</strong> Primero se carga la ficha regional. Después cada país completa lo suyo: fecha, cines y, si hace falta, banner 6. España se carga aparte, en región España.
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>2. Qué cambió en la web</h2>
+    <h3>Home: banners en imagen</h3>
+    <p>El carrusel de la portada muestra <strong>solo la imagen</strong> del banner o el fondo de la película. Cada pieza dura, por defecto, 8 segundos. El botón <strong>Ver más</strong> abre la ficha. El tráiler ya no se reproduce solo en la home: queda en la ficha, detrás del botón de play.</p>
+    <p>Esto evita que, en esos 8 segundos, el visitante vea el logo de apertura del tráiler en lugar del arte de la película.</p>
+    <h3>Galería: solo stills</h3>
+    <p>En cada ficha, la sección <strong>Galería</strong> muestra únicamente las fotos cargadas en <strong>Imágenes y tráiler → Galería</strong>. El póster sigue en la ficha técnica, a la izquierda. El fondo sigue en el encabezado. La miniatura de YouTube ya no se suma sola.</p>
+    <p>Si una película no tiene stills cargados, la sección Galería no aparece. Eso es correcto: no se rellena con el póster.</p>
+    <h3>Sobre nosotros</h3>
+    <p>El título público es <strong>¿Quiénes somos?</strong>. El texto y el reel se editan en <strong>Sitio web → ¿Quiénes somos?</strong>.</p>
+  </section>
+
+  <section class="section">
+    <h2>3. Tamaños, proporciones y pesos de cada material</h2>
+    <p>El panel convierte las imágenes a WebP y, si superan <strong>2560 px de ancho</strong>, las reduce. Aun así conviene exportarlas ya en el tamaño de uso. Un original de imprenta de 40–55 MB puede tardar en subir, y si supera 25 MB el sistema ya no lo optimiza: lo guarda tal cual y la web queda lenta.</p>
+    <p>Los pósters de <em>Tigre de Papel</em> y <em>Quiero tu Sexo</em> ya se pasaron a versión web liviana. Si entra un original de imprenta, hay que exportarlo igual antes de subirlo.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Material</th>
+          <th>Proporción</th>
+          <th class="nowrap">Tamaño ideal</th>
+          <th class="nowrap">Mínimo</th>
+          <th>Peso ideal ya publicado</th>
+          <th>Dónde se ve</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Póster</td>
+          <td>2:3 vertical</td>
+          <td class="nowrap">1000×1500 px</td>
+          <td class="nowrap">600×900 px</td>
+          <td>150–400 KB</td>
+          <td>Catálogo y ficha técnica</td>
+        </tr>
+        <tr>
+          <td>Fondo de ficha / banner de home</td>
+          <td>16:9 horizontal</td>
+          <td class="nowrap">1920×1080 px</td>
+          <td class="nowrap">1280×720 px</td>
+          <td>250–600 KB</td>
+          <td>Home y encabezado de ficha</td>
+        </tr>
+        <tr>
+          <td>Fondo ultra wide (opcional)</td>
+          <td>21:9</td>
+          <td class="nowrap">2560×1080 px</td>
+          <td class="nowrap">1920×823 px</td>
+          <td>300–700 KB</td>
+          <td>Pantallas muy anchas</td>
+        </tr>
+        <tr>
+          <td>Still de galería</td>
+          <td>16:9 horizontal</td>
+          <td class="nowrap">1920×1080 px</td>
+          <td class="nowrap">1280×720 px</td>
+          <td>200–500 KB</td>
+          <td>Galería de la ficha</td>
+        </tr>
+        <tr>
+          <td>Foto de actor</td>
+          <td>1:1</td>
+          <td class="nowrap">600×600 px</td>
+          <td class="nowrap">300×300 px</td>
+          <td>40–120 KB</td>
+          <td>Reparto, recorte circular</td>
+        </tr>
+        <tr>
+          <td>Imagen de noticia</td>
+          <td>16:9</td>
+          <td class="nowrap">1600×900 px</td>
+          <td class="nowrap">1200×675 px</td>
+          <td>200–500 KB</td>
+          <td>Home y listado de noticias</td>
+        </tr>
+        <tr>
+          <td>Foto de autor</td>
+          <td>Vertical u horizontal</td>
+          <td>800 px de lado</td>
+          <td>400 px</td>
+          <td>80–200 KB</td>
+          <td>Nota</td>
+        </tr>
+        <tr>
+          <td>Tráiler</td>
+          <td>16:9</td>
+          <td>1920×1080</td>
+          <td>1280×720</td>
+          <td>YouTube, o MP4 hasta ~15 MB</td>
+          <td>Ficha, botón de play</td>
+        </tr>
+        <tr>
+          <td>Reel institucional</td>
+          <td>16:9</td>
+          <td>1920×1080</td>
+          <td>1280×720</td>
+          <td>WebM/MP4, 8–15 MB</td>
+          <td>Sobre nosotros</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="warn">
+      <strong>Peso de referencia.</strong> Un archivo de más de 5 MB ya es pesado para la web. El tope de optimización del panel es 25 MB. Si el original de imprenta pesa 40 MB, hay que exportar una versión web antes de subirla.
+    </div>
+    <h3>Formatos aceptados</h3>
+    <ul>
+      <li>Imágenes: JPG, PNG, WebP y TIFF. El panel las pasa a WebP cuando puede.</li>
+      <li>Vídeos: MP4, WebM o MOV. Para la web, preferir MP4 o WebM.</li>
+      <li>Tráiler recomendado: enlace de YouTube (watch, youtu.be o shorts).</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>4. Manual detallado de cuidado, material por material</h2>
+
+    <h3>4.1 Cómo recorta la web</h3>
+    <p>Casi todas las imágenes se muestran llenando un recuadro. Si la foto no tiene la proporción de ese recuadro, la web agranda y recorta. No agrega bandas: corta lo que sobra.</p>
+    <ul>
+      <li>Un póster vertical metido en un banner 16:9 pierde cabeza y pies.</li>
+      <li>Un still cuadrado en la galería pierde los lados.</li>
+      <li>Un fondo demasiado bajo, o con el sujeto pegado al borde, queda cortado en celulares y en pantallas anchas.</li>
+    </ul>
+    <p>Por eso cada material tiene su proporción. No se reutiliza un archivo para otro uso.</p>
+
+    <h3>4.2 Póster</h3>
+    <div class="keep">
+      <p><strong>Dónde se carga:</strong> ficha de la película → pestaña <strong>Imágenes y tráiler</strong> → campo <strong>Póster</strong>.</p>
+      <p><strong>Dónde se ve:</strong> grilla del catálogo y columna izquierda de la ficha técnica.</p>
+      <ul>
+        <li>Proporción 2:3, ideal 1000×1500 px. Mínimo 600×900 px. Para pantallas retina se puede usar 2000×3000 px, siempre que el peso publicado quede liviano.</li>
+        <li>Arte completo, sin bandas negras, sin marco de imprenta y sin marcas de corte.</li>
+        <li>El título de la película puede ir en el arte. No hace falta repetirlo fuera.</li>
+        <li>No usar el póster como fondo, ni como still de galería, ni como banner de home.</li>
+        <li>Si el póster no carga, el sitio muestra el logo de Diamond Films sobre fondo oscuro. Eso indica URL rota o archivo faltante, no un recorte.</li>
+      </ul>
+    </div>
+
+    <h3>4.3 Fondo de la ficha</h3>
+    <div class="keep">
+      <p><strong>Dónde se carga:</strong> ficha → <strong>Imágenes y tráiler</strong> → campo <strong>Fondo</strong>.</p>
+      <p><strong>Dónde se ve:</strong> encabezado grande de la ficha, detrás del título. Si esa película entra al carrusel de la home, también se usa como imagen del banner.</p>
+      <ul>
+        <li>Horizontal 16:9, ideal 1920×1080 px. Mínimo 1280×720 px.</li>
+        <li>Elegir un fotograma ancho, con aire alrededor de caras y cuerpos.</li>
+        <li>El título y la sinopsis de la home van abajo a la izquierda, sobre una franja oscura. No poner texto importante, logos chicos ni caras en esa zona ni pegados a los bordes.</li>
+        <li>Evitar fondos con mucho texto quemado: en móvil se recorta y se vuelve ilegible.</li>
+        <li>Si no hay fondo, la ficha usa el póster como respaldo y el encabezado queda mal recortado. Siempre cargar fondo propio.</li>
+      </ul>
+    </div>
+
+    <h3>4.4 Banner propio de home</h3>
+    <div class="keep">
+      <p><strong>Dónde se carga:</strong> <strong>Banners de portada → Nuevo banner</strong>.</p>
+      <ul>
+        <li>La imagen es obligatoria. Misma regla que el fondo: 16:9, 1920×1080 px.</li>
+        <li>Título y bajada se escriben en el panel; no hace falta quemarlos en la imagen.</li>
+        <li>El vídeo de fondo es opcional. La portada muestra la imagen del banner.</li>
+        <li>Si el banner lleva link, usar una URL completa. Si es una película del catálogo, conviene elegir esa película como banner en lugar de armar uno aparte.</li>
+      </ul>
+    </div>
+
+    <h3>4.5 Stills de galería</h3>
+    <div class="keep">
+      <p><strong>Dónde se carga:</strong> ficha → <strong>Imágenes y tráiler</strong> → <strong>Galería</strong> → <strong>Agregar foto</strong> → <strong>Agregar a la galería</strong> → Guardar.</p>
+      <p><strong>Dónde se ve:</strong> debajo del reparto, en una grilla de recuadros 16:9.</p>
+      <ul>
+        <li>Usar fotogramas horizontales 16:9, ideal 1920×1080 px.</li>
+        <li>El póster no va en la galería. El fondo tampoco, salvo que sea un still distinto y horizontal.</li>
+        <li>No subir fotos verticales, cuadradas ni de making-of con bandas.</li>
+        <li>Con 4 a 8 stills alcanza. Más fotos pesan y alargan la ficha.</li>
+        <li>Revisar que cada still se entienda recortado: caras al centro, sin texto en los bordes.</li>
+        <li>La galería es de la ficha regional. Un usuario de país no edita esa lista.</li>
+      </ul>
+    </div>
+
+    <h3>4.6 Tráiler</h3>
+    <div class="keep">
+      <p><strong>Dónde se carga:</strong> ficha → <strong>Imágenes y tráiler</strong> → campo de tráiler.</p>
+      <p><strong>Dónde se ve:</strong> solo en la ficha, con el botón de play. Ya no se reproduce solo en la home.</p>
+      <ul>
+        <li>Preferir el enlace de YouTube. Es lo más liviano y estable.</li>
+        <li>Si se sube archivo: MP4 o WebM, 1920×1080, idealmente hasta ~15 MB.</li>
+        <li>Comprobar que el enlace abre el tráiler correcto y que el vídeo no está privado ni restringido por país.</li>
+        <li>El checklist de la ficha marca el tráiler como completo solo si la URL se puede reproducir.</li>
+      </ul>
+    </div>
+
+    <h3>4.7 Reel institucional</h3>
+    <div class="keep">
+      <p><strong>Dónde se carga:</strong> <strong>Sitio web → ¿Quiénes somos? → Reel institucional</strong>.</p>
+      <ul>
+        <li>16:9, 1920×1080, WebM o MP4, 8–15 MB. También se puede pegar un enlace de YouTube.</li>
+        <li>El reel actual dura alrededor de 1 minuto 13 segundos y pesa unos 11 MB. Un reemplazo anual debería quedar en ese orden de peso.</li>
+        <li>Exportar una versión web. No subir el máster de edición.</li>
+      </ul>
+    </div>
+
+    <h3>4.8 Foto de actor</h3>
+    <div class="keep">
+      <p><strong>Dónde se carga:</strong> <strong>Actores</strong>, o al armar el reparto de la ficha.</p>
+      <ul>
+        <li>Cuadrada, ideal 600×600 px. Cara centrada: en el sitio se muestra en un círculo.</li>
+        <li>Si la foto es vertical, el círculo corta frente y mentón.</li>
+        <li>Si se cambia el nombre de un actor, se actualiza en todas sus películas.</li>
+      </ul>
+    </div>
+
+    <h3>4.9 Noticias</h3>
+    <div class="keep">
+      <ul>
+        <li>Imagen principal: 1600×900 px, horizontal. Mínimo 1200×675 px.</li>
+        <li>Foto de autor: opcional, unos 800 px de lado, 80–200 KB.</li>
+        <li>Revisar título, bajada y cuerpo antes de publicar. Las 3 notas más recientes pueden ir al banner de Noticias.</li>
+      </ul>
+    </div>
+
+    <h3>4.10 Textos</h3>
+    <ul>
+      <li>Revisar tildes, eñes, signos de apertura y nombres propios.</li>
+      <li>La sinopsis debería tener al menos 40 caracteres para que el checklist la marque completa. Conviene una sinopsis real, no un relleno.</li>
+      <li>Géneros: usar siempre la misma forma. Las formas correctas son <code>Thriller</code>, <code>Aventura</code> y <code>Ciencia ficción</code>. Si una película es thriller y drama, cargar los dos géneros por separado.</li>
+      <li>Un género mal escrito se ve en el catálogo y en la ficha. El sitio unifica typos conocidos, pero conviene cargarlos bien desde el panel.</li>
+      <li>Si la ficha regional tiene textos en inglés, completar título y sinopsis en inglés. El sitio público de cada país muestra el español.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>5. Cómo subir archivos desde el panel</h2>
+    <ol class="steps">
+      <li>Entrar al panel con la cuenta del país o de la región.</li>
+      <li>Abrir la ficha, el banner, la noticia o Sitio web, según el material.</li>
+      <li>En el campo de imagen o vídeo, elegir <strong>Subir</strong>. También se puede pegar una URL, pero lo recomendado es subir el archivo.</li>
+      <li>Arrastrar el archivo o hacer clic para elegirlo. Esperar a que termine la barra: primero sube, después convierte a WebP si es imagen.</li>
+      <li>Mirar la vista previa. Si el recorte de la vista previa ya corta caras, el archivo no sirve para ese campo.</li>
+      <li>Guardar. En la ficha se puede usar Ctrl+S.</li>
+      <li>Abrir la página pública del país correspondiente y revisar el resultado real, no solo la vista previa del panel.</li>
+    </ol>
+    <div class="note">
+      <strong>Qué hace el sistema al subir una imagen.</strong> Acepta JPG, PNG, WebP y TIFF de hasta 25 MB, corrige la orientación, reduce el ancho si supera 2560 px y guarda un WebP. Un TIFF que no se puede convertir hay que reexportarlo a JPG o PNG. Un archivo de más de 25 MB no se reencodea.
+    </div>
+    <h3>Después de guardar, revisar en público</h3>
+    <ul>
+      <li>Home del país: el banner se ve nítido, sin logo de tráiler, y <strong>Ver más</strong> abre la ficha correcta.</li>
+      <li>Catálogo: el póster se ve completo, en vertical, sin logo de respaldo.</li>
+      <li>Ficha: fondo, póster, tráiler, fecha, cines y galería.</li>
+      <li>Sobre nosotros: título, reel y texto del país o de la región.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>6. Banners de la home</h2>
+    <p>La portada arma un carrusel con hasta <strong>5 banners regionales</strong> y, si el país lo eligió, un <strong>banner 6</strong> propio. Cada pieza puede ser una película del catálogo o un banner creado a mano.</p>
+    <h3>Armar el carrusel regional</h3>
+    <ol class="steps">
+      <li>Ir a <strong>Banners de portada</strong>.</li>
+      <li>Elegir LATAM o España, según el equipo.</li>
+      <li>Sumar hasta 5 piezas. Pueden ser películas publicadas o banners propios.</li>
+      <li>Ordenarlas. El primero es el que más se ve.</li>
+      <li>Si hace falta, cambiar los segundos. El valor vacío usa 8 segundos. El rango permitido es de 2 a 60.</li>
+      <li>Guardar el carrusel.</li>
+    </ol>
+    <h3>Banner 6 de un país</h3>
+    <p>Los primeros 5 los define la región. Cada país puede elegir un sexto banner, que se ve solo en ese país. Un banner marcado como propio de Argentina solo puede usarse como banner 6 de Argentina.</p>
+    <h3>Qué imagen usar</h3>
+    <ul>
+      <li>Si el banner es una película, la home usa el <strong>fondo</strong> de esa película. Por eso el fondo tiene que estar bien cargado.</li>
+      <li>Si el banner es propio, la home usa la imagen del banner.</li>
+      <li>En los dos casos se ve la imagen fija. El tráiler queda en la ficha.</li>
+    </ul>
+    <div class="warn">
+      <strong>Antes de publicar un banner.</strong> Abrir la home del país, esperar el paso de esa pieza y confirmar que se lee el título, que no hay caras cortadas y que <strong>Ver más</strong> lleva al destino correcto.
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>7. Ficha de película: póster, fondo, tráiler y galería</h2>
+    <p>La ficha del panel tiene cinco pestañas: <strong>Ficha</strong>, <strong>Reparto</strong>, <strong>Imágenes y tráiler</strong>, <strong>Estreno y cines</strong> y <strong>Publicación</strong>.</p>
+    <h3>Alta recomendada</h3>
+    <ol class="steps">
+      <li>Crear la película y elegir región: LATAM o España. Si es exclusiva de un país, marcar ese país.</li>
+      <li>Completar título, título original si corresponde, año, dirección, duración, clasificación, géneros y sinopsis.</li>
+      <li>Cargar elenco en <strong>Reparto</strong>.</li>
+      <li>En <strong>Imágenes y tráiler</strong>, subir póster, fondo y tráiler.</li>
+      <li>Agregar stills horizontales a la galería. No agregar el póster.</li>
+      <li>En <strong>Estreno y cines</strong>, cargar la fecha general si ya está confirmada.</li>
+      <li>En <strong>Publicación</strong>, dejarla en borrador hasta revisar, o publicarla. Se puede programar un rango de fechas.</li>
+      <li>Abrir la ficha pública y recorrer póster, fondo, play del tráiler, fecha y galería.</li>
+    </ol>
+    <h3>Qué mira el checklist interno</h3>
+    <p>El panel marca como pendientes: título, sinopsis, póster, imagen de fondo, tráiler y reparto. En la ficha regional también pide textos en inglés. Ese checklist ayuda, pero no reemplaza la revisión pública: una URL puede estar cargada y aun así dar 404.</p>
+    <h3>Publicación</h3>
+    <ul>
+      <li><strong>Publicada:</strong> visible en la web. Apagada, queda como borrador.</li>
+      <li><strong>Destacada en la portada:</strong> se muestran hasta 2 destacadas, con imagen y sinopsis. Es distinto del carrusel de banners.</li>
+      <li><strong>Programar publicación:</strong> fuera del rango elegido, la película no se muestra.</li>
+      <li>Un usuario de país puede marcar <strong>Visible en [su país]</strong>. Si la oculta, desaparece solo ahí.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>8. Fecha de estreno por país y cines</h2>
+    <p>La fecha se carga en el panel, ficha de la película, pestaña <strong>Estreno y cines</strong>, campo <strong>Estreno en cines</strong>. Es un campo de fecha. Si hay una fecha cargada, se puede quitar con <strong>Quitar fecha</strong>.</p>
+    <p>En la ficha pública, la fecha aparece dentro de <strong>Ficha técnica</strong>, debajo de <strong>Dirección</strong>, con la etiqueta <strong>Fecha de estreno</strong>. Si no hay fecha, esa línea no se muestra.</p>
+
+    <h3>8.1 Fecha general de LATAM</h3>
+    <ol class="steps">
+      <li>Entrar con la cuenta regional de LATAM o con superadmin.</li>
+      <li>Abrir la película del catálogo latinoamericano.</li>
+      <li>Ir a <strong>Estreno y cines</strong>.</li>
+      <li>Completar <strong>Estreno en cines</strong> con la fecha general.</li>
+      <li>Guardar.</li>
+    </ol>
+    <p>Esa fecha se ve en todos los países de LATAM que todavía no cargaron la suya. El panel lo avisa: «La fecha de acá se ve en los países que no cargaron la suya».</p>
+
+    <h3>8.2 Fecha propia de un país</h3>
+    <ol class="steps">
+      <li>Entrar con la cuenta de ese país: Argentina, México, Chile, Perú, Colombia, Bolivia, Uruguay, Paraguay o Ecuador.</li>
+      <li>Abrir la misma película. El panel indica que se está editando la versión de ese país.</li>
+      <li>Ir a <strong>Estreno y cines</strong>.</li>
+      <li>Cargar la fecha de estreno de ese país.</li>
+      <li>Guardar.</li>
+    </ol>
+    <p>Si el país deja el campo vacío, se usa la fecha regional. Si carga una fecha, esa fecha reemplaza a la regional <strong>solo en ese país</strong>. México puede estrenar el 10 de abril y Argentina el 17 de abril: cada visitante ve la de su país.</p>
+    <div class="note">
+      <strong>Ejemplo.</strong> En Argentina, <em>La Invitación</em> muestra «6 de agosto de 2026». <em>Amor Fuera De Tiempo</em> no muestra fecha porque no está cargada, ni a nivel regional ni como fecha propia.
+    </div>
+
+    <h3>8.3 España</h3>
+    <p>España tiene catálogo propio. La fecha se carga en la misma pestaña, con la película en región España. Lo hace el equipo de Europa o un superadmin. No se hereda de LATAM.</p>
+    <p>Ejemplo ya publicado: en <em>Hokum</em> España muestra fecha de estreno del 27 de noviembre de 2026 y los cines Cinesa, Yelmo y Kinépolis.</p>
+
+    <h3>8.4 Qué hacer cuando todavía no hay fecha</h3>
+    <ul>
+      <li>Dejar el campo vacío. No inventar una fecha tentativa si no está confirmada: el sitio la mostraría como fecha de estreno.</li>
+      <li>Cuando se confirme, cargarla en la ficha regional y, si un país estrena otro día, pedir a ese país que cargue la suya.</li>
+      <li>Si una fecha cambia, actualizarla en el mismo campo y volver a guardar. Revisar la ficha pública del país afectado.</li>
+    </ul>
+
+    <h3>8.5 Cines</h3>
+    <p>Los cines de cada país se cargan en el menú <strong>Cines</strong>. Esa lista se ve en todas las fichas de ese país, en <strong>Compra tus entradas</strong> o <strong>Compra tus boletos</strong>, según el país.</p>
+    <ol class="steps">
+      <li>Abrir <strong>Cines</strong> y elegir el país.</li>
+      <li>Cargar nombre y link de cada cadena. Hace falta el link completo.</li>
+      <li>Guardar.</li>
+    </ol>
+    <p>En la ficha, pestaña <strong>Estreno y cines</strong>, se pueden agregar <strong>Links de esta película</strong>. Si se cargan, reemplazan la lista general solo para ese título. Sirve cuando el cine publica la página de esa película. Si se dejan vacíos, se usan los cines del país.</p>
+    <p>En Argentina, si todavía no hay lista propia, el sitio puede mostrar Cinemark, Cinépolis, Showcase, Atlas y Cinemacenter. Conviene cargar la lista real de cada país y mantenerla al día.</p>
+  </section>
+
+  <section class="section">
+    <h2>9. Sobre nosotros: texto y reel anual</h2>
+    <p>La página pública es <code>/AR/about</code> o <code>/ES/about</code>. El título es <strong>¿Quiénes somos?</strong>. Debajo va el reel y después el texto.</p>
+    <h3>Dónde se edita</h3>
+    <p>Panel → <strong>Sitio web</strong> → pestaña <strong>¿Quiénes somos?</strong>.</p>
+    <ol class="steps">
+      <li>En <strong>Estás editando</strong>, elegir <strong>LATAM · predeterminado</strong>, <strong>Europa · predeterminado</strong>, o un país.</li>
+      <li>En <strong>Reel institucional</strong>, subir un MP4 o WebM, o pegar un enlace de YouTube.</li>
+      <li>En <strong>¿Quiénes somos?</strong>, editar el texto. Separar párrafos con una línea en blanco.</li>
+      <li>Pulsar <strong>Guardar cambios</strong>.</li>
+      <li>Abrir Sobre nosotros en el país correspondiente y reproducir el reel.</li>
+    </ol>
+    <h3>Qué pasa si un campo queda vacío</h3>
+    <ul>
+      <li>Si un país no carga reel propio, usa el de su región.</li>
+      <li>Si la región tampoco tiene reel, se muestra el reel actual del sitio.</li>
+      <li>Si un país no carga texto propio, usa el de su región.</li>
+    </ul>
+    <h3>Actualizar el reel cada año</h3>
+    <ol class="steps">
+      <li>Exportar el reel nuevo en 16:9, 1920×1080, MP4 o WebM, 8–15 MB.</li>
+      <li>Entrar a Sitio web y elegir LATAM o Europa, según el reel.</li>
+      <li>En Reel institucional, quitar el anterior si hace falta y subir el nuevo.</li>
+      <li>Guardar y abrir Sobre nosotros. Confirmar que arranca el vídeo nuevo y que se puede pausar.</li>
+    </ol>
+    <div class="warn">
+      <strong>España.</strong> Sobre nosotros en <code>/ES</code> ya tiene el texto de Diamond Films España. Se puede editar eligiendo <strong>Europa · predeterminado</strong> o <strong>España</strong>. El reel también puede ser distinto.
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>10. Noticias y actores</h2>
+    <h3>Noticias</h3>
+    <ol class="steps">
+      <li>Ir a <strong>Noticias</strong> y crear o editar la nota.</li>
+      <li>Cargar título, cuerpo e imagen principal 1600×900 px.</li>
+      <li>Si hay autor, cargar nombre y foto opcional.</li>
+      <li>Publicar y revisar la nota en el país correspondiente.</li>
+    </ol>
+    <h3>Actores</h3>
+    <ol class="steps">
+      <li>Ir a <strong>Actores</strong> y crear la persona, o sumarla desde el reparto de la ficha.</li>
+      <li>Subir foto cuadrada 600×600 px, cara centrada.</li>
+      <li>En la ficha, ordenar el reparto como debe verse en público.</li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <h2>11. Preview de España y cookies</h2>
+    <p>Preview de España: <a href="https://diamond-films.netlify.app/ES">https://diamond-films.netlify.app/ES</a></p>
+    <p>España tiene home, catálogo, fichas, noticias y legales propios. El catálogo no es el de Argentina: en la revisión había 201 títulos.</p>
+
+    <h3>11.1 Cookies: sí, el aviso está implementado</h3>
+    <p>El pop-up de cookies aparece <strong>solo en España</strong> (<code>/ES</code>). En Argentina y el resto de LATAM no se muestra.</p>
+    <p>La política de cookies también cambia por región: <code>/ES/cookie-policy</code> muestra el texto de Diamond Films España, y <code>/AR/cookie-policy</code> el de Latinoamérica.</p>
+    <p>Cuando el visitante entra por primera vez a España, o cuando pasaron 12 meses desde la última elección, ve un aviso abajo con:</p>
+    <ul>
+      <li>Título <strong>Cookies</strong>.</li>
+      <li>Texto: se usa una cookie técnica para recordar el país y, si se aceptan, cookies de medición. Si ese país tiene un píxel de Meta conectado, también se carga para la publicidad de ese país.</li>
+      <li>Enlaces a <strong>Política de cookies</strong> y <strong>Política de privacidad</strong>.</li>
+      <li>Botón <strong>Solo técnicas</strong>: sigue la navegación sin cookies de medición.</li>
+      <li>Botón <strong>Aceptar</strong>: habilita medición y, si corresponde, el píxel de Meta.</li>
+    </ul>
+    <p>Mientras no elige, el aviso bloquea el resto de la pantalla, salvo las páginas legales. En el pie de España está <strong>CONFIGURAR COOKIES</strong>, para cambiar la elección después.</p>
+    <p>Para volver a ver el aviso en una prueba: borrar los datos del sitio en el navegador, o usar una ventana privada, y entrar a <code>/ES</code>.</p>
+
+    <h3>11.2 Qué se ve bien en España</h3>
+    <div class="ok">
+      <ul>
+        <li>Home, catálogo, fichas, noticias y páginas legales de España cargan.</li>
+        <li>El catálogo es propio y distinto del de Argentina.</li>
+        <li>El aviso de cookies aparece en España y no en LATAM.</li>
+        <li>En <em>Hokum</em> hay fecha de estreno (27 de noviembre de 2026) y cines Cinesa, Yelmo y Kinépolis.</li>
+        <li>El pie de España incluye <strong>CONFIGURAR COOKIES</strong>.</li>
+        <li>Los pósters de <em>Sed de Sangre</em>, <em>Animal Friends</em>, <em>Spa Weekend</em> y <em>Entrega al Límite</em> cargan.</li>
+        <li><em>Tigre de Papel</em> y <em>Quiero tu Sexo</em> usan pósters livianos.</li>
+        <li>Los géneros del catálogo de España están unificados.</li>
+        <li>Sobre nosotros de España tiene texto propio.</li>
+        <li>El aviso legal usa <code>info@diamondfilms.es</code>.</li>
+        <li>La política de cookies de España y la de LATAM son distintas.</li>
+      </ul>
+    </div>
+
+    <h3>11.3 Contenido de España ya corregido</h3>
+    <div class="ok">
+      <ul>
+        <li>Pósters de <em>Sed de Sangre</em>, <em>Animal Friends</em>, <em>Spa Weekend</em> y <em>Entrega al Límite</em>.</li>
+        <li>Pósters de <em>Tigre de Papel</em> y <em>Quiero tu Sexo</em> en versión web liviana.</li>
+        <li>Géneros unificados: <code>Thriller</code>, <code>Aventura</code>, <code>Ciencia ficción</code>, y <code>Thriller</code> + <code>Drama</code>.</li>
+        <li><strong>Sobre nosotros</strong> en España tiene texto propio de Diamond Films España.</li>
+        <li>El aviso legal usa <code>info@diamondfilms.es</code>.</li>
+        <li>La política de cookies de <code>/ES</code> es la de España. En <code>/AR</code> se muestra la de Latinoamérica.</li>
+      </ul>
+    </div>
+
+    <h3>11.4 Recorrido sugerido para revisar España</h3>
+    <ol class="steps">
+      <li>Abrir <code>/ES</code> en ventana privada y confirmar que aparece el aviso de cookies.</li>
+      <li>Probar <strong>Solo técnicas</strong>, recargar, y después <strong>CONFIGURAR COOKIES</strong> para aceptar.</li>
+      <li>Mirar el carrusel: solo imagen, sin tráiler automático.</li>
+      <li>Entrar al catálogo y confirmar que los pósters cargan y se ven livianos.</li>
+      <li>Abrir <em>Hokum</em>, <em>Sed de Sangre</em>, <em>Tigre de Papel</em> y <em>Quiero tu Sexo</em>.</li>
+      <li>Abrir Sobre nosotros, Aviso legal y Política de cookies.</li>
+      <li>Abrir <code>/AR/cookie-policy</code> y confirmar que ahí se ve el texto de Latinoamérica.</li>
+      <li>Si aparece un póster, género o texto nuevo para corregir, cargarlo desde el panel de España.</li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <h2>12. Checklist antes de publicar</h2>
+    <h3>Película</h3>
+    <ul>
+      <li>Región correcta: LATAM o España. País exclusivo solo si corresponde.</li>
+      <li>Título, sinopsis, géneros y dirección revisados, con tildes.</li>
+      <li>Póster 2:3, completo, liviano, visible en el catálogo.</li>
+      <li>Fondo 16:9, con aire, sin usar el póster.</li>
+      <li>Tráiler de YouTube o archivo liviano; el play de la ficha funciona.</li>
+      <li>Galería solo con stills 16:9. El póster no está en esa grilla.</li>
+      <li>Reparto con nombres bien escritos y fotos centradas.</li>
+      <li>Fecha regional cargada si ya está confirmada.</li>
+      <li>Cada país que estrena otro día cargó su propia fecha.</li>
+      <li>Cines del país cargados; links propios de la película solo si hacen falta.</li>
+      <li>Publicada, o programada con el rango correcto.</li>
+    </ul>
+    <h3>Home</h3>
+    <ul>
+      <li>Hasta 5 banners regionales, en el orden deseado.</li>
+      <li>Banner 6 de cada país, si ese país quiere uno propio.</li>
+      <li>Cada pieza se ve como imagen nítida durante los segundos elegidos.</li>
+      <li><strong>Ver más</strong> abre la ficha o el link correcto.</li>
+    </ul>
+    <h3>Sitio</h3>
+    <ul>
+      <li>Sobre nosotros de LATAM y de España con el texto que corresponde.</li>
+      <li>Reel vigente, liviano, reproducible.</li>
+      <li>Redes de cada país correctas.</li>
+      <li>Legales revisados, incluido el correo de España.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>13. Errores frecuentes y cómo evitarlos</h2>
+    <table>
+      <thead>
+        <tr><th>Qué se ve</th><th>Causa habitual</th><th>Qué hacer</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>En el catálogo aparece el logo en lugar del póster</td>
+          <td>URL rota, archivo 404 o póster vacío</td>
+          <td>Volver a subir el póster desde el panel y abrir el catálogo</td>
+        </tr>
+        <tr>
+          <td>El póster tarda mucho o el catálogo se traba</td>
+          <td>Archivo de 40–55 MB</td>
+          <td>Exportar 1000×1500 px y menos de 400 KB; subir de nuevo</td>
+        </tr>
+        <tr>
+          <td>En la home se cortan cabezas</td>
+          <td>Se usó un póster o un still vertical como fondo</td>
+          <td>Cargar un fondo 16:9 propio</td>
+        </tr>
+        <tr>
+          <td>En la galería el póster se ve recortado</td>
+          <td>Se subió el póster como still</td>
+          <td>Quitarlo de Galería y dejar solo fotogramas horizontales</td>
+        </tr>
+        <tr>
+          <td>La galería no aparece</td>
+          <td>No hay stills cargados</td>
+          <td>Agregar stills si la película los tiene; si no hay, es correcto que no se muestre</td>
+        </tr>
+        <tr>
+          <td>Un país muestra la fecha de otro</td>
+          <td>Ese país no cargó su fecha y está viendo la regional</td>
+          <td>Entrar con la cuenta del país y cargar su fecha en Estreno y cines</td>
+        </tr>
+        <tr>
+          <td>La ficha no muestra fecha</td>
+          <td>No hay fecha regional ni fecha del país</td>
+          <td>Cargarla cuando esté confirmada</td>
+        </tr>
+        <tr>
+          <td>España muestra el texto de LATAM</td>
+          <td>No se cargó el texto de Europa o España</td>
+          <td>Sitio web → elegir Europa o España → editar ¿Quiénes somos?</td>
+        </tr>
+        <tr>
+          <td>El reel no cambia</td>
+          <td>Se subió el archivo pero no se guardó, o se editó otro país</td>
+          <td>Confirmar la región elegida, Guardar cambios y recargar Sobre nosotros</td>
+        </tr>
+        <tr>
+          <td>El aviso de cookies no aparece en una prueba</td>
+          <td>Ese navegador ya eligió, o se está en /AR</td>
+          <td>Probar /ES en ventana privada</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="footer-note">Diamond Films · Guía de carga y cuidado del sitio · Uso interno del equipo de contenidos.</p>
+  </section>
+
+</body>
+</html>
