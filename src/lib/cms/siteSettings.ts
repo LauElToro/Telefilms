@@ -14,6 +14,7 @@ export type PublicSiteSettings = {
   /** Destino de los avisos de nuevas suscripciones al newsletter. */
   contactEmail: string;
   aboutBody: string;
+  aboutVideoUrl: string;
   termsOfUseText: string;
   termsOfUseTextEn: string;
   privacyPolicyText: string;
@@ -28,6 +29,7 @@ function filledSocial(social: Record<string, string>): Record<string, string> {
 export const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   contactEmail: 'info@diamondfilms.com',
   aboutBody: '',
+  aboutVideoUrl: '',
   termsOfUseText: '',
   termsOfUseTextEn: '',
   privacyPolicyText: '',
@@ -65,6 +67,7 @@ function parseSocial(raw: string | null | undefined): Record<string, string> {
 function mapRow(row: {
   contactEmail: string;
   aboutBody?: string | null;
+  aboutVideoUrl?: string | null;
   termsOfUseText: string;
   termsOfUseTextEn: string;
   privacyPolicyText: string;
@@ -74,6 +77,7 @@ function mapRow(row: {
   return {
     contactEmail: publicContactEmail(row.contactEmail),
     aboutBody: rebrandLegacyCopy(row.aboutBody?.trim() ?? ''),
+    aboutVideoUrl: row.aboutVideoUrl?.trim() ?? '',
     termsOfUseText: rebrandLegacyCopy(row.termsOfUseText?.trim() ?? ''),
     termsOfUseTextEn: rebrandLegacyCopy(row.termsOfUseTextEn?.trim() ?? ''),
     privacyPolicyText: rebrandLegacyCopy(row.privacyPolicyText?.trim() ?? ''),
@@ -87,6 +91,7 @@ function mergeSettings(base: PublicSiteSettings, over: PublicSiteSettings | null
   return {
     contactEmail: over.contactEmail || base.contactEmail,
     aboutBody: over.aboutBody || base.aboutBody,
+    aboutVideoUrl: over.aboutVideoUrl || base.aboutVideoUrl,
     termsOfUseText: over.termsOfUseText || base.termsOfUseText,
     termsOfUseTextEn: over.termsOfUseTextEn || base.termsOfUseTextEn,
     privacyPolicyText: over.privacyPolicyText || base.privacyPolicyText,
@@ -108,6 +113,7 @@ async function cmsGetSiteSettingsFromDb(country?: string): Promise<PublicSiteSet
   const base = mapRow(regional ?? legacy ?? {
     contactEmail: DEFAULT_SITE_SETTINGS.contactEmail,
     aboutBody: '',
+    aboutVideoUrl: '',
     termsOfUseText: '',
     termsOfUseTextEn: '',
     privacyPolicyText: '',
@@ -142,7 +148,7 @@ async function loadSiteSettings(country?: string): Promise<PublicSiteSettings> {
   const key = country || '_default';
   const cached = unstable_cache(
     () => cmsGetSiteSettingsFromDb(country),
-    ['cms-site-settings-public-v9', key],
+    ['cms-site-settings-public-v10', key],
     { revalidate: 300, tags: [CMS_SITE_SETTINGS_CACHE_TAG] },
   );
   return cached();

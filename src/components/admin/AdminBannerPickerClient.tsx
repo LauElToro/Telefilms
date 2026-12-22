@@ -600,7 +600,7 @@ export default function AdminBannerPickerClient({
                   secret={secret}
                   blobPrefix="banners/video"
                   label="Vídeo de fondo"
-                  hint="Opcional. Se reproduce en bucle, sin sonido, sobre la imagen."
+                  hint="Opcional. La portada muestra la imagen del banner."
                   value={form.videoUrl}
                   onValueChange={(v) => set('videoUrl', v)}
                   setMsg={setMsg}

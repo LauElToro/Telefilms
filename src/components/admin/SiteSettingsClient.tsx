@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, FileText, Info, Loader2, Save, Share2, ShieldCheck, Undo2, UsersRound, type LucideIcon } from 'lucide-react';
+import AdminVideoUrlOrUpload from '@/components/admin/AdminVideoUrlOrUpload';
 import PressRichBodyEditor from '@/components/admin/PressRichBodyEditor';
 import { Card, Field, Notice, PageHeader, Segmented, cx, ui } from '@/components/admin/ui';
 import { COUNTRY_LABELS, countriesForRegion, regionForCountry, type ContentRegion, type CountryCode } from '@/lib/countries';
@@ -51,6 +52,7 @@ function joinNames(names: string[]): string {
 type Row = {
   country: string;
   aboutBody?: string;
+  aboutVideoUrl?: string;
   socialJson?: string;
   termsOfUseText: string;
   termsOfUseTextEn: string;
@@ -64,7 +66,7 @@ type Section = 'redes' | 'nosotros' | 'terminos' | 'privacidad';
 
 const SECTIONS: { id: Section; label: string; icon: LucideIcon }[] = [
   { id: 'redes', label: 'Redes sociales', icon: Share2 },
-  { id: 'nosotros', label: 'Quiénes somos', icon: UsersRound },
+  { id: 'nosotros', label: '¿Quiénes somos?', icon: UsersRound },
   { id: 'terminos', label: 'Aviso legal', icon: FileText },
   { id: 'privacidad', label: 'Privacidad', icon: ShieldCheck },
 ];
@@ -84,6 +86,7 @@ export default function SiteSettingsClient({ secret }: Props) {
   const [socialByKey, setSocialByKey] = useState<Record<string, string>>({});
 
   const [aboutBody, setAboutBody] = useState('');
+  const [aboutVideoUrl, setAboutVideoUrl] = useState('');
   const [social, setSocial] = useState<Record<SocialKey, string>>(parseSocial());
   const [termsOfUseText, setTermsOfUseText] = useState('');
   const [termsOfUseTextEn, setTermsOfUseTextEn] = useState('');
@@ -93,6 +96,7 @@ export default function SiteSettingsClient({ secret }: Props) {
 
   function applyRow(item: Row) {
     setAboutBody(item.aboutBody ?? '');
+    setAboutVideoUrl(item.aboutVideoUrl ?? '');
     setSocial(parseSocial(item.socialJson));
     setTermsOfUseText(item.termsOfUseText ?? '');
     setTermsOfUseTextEn(item.termsOfUseTextEn ?? '');
@@ -146,6 +150,7 @@ export default function SiteSettingsClient({ secret }: Props) {
     const baseSocial = parseSocial(b.socialJson);
     return (
       (b.aboutBody ?? '') !== aboutBody ||
+      (b.aboutVideoUrl ?? '') !== aboutVideoUrl ||
       (b.termsOfUseText ?? '') !== termsOfUseText ||
       (b.termsOfUseTextEn ?? '') !== termsOfUseTextEn ||
       (b.privacyPolicyText ?? '') !== privacyPolicyText ||
@@ -154,6 +159,7 @@ export default function SiteSettingsClient({ secret }: Props) {
     );
   }, [
     aboutBody,
+    aboutVideoUrl,
     privacyPolicyText,
     privacyPolicyTextEn,
     termsOfUseText,
@@ -213,6 +219,7 @@ export default function SiteSettingsClient({ secret }: Props) {
         body: JSON.stringify({
           key: settingsKey,
           aboutBody,
+          aboutVideoUrl,
           social,
           termsOfUseText,
           termsOfUseTextEn,
@@ -267,7 +274,7 @@ export default function SiteSettingsClient({ secret }: Props) {
     <div>
       <PageHeader
         title="Sitio web"
-        subtitle="Redes, «Quiénes somos» y textos legales que se muestran en el sitio."
+        subtitle="Redes, «¿Quiénes somos?» y textos legales que se muestran en el sitio."
         actions={
           <>
             <button type="button" onClick={resetToBaseline} disabled={saving || !dirty} className={ui.btnGhost}>
@@ -462,17 +469,36 @@ export default function SiteSettingsClient({ secret }: Props) {
           ) : null}
 
           {section === 'nosotros' ? (
-            <Card title="Quiénes somos" description="Texto de presentación de la empresa.">
-              <Field label="Texto" optional count={aboutBody.length}>
-                <textarea
-                  className={ui.textarea}
-                  rows={10}
-                  value={aboutBody}
-                  onChange={(e) => setAboutBody(e.target.value)}
-                  placeholder={inherited?.aboutBody || ''}
+            <div className="space-y-6">
+              <Card
+                title="Reel institucional"
+                description="Se muestra en Sobre nosotros. Subí un MP4 o WebM nuevo cuando actualicen el reel del año."
+              >
+                <AdminVideoUrlOrUpload
+                  secret={secret}
+                  blobPrefix="site"
+                  label="Vídeo"
+                  hint="Archivo MP4 o WebM, o un enlace de YouTube. Si queda vacío, se usa el reel anterior o el de la región."
+                  value={aboutVideoUrl}
+                  onValueChange={setAboutVideoUrl}
+                  setMsg={setMsg}
                 />
-              </Field>
-            </Card>
+                {!aboutVideoUrl.trim() && inherited?.aboutVideoUrl ? (
+                  <p className={cx(ui.hint, 'mt-3')}>Ahora se está usando el reel de {inheritFrom}.</p>
+                ) : null}
+              </Card>
+              <Card title="¿Quiénes somos?" description="Texto de presentación de la empresa.">
+                <Field label="Texto" optional count={aboutBody.length}>
+                  <textarea
+                    className={ui.textarea}
+                    rows={10}
+                    value={aboutBody}
+                    onChange={(e) => setAboutBody(e.target.value)}
+                    placeholder={inherited?.aboutBody || ''}
+                  />
+                </Field>
+              </Card>
+            </div>
           ) : null}
 
           {section === 'terminos' || section === 'privacidad' ? (

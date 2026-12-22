@@ -29,6 +29,7 @@ export default async function AboutPage({ params }: Props) {
     <AboutPageClient
       footer={<Footer />}
       aboutBody={settings.aboutBody || tHome('aboutBody')}
+      aboutVideoUrl={settings.aboutVideoUrl}
     />
   );
 }

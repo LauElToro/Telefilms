@@ -1191,7 +1191,7 @@ export default function FilmEditorClient({ secret, filmId, viewer }: Props) {
                 <Card
                   title="Galería"
                   icon={Images}
-                  description={`${gallery.length} ${gallery.length === 1 ? 'foto' : 'fotos'} · se muestran en la ficha debajo del tráiler.`}
+                  description={`${gallery.length} ${gallery.length === 1 ? 'foto' : 'fotos'} · stills horizontales 16:9. El póster no se suma solo.`}
                 >
                   {gallery.length ? (
                     <ul className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">

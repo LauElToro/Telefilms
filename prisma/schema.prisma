@@ -120,6 +120,8 @@ model SiteSettings {
   contactPhone        String   @default("")
   contactAddress      String   @default("")
   aboutBody           String   @default("")
+  /** Reel institucional de Sobre nosotros. Vacío: se usa el vídeo por defecto del sitio. */
+  aboutVideoUrl       String   @default("")
   termsOfUseText      String   @default("")
   termsOfUseTextEn    String   @default("")
   privacyPolicyText   String   @default("")

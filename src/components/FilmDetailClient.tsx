@@ -34,18 +34,8 @@ type YTNamespace = {
   ) => YTPlayer;
 };
 
-function youtubeIdOf(film: Film): string | null {
-  return (
-    film.youtubeTrailerId ??
-    (film.videoUrl && isLikelyYoutubeUrl(film.videoUrl) ? extractYoutubeVideoId(film.videoUrl) : null)
-  );
-}
-
-function exampleStills(film: Film): string[] {
-  const urls = [film.backdrop, film.thumbnail, ...(film.gallery ?? [])].map((src) => src?.trim()).filter(Boolean) as string[];
-  const id = youtubeIdOf(film);
-  if (id) urls.push(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
-  return [...new Set(urls)].slice(0, 6);
+function filmStills(film: Film): string[] {
+  return [...new Set((film.gallery ?? []).map((src) => src?.trim()).filter(Boolean) as string[])];
 }
 
 function MutedYoutube({ videoId }: { videoId: string }) {

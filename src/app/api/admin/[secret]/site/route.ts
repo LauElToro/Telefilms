@@ -13,6 +13,7 @@ type Ctx = { params: Promise<{ secret: string }> };
 
 const EMPTY = {
   aboutBody: '',
+  aboutVideoUrl: '',
   termsOfUseText: '',
   termsOfUseTextEn: '',
   privacyPolicyText: '',
@@ -89,6 +90,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
   const fields = {
     aboutBody: body.aboutBody != null ? String(body.aboutBody) : undefined,
+    aboutVideoUrl: body.aboutVideoUrl != null ? String(body.aboutVideoUrl).trim() : undefined,
     termsOfUseText: legal(body.termsOfUseText),
     termsOfUseTextEn: legal(body.termsOfUseTextEn),
     privacyPolicyText: legal(body.privacyPolicyText),
