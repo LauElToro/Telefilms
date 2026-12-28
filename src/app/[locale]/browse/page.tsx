@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import { cmsGetPublishedFilms } from '@/lib/cms/films';
 import { getSiteUrl, SITE_NAME } from '@/lib/site';
 import { hreflangAlternates } from '@/lib/localeAlternates';
+import type { CatalogFilm } from '@/types';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -45,7 +46,19 @@ export default async function BrowsePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const films = await cmsGetPublishedFilms(locale);
+  const films: CatalogFilm[] = (await cmsGetPublishedFilms(locale)).map(
+    ({ id, title, subtitle, year, director, thumbnail, duration, genres, cast }) => ({
+      id,
+      title,
+      subtitle,
+      year,
+      director,
+      thumbnail,
+      duration,
+      genres,
+      cast,
+    }),
+  );
 
   return (
     <Suspense

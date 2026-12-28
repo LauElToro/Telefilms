@@ -6,19 +6,18 @@ import { useSearchParams, usePathname, useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import InnerLayout from '@/components/InnerLayout';
-import SectionReveal from '@/components/SectionReveal';
 import PublicPageHeader from '@/components/PublicPageHeader';
 import CatalogPoster from '@/components/CatalogPoster';
 import { CHIP_OFF, CHIP_ON, EYEBROW } from '@/components/publicUi';
 import { Link } from '@/i18n/navigation';
-import type { Film } from '@/types';
+import type { CatalogFilm } from '@/types';
 import { displayFilmGenre } from '@/lib/filmGenresI18n';
 import { filmMatchesBrowseQuery } from '@/lib/filmSearch';
 import { CATALOG_SHELL } from '@/constants/layout';
 
 type Props = {
   footer: ReactNode;
-  films: Film[];
+  films: CatalogFilm[];
 };
 
 type SortMode = 'newest' | 'az';
@@ -202,14 +201,14 @@ export default function BrowsePageClient({ footer, films }: Props) {
             <p className="py-12 text-center text-brand-muted">{t('empty')}</p>
           ) : (
             <>
-              <SectionReveal
+              <div
                 className="grid grid-cols-2 gap-x-4 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-4 lg:gap-x-[clamp(2.25rem,4vw,4.5rem)]"
                 style={{ rowGap: 'clamp(3rem, 6vw, 5.5rem)' }}
               >
-                {visible.map((film) => (
-                  <CatalogPoster key={film.id} film={film} />
+                {visible.map((film, i) => (
+                  <CatalogPoster key={film.id} film={film} priority={page === 1 && i < 4} />
                 ))}
-              </SectionReveal>
+              </div>
               {pages > 1 ? (
                 <nav
                   data-catalog-pages

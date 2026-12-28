@@ -1,10 +1,10 @@
-import { Suspense, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { SiteSettingsProvider } from '@/components/SiteSettingsProvider';
-import { cmsGetSiteSettings, DEFAULT_SITE_SETTINGS } from '@/lib/cms/siteSettings';
-import { socialForCountry } from '@/lib/socialByCountry';
+import { cmsGetSiteSettings } from '@/lib/cms/siteSettings';
 
-async function SiteSettingsResolved({
+/** No envolver en `<Suspense>` con `children` en el fallback: duplica el render de toda la página en el HTML. */
+export async function SiteSettingsBoundary({
   children,
   country,
 }: {
@@ -13,26 +13,4 @@ async function SiteSettingsResolved({
 }) {
   const value = await cmsGetSiteSettings(country);
   return <SiteSettingsProvider value={value}>{children}</SiteSettingsProvider>;
-}
-
-export function SiteSettingsBoundary({
-  children,
-  country,
-}: {
-  children: ReactNode;
-  country?: string;
-}) {
-  return (
-    <Suspense
-      fallback={
-        <SiteSettingsProvider
-          value={{ ...DEFAULT_SITE_SETTINGS, social: socialForCountry(country) }}
-        >
-          {children}
-        </SiteSettingsProvider>
-      }
-    >
-      <SiteSettingsResolved country={country}>{children}</SiteSettingsResolved>
-    </Suspense>
-  );
 }

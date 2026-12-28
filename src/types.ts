@@ -30,6 +30,12 @@ export interface Film {
   tickets?: { name: string; url: string }[];
 }
 
+/** Lo mínimo para listar y buscar en el catálogo, sin sinopsis/galería/entradas (que inflan el payload al cliente). */
+export type CatalogFilm = Pick<
+  Film,
+  'id' | 'title' | 'subtitle' | 'year' | 'director' | 'thumbnail' | 'duration' | 'genres' | 'cast'
+>;
+
 export interface Collection {
   id: string;
   title: string;

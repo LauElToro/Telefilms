@@ -2,7 +2,7 @@
 
 import { Clapperboard } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { Film } from '@/types';
+import type { CatalogFilm } from '@/types';
 import { displayFilmGenre } from '@/lib/filmGenresI18n';
 import { formatFilmYear, hasDisplayableFilmMeta } from '@/lib/filmYear';
 import { shouldUnoptimizeRemoteImage } from '@/lib/remoteImagePolicy';
@@ -10,12 +10,13 @@ import { Link } from '@/i18n/navigation';
 import SafeImage from '@/components/SafeImage';
 
 type Props = {
-  film: Film;
+  film: CatalogFilm;
   headingLevel?: 'h2' | 'h3';
   sizes?: string;
+  priority?: boolean;
 };
 
-function metaLine(film: Film): string {
+function metaLine(film: CatalogFilm): string {
   const parts: string[] = [];
   const year = formatFilmYear(film.year);
   if (year) parts.push(year);
@@ -28,6 +29,7 @@ export default function CatalogPoster({
   film,
   headingLevel: Heading = 'h2',
   sizes = '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw',
+  priority = false,
 }: Props) {
   const t = useTranslations('film');
   const meta = metaLine(film);
@@ -45,6 +47,7 @@ export default function CatalogPoster({
           fill
           sizes={sizes}
           quality={90}
+          priority={priority}
           className="object-cover text-transparent"
           referrerPolicy="no-referrer"
           unoptimized={shouldUnoptimizeRemoteImage(film.thumbnail)}

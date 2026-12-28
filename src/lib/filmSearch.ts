@@ -1,4 +1,4 @@
-import type { Film } from '@/types';
+import type { CatalogFilm } from '@/types';
 
 /** Umbral de similitud (0–1) para búsqueda difusa en catálogo / navbar. */
 export const BROWSE_FUZZY_MIN_SCORE = 0.8;
@@ -86,7 +86,7 @@ function queryAgainstField(queryNorm: string, fieldRaw: string): number {
  * Puntuación global de la consulta contra la ficha (título, subtítulo, director, reparto, géneros).
  * Se toma el máximo entre “todo junto” y el mejor campo, para tolerar nombres en un solo campo.
  */
-export function filmSearchScore(film: Film, query: string): number {
+export function filmSearchScore(film: CatalogFilm, query: string): number {
   const q = normalizeSearchText(query);
   if (!q.length) return 1;
 
@@ -110,7 +110,7 @@ export function filmSearchScore(film: Film, query: string): number {
 }
 
 export function filmMatchesBrowseQuery(
-  film: Film,
+  film: CatalogFilm,
   query: string,
   minScore: number = DEFAULT_MIN_SCORE,
 ): boolean {
